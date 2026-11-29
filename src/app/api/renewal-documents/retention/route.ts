@@ -6,6 +6,11 @@ import {
   retentionStorageStep,
 } from "@/lib/renewalRetention";
 import { databaseRefusal, recordValue, runRetentionStorageStep } from "@/lib/renewalDocumentsServer";
+import {
+  createCorrelationId,
+  elapsedSince,
+  logOperationalEvent,
+} from "@/lib/observability/operationalLog";
 
 export const runtime = "nodejs";
 
@@ -16,7 +21,13 @@ export const runtime = "nodejs";
 // stops the deletion; the caller's session records the step, which the database accepts
 // only after reading storage to confirm it. A storage error is not trusted either way:
 // recording decides, so a retry after an interrupted request completes it.
+// TRACE-162 (Phase 7 O1): each request has its own server correlation ID (never read from the
+// request); failures are logged through the allowlisted operational logger only.
 export async function POST(request: Request) {
+  const trace = { route: "renewal_document_retention", correlationId: createCorrelationId() } as const;
+  const startedAt = Date.now();
+  // Set once the body names a document, so both log lines of one request identify it.
+  let loggedDocumentId: string | null = null;
   try {
     const body = recordValue(await request.json().catch(() => null));
     const documentId = typeof body?.documentId === "string" ? body.documentId.toLowerCase() : "";
@@ -28,6 +39,7 @@ export async function POST(request: Request) {
     if (!reason || reason.length > 1000 || !key || key.length > 200) {
       return NextResponse.json({ error: "A reason of up to 1000 characters is required." }, { status: 400 });
     }
+    loggedDocumentId = documentId;
     const action = body.action;
     const params = { p_document: documentId, p_action: retentionRecordAction[action], p_reason: reason, p_key: key };
 
@@ -51,7 +63,13 @@ export async function POST(request: Request) {
       const { error: storageError } = await runRetentionStorageStep(step, supabase);
       if (storageError) {
         // Expected when a retry finds the file already moved; recording checks storage.
-        console.warn("Renewal retention storage step reported an error", { documentId, action, message: storageError.message });
+        logOperationalEvent({
+          ...trace,
+          sourceKind: "renewal_document",
+          sourceId: documentId,
+          event: "renewal_retention.storage_step_error",
+          error: storageError,
+        });
       }
     }
 
@@ -71,7 +89,15 @@ export async function POST(request: Request) {
       underHold: result.under_hold === true,
     });
   } catch (error) {
-    console.error("Renewal retention step failed", error);
+    logOperationalEvent({
+      ...trace,
+      sourceKind: loggedDocumentId ? "renewal_document" : null,
+      sourceId: loggedDocumentId,
+      event: "renewal_retention.failed",
+      outcome: "failed",
+      error,
+      durationMs: elapsedSince(startedAt),
+    });
     return NextResponse.json(
       { error: "The retention step could not be completed. Refresh the queue before trying again." },
       { status: 500 },

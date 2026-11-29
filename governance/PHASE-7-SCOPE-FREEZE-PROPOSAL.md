@@ -6,6 +6,11 @@
 - It does not weaken the gate. Every gap the earlier register (PR #222, first revision) evidenced is kept; Appendix A maps each one to its place here.
 - The work packages in §7 are a planning proposal, not an implementation commitment. Each needs its own owner instruction.
 
+**Corrections (2026-11-29 ET, owner-requested, carried in the O1 PR):** still a proposal; nothing here is approved or newly deferred.
+- TV-7, X-5 and §9.4 keep **every** mandatory step of the email-activation checklist §3, including the H-8a..H-8e rotation rehearsal and its evidence, H-3..H-6, H-9, H-11 and the step 31 record. The earlier rows named only a subset.
+- Notification retention is split into two separate policy questions: G3-06a (expiry) and G3-06b (early recipient deletion). PD-9 concerns G3-06a only.
+- Codex's conversation ruling "7.5G-1's implementation choices I-1–I-6 are acceptable." is recorded verbatim (§2.3), with the counts it changes.
+
 **Checkpoint:** `main` `41d34ec` (#220 merge, 2026-11-28 18:01:53 UTC), re-fetched 2026-11-28 ET with no change. Open PR #221 (documentation, 7.5G-2 post-merge record) is not on `main`; evidence only there is labelled "#221 only".
 **Method:**
 - `git` and `gh` only: merge history, every Phase 7 record on `main` and on #221, and every comment and review on PRs #162–#222.
@@ -38,7 +43,7 @@
    - 11 have **no implementation review found**; 8 of those have recorded design rulings;
    - 5 have a review found whose follow-up re-review is not found (7.1, 7.3D-2, the 7.5E repair, 7.5F-1 and its repair);
    - 8 have no gap;
-   - 7.5G-1 is one of the 11. Codex's R-1..R-5 and C-1..C-3 are recorded, and its implementation choices I-1..I-6 have no recorded ruling.
+   - 7.5G-1 was one of the 11. Codex's R-1..R-5 and C-1..C-3 are recorded. **Correction (2026-11-29 ET):** Codex's conversation ruling on I-1..I-6 is now recorded verbatim (§2.3), so 7.5G-1 has an implementation ruling and the count becomes 10 (7 with design rulings). Its V-1..V-4 verification items have no recorded ruling.
 5. **Superseded releases:** checks of deployments that have since been replaced are kept as **not performed**. In their place this proposes one current-release verification plus regression evidence. Checks that read persisted data remain possible and stay in scope (§2.4).
 6. **Remaining work is grouped into five workstreams** (§7): communications, observability, measurement gaps, operational verification and final acceptance. There are 14 proposed packages; matcher and money-function changes stay in packages of their own.
 7. **One decision card** (§9) states:
@@ -73,7 +78,7 @@
 | **DR** | Design ruling recorded: Codex direction on a plan or contract, relayed by the owner and written into the repository before implementation. It reviews the design, not the merged code | 7.5G plan §9 R-1..R-5, C-1..C-3 |
 | **IR** | Implementation review found: a Codex outcome on the implemented code (GitHub or relayed and recorded) | 7.5E D-1..D-7 with F-1/F-2 |
 | **HV** | Codex hosted verification recorded | 7.5D migration readback, 2026-11-24 22:50:29 UTC |
-| **No review found** | The repository, the PR comments and the PR reviews hold no Codex outcome for that code. **It does not mean "not reviewed".** A review given in conversation but never written down falls here until it is recorded (DR-2) | 7.5G-1 I-1..I-6 |
+| **No review found** | The repository, the PR comments and the PR reviews hold no Codex outcome for that code. **It does not mean "not reviewed".** A review given in conversation but never written down falls here until it is recorded (DR-2) | 7.5G-2 I-1..I-10 (7.5G-1 I-1..I-6 until its ruling was recorded on 2026-11-29, §2.3) |
 
 ### 2.2 Merged code slices
 
@@ -101,7 +106,7 @@
 | 7.5F-1 SLA ledger (159) | #208 → `89973fa` | DR: 7.5F plan F-1..F-10, D-1..D-9 | IR: finding F208-1 | Disposition of I-1..I-15: **no review found** |
 | 7.5F-1 repair (159) | #211 → `5cfe5b0` | — | — | Review of R-1, O-1: **no review found** |
 | 7.5F-2 SLA page (159) | #213 → `e3a12a1` | DR: 7.5F plan | **No review found** (I-1..I-13, G-1..G-4, D-1..D-3) | — |
-| 7.5G-1 applications queue (159) | #215 → stacked base; #217 → `1e97f95` | **DR: R-1..R-5, C-1..C-3** ([7.5G plan](PHASE-7-OPERATIONS-QUEUES-PLAN-7-5G.md) §9) | **No review found for I-1..I-6** | §2.3 |
+| 7.5G-1 applications queue (159) | #215 → stacked base; #217 → `1e97f95` | **DR: R-1..R-5, C-1..C-3** ([7.5G plan](PHASE-7-OPERATIONS-QUEUES-PLAN-7-5G.md) §9) | **IR (conversation, recorded 2026-11-29): I-1..I-6 acceptable** (§2.3) | V-1..V-4: no ruling found |
 | 7.5G-2 sourcing queue (159) | #220 → `41d34ec`, merged before review | DR: SG-1..SG-9; revision 2 technically clear | **No review found** (I-1..I-10) | The outstanding sourcing review |
 
 The 24 rows count as follows:
@@ -118,14 +123,14 @@ The 24 rows count as follows:
 | C-1 real cross-layer parity | Required (plan §9.2) | Parity script from real SQL output through the real `applicationQueueState` | As above |
 | C-2 parity limits | Required | Record states the `checking`/`unavailable` exclusion | As above |
 | C-3 order `created_at, id`; fixtures | Required | SQL 133 tie, revisions, linked onboarding without review start | As above |
-| I-1 execute grants (no `service_role`) | **None recorded** | Record §6 | **No review found** |
-| I-2 guard `vendor_require_operator()` | **None recorded** | Record §6 | **No review found** |
-| I-3 parity fixture projection | **None recorded**. C-1 covers parity method, not this projection | Record §6 | **No review found** |
-| I-4 absolute fixture times | **None recorded** | Record §6 | **No review found** |
-| I-5 replica-mode outcome writes | **None recorded** | Record §6 | **No review found** |
-| I-6 R0 existing-provider start not exercised | **None recorded** | Record §6 | **No review found** |
+| I-1 execute grants (no `service_role`) | **Accepted** (Codex, conversation; quoted below) | Record §6 | Implementation ruling recorded |
+| I-2 guard `vendor_require_operator()` | **Accepted** (Codex, conversation; quoted below) | Record §6 | Implementation ruling recorded |
+| I-3 parity fixture projection | **Accepted** (Codex, conversation; quoted below). C-1 covers parity method; this ruling covers the projection | Record §6 | Implementation ruling recorded |
+| I-4 absolute fixture times | **Accepted** (Codex, conversation; quoted below) | Record §6 | Implementation ruling recorded |
+| I-5 replica-mode outcome writes | **Accepted** (Codex, conversation; quoted below) | Record §6 | Implementation ruling recorded |
+| I-6 R0 existing-provider start not exercised | **Accepted** (Codex, conversation; quoted below) | Record §6 | Implementation ruling recorded |
 
-If Codex ruled on I-1..I-6 in conversation, the ruling should be recorded verbatim (DR-2). It must not be inferred from the plan rulings.
+**Codex ruling, recorded verbatim (DR-2; 2026-11-29 ET):** "7.5G-1's implementation choices I-1–I-6 are acceptable." Given in conversation and relayed by the owner in the O1 instruction; not a GitHub review. It covers I-1..I-6 only. It does not cover V-1..V-4 (7.5G-1 record §8.5), the release checks in record §8.6, or Phase 7 acceptance. *(Before this correction the section read: "If Codex ruled on I-1..I-6 in conversation, the ruling should be recorded verbatim (DR-2). It must not be inferred from the plan rulings.")*
 
 ### 2.4 Superseded releases
 
@@ -195,7 +200,7 @@ The earlier IDs are in Appendix A, so nothing is dropped. "Package" points to §
 | TV-4 | Audit-record completeness against MPS §9 (actor, timestamp, reason code, detail, before/after, affected communication, financial event) | Not characterized (AC-1 O-1) | M1 |
 | TV-5 | Current-release verification (read-only, owner-authorized): READY at the serving commit; migration-list parity; definition md5s for every Phase 7 function against a clean local replay; money fingerprint; HQ-1 (owner); HQ-2 (one snapshot); manual checks of each Phase 7 admin and vendor page; readiness O-1..O-4; notification hosted parity (G2-06, including the dormant `record_match_offer` trigger and the legacy `vendor-application-notify` deployment) | Pieces exist only at older commits or on #221 | V3 |
 | TV-6 | Regression evidence on the TV-5 commit: `main` CI, full SQL suite on a clean replay, concurrency scripts, analytics privacy lane | CI per merge only | V3 |
-| TV-7 | Email delivery, retry and domain evidence: the checklist §3 run after the EO approvals. H-1 domain readback; H-2/O-4 503; H-7 replay (fact b); H-10 automatic retry (fact c); T-1..T-5; DKIM, SPF and DMARC headers. T-6 blocked | Dormant; historical R0 DKIM/SPF only (2026-09-30) | V4 |
+| TV-7 | Email delivery, retry and domain evidence: the **whole** [checklist](PHASE-7-EMAIL-DELIVERY-EVIDENCE-7-3D-ACTIVATION-CHECKLIST.md) §3 sequence, steps 1–32 in order, after the EO approvals. No mandatory step is dropped: H-1 readbacks; H-2 (O-4 503); H-3 endpoint; H-4 secret; H-5 coverage-window start; H-6 probe flag; T-1..T-5; H-7 replay (fact b); H-10 automatic retry (fact c); H-11 smoke check; the **rotation rehearsal H-8a..H-8e with its rotation evidence** (steps 22–28: slot counts [P] before and after, each replay [R]/[L], deployment IDs and UTC times; H-8c is a separately authorized drill, and if not run the previous slot is recorded unproven, not skipped); H-9 weekly purge with its expiry readback (step 30); the privileged readbacks in steps 2, 8, 11, 22–28, 30 and 31; the step 31 dated acceptance record (and the shutdown procedure if chosen); DKIM, SPF and DMARC headers. H-3d/H-3e only if chosen. T-6 blocked (PD-8) | Dormant; historical R0 DKIM/SPF only (2026-09-30) | V4 |
 | TV-8 | First production SLA scan by an admin under DEC-2026-069, with readback. The purge runs only once rows have expired (P-7) | Never run on hosted | V5 |
 | TV-9 | 7.2C-2 renewal-window reconciliation (O-9). It reads persisted rows, so it is still possible | Open | V3 |
 | TV-10 | Production log readback of the structured logger, after O1 | Never done | V3 |
@@ -208,7 +213,7 @@ The earlier IDs are in Appendix A, so nothing is dropped. "Package" points to §
 
 | ID | Item | Package |
 |---|---|---|
-| DR-1 | Codex dispositions for the 11 rows with no implementation review found and the 5 missing re-reviews (§2.2), including **7.5G-2 I-1..I-10** and **7.5G-1 I-1..I-6** | V1 |
+| DR-1 | Codex dispositions for the rows with no implementation review found (11 at the first count; 10 after the 7.5G-1 ruling, §2.3) and the 5 missing re-reviews (§2.2), including **7.5G-2 I-1..I-10**. 7.5G-1 I-1..I-6: **ruled acceptable** (2026-11-29, §2.3); its V-1..V-4 remain | V1 |
 | DR-2 | Record verbatim any Codex conversation ruling not yet in the repository. Never infer one | V1 |
 | DR-3 | Dated reconciliation notes on the 17 stale headers (§2.5), or a ruling that this ledger governs | V1 |
 | DR-4 | Resolve #221 (review and merge, or fold into V1) | V1 |
@@ -228,7 +233,8 @@ The decisions that freeze the scope are in the card (§9.3, FD-A..FD-J). The ful
 | G3-02 | Reminders and quiet hours (DEC-2026-010 keeps timing inactive) | NM-1 |
 | G3-03 (rest) | Stop any admin producer? | NM-1; DEC-2026-068 |
 | G3-04, G3-05 (homeowner) | Cancellation notice duplication; free text to homeowners | NM-1 (FD-C) |
-| G3-06 | Notification retention class | NM-1 |
+| G3-06a | Notification retention **expiry**: the retention class and period (CFG-011 "platform messages", 3 years?) and how expired rows are removed | NM-1 G3-06 |
+| G3-06b | **Early recipient deletion**: whether a recipient may delete their own notices before expiry. Current RLS allows it ("Users can delete own notifications") | NM-1 G3-06 |
 | G3-08 | What the MPS §8 test notification is | NM-1 |
 | G3-09 | Decommission the legacy Edge function | NM-1 |
 | 7.5D F-1 | Recipient and destination of the reply notice | 7.5D §4 (FD-C) |
@@ -485,7 +491,7 @@ After O2:            V2 (alert section; the rest can start now)
 | **X-2 Alerts** | AO-1..AO-5 implemented on the chosen channel for SF-11 and the FD-G rules. One owner-authorized test alert reaches the named recipient (HQ-6) |
 | **X-3 Communications** | MPS §10 channel and fallback decided for all eleven groups (FD-C). Producers built for the pre-R1 groups where the chosen channel needs one. G3-05 (homeowner) and 7.5D F-1 resolved. TV-1 and TV-2 pass |
 | **X-4 Observability** | O1 structured logs. Error reporting and uptime checks per FD-D. CFG-011 log retention per FD-E |
-| **X-5 Email evidence** | V4 through H-1, H-2, H-7, H-10, T-1..T-5 and the header check. T-6 per PD-8 |
+| **X-5 Email evidence** | V4 through every mandatory step of checklist §3 (TV-7): H-1..H-7, H-9, H-10, H-11, the rotation rehearsal H-8a..H-8e with its rotation evidence, T-1..T-5, the header check and the step 31 record. A step that is not run is recorded as not run or unproven, exactly as the checklist says; none is removed from scope. T-6 per PD-8 |
 | **X-6 Measurement** | MR-8 exhaustion event (M2). D-1 confirmed. OD-3 and OD-4b decided. TV-4 done, with each MPS §9 gap fixed or explicitly decided |
 | **X-7 Operations** | V2 runbooks adopted by the owner. AG-1 resolved |
 | **X-8 Verification and records** | V3 current-release verification and regression evidence. Every merged Phase 7 code slice has a recorded Codex disposition (DR-1, DR-2). Historical checks recorded as not performed (DR-7). #221 resolved |
@@ -502,7 +508,7 @@ After O2:            V2 (alert section; the rest can start now)
 | PD-6 | Operator measurement dashboards (D-6; MPS "proposed dashboards") | Phase 9 setup | Phase 9 runs the daily reviews | The `/admin` overview and queues are the Phase 7 surface |
 | PD-7 | Superseded release checks (§2.4): recorded as not performed and replaced by V3 | Disposition (not a deferral of verification) | Older deployments are unobservable | No claim about older deployments |
 | PD-8 | T-6 renewal real email. Phase 7 relies on the renewal ledger acceptance (SQL 120) and T-5's shared-sender evidence | Until T-6's preconditions hold without changing the synthetic provider | Owner instruction 2026-11-21 | Renewal inbox delivery unproven |
-| PD-9 | Notification retention purge job, if G3-06 classes notices as 3-year platform messages | When the first rows near expiry | No row could expire before 2029 | Recipient deletions continue under current RLS |
+| PD-9 | Notification retention purge job, if G3-06a classes notices as 3-year platform messages | When the first rows near expiry | No row could expire before 2029 | Expired rows would not be purged until then. **PD-9 does not decide G3-06b:** early recipient deletion is a separate policy question, and approving or rejecting PD-9 neither keeps nor removes the current RLS behavior |
 | PD-10 | Notification table hardening (P8-1) and legacy Edge decommission (P8-2) | Phase 8 security | Security suite | P8-1 leaves the MPS §10 "auditable" gap until then. The owner may keep it in Phase 7 |
 | PD-11 | Thresholds for queues with none, the sourcing deadline (MPS §9 "by deadline") and queue priority beyond CFG-010 (OD-6, CR-3) | Pilot baseline (MPS §2) | No baseline data | Sourcing has no deadline; SF-7 has no alert |
 
@@ -518,7 +524,7 @@ After O2:            V2 (alert section; the rest can start now)
 | FD-F | Gate evidence (CR-1) | Accept X-1 as written, or name the hosted checks to add |
 | FD-G | Which DEC-2026-069 rules alert (T-3, T-4, T-5, T-8, T-10), and the latency under manual scans | Any subset; scan-time alerting with no cadence, or a manual cadence in the runbook |
 | FD-H | EO-1, EO-2 (with the backup operator), EO-3, EO-6, EO-7; confirm EO-8; EO-4/EO-5 stay open | Checklist §7 card |
-| FD-I | D-1, OD-3, OD-4b, AG-1, CR-6, G3-06, G3-08, G3-09, D-3, 7.5F-2 D-1, TRACE-139 | As in §3.4 |
+| FD-I | D-1, OD-3, OD-4b, AG-1, CR-6, G3-06a and G3-06b (decided separately), G3-08, G3-09, D-3, 7.5F-2 D-1, TRACE-139 | As in §3.4 |
 | FD-J | PD-1..PD-11, each individually | Approve, reject or amend |
 
 ### 9.4 Acceptance evidence
@@ -529,7 +535,7 @@ After O2:            V2 (alert section; the rest can start now)
 | X-2 | O2 tests (dedupe, addressing, acknowledgement, no side effects); the HQ-6 test-alert readback on the chosen channel |
 | X-3 | The FD-C record; C1 and C2 tests; SF-7 and SF-8 communication columns flipped deliberately in F1 |
 | X-4 | O1 redaction and repository tests; TV-10 log readback; O3 configuration readback and the runbook procedure |
-| X-5 | Checklist §4 evidence classes [P], [O], [L], [R], [I] for each step; header check |
+| X-5 | Checklist §4 evidence classes [P], [O], [L], [R], [I] for each §3 step, including the rotation evidence (steps 22–28 slot counts, replays and deployments) and the step 30 expiry readback; header check; the step 31 record |
 | X-6 | The M2 event test and fingerprint review; the M1 table; the decision records |
 | X-7 | Runbooks merged; the owner's adoption recorded; the AG-1 decision |
 | X-8 | The V3 record; the V1 disposition table; DR-7 notes |
@@ -579,7 +585,7 @@ Every first-revision ID maps to a place here. None is dropped.
 | N-15 | P8-1; PD-10 |
 | N-16, N-17 | MR-11; FD-C |
 | N-18 | FD-H (EO-8); CE-5 |
-| N-19 | G3-06; PD-9 |
+| N-19 | G3-06a (with PD-9); G3-06b separately |
 | N-20 | G3-08 |
 | N-21 | TV-5; P8-2 |
 | E-1 | §6.2; DR-1 (7.4C, #182); TV-11 |

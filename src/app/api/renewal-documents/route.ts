@@ -13,6 +13,11 @@ import {
   recordValue,
   serviceClient,
 } from "@/lib/renewalDocumentsServer";
+import {
+  createCorrelationId,
+  elapsedSince,
+  logOperationalEvent,
+} from "@/lib/observability/operationalLog";
 
 export const runtime = "nodejs";
 
@@ -20,7 +25,11 @@ export const runtime = "nodejs";
 // The caller's session asks the database whether it may submit for this provider and
 // item; only then is a private object path issued. Uploading records nothing until
 // /api/renewal-documents/submit.
+// TRACE-162 (Phase 7 O1): each request has its own server correlation ID (never read from the
+// request); failures are logged through the allowlisted operational logger only.
 export async function POST(request: Request) {
+  const trace = { route: "renewal_document_upload", correlationId: createCorrelationId() } as const;
+  const startedAt = Date.now();
   try {
     const body = recordValue(await request.json().catch(() => null));
     const file = recordValue(body?.file);
@@ -63,7 +72,13 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ path, token: upload.token }, { status: 201 });
   } catch (error) {
-    console.error("Renewal document upload authorization failed", error);
+    logOperationalEvent({
+      ...trace,
+      event: "renewal_document_upload.failed",
+      outcome: "failed",
+      error,
+      durationMs: elapsedSince(startedAt),
+    });
     return NextResponse.json(
       { error: "Secure document upload is temporarily unavailable. Please try again." },
       { status: 500 },

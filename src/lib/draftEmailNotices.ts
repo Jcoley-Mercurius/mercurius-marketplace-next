@@ -5,6 +5,11 @@ import { getBrowserEnvironment } from "@/lib/env/browser";
 import { outcomeState } from "@/lib/applicationNotifications";
 import { buildCorrelationTags } from "@/lib/emailEvidence/correlationTags";
 import { sendNotificationEmail, type NotificationResult } from "@/lib/ownerNotifications";
+import {
+  createCorrelationId,
+  logOperationalEvent,
+  type OperationalRoute,
+} from "@/lib/observability/operationalLog";
 
 // DEC-2026-041 item 6: when no vendor account is bound to a provider, a price sent for
 // approval is announced to the contact email on file. Same claim/record pattern as the
@@ -19,6 +24,9 @@ export type DraftEmailMode = "initial" | "resend";
 type Claim =
   | { claimed: true; claim_id: string; attempt: number; notice_id: string; recipient: string; vendor_name: string }
   | { claimed: false; state: string };
+
+/** The calling route's correlation context; a direct call gets its own, unattributed. */
+export type DraftEmailTrace = { route: OperationalRoute; correlationId: string };
 
 export type DraftEmailOutcome =
   | { state: "sent" | "failed" | "unknown"; attempt: number }
@@ -67,7 +75,11 @@ export async function deliverDraftEmail(
   draftId: string,
   mode: DraftEmailMode,
   send: typeof sendNotificationEmail = sendNotificationEmail,
+  trace: DraftEmailTrace = { route: "unattributed", correlationId: createCorrelationId() },
 ): Promise<DraftEmailOutcome> {
+  // TRACE-162 (Phase 7 O1): every line names the draft and the request's correlation ID; never
+  // the recipient, vendor name, provider error text or message body.
+  const context = { ...trace, sourceKind: "package_draft", sourceId: draftId, mode } as const;
   const { data, error } = await serviceClient.rpc("pricing_claim_draft_email", { p_draft: draftId, p_mode: mode });
   if (error) throw error;
   const claim = data as Claim;
@@ -84,8 +96,16 @@ export async function deliverDraftEmail(
     // notice's. Record `failed` (truthful: nothing left) against this claim through the existing
     // record function; if even that is refused, the notice stays `sending` and reads `unknown`
     // after the TRACE-104 interval, which needs the operator's confirmation to resend.
-    console.error("Price approval email not sent: invalid claim reference", { draftId });
     const attempt = typeof claim.attempt === "number" && Number.isInteger(claim.attempt) ? claim.attempt : 0;
+    // The logger clamps attempts into 1..10,000, so an out-of-range one is logged as null.
+    const loggedAttempt = attempt >= 1 && attempt <= 10_000 ? attempt : null;
+    logOperationalEvent({
+      ...context,
+      attempt: loggedAttempt,
+      event: "package_draft_email.not_sent",
+      outcome: "failed",
+      errorCode: "correlation_ref_unavailable",
+    });
     const { error: contractRecordError } = await serviceClient.rpc("pricing_record_draft_email", {
       p_draft: draftId,
       p_claim: claim.claim_id,
@@ -94,7 +114,13 @@ export async function deliverDraftEmail(
       p_error: DRAFT_EMAIL_CLAIM_INVALID,
     });
     if (contractRecordError) {
-      console.error("Price approval email outcome was not recorded", { draftId, outcome: "failed", code: contractRecordError.code });
+      logOperationalEvent({
+        ...context,
+        attempt: loggedAttempt,
+        event: "package_draft_email.record_failed",
+        outcome: "unrecorded",
+        error: contractRecordError,
+      });
       return { state: "unrecorded", attempt };
     }
     return { state: "failed", attempt };
@@ -119,9 +145,22 @@ export async function deliverDraftEmail(
   });
   if (recordError) {
     // No address in logs: the draft id is enough to find the record.
-    console.error("Price approval email outcome was not recorded", { draftId, attempt: claim.attempt, outcome: state, code: recordError.code });
+    logOperationalEvent({
+      ...context,
+      attempt: claim.attempt,
+      event: "package_draft_email.record_failed",
+      outcome: "unrecorded",
+      error: recordError,
+    });
     return { state: "unrecorded", attempt: claim.attempt };
   }
-  if (state !== "sent") console.error("Price approval email not confirmed", { draftId, attempt: claim.attempt, outcome: state });
+  if (state !== "sent") {
+    logOperationalEvent({
+      ...context,
+      attempt: claim.attempt,
+      event: "package_draft_email.provider_result",
+      outcome: state,
+    });
+  }
   return { state, attempt: claim.attempt };
 }

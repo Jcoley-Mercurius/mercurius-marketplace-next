@@ -2,6 +2,11 @@ import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { deliverDraftEmail } from "@/lib/draftEmailNotices";
 import { getServiceSupabaseEnvironment } from "@/lib/env/server";
+import {
+  createCorrelationId,
+  elapsedSince,
+  logOperationalEvent,
+} from "@/lib/observability/operationalLog";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -16,7 +21,11 @@ const resultMessage: Record<string, string> = {
 // DEC-2026-041 item 6: the operator's session checks the draft's email notice (and, for a
 // resend, allows one more attempt); the service client then claims the attempt and sends.
 // Nothing here approves, publishes or changes a price.
+// TRACE-162 (Phase 7 O1): each request has its own server correlation ID (never read from the
+// request); failures are logged through the allowlisted operational logger only.
 export async function POST(request: Request) {
+  const trace = { route: "package_draft_email", correlationId: createCorrelationId() } as const;
+  const startedAt = Date.now();
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const draftId = typeof body?.draftId === "string" ? body.draftId.toLowerCase() : "";
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(draftId)) {
@@ -43,13 +52,22 @@ export async function POST(request: Request) {
     const service = createServiceClient(env.supabaseUrl, env.serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const outcome = await deliverDraftEmail(service, draftId, resend ? "resend" : "initial");
+    const outcome = await deliverDraftEmail(service, draftId, resend ? "resend" : "initial", undefined, trace);
     if (outcome.state === "not_claimed") {
       return NextResponse.json({ state: outcome.current, message: `No email was sent: the notice is ${outcome.current.replace("_", " ")}.` }, { status: 409 });
     }
     return NextResponse.json({ state: outcome.state, message: resultMessage[outcome.state] });
   } catch (error) {
-    console.error("Price approval email failed", { draftId, message: error instanceof Error ? error.message : "Unknown error" });
+    logOperationalEvent({
+      ...trace,
+      sourceKind: "package_draft",
+      sourceId: draftId,
+      mode: resend ? "resend" : "initial",
+      event: "package_draft_email.failed",
+      outcome: "failed",
+      error,
+      durationMs: elapsedSince(startedAt),
+    });
     return NextResponse.json({ error: "The email could not be completed. Refresh to see its current state." }, { status: 500 });
   }
 }

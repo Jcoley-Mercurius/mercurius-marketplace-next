@@ -76,6 +76,34 @@ const EVENTS_V2 = [
   "email_probe.refused",
   "email_probe.sent",
   "email_probe.failed",
+  // TRACE-162 (Phase 7 O1): the API routes and helpers that logged raw values before. Each line
+  // carries only the route, correlation ID, enumerated outcome and error code, and where noted
+  // a UUID: never a request body, email address, phone number, ZIP code, token, key, storage
+  // path, provider or database message, or a raw error.
+  "early_access_submission.refused",
+  "early_access_submission.failed",
+  "early_access_manage.failed",
+  "marketing_unsubscribe.failed",
+  "request_coverage.failed",
+  // source_kind `provider_invitation`, source_id the invitation attempt (never the link key).
+  "invitation_open.refused",
+  "invitation_open.failed",
+  "renewal_document_upload.failed",
+  // Renewal-document retention: source_kind `renewal_document`, source_id the document.
+  "renewal_retention.storage_step_error",
+  "renewal_retention.failed",
+  // Never-submitted renewal uploads are named only by their storage path, so these carry no ID.
+  "renewal_upload_retention.storage_step_error",
+  "renewal_upload_retention.failed",
+  // Application-document retention and finalization: application_id only.
+  "application_retention.storage_step_error",
+  "application_retention.failed",
+  "application_document_finalize.failed",
+  // Price-approval notices: source_kind `package_draft`, source_id the draft.
+  "package_draft_email.not_sent",
+  "package_draft_email.provider_result",
+  "package_draft_email.record_failed",
+  "package_draft_email.failed",
 ] as const;
 export type OperationalEventV1 = (typeof EVENTS)[number];
 export type OperationalEventV2 = (typeof EVENTS_V2)[number];
@@ -89,13 +117,31 @@ const ROUTES = [
   "owner_email_resend",
   "resend_webhook",
   "email_evidence_probe",
+  // TRACE-162 (Phase 7 O1)
+  "early_access_submit",
+  "early_access_manage",
+  "marketing_unsubscribe",
+  "request_coverage",
+  "invitation_open",
+  "renewal_document_upload",
+  "renewal_document_retention",
+  "renewal_upload_retention",
+  "application_document_retention",
+  "application_document_finalize",
+  "package_draft_email",
   "unattributed",
 ] as const;
 export type OperationalRoute = (typeof ROUTES)[number];
 
 const MODES = ["initial", "resend"] as const;
 
-const SOURCE_KINDS = ["contact_submission", "renewal_document"] as const;
+const SOURCE_KINDS = [
+  "contact_submission",
+  "renewal_document",
+  // TRACE-162 (Phase 7 O1)
+  "package_draft",
+  "provider_invitation",
+] as const;
 export type OperationalSourceKind = (typeof SOURCE_KINDS)[number];
 
 const OUTCOMES = [
@@ -159,6 +205,11 @@ const ERROR_CODES = [
   // TRACE-155 (Phase 7.3D-1): the probe harness is off, or this deployment may not run it.
   "probe_disabled",
   "probe_environment_refused",
+  // TRACE-162 (Phase 7 O1): the invitation-open refusal's database detail, reduced to two codes,
+  // and errors raised by Supabase Auth.
+  "invitation_link_invalid",
+  "invitation_open_limit",
+  "auth_error",
   "unexpected",
 ] as const;
 export type OperationalErrorCode = (typeof ERROR_CODES)[number];
@@ -266,6 +317,10 @@ export function classifyOperationalError(error: unknown): OperationalErrorCode {
     if (candidate.__isStorageError === true || candidate.name === "StorageError" || candidate.name === "StorageApiError") {
       return "storage_error";
     }
+    const authError = (error as { __isAuthError?: unknown }).__isAuthError;
+    if (authError === true || candidate.name === "AuthApiError" || candidate.name === "AuthRetryableFetchError") {
+      return "auth_error";
+    }
     if (error instanceof SyntaxError) return "request_unreadable";
     const message = typeof candidate.message === "string" ? candidate.message : "";
     if (/^Environment configuration error|is not configured|are not configured/.test(message)) {
@@ -281,14 +336,15 @@ export function classifyOperationalError(error: unknown): OperationalErrorCode {
 
 function levelFor(event: OperationalLogRecord["event"] | OperationalEventV2, outcome: OperationalOutcome | null) {
   if (event === "oplog.invalid_event") return "error" as const;
-  if (/\.(failed|claim_failed|record_failed|background_failed)$/.test(event)) return "error" as const;
+  if (/\.(failed|claim_failed|record_failed|background_failed|not_sent)$/.test(event)) return "error" as const;
   if (
     event.endsWith(".refused") ||
     event.endsWith(".upload_url_failed") ||
     event.endsWith(".not_claimed") ||
     event.endsWith(".rejected") ||
     event.endsWith(".conflict") ||
-    event.endsWith(".correlation_unavailable")
+    event.endsWith(".correlation_unavailable") ||
+    event.endsWith(".storage_step_error")
   ) {
     return "warn" as const;
   }

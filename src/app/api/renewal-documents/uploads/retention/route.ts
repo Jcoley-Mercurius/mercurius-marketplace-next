@@ -7,6 +7,11 @@ import {
   retentionStorageStep,
 } from "@/lib/renewalRetention";
 import { databaseRefusal, recordValue, runRetentionStorageStep } from "@/lib/renewalDocumentsServer";
+import {
+  createCorrelationId,
+  elapsedSince,
+  logOperationalEvent,
+} from "@/lib/observability/operationalLog";
 
 export const runtime = "nodejs";
 
@@ -17,7 +22,12 @@ export const runtime = "nodejs";
 // reach quarantine) and the caller's session deletes it (TRACE-093, so a later hold stops
 // the deletion); the caller's session records the step, which the database accepts only
 // after reading storage.
+// TRACE-162 (Phase 7 O1): each request has its own server correlation ID (never read from the
+// request); failures are logged through the allowlisted operational logger only.
+// The upload is named only by its storage path, which is never logged, so these lines carry no ID.
 export async function POST(request: Request) {
+  const trace = { route: "renewal_upload_retention", correlationId: createCorrelationId() } as const;
+  const startedAt = Date.now();
   try {
     const body = recordValue(await request.json().catch(() => null));
     const path = body?.path;
@@ -53,7 +63,11 @@ export async function POST(request: Request) {
       const { error: storageError } = await runRetentionStorageStep(step, supabase);
       if (storageError) {
         // Expected when a retry finds the file already moved; recording checks storage.
-        console.warn("Renewal upload retention storage step reported an error", { action, message: storageError.message });
+        logOperationalEvent({
+          ...trace,
+          event: "renewal_upload_retention.storage_step_error",
+          error: storageError,
+        });
       }
     }
 
@@ -73,7 +87,13 @@ export async function POST(request: Request) {
       underHold: result.under_hold === true,
     });
   } catch (error) {
-    console.error("Renewal upload retention step failed", error);
+    logOperationalEvent({
+      ...trace,
+      event: "renewal_upload_retention.failed",
+      outcome: "failed",
+      error,
+      durationMs: elapsedSince(startedAt),
+    });
     return NextResponse.json(
       { error: "The retention step could not be completed. Refresh the queue before trying again." },
       { status: 500 },
