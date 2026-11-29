@@ -5,6 +5,11 @@ import type {
   RequestCoverageResult,
 } from "@/lib/requestCoverage";
 import { getServiceSupabaseEnvironment } from "@/lib/env/server";
+import {
+  createCorrelationId,
+  elapsedSince,
+  logOperationalEvent,
+} from "@/lib/observability/operationalLog";
 import { captureServerAnalytics } from "@/server/analytics";
 
 export const runtime = "nodejs";
@@ -16,7 +21,11 @@ function serviceClient() {
   });
 }
 
+// TRACE-162 (Phase 7 O1): each request has its own server correlation ID (never read from the
+// request); failures are logged through the allowlisted operational logger only.
 export async function GET(request: Request) {
+  const trace = { route: "request_coverage", correlationId: createCorrelationId() } as const;
+  const startedAt = Date.now();
   const zipCode = new URL(request.url).searchParams.get("zip")?.trim().slice(0, 5) ?? "";
   if (!/^\d{5}$/.test(zipCode)) {
     return NextResponse.json(
@@ -45,7 +54,14 @@ export async function GET(request: Request) {
     captureServerAnalytics(request, "coverage_checked", { coverage: payload.status });
     return NextResponse.json(payload);
   } catch (error) {
-    console.error("Request coverage lookup failed", error);
+    // The ZIP code is not logged.
+    logOperationalEvent({
+      ...trace,
+      event: "request_coverage.failed",
+      outcome: "failed",
+      error,
+      durationMs: elapsedSince(startedAt),
+    });
     return NextResponse.json(
       { error: "We couldn’t verify the live service-area list right now." },
       { status: 503 },

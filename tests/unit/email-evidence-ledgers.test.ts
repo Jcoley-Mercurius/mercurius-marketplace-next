@@ -245,7 +245,15 @@ describe("price-draft email tags (7.3C-2)", () => {
     // directly. No other RPC (no lookup, no reset).
     expect(calls.map((call) => call.name)).toEqual(["pricing_claim_draft_email", "pricing_record_draft_email"]);
     expect(calls[1].args).toEqual({ p_draft: DRAFT, p_claim: "claim-1", p_outcome: "failed", p_provider_id: null, p_error: DRAFT_EMAIL_CLAIM_INVALID });
-    expect(raw).toEqual([expect.stringContaining("Price approval email not sent: invalid claim reference")]);
+    // TRACE-162 (Phase 7 O1): one structured line, not the earlier free-text message.
+    expect(raw.map((line) => JSON.parse(line))).toEqual([expect.objectContaining({
+      schema: "mercurius.oplog.v2",
+      event: "package_draft_email.not_sent",
+      outcome: "failed",
+      error_code: "correlation_ref_unavailable",
+      source_kind: "package_draft",
+      source_id: DRAFT,
+    })]);
     expect(raw.join("\n")).not.toContain(SENTINEL.contact);
   });
 

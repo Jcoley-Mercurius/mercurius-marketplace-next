@@ -4,6 +4,11 @@ import {
   intakeGuardRefusal,
   recordIntakeSubmission,
 } from "./intakeProtection";
+import {
+  createCorrelationId,
+  logOperationalEvent,
+  type OperationalRoute,
+} from "./observability/operationalLog";
 
 // TRACE-102 (DEC-2026-022, CFG-014): R0 homeowner early-access and expansion interest.
 // The form collects only email, a five-digit ZIP, service interests or "still exploring",
@@ -126,18 +131,28 @@ function isDatabaseValidation(error: unknown) {
   return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "22023";
 }
 
+/** The calling route's correlation context; a direct call gets its own, unattributed. */
+export type EarlyAccessTrace = { route: OperationalRoute; correlationId: string };
+
 // The anonymous join. Every accepted submission returns the same saved response whether
 // or not the email already had interest, so the form cannot be used to test membership.
 export async function submitEarlyAccess(
   supabase: SupabaseClient,
   body: unknown,
   ip: string | null,
+  trace: EarlyAccessTrace = { route: "unattributed", correlationId: createCorrelationId() },
 ): Promise<RouteResult> {
   const refusal = intakeGuardRefusal(
     typeof body === "object" && body !== null ? (body as Record<string, unknown>).intake : null,
   );
   if (refusal) {
-    console.warn("Early-access submission refused", { reason: refusal });
+    // TRACE-162 (Phase 7 O1): the reason as an enumerated code; nothing from the form.
+    logOperationalEvent({
+      ...trace,
+      event: "early_access_submission.refused",
+      outcome: "refused",
+      errorCode: refusal === "trap" ? "intake_trap" : "intake_too_fast",
+    });
     return { status: 429, body: { error: INTAKE_REFUSAL_MESSAGE } };
   }
   let submission: EarlyAccessSubmission;
@@ -162,7 +177,12 @@ export async function submitEarlyAccess(
 
   const limit = await recordIntakeSubmission(supabase, "early_access", submission.email, ip);
   if (limit !== "accepted") {
-    console.warn("Early-access submission refused", { reason: limit });
+    logOperationalEvent({
+      ...trace,
+      event: "early_access_submission.refused",
+      outcome: "refused",
+      errorCode: limit === "email_limit" ? "intake_email_limit" : "intake_ip_limit",
+    });
     return { status: 429, body: { error: INTAKE_REFUSAL_MESSAGE } };
   }
 

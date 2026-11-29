@@ -8,6 +8,11 @@ import {
 } from "@/lib/vendorApplicationDocuments";
 import { verifyVendorDocumentUploadGrant } from "@/lib/vendorApplicationUploadToken";
 import { getServiceSupabaseEnvironment } from "@/lib/env/server";
+import {
+  createCorrelationId,
+  elapsedSince,
+  logOperationalEvent,
+} from "@/lib/observability/operationalLog";
 
 export const runtime = "nodejs";
 
@@ -22,7 +27,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+// TRACE-162 (Phase 7 O1): each request has its own server correlation ID (never read from the
+// request); failures are logged through the allowlisted operational logger only.
+// Storage paths and the finalize token are never logged; the application ID only once the
+// upload grant has confirmed it.
 export async function POST(request: Request) {
+  const trace = { route: "application_document_finalize", correlationId: createCorrelationId() } as const;
+  const startedAt = Date.now();
+  let verifiedApplicationId: string | null = null;
   try {
     const body: unknown = await request.json();
     if (!isRecord(body)) {
@@ -54,6 +66,7 @@ export async function POST(request: Request) {
       );
     }
 
+    verifiedApplicationId = applicationId;
     const supabase = serviceClient();
     for (const path of paths) {
       const slashIndex = path.lastIndexOf("/");
@@ -115,7 +128,14 @@ export async function POST(request: Request) {
       attachedCount: paths.length,
     });
   } catch (error) {
-    console.error("Vendor application document finalization failed", error);
+    logOperationalEvent({
+      ...trace,
+      applicationId: verifiedApplicationId,
+      event: "application_document_finalize.failed",
+      outcome: "failed",
+      error,
+      durationMs: elapsedSince(startedAt),
+    });
     return NextResponse.json(
       { error: "Uploaded documents could not be attached to the application." },
       { status: 500 },

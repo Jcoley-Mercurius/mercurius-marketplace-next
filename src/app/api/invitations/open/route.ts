@@ -3,6 +3,11 @@ import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { getServiceSupabaseEnvironment } from "@/lib/env/server";
 import {
+  createCorrelationId,
+  elapsedSince,
+  logOperationalEvent,
+} from "@/lib/observability/operationalLog";
+import {
   INVITATION_LINK_INVALID_MESSAGE,
   invitationSetPasswordPath,
   parseInvitationOpenRequest,
@@ -21,7 +26,11 @@ function serviceClient() {
 // checks the key against a live attempt and records the open; Auth then mints a single-use
 // sign-in for that attempt's recipient (generateLink sends no email). Only POST spends
 // anything, so a mail scanner that fetches the page cannot.
+// TRACE-162 (Phase 7 O1): each request has its own server correlation ID (never read from the
+// request); failures are logged through the allowlisted operational logger only.
 export async function POST(request: Request) {
+  const trace = { route: "invitation_open", correlationId: createCorrelationId() } as const;
+  const startedAt = Date.now();
   let body: unknown;
   try {
     body = await request.json();
@@ -45,9 +54,18 @@ export async function POST(request: Request) {
     });
     if (error) {
       // A refusal (wrong key, closed, accepted, expired or over the hourly limit) raises
-      // P0001; anything else is an outage. The key itself is never logged.
+      // P0001; anything else is an outage. The key itself is never logged, and the database
+      // detail is reduced to one of two codes.
       if (error.code === "P0001") {
-        console.warn("Invitation link refused", { attempt: open.attempt, detail: error.details ?? null });
+        logOperationalEvent({
+          ...trace,
+          sourceKind: "provider_invitation",
+          sourceId: open.attempt,
+          event: "invitation_open.refused",
+          outcome: "refused",
+          errorCode: error.details === "open_limit" ? "invitation_open_limit" : "invitation_link_invalid",
+          durationMs: elapsedSince(startedAt),
+        });
         return NextResponse.json({ error: INVITATION_LINK_INVALID_MESSAGE }, { status: 410 });
       }
       throw error;
@@ -64,9 +82,14 @@ export async function POST(request: Request) {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    console.error("Invitation link could not be opened", {
-      attempt: open.attempt,
-      message: error instanceof Error ? error.message : "Unknown error",
+    logOperationalEvent({
+      ...trace,
+      sourceKind: "provider_invitation",
+      sourceId: open.attempt,
+      event: "invitation_open.failed",
+      outcome: "failed",
+      error,
+      durationMs: elapsedSince(startedAt),
     });
     return NextResponse.json(
       { error: "We couldn't open your invitation just now. Please try again in a few minutes." },

@@ -3,6 +3,11 @@ import { createClient } from "@/lib/supabase/server";
 import { isRetentionAction, retentionRecordAction } from "@/lib/renewalRetention";
 import { applicationRetentionStorageStep, isApplicationDocumentPath } from "@/lib/applicationRetention";
 import { databaseRefusal, recordValue, runRetentionStorageStep } from "@/lib/renewalDocumentsServer";
+import {
+  createCorrelationId,
+  elapsedSince,
+  logOperationalEvent,
+} from "@/lib/observability/operationalLog";
 
 export const runtime = "nodejs";
 
@@ -12,7 +17,13 @@ export const runtime = "nodejs";
 // service client moves the file (only it can reach quarantine) and the caller's session
 // deletes it (TRACE-093, so a later hold stops the deletion); the caller's session records
 // the step, which the database accepts only after reading storage.
+// TRACE-162 (Phase 7 O1): each request has its own server correlation ID (never read from the
+// request); failures are logged through the allowlisted operational logger only.
+// The document is named by its storage path, which is never logged; lines carry the application ID.
 export async function POST(request: Request) {
+  const trace = { route: "application_document_retention", correlationId: createCorrelationId() } as const;
+  const startedAt = Date.now();
+  let loggedApplicationId: string | null = null;
   try {
     const body = recordValue(await request.json().catch(() => null));
     const applicationId = typeof body?.applicationId === "string" ? body.applicationId.toLowerCase() : "";
@@ -25,6 +36,7 @@ export async function POST(request: Request) {
     if (!reason || reason.length > 1000 || !key || key.length > 200) {
       return NextResponse.json({ error: "A reason of up to 1000 characters is required." }, { status: 400 });
     }
+    loggedApplicationId = applicationId;
     const action = body.action;
     const params = { p_application: applicationId, p_path: path, p_action: retentionRecordAction[action], p_reason: reason, p_key: key };
 
@@ -48,7 +60,12 @@ export async function POST(request: Request) {
       const { error: storageError } = await runRetentionStorageStep(step, supabase);
       if (storageError) {
         // Expected when a retry finds the file already moved; recording checks storage.
-        console.warn("Application retention storage step reported an error", { applicationId, action, message: storageError.message });
+        logOperationalEvent({
+          ...trace,
+          applicationId,
+          event: "application_retention.storage_step_error",
+          error: storageError,
+        });
       }
     }
 
@@ -69,7 +86,14 @@ export async function POST(request: Request) {
       underHold: result.under_hold === true,
     });
   } catch (error) {
-    console.error("Application retention step failed", error);
+    logOperationalEvent({
+      ...trace,
+      applicationId: loggedApplicationId,
+      event: "application_retention.failed",
+      outcome: "failed",
+      error,
+      durationMs: elapsedSince(startedAt),
+    });
     return NextResponse.json(
       { error: "The retention step could not be completed. Refresh the queue before trying again." },
       { status: 500 },
