@@ -1,3 +1,13 @@
+# Phase 7 C1 notification acceptance evidence (TRACE-162) — 2026-11-29 ET
+
+- **Base:** `main` `3988989` (#223 O1 merge; CI 46278212388 passed), re-fetched before work and before push. Branch `claude/phase7-c1-notification-evidence`, main checkout. Record: [C1](../../governance/PHASE-7-NOTIFICATION-EVIDENCE-C1.md).
+- **Built (tests only):** SQL 135 covers TV-1, the 15 G2-02 events, through their client commands. It asserts every written row and recipient, keyed replays and refused repeats with no row, and RLS readback: 161 assertions, 5/5 mutations caught. `homeowner-notifications.spec.ts` covers TV-2 with 19 tests at 320/1440 px.
+- **Evidence:** full SQL suite 128 files / 9,504 PASS, after `prepare-phase5-local.mjs` copied SQL 135 (the isolated stack runs a copy of `supabase/tests`). New spec 19/19 and repeated 38/38; neighbor notification specs 45/45. Unit 1,525; lint, typecheck, secrets; build `EXIT=0` with synthetic env, hosted host in 0 build files. Exact-head CI in the PR body.
+- **Reported, not repaired:** D-1..D-7 (timestamp contrast 3.16:1; unread visual only; unavailable notice not announced; focus lost after mark all; bell counts newest 20; mixed bell signal; unpaid-cancellation waiver wording) and O-1..O-5 (NM-1 drift: N-FUL-10 via `admin_decide_dispute`; decline re-match offer row).
+- **Not done:** application or producer change, migration, hosted action, merge, deploy, email, automation, booking or payment. O1 review, TV-10 log readback and log retention stay open. Phase 7 not accepted; no deferral approved.
+- **Local:** `phase5-isolated` stack left running for review reruns; `phase7-3d1` untouched.
+- **Next:** Codex reviews SQL 135, the spec and D-1..D-7 / O-1..O-5; the owner decides on repairs and the merge.
+
 # Phase 7 O1 structured-log coverage (TRACE-162) — 2026-11-29 ET
 
 - **Base:** `main` `33ba3d5` (#221, #222 merged; no open PRs), re-fetched before work. Branch `claude/phase7-o1-structured-logs`, main checkout. Record: [O1](../../governance/PHASE-7-STRUCTURED-LOGS-O1.md).
