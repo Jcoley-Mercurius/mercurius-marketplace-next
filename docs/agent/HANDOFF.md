@@ -1,3 +1,24 @@
+# Phase 7 V2 operator runbooks (TRACE-162) — 2026-11-29 ET
+
+- **Base:** `main` `85715cf`, fetched before work; open PR #225 (M1) only, untouched. Branch `claude/phase7-v2-operator-runbooks`. Record: [V2](../../governance/PHASE-7-OPERATOR-RUNBOOKS-V2.md).
+- **Built (documentation only):** [`governance/runbooks/`](../../governance/runbooks/README.md):
+  - README: roles, shared S-1..S-7, alert response **pending**;
+  - QUEUES (Q-01..Q-14);
+  - OWNER-EMAIL-RECOVERY;
+  - EMAIL-EVIDENCE (recovery and shutdown);
+  - SCANS-AND-PURGES.
+
+  Eight items per procedure, from implemented source and approved authorities only.
+- **Marked, not decided:**
+  - EO-1..EO-8, including the EO-2 weekly purge and backup operator;
+  - the first production SLA scan and purge, and whether later scans need authorization (O-4);
+  - cadence; OD-3/4b/6/7; AG-1; FD-A/B/G.
+  - #225's findings are cited as pending review.
+- **Evidence:** a scratch link, identifier and quote check: 0 failures, and it caught planted errors. `git diff --check` and secret scan are in the PR body. No application tests (no code).
+- **Not done:** application or test change, migration, hosted query or action, merge, deploy, email, probe, scan, purge, scheduler, booking or payment.
+- **Conflict note:** #225 also appends to the TRACE-162 row and the top of this file. Whichever merges second keeps both entries.
+- **Next:** Codex reviews R-1/R-2 (O-1..O-5). The owner adopts or amends each runbook (X-7). The alert section follows FD-A and O2.
+
 # Phase 7 C1 notification acceptance evidence (TRACE-162) — 2026-11-29 ET
 
 - **Base:** `main` `3988989` (#223 O1 merge; CI 46278212388 passed), re-fetched before work and before push. Branch `claude/phase7-c1-notification-evidence`, main checkout. Record: [C1](../../governance/PHASE-7-NOTIFICATION-EVIDENCE-C1.md).
