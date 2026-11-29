@@ -1,3 +1,16 @@
+# Phase 7 M1 audit-record completeness (TRACE-162) — 2026-11-29 ET
+
+- **Base:** started on `main` `3988989`. #224 (C1) was untouched and merged as `85715cf` during the session; work was moved onto `85715cf`. Branch `claude/phase7-m1-audit-completeness`, main checkout. Record: [M1](../../governance/PHASE-7-AUDIT-COMPLETENESS-M1.md).
+- **Built (tests and documentation only):** TV-4 inventory of 23 admin override and manual-correction paths, with MPS §9 fields marked present, implied, partial, absent or N/A against source. SQL 136 pins 25 audit-table shapes plus `notifications`, and runs the commands of 11 paths as a synthetic admin or finance operator with measured notification counts. SQL 135 is C1's, so M1 takes 136.
+- **Evidence:** SQL 136 72/72 direct; full suite 129 files / 9,576 PASS on `85715cf` (after `prepare-phase5-local.mjs`); 7/7 mutations caught (harness in ignored `.phase5-local/m1`); secret scan. Exact-head CI in the PR body.
+- **Reported, not repaired:**
+  - D-1: no audit record names the message it caused, and `notifications` has no event key.
+  - D-2: a dispute decision changes payout eligibility without naming a financial record.
+  - Q-1..Q-5: reason-code sets; which overrides must notify; MPS §6.2 "pre-override result"; finance before values; override scope.
+  - E-1..E-3: 10 paths from source and existing tests only; hosted state not examined; money effect of admin status targets.
+- **Not done:** application, database or audit-record change, migration, hosted query, merge, deploy, email, scheduler, booking or payment. C1 defects, O1 review, log retention and unapproved scope decisions stay open.
+- **Local:** host rebooted mid-session (scratchpad cleared, nothing lost); `phase5-isolated` left running for review reruns; `phase7-3d1` untouched.
+- **Next:** Codex reviews the record (R-1..R-4) and SQL 136; the owner answers Q-1..Q-5.
 # Phase 7 C1 notification acceptance evidence (TRACE-162) — 2026-11-29 ET
 
 - **Base:** `main` `3988989` (#223 O1 merge; CI 46278212388 passed), re-fetched before work and before push. Branch `claude/phase7-c1-notification-evidence`, main checkout. Record: [C1](../../governance/PHASE-7-NOTIFICATION-EVIDENCE-C1.md).
