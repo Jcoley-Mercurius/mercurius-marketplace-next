@@ -1,3 +1,20 @@
+# Phase 7 O2 operator-alerts design (TRACE-162) — 2026-11-29 ET
+
+- **Base:** `main` `441edcc` (#225 merged), fetched before work. Open PR #226 (V2 runbooks) untouched. Branch `claude/phase7-o2-alerts-design`. Design: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md).
+- **Owner decisions recorded:** FD-A, FD-B, FD-G as [DEC-2026-071](../../governance/DECISION-LOG.md) (verbatim in OWNER-APPROVALS). Manual scans kept; no email or external channel.
+- **Designed (documentation only):**
+  - private append-only alert and acknowledgement ledger;
+  - T-5/T-8 alerts from an insert trigger on SLA observations;
+  - admin-run webhook check for repeated failures and dead letters (SF-11);
+  - project-owner recipient set by a DB-owner step with the email at run time;
+  - keyed acknowledgement, no read state;
+  - `/admin/alerts`.
+- **Money isolation:** the design touches no money-fingerprinted function, table, trigger or grant. O2-M (an at-detection trigger on `money_webhook_events`, inside `money_process_payment_event`) is isolated and not proposed.
+- **Open:** owner AR-1, W-1..W-5; Codex R-1..R-8.
+- **Not done:** code, test, migration, hosted action, merge, deploy, email, scheduler, booking or payment.
+- **Conflict note:** #226 also appends to the TRACE-162 row and the top of this file. Whichever merges second keeps both entries.
+- **Next:** Codex reviews the design; the owner answers §8.1; implementation in a separate PR from `main`.
+
 # Phase 7 M1 audit-record completeness (TRACE-162) — 2026-11-29 ET
 
 - **Base:** started on `main` `3988989`. #224 (C1) was untouched and merged as `85715cf` during the session; work was moved onto `85715cf`. Branch `claude/phase7-m1-audit-completeness`, main checkout. Record: [M1](../../governance/PHASE-7-AUDIT-COMPLETENESS-M1.md).

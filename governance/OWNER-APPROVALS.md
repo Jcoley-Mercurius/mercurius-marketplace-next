@@ -120,3 +120,20 @@ Josh approved OD-4a for the Phase 7.5G-2 sourcing queue (2026-11-27, America/New
 > Record this approval with the actual date. It does not decide OD-4b, eligible-provider definitions or sourcing deadlines.
 
 The same instruction authorized local implementation, tests, commits, pushes and PR creation for 7.5G-2, and excluded hosted queries or pushes, merge, deployment, production scans or purges, email activation, a scheduler, matching changes, booking and payments. Plan: [7.5G-2](PHASE-7-SOURCING-QUEUE-PLAN-7-5G-2.md) §11.4.
+
+## Phase 7 O2 operator alerts — 2026-11-29
+
+Josh decided FD-A, FD-B and FD-G of the [scope-freeze proposal](PHASE-7-SCOPE-FREEZE-PROPOSAL.md) §9.3 for package O2 (2026-11-29, America/New_York), recorded as [DEC-2026-071](DECISION-LOG.md). The instruction's decision text, verbatim:
+
+> Owner decisions:
+> - FD-A: approve durable in-app business alerts, addressed to Josh
+>   as project owner. Do not automatically address every admin.
+> - FD-B: existing aged/attention queue items are the correct alert
+>   for CFG-015 scenarios SF-1..SF-5. No additional messages.
+> - FD-G: create scan-time alerts for newly observed T-5 completion
+>   and T-8 first-response breaches. T-3/T-4 remain covered by FD-B.
+>   T-10 alerts remain undecided.
+> - Preserve manual scans: no scheduler or scan cadence is approved.
+> - These decisions authorize no email or external alert channel.
+
+The same instruction asked for a bounded O2 implementation design and a design PR for Codex review before implementation, and excluded hosted actions, migration pushes, merge, deployment, email activation, a scheduler, booking and payment changes. Design: [O2](PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md).

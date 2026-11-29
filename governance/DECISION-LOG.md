@@ -271,6 +271,22 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-071 — FD-A, FD-B, FD-G: in-app operator alerts addressed to the project owner; CFG-015 queue items are the alert; T-5 and T-8 alert at scan time
+
+**Status:** **APPROVED** by the owner (Josh), 2026-11-29 (America/New_York). **Date:** 2026-11-29.
+
+**Source of approval.** The owner's Phase 7 O2 instruction (2026-11-29 ET), recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 O2 operator alerts — 2026-11-29").
+
+**What it settles** (against the [scope-freeze proposal](PHASE-7-SCOPE-FREEZE-PROPOSAL.md) §4 and §9.3):
+- **FD-A:** the alert channel is durable in-app business alerts, addressed to Josh as project owner (CFG-010 escalation owner). Alerts are not addressed to every admin automatically. This extends DEC-2026-068 to a new alert producer for this purpose only.
+- **FD-B:** for the CFG-015 scenarios SF-1..SF-5, the existing aged/attention queue item is the correct alert. No additional message is produced.
+- **FD-G:** alerts are created at scan time for newly observed T-5 (completion confirmation) and T-8 (first response) breaches. T-3 and T-4 stay covered by FD-B. T-10 alerts are undecided.
+- DEC-2026-069's manual scans are preserved: no scheduler and no scan cadence.
+
+**What it is not.** Not an email, SMS, push or external alert channel (MTS §15 item 6 stays undecided). Not a scheduler or cadence. Not a decision on T-10 alerts, on alert retention, on the webhook "repeated failure" threshold or latency, or on the HQ-6 test-alert mechanism (O2 design §8.1). Not a change to existing notification producers (NM-1 G3-03), to `/admin/notifications` (DEC-2026-068), or to AG-1. Not authorization for implementation, hosted queries or pushes, merge, deployment, booking or payment changes. Not Phase 7 acceptance.
+
+**Implementation:** TRACE-162, package O2 ([design](PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md), for Codex review). **Reads:** CFG-010, CFG-011, CFG-015; DEC-2026-068; DEC-2026-069; MTS §10 webhook step 7, §11.
+
 ### DEC-2026-070 — OD-4a: the admin-only sourcing queue is named "Sourcing", with a fixed description
 
 **Status:** **APPROVED** by the owner (Josh), 2026-11-27 (America/New_York). **Date:** 2026-11-27.
