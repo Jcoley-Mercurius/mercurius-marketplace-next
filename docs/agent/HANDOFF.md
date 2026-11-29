@@ -1,3 +1,13 @@
+# Phase 7 O1 structured-log coverage (TRACE-162) — 2026-11-29 ET
+
+- **Base:** `main` `33ba3d5` (#221, #222 merged; no open PRs), re-fetched before work. Branch `claude/phase7-o1-structured-logs`, main checkout. Record: [O1](../../governance/PHASE-7-STRUCTURED-LOGS-O1.md).
+- **Built:** the 11 API routes and two helpers of MR-4 now log only through `mercurius.oplog.v2`. One server correlation ID per request, passed to `submitEarlyAccess` and `deliverDraftEmail`. Logger additions only: 19 events, 11 routes, 2 source kinds, 3 error codes. ESLint `no-console` for `src/app/api`; transitive guard `tests/unit/api-logging-guard.test.ts`; behavior tests `tests/unit/api-structured-logs.test.ts`.
+- **Evidence:** typecheck, changed-file lint, secrets pass; unit 91 files / 1,525 (`--exclude '.phase5-local/**'`); 5/5 mutations caught; responses identical to `main` in 17 scenarios; build `EXIT=0` with synthetic env, hosted host in 0 build files. Exact-head CI in the PR body.
+- **Docs corrections (owner-requested):** proposal TV-7/X-5/§9.4 keep every checklist §3 step, including the H-8 rotation evidence; G3-06a/G3-06b split, PD-9 on G3-06a only; Codex's "7.5G-1's implementation choices I-1–I-6 are acceptable." recorded verbatim (proposal §2.3, 7.5G-1 record §8.5, TRACE-159/162).
+- **Not done:** migration, hosted query or action, merge, deploy, TV-10 log readback, email activation, scheduler, booking or payment change. No deferral approved; Phase 7 not complete.
+- **Local:** `phase5-isolated` stack was already stopped and was not needed; `phase7-3d1` left running.
+- **Next:** Codex reviews I-1..I-11 and record §6 (page-level server logging outside MR-4); the owner decides on the release.
+
 # Phase 7 scope-freeze and closeout proposal (TRACE-162, PR #222 revision 2) — 2026-11-28 ET
 
 - **Base:** `main` `41d34ec` (unchanged). Branch `claude/phase7-closeout-register`, documentation only. Replaces the first revision's register with [the proposal](../../governance/PHASE-7-SCOPE-FREEZE-PROPOSAL.md); every earlier gap is mapped in its Appendix A. #221 not incorporated.

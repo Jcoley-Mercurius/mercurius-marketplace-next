@@ -1,6 +1,6 @@
 # Phase 7.5G-1 — applications awaiting review: server reader and overview row (TRACE-159)
 
-**Status:** **MERGED TO `main`, RELEASE NOT VERIFIED.** #217 merged #215's stacked base branch (head `a028998`) into `main` as `1e97f95` on 2026-11-27 20:23:19 ET (01:23:19 UTC on 11-28), so 7.5G-1 is on `main` (§8.4). Hosted push and readback of `20261205001000` **recorded** (§5; not re-verified since). Production deployment READY for `1e97f95`, HQ-1 and HQ-2: **not observed** (§8.6). Codex implementation review (I-1..I-6): **not recorded** (§8.5). Overlapping 7.5G-2 evidence from 2026-11-28 is cross-referenced in §8.7 and does not change this status. *(Status before #217, kept as history: "IMPLEMENTED FOR REVIEW (Codex), recovered onto `main` (§8). Hosted push and readback recorded. Not merged to `main`, not deployed. #215 merged into its stacked base branch, not `main`.")*
+**Status:** **MERGED TO `main`, RELEASE NOT VERIFIED.** #217 merged #215's stacked base branch (head `a028998`) into `main` as `1e97f95` on 2026-11-27 20:23:19 ET (01:23:19 UTC on 11-28), so 7.5G-1 is on `main` (§8.4). Hosted push and readback of `20261205001000` **recorded** (§5; not re-verified since). Production deployment READY for `1e97f95`, HQ-1 and HQ-2: **not observed** (§8.6). Codex implementation review (I-1..I-6): **ruled acceptable in conversation, recorded 2026-11-29 ET** (§8.5); V-1..V-4 have no recorded ruling. Overlapping 7.5G-2 evidence from 2026-11-28 is cross-referenced in §8.7 and does not change this status. *(Status before #217, kept as history: "IMPLEMENTED FOR REVIEW (Codex), recovered onto `main` (§8). Hosted push and readback recorded. Not merged to `main`, not deployed. #215 merged into its stacked base branch, not `main`.")*
 **Date:** 2026-11-27 (America/New_York).
 **Base:** built stacked on #214's head `5810e60` (7.5G plan revision 2 = `main` `2039d25` plus documentation). While it was in progress, #213 merged (`main` `e3a12a1`, 18:16:58 UTC) and `main` was merged into #214 (`1b3032b`). That head was merged into this branch (`383c3fc`; one conflict, the TRACE-159 row, resolved by keeping #213's text and appending the 7.5G notes). #215 was meant to be retargeted to `main` after #214 merged; it was not, and it merged into #214's branch after #214 had merged. The replacement PR from `main` is described in §8.
 **Authority:** the owner's 7.5G-1 instruction (2026-11-27 ET); [7.5G plan](PHASE-7-OPERATIONS-QUEUES-PLAN-7-5G.md) §5 and §9 (Codex R-1..R-5 and C-1..C-3, relayed in conversation); [TRACE-136 brief](PHASE-6-ADMIN-OPERATIONS-BRIEF.md) A8 and §12.4 item 4; [operations queues contract](PHASE-7-OPERATIONS-QUEUES-CONTRACT.md) Q-12; TRACE-105 and TRACE-108 (DEC-2026-032) for the existing classification.
@@ -210,7 +210,7 @@ The readback read the catalog and migration history only. Neither function was c
 
 *(Revised 2026-11-27 ET after #217, §8.4. The list as written before #217 asked for review and release of the replacement PR; that PR no longer releases anything.)*
 
-- **Implementation review (Codex), separate from CI:** I-1..I-6 (§6) have no recorded Codex ruling. #217 merged with its template checklist unticked and no GitHub review. §8.5 lists what is outstanding.
+- **Implementation review (Codex), separate from CI:** I-1..I-6 (§6) ruled acceptable in conversation (recorded 2026-11-29 ET, §8.5). #217 merged with its template checklist unticked and no GitHub review. V-1..V-4 in §8.5 remain without a recorded ruling.
 - **Release verification (each needs the owner's authorization; none run):** §8.6. Optional read-only catalog recheck; Production READY for `1e97f95`; HQ-1; single-snapshot HQ-2 including `applications`.
 - **Ledger:** #216 now carries only this record, TRACE-159 and the handoff (§8.4).
 - Carried unchanged: 7.5G-2 (OD-4a, S-1..S-5; plan in preparation), OD-3, OD-6, D-6, HQ-3..HQ-6.
@@ -256,11 +256,15 @@ The readback read the catalog and migration history only. Neither function was c
 
 ### 8.5 Implementation review: outstanding (separate from CI)
 
-CI shows the tests pass. It does not settle the review questions. No Codex ruling on any of these is recorded:
+CI shows the tests pass. It does not settle the review questions.
+
+**Codex ruling (conversation, relayed by the owner; recorded verbatim 2026-11-29 ET):** "7.5G-1's implementation choices I-1–I-6 are acceptable." Not a GitHub review. It covers I-1..I-6 only: not V-1..V-4, the §8.6 release checks or Phase 7 acceptance.
+
+*(Before 2026-11-29 the next sentence read "No Codex ruling on any of these is recorded:".)* Status of each item:
 
 | ID | Outstanding | Where |
 |---|---|---|
-| I-1..I-6 | Execute grants (no `service_role`), `vendor_require_operator` guard, parity fixture projection, absolute fixture times, replica-mode outcome writes, the unexercised R0 existing-provider start | §6 |
+| I-1..I-6 | Execute grants (no `service_role`), `vendor_require_operator` guard, parity fixture projection, absolute fixture times, replica-mode outcome writes, the unexercised R0 existing-provider start. **Ruled acceptable** (above) | §6 |
 | V-1 | Browser lane on the merged tree was not rerun locally. Its evidence is CI's `application` job on `a028998` and `1e97f95` | §4 |
 | V-2 | Old-client compatibility was shown with the type check skipped in a throwaway worktree (`typescript.ignoreBuildErrors`) | §4 |
 | V-3 | The first local browser run's two failures (`admin-operations.spec.ts:28`, `:149`) passed on rerun. Their error context was overwritten | §4 |
