@@ -1,3 +1,49 @@
+# Phase 7 O2 review corrections (TRACE-162) — 2026-11-30 ET
+
+- **Base:** #227 merged as `main` `7890f51` (tree identical to `61d9757`, already in this branch). #228 head was `4b15df2`; Codex reviewed both. The corrections are on `claude/phase7-o2-alerts-impl`. Record: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §8.
+- **Fixed:**
+  - the acknowledgement open count is read from the server (a replayed retry, another tab, delayed reads), with order and account guards, and feedback and focus kept;
+  - wording: nothing is said about an earlier unknown attempt, and "reloaded" appears only after the list read succeeds;
+  - the five runbook corrections, and runbook README §4 (alert response).
+- **Evidence:** operator-alerts unit 22; client mutations 12/12; build `EXIT=0` (synthetic env); alerts spec 20/20 and 40/40 repeated; neighbors 78/78; lint, typecheck, secrets, link check. SQL unchanged and not rerun locally.
+- **Analytics privacy run 46440543810:** a pre-existing timing race: the click lands before `AnalyticsConsent`'s listener effect runs. Evidence: the trace order, 1/10 failures locally on this branch, and 2/30 on `main` `7890f51` without O2. Not caused by O2. Not rerun; the test is unchanged. A fix belongs to the analytics slice (record §8.4).
+- **Retarget:** `main` merged in (no file change); the PR now targets `main`.
+- **Open:** E-5 purge; C2; O3; T-10; F1; AG-1; W-2; runbook adoption (X-7). Phase 7 not accepted.
+- **Not done:** hosted query, dry run or push; recipient configuration; test alert; merge; deploy; scans; checks; purges; CI reruns.
+- **Local:** `phase5-isolated` stopped for the build. Restart it before any SQL work.
+- **Next:** Codex re-reviews the final head. Then the owner authorizes the record §5 steps separately.
+
+# Phase 7 O2 review preparation (TRACE-162) — 2026-11-30 ET
+
+- **Base:** `main` `c52c92b` (#226 merged). #227 head `c4484fc` → `61d9757` (DEC-2026-072 recorded with the design; §8.1 decided; stale "open" statements removed; TRACE-162's duplicate rows from #225/#226 consolidated). #228 was `5520381` (conflicting with its base); `61d9757` merged in (`6b4a844`), then `31880fa` and the evidence commit. Still stacked on #227.
+- **M4/M5/M13** (record §4.3.1):
+  - M4 is equivalent: under the episode lock the `on conflict` is unreachable, and its preconditions are now pinned (SQL 137, script isolation refusals).
+  - M5 has the same rows and answers; it is now distinguished by the waiting point (`Lock:advisory`).
+  - M13 is equivalent for tenure (every `user_roles` column is a key column); it is now distinguished by a no-key role-row UPDATE (I-2).
+  - Rerun: 29/30 caught, M4 the only survivor. One-offs confirm M5 outcomes and M13 tenure cases unchanged.
+- **SQL 131:** the exclusion is narrowed to `private.operations_alerts` (the first version left four O2 tables without a content check). Mapping of the guarantee: record §4.3.2.
+- **Evidence:** clean replay 243; full SQL 130 files / 9,785 PASS; SQL 137 209/209; concurrency 27/27 after both SLA scripts (all pass); mutations 29/30 (M4 equivalent); readback script values recorded in record §5; lint (script) and secrets pass. No application code changed, so unit, build and browser were not rerun locally; CI runs them.
+- **Rollout:** record §5, steps A–G, each separately authorized; `scripts/operator-alerts-readback.sql` gives the expected readbacks.
+- **Open:** E-5 purge (it must take the episode lock); runbook lines O2 makes false (record §6; V2 follow-up before the first scan or check); C2; O3; T-10; F1; AG-1. Phase 7 not accepted.
+- **Not done:** hosted query, dry run or push; recipient configuration; test alert; merge; deploy; scans; checks; purges; scheduler; email; booking; payments; CI reruns.
+- **Next:** Codex reviews #227 and #228. After #227 merges: retarget #228 to `main`, merge `main` if it moved, inspect the diff, read final-head CI.
+
+# Phase 7 O2 operator alerts implementation (TRACE-162) — 2026-11-29 ET
+
+- **Base:** stacked on #227's head `28f85d1` (design rev 2, still open); `main` `441edcc` re-fetched. Branch `claude/phase7-o2-alerts-impl`, PR base `claude/phase7-o2-alerts-design`; retarget to `main` after #227 merges. Record: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md).
+- **Owner decisions recorded:** AR-1 E-1..E-7 and W-1..W-5 as [DEC-2026-072](../../governance/DECISION-LOG.md), verbatim in OWNER-APPROVALS. Codex's five rev-2 conditions mapped in record §1.2.
+- **Built:**
+  - migration `20261207001000`;
+  - SQL 137;
+  - `scripts/operator-alerts-concurrency.mjs` and its CI step;
+  - `/admin/alerts`, the recipient-only sidebar count, and the SLA-page wording fix.
+  - SQL 131 changed on purpose (D-1: the design's "unchanged" claim was wrong).
+- **Evidence:** clean replay 243; full SQL 130 files / 9,778 PASS; SQL 137 202/202; concurrency 19/19 and both SLA scripts unchanged and passing; fingerprint `61 | eb3f9702…`; mutations 27/30 SQL (M4/M5/M13 equivalent) and 8/8 client; unit 1,539; lint, typecheck, secrets; build `EXIT=0` with synthetic env; alerts spec 28/28 repeated; 399 admin-page browser tests 397, then 2 flakes passing on rerun. Full browser suite left to CI.
+- **Open:** E-5 purge not built; W-2 reassess before payments; T-10; F1; AG-1; runbook §4.
+- **Not done:** hosted query, dry run or push; recipient configuration; test alert; merge; deploy; scans; checks; purges; scheduler; email; booking; payments.
+- **Local:** `phase5-isolated` left running on the clean replay (the mutation harness restored the original migration); `phase7-3d1` untouched.
+- **Next:** Codex reviews the PR; #227 merges, then retarget; owner authorizes the rollout steps in record §5 separately.
+
 # Phase 7 O2 operator-alerts design (TRACE-162) — 2026-11-29 ET
 
 - **Base:** `main` `441edcc` (#225 merged), fetched before work. Open PR #226 (V2 runbooks) untouched. Branch `claude/phase7-o2-alerts-design`. Design: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md).

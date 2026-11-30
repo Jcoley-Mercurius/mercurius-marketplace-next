@@ -208,7 +208,7 @@
 6. **Verify:** the exception resolves on Refresh; the review and journal rows.
 7. **Unknown outcome:** **keyed** (`p_key`, per operation and subject). Never re-request a refund, payout or replay on a lost answer: read the review list and journal first.
 8. **Stop:**
-   - A dead-letter webhook (SF-11) has **no alert**: MTS §10 step 7 is MISSING.
+   - A dead-letter or repeatedly failed webhook (SF-11) alerts the project owner only when the recipient presses **Check webhook failures** on `/admin/alerts` ([README §4](README.md); DEC-2026-072 W-1, W-2). Nothing checks automatically, so there is no alert at detection. SQL 128 still pins "alert: none" for SF-11 as characterization (F1); whether MTS §10 step 7 is met is not decided here. On Production the check needs its own authorization (README S-7).
    - Payments are inactive, so any item is unexpected.
    - Anything needing two people while only one exists: stop.
 

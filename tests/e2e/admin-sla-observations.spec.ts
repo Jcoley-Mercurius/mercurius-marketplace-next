@@ -152,6 +152,9 @@ test("Scan now: one new key, one detector call with it, the result, then reads o
   await page.getByRole("button", { name: "Scan now" }).click();
   await expect(status(page)).toContainText("Scan complete");
   await expect(status(page)).toContainText("3 items newly recorded, 1 item already recorded, 1 item left for a later scan by the per-rule limit.");
+  // Phase 7 O2 (TRACE-162): a completed scan says that T-5/T-8 observations also create alerts, linking to Alerts.
+  await expect(status(page)).toContainText("T-5 and T-8 observations also create alerts for the project owner.");
+  await expect(status(page).getByRole("link", { name: "Open Alerts" })).toHaveAttribute("href", "/admin/alerts");
   await expect(status(page)).toContainText("T-5 Completion confirmation: 2 listed · 1 newly recorded · 0 already recorded · 1 over this run’s limit");
   await expect(status(page)).toBeFocused();
   expect(store.of("admin_sla_new_run_key")).toHaveLength(1);

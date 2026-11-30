@@ -4,6 +4,7 @@
 - They create no policy, channel, cadence, threshold, backup operator or new control.
 - Scope-freeze proposal X-7 needs the owner to adopt them. Until then they are a reviewed description, not an adopted procedure.
 - Package record: [PHASE-7-OPERATOR-RUNBOOKS-V2](../PHASE-7-OPERATOR-RUNBOOKS-V2.md).
+- **Revised 2026-11-30 ET (O2, TRACE-162):** §4, §5, S-7, [QUEUES](QUEUES.md) Q-10 and [SCANS-AND-PURGES](SCANS-AND-PURGES.md) §2 now describe the in-app operator alerts ([O2 record](../PHASE-7-OPERATOR-ALERTS-O2.md); DEC-2026-071, DEC-2026-072). They are true on Production only after O2's separately authorized rollout steps (O2 record §5); until then Production has no alert tables, page or alerts.
 
 | Runbook | Covers |
 |---|---|
@@ -11,7 +12,7 @@
 | [Owner-email recovery](OWNER-EMAIL-RECOVERY.md) | Contact-submission, renewal-document and vendor-application owner emails |
 | [Email-evidence recovery and shutdown](EMAIL-EVIDENCE.md) | `/admin/email-evidence`: readback, coverage windows, probes, rollback, shutdown |
 | [Manual scans and expired-record purges](SCANS-AND-PURGES.md) | SLA scans and purge (DEC-2026-069); provider-report purge (7.3D-2) |
-| Alert response | **Pending** (§4 below) |
+| Alert response | §4 below: in-app alerts for the project owner (O2) |
 
 **Labels used in every runbook:**
 - **APPROVED**: the cited authority states the rule.
@@ -103,6 +104,7 @@ Never grant or change a role to get past a refusal. Role changes are production 
 Each of these keeps its own SEPARATE AUTHORIZATION requirement:
 - Hosted database reads or writes outside the admin pages, including privileged `npx supabase db query --linked` readbacks. A privileged query is never used to change data or to purge.
 - Migrations (`supabase db push --linked`), merges, deployments, `vercel promote` and Vercel variable changes (AGENTS.md, DEC-2026-037).
+- **O2 alert rollout steps** ([O2 record](../PHASE-7-OPERATOR-ALERTS-O2.md) §5 A–G), each separately: the hosted readback and dry run, the migration push, the alert-recipient configuration, the merge, the HQ-6 test alert, the first production SLA scan with alerts, and the first production webhook check (§4).
 - **Email activation:** every H- and T-step of the [activation checklist](../PHASE-7-EMAIL-DELIVERY-EVIDENCE-7-3D-ACTIVATION-CHECKLIST.md), each named in a dated approval (EO-1).
 - **Scheduler activation** of any kind: `run_lifecycle_batch`, Cron, purge or scan schedules (DEC-2026-003, DEC-2026-069 OD-2).
 - **The first production SLA scan and the first production SLA purge** (DEC-2026-069 "What it is not"; [7.5F plan](../PHASE-7-SLA-BREACH-OBSERVATION-PLAN-7-5F.md) §10.2 D–E; proposal V5).
@@ -119,20 +121,63 @@ Each of these keeps its own SEPARATE AUTHORIZATION requirement:
 
 Until they are decided, the runbooks say what each command records today. They add no reason-code set and no notification rule.
 
-## 4. Alert response — PENDING
+## 4. Alert response (O2)
 
-**Not written.** It waits for the alert-channel decision:
-- FD-A: channel, named recipient, and extending DEC-2026-068 to a new producer;
-- FD-B: CFG-015 scenarios;
-- FD-G: which DEC-2026-069 rules alert;
-- package O2 (proposal §4, §7.2).
+**Decided:** DEC-2026-071 (FD-A channel and recipient, FD-B, FD-G) and DEC-2026-072 (retention and expiry E-1..E-7, webhook rules W-1..W-5). **Implemented:** migration `20261207001000` and `/admin/alerts` ([O2 record](../PHASE-7-OPERATOR-ALERTS-O2.md)). **On Production:** nothing below exists until O2's rollout steps run, each with its own SEPARATE AUTHORIZATION (O2 record §5; S-7).
 
-**Existing behavior only:**
-- No staged failure or SLA breach produces an alert. SQL 128 pins "alert: none"; SF-11 is MISSING under MTS §10.
-- Admin in-app notices can be read by their own recipient on `/admin/notifications` (DEC-2026-068). That is not an alert.
-- DEC-2026-025 lists "a daily `/admin/recruiting` check" among its compensating arrangements. It is part of a requested exception, not an alert cadence.
+**What an alert is.** A durable in-app record addressed to the **project owner only** (CFG-010 escalation owner). It is not an email, SMS, push or external message; it pages no one and is sent nowhere. Other admins see no alert content, count or check control. An alert points at work; **the work stays in its queue**.
 
-This runbook defines **no channel, cadence, threshold, acknowledgement rule or backup operator**.
+**What creates one.** Only these manual producers. Nothing runs on a schedule and nothing checks automatically.
+- **SLA scan** (Scan now on `/admin/sla-observations`, [SCANS-AND-PURGES](SCANS-AND-PURGES.md) §2): each **newly recorded** T-5 (completion confirmation overdue) or T-8 (first response overdue, including disputes and dispute appeals) observation creates one alert (FD-G). Other rules create none:
+  - T-3 and T-4: the aged queue item is the alert (FD-B, CFG-015 SF-1..SF-5).
+  - T-10: alerts undecided.
+- **Check webhook failures** on `/admin/alerts`. Only the recipient can run it (W-4). It alerts:
+  - a `failed` event with at least 2 attempts (W-1);
+  - a dead-lettered event, once per attempt count;
+  - never an excluded event.
+
+  The alert stores the event type, status, attempt count and received time **as at the check**, not current values (W-3).
+- **HQ-6 test alert:** a keyed database-owner step only (W-5). It is never run from a page.
+- **Nothing else creates an alert.** No staged failure alerts at detection. SQL 128 still pins "alert: none" for SF-6, SF-8 and SF-11 as characterization (F1).
+
+1. **Entry:** an open alert on `/admin/alerts`.
+2. **Where:** "Alerts" in the admin sidebar, after "SLA Observations". It shows "Alerts (N open)" to the recipient only.
+3. **Statuses:**
+   - "Open", or "Acknowledged by you" / "Acknowledged by another account". The open count is read from the database.
+   - "Shown until … (then hidden, not deleted)". Each alert is shown for 90 days from creation, acknowledged or not (E-1, E-2). After that it is hidden and can't be acknowledged (logical expiry, E-3). It is **not deleted** (E-5).
+   - "Alerted again after an earlier alert for the same item expired (alert N)":
+     - A still-failing webhook event can alert again at the next check after its alert expires.
+     - An SLA item alerts again only after its observation is purged and a later scan records it again (E-4).
+   - A webhook alert's "At check time" values; current state is on Finance reconciliation (money authority required).
+4. **Control:**
+   - **Acknowledge**: records that the recipient has seen the alert, and when. It resolves nothing. Opening, refreshing, filtering or paging records nothing.
+   - **Check webhook failures**: a new check of current webhook state each time it is pressed.
+   - Each alert links to where its item is worked:
+     - T-5: the service request ([Q-06](QUEUES.md));
+     - T-8: Support tickets ([Q-08](QUEUES.md), [Q-09](QUEUES.md) for disputes);
+     - webhook alerts: Finance reconciliation ([Q-10](QUEUES.md)).
+
+     Work the item there, under that runbook.
+5. **Permission:** admin and the configured alert recipient. The recipient is set by a database-owner step (SEPARATE AUTHORIZATION, O2 record §5 C). Never change a role or the recipient to get past a refusal (§1).
+6. **Verify:**
+   - The row shows "Acknowledged" and the time.
+   - The open count is re-read after an acknowledgement. If that read fails, the page says the count may be out of date: press Refresh.
+   - The work itself is verified in its queue (S-5), not here.
+7. **Unknown outcome:**
+   - **Acknowledge** is keyed per alert on the open page (S-4). "Try acknowledging again" reuses the key and can't record it twice; "Your earlier acknowledgement was recorded" settles it. Reloading discards the key; the reloaded list then shows whether it was recorded.
+   - If a retry finds the alert "no longer shown" (it expired meanwhile), the retry recorded nothing, but the earlier attempt may have been recorded. Expired alerts aren't listed, so the page can't show which. Record it as unsettled; acknowledging is not required for the work.
+   - **Check webhook failures:** its alerts may have been recorded. Read the list once the page says it was reloaded after the check. Running the check again is a new check and never duplicates an alert.
+8. **Stop:**
+   - **On Production:** do not press **Check webhook failures**, and do not Scan now (which now also alerts), until the owner's dated instruction names that action ([SCANS-AND-PURGES](SCANS-AND-PURGES.md) §1; O2 record §5 F–G).
+   - **Never delete an alert or acknowledgement**, by query or otherwise. The tables refuse deletion. Physical deletion needs the separately reviewed alert purge (DEC-2026-072 E-5), which is **not built**. The SLA purge deletes no alert.
+   - A webhook alert while payments are inactive is unexpected: stop and escalate (Q-10). Webhook-alert latency is reassessed before payment activation (W-2).
+   - **Do not contact a customer or provider because of an alert.** Work the queue item.
+
+**Existing behavior that stays:**
+- Admin in-app notices on `/admin/notifications` (DEC-2026-068) are not alerts.
+- DEC-2026-025's "daily `/admin/recruiting` check" is part of a requested exception, not an alert cadence.
+
+This runbook defines **no cadence, no external channel and no backup operator.** Alerts reach only the project owner. While R0 has no backup (§1), nobody else sees them.
 
 ## 5. Unresolved policy carried by these runbooks
 
@@ -140,6 +185,6 @@ OPEN; each runbook names where it applies:
 - OD-3 eligible pool; OD-4b "sourced"; OD-6 thresholds for queues with none.
 - OD-7 delegated owner; AG-1 admin accounts.
 - EO-1..EO-8, and the EO-2 purge cadence and backup operator.
-- FD-A/FD-B/FD-G alerts.
+- Alerts: T-10 alerts (FD-G); the alert purge (DEC-2026-072 E-5, not built); webhook-alert latency before payment activation (W-2); any email or external alert channel (MTS §15 item 6). FD-A, FD-B and FD-G themselves are decided (DEC-2026-071).
 - 7.5F-2 D-1 (SLA page gaps G-1..G-4 as known limits).
 - 7.2C-2 §3.2 renewal label; #225 Q-1..Q-5.

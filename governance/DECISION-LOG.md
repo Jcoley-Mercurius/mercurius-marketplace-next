@@ -293,7 +293,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **What it is not.** Not authorization for hosted queries or migration pushes, recipient configuration, a test alert, merge, deployment, a production scan, check or purge, a scheduler or cadence, email or an external channel, booking or payment changes. Not a decision on T-10 alerts (FD-G), the alert purge itself, or any other scope-freeze decision. Not Phase 7 acceptance.
 
-**Implementation:** TRACE-162, package O2: migration `20261207001000`, SQL 137, `scripts/operator-alerts-concurrency.mjs`, `/admin/alerts` (implementation record on PR #228). **Reads:** CFG-011; DEC-2026-069 P-2; DEC-2026-071; MTS §10 step 7.
+**Implementation:** TRACE-162, package O2: migration `20261207001000`, SQL 137, `scripts/operator-alerts-concurrency.mjs`, `/admin/alerts` ([record](PHASE-7-OPERATOR-ALERTS-O2.md)). **Reads:** CFG-011; DEC-2026-069 P-2; DEC-2026-071; MTS §10 step 7.
 
 ### DEC-2026-071 — FD-A, FD-B, FD-G: in-app operator alerts addressed to the project owner; CFG-015 queue items are the alert; T-5 and T-8 alert at scan time
 
