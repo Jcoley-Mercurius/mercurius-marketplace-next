@@ -1,3 +1,27 @@
+# Phase 7 C2a plan: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
+
+- **Base:** `main` `3c69802` (#229 merged). Documentation-only branch `claude/phase7-c2a-plan`, in a separate worktree. The main checkout's uncommitted AN-R1 edits (TRACE-157) are not part of it. Plan: [C2a](../../governance/PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md).
+- **Codex directions (conversation review, relayed by the owner; not owner approvals):**
+  - plan §1: items 1–8;
+  - plan §1.1: Q-1 (SF-8b changes in C2a; not F1 or gate acceptance) and Q-3 (truthful admin reply-result wording joins C2a).
+  - plan §1.2: Codex's plan review at `129b51a` accepts Q-1..Q-4 and is clear subject to four implementation conditions (real-function eligibility tests incl. legacy, admin-only and mixed-role; eligibility fixed at notice creation; replay, rollback, T-8, grants, access and fingerprints preserved; neutral "Reply saved." when the field is absent) and final-head CI.
+- **Planned, not built:**
+  - an acknowledgement notice for requests opened through Support;
+  - a reply notice only to a participant who can open the ticket (F-1);
+  - a helper `private.support_notice_recipient`;
+  - the admin reply-result wording;
+  - a ticket-source map of 10 rows;
+  - tests SQL 138, with deliberate SQL 128/129 changes.
+- **Decisions:**
+  - Part A (A-1..A-7) **awaits the owner's approval**.
+  - Part B (FD-C groups 1–10, payment and payout separate) is unapproved.
+  - The instruction to open this PR is not a policy approval.
+- **Evidence:** whitespace, link and secret checks (PR body). No tests run (documentation only).
+- **Not done:** application code, migration, hosted action, merge, deploy, email, scan, webhook check, booking, payment.
+- **O2 (unchanged):** the signed-in recipient's page check, the HQ-6 test alert, the first SLA scan and the first webhook check are pending, each separately authorized. Production serves `3c69802`, `dpl_CE6q4Coa9n3f92dvQiDSYKA3a3a1`, READY (Vercel metadata read 2026-11-30 ET).
+- **Conflict note:** #230 also edits the TRACE-162 row and the top of this file. Whichever merges second keeps both entries.
+- **Next:** the owner decides A-1..A-7 and authorizes the plan's release; then the implementation PR, with the hosted push before merge under its own authorization. No implementation or merge before then.
+
 # Phase 7 O2 re-review, merge and hosted readback (TRACE-162) — 2026-11-30 ET
 
 - **Base:** `main` `d16b953` (#228 merged 16:50:08 UTC; tree = PR head `a0c8070`). Documentation-only branch `claude/phase7-o2-rollout-a-prep`. Record: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §9.
