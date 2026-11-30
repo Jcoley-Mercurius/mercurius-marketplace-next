@@ -1,3 +1,28 @@
+# Phase 7 O2 re-review, merge and hosted readback (TRACE-162) — 2026-11-30 ET
+
+- **Base:** `main` `d16b953` (#228 merged 16:50:08 UTC; tree = PR head `a0c8070`). Documentation-only branch `claude/phase7-o2-rollout-a-prep`. Record: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §9.
+- **Re-review:** Codex re-reviewed `a0c8070` in conversation (not a GitHub review):
+  - §8.1 and §8.2 are cleared;
+  - the refusal-after-unknown wording and the S-7 bullet are accepted.
+- **CI:**
+  - exact head `a0c8070`: CI 46451311628 success; Analytics privacy 46451311502 success;
+  - `main` `d16b953`: Analytics privacy success; CI 46466441159 `backend` and `lifecycle` success, `application` running at 17:08 UTC.
+- **Order deviation:** the merge came before steps A–C. The Vercel commit status turned "Deployment has completed" at 16:51:45 UTC (READY not verified).
+- **Hosted, observed:** on the owner's "Please push migration", the step A gate ran (readback 17:21:42 UTC, then the dry run).
+  - `20261207001000` was already recorded.
+  - Every value equals §5's post-push table: definitions `12|b8a609c2…`, rows `0/0/0/0`, R4 `0/0`, R5 `0/0/0`, Z unchanged, money md5 `e56fa2de…`.
+  - The dry run reported up to date.
+  - `db push` was not run.
+- **Not established:** who or what applied the migration, and when (16:50–17:21 UTC).
+  - The repository configures no apply-on-merge mechanism.
+  - The "Supabase Preview" check on `d16b953` is consistent with one but records no output.
+  - On 2026-11-19, a merged migration did not reach production.
+  - Merging is not recorded as applying migrations.
+- **Prepared, not run:** owner-run recipient configuration (record §9.5): a hidden email prompt, readback R3 `0/0/1/1` and R4 `1/1`, and stop conditions.
+- **Pending, each separately authorized:** recipient configuration; Production READY and page verification; HQ-6 test alert; first production SLA scan; first webhook check.
+- **Open:** E-5 purge; C2; O3; T-10; F1; AG-1; W-2; runbook adoption (X-7). Phase 7 not accepted.
+- **Next:** the owner confirms the migration's provenance if known, and authorizes step C when ready.
+
 # Phase 7 O2 review corrections (TRACE-162) — 2026-11-30 ET
 
 - **Base:** #227 merged as `main` `7890f51` (tree identical to `61d9757`, already in this branch). #228 head was `4b15df2`; Codex reviewed both. The corrections are on `claude/phase7-o2-alerts-impl`. Record: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §8.
