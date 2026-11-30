@@ -226,6 +226,27 @@ select is((select array_agg(name) from o2fn where def like '%money\_%'),
 select is((select count(*)::int from o2fn where def like '%@%' or def ~* '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'), 0,
   'C-10: no O2 function body contains an email or a UUID literal');
 select is((select count(*)::int from o2fn where def ~* '(payload|last_error|read_at|seen_at)'), 0, 'C-11: no O2 function reads a payload or error, or writes a read marker');
+-- Preconditions of the record's equivalence arguments (§4.3.1). M4: the producer's `on conflict` is
+-- unreachable only while every alert insert goes through the producer's episode lock or is a TEST
+-- row, and the producer is called only by the SLA trigger (T-5/T-8) and the webhook check (WH-*).
+-- M13: FOR KEY SHARE and FOR SHARE block the same tenure-ending statements only while every column of
+-- public.user_roles is a key column and has_role reads only that row.
+select is((select array_agg(n.nspname || '.' || p.proname order by n.nspname, p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname not like 'pg\_temp%' and p.prosrc ~* 'insert\s+into\s+private\.operations_alerts\M'),
+  array['private.operations_alert_produce','private.operations_alert_send_test'],
+  'M4 precondition: only the producer and the test alert insert alerts');
+select is((select array_agg(n.nspname || '.' || p.proname order by n.nspname, p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname not like 'pg\_temp%' and p.prosrc ~* 'operations_alert_produce\s*\('),
+  array['private.operations_alert_from_sla_observation','public.admin_check_webhook_alerts'],
+  'M4 precondition: the producer''s only callers are the SLA trigger and the webhook check');
+select is((select array_agg(a.attname::text order by a.attnum) from pg_attribute a where a.attrelid = 'public.user_roles'::regclass and a.attnum > 0 and not a.attisdropped),
+  array['id','user_id','role'], 'M13 precondition: public.user_roles has exactly the columns id, user_id and role');
+select is((select array_agg(k.cols order by k.cols) from (select (select string_agg(a.attname, ',' order by a.attname) from pg_attribute a
+      where a.attrelid = i.indrelid and a.attnum = any(i.indkey)) as cols
+    from pg_index i where i.indrelid = 'public.user_roles'::regclass and i.indisunique and i.indpred is null and i.indexprs is null) k),
+  array['id','role,user_id'], 'M13 precondition: every column is in a plain (non-partial, non-expression) unique index: the primary key and (user_id, role)');
+select is(md5(pg_get_functiondef('public.has_role(uuid,public.app_role)'::regprocedure)), '187a79a40c4f51499677e49b6aa4e456',
+  'M13 precondition: has_role is unchanged (it reads only user_roles.user_id and role)');
 
 -- ================================================================================================
 -- Fixtures: T-5 (r1..r3 completion notices 80 h old; r4 46 h old, not yet due) and T-8 (t1 general,
@@ -294,6 +315,10 @@ select is(md5(pg_get_functiondef('public.admin_detect_sla_breaches(uuid,integer)
 -- S-1, S-2, S-7  First scan, with no recipient configured: alerts are still written.
 select is(pg_temp.status(1), '{"recipient_configured":false,"is_recipient":false}'::jsonb, 'A: unset recipient: status says so to an admin');
 select set_config('t.n_before', pg_temp.counts()::text, true);
+-- For SQL 131's narrowed exclusion (record §3 D-1): the alert rows that exist before the scan, by content.
+select set_config('t.n_alerts_before', (select count(*) from private.operations_alerts)::text, true);
+select set_config('t.n_alerts_md5', (select coalesce(md5(string_agg(a::text, '|' order by a.id)), '') from private.operations_alerts a)::text, true);
+select set_config('t.n_alerts_max', (select coalesce(max(id), 0) from private.operations_alerts)::text, true);
 select set_config('t.k1', pg_temp.k(now(), 1)::text, true);
 create temp table res(label text primary key, v jsonb);
 insert into res values ('k1', pg_temp.scan(2, current_setting('t.k1')::uuid));
@@ -301,6 +326,11 @@ select is((select v->>'outcome' from res where label = 'k1'), 'complete', 'S-1: 
 select is(pg_temp.changed(current_setting('t.n_before')::jsonb),
   array['private.operations_alerts','private.operations_sla_detector_run_results','private.operations_sla_detector_runs','private.operations_sla_observations'],
   'N: a scan changes only the 7.5F ledger and the alert table (no notice, message, email ledger, job, money row, HTTP request or cron job)');
+select is((select count(*)::int from private.operations_alerts) - current_setting('t.n_alerts_before')::int,
+  (pg_temp.rule((select v from res where label = 'k1'), 'T-5')->>'inserted')::int + (pg_temp.rule((select v from res where label = 'k1'), 'T-8')->>'inserted')::int,
+  'N: the scan''s only alert writes are one per inserted T-5/T-8 observation (no other alert anywhere)');
+select is((select coalesce(md5(string_agg(a::text, '|' order by a.id)), '') from private.operations_alerts a where a.id <= current_setting('t.n_alerts_max')::bigint),
+  current_setting('t.n_alerts_md5'), 'N: every alert that existed before the scan is unchanged, by content');
 select is((select count(*)::int from private.operations_alerts a where a.run_id = current_setting('t.k1')::uuid and a.rule_id = 'T-5'),
   (pg_temp.rule((select v from res where label = 'k1'), 'T-5')->>'inserted')::int, 'S-1: one T-5 alert per inserted T-5 observation');
 select is((select count(*)::int from private.operations_alerts a where a.run_id = current_setting('t.k1')::uuid and a.rule_id = 'T-8'),

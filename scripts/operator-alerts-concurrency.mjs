@@ -13,11 +13,15 @@
 // Cases: same alert with different keys and with one key (R-8); one key for two alerts, commit and
 // rollback, then 20 unforced races (C-6); acknowledgement against a recipient change, both orders
 // (C-2); against the deletion of the caller's admin role and against a change of that role to another
-// role, both orders (Codex condition 2); two recipient changes (Codex condition 3: history times follow
+// role, both orders (Codex condition 2); a role-row UPDATE that changes no key, both orders (I-2, FOR
+// SHARE; distinguishes mutation M13); two recipient changes (Codex condition 3: history times follow
 // the serialized order); two webhook checks on fresh episodes, commit and rollback, and on episodes
-// whose alerts expired, commit and rollback (Codex condition 1, E-4); the SLA producer, a webhook check,
-// an acknowledgement and a detector scan at once (no deadlock); one test-alert key in two sessions,
-// commit and rollback (C-4). CI runs it on the Phase 5 synthetic stack after the SLA scripts.
+// whose alerts expired, commit and rollback, the waiting check observed on the episode lock itself
+// (Codex condition 1, E-4; distinguishes mutation M5); the webhook check against a recipient change, a
+// role deletion and a role change, both orders; READ COMMITTED refusals of every recipient-only write
+// and both owner steps; the SLA producer, a webhook check, an acknowledgement and a detector scan at
+// once (no deadlock); one test-alert key in two sessions, commit and rollback (C-4). CI runs it on the
+// Phase 5 synthetic stack after the SLA scripts. Equivalence arguments for M4, M5 and M13: record §4.3.1.
 import { spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -261,6 +265,32 @@ try {
       console.log(`ok role ${op} (ii) role ${op} first: the acknowledgement waits, then 42501, nothing written`);
     }
   }
+  // I-2 (FOR SHARE, not FOR KEY SHARE; mutation M13): an UPDATE of the caller's role row that changes
+  // no key value still waits for an acknowledgement, and an acknowledgement waits for it. Under FOR KEY
+  // SHARE neither waits. Every tenure-ending statement is blocked by both modes (record §4.3.1); this
+  // case pins the stronger mode so an added non-key column could never end tenure unobserved.
+  {
+    const touch = `update public.user_roles set role = role where user_id = '${A}' and role = 'admin'`;
+    {
+      const alert = await testAlert();
+      await open(S1, A); json(await S1.run(ackSql(alert, randomUUID())), 'role touch (i) ack');
+      await open(S3, null); const pending = S3.run(touch);
+      await waitingOnLock(S3, 'role touch (i)');
+      await close(S1, 'commit');
+      assert.equal((await pending).sqlstate, '00000'); await close(S3, 'rollback');
+      assert.equal(await ackRows(alert), 1);
+    }
+    {
+      const alert = await testAlert();
+      await open(S3, null); await ok(S3, touch);
+      await open(S1, A); const pending = S1.run(ackSql(alert, randomUUID()));
+      await waitingOnLock(S1, 'role touch (ii)');
+      await close(S3, 'commit');
+      assert.equal(json(await pending, 'role touch (ii) ack').replayed, false, 'the row still grants admin: acknowledged after the wait'); await close(S1, 'commit');
+      assert.equal(await ackRows(alert), 1);
+    }
+    console.log('ok I-2 a role-row UPDATE that changes no key waits for an acknowledgement, and the acknowledgement waits for it (FOR SHARE)');
+  }
   // Codex condition 3: two recipient changes. The second waits; history times follow the commit order.
   {
     const before = Number(await value('select count(*) from private.operations_alert_recipient_history'));
@@ -292,12 +322,15 @@ try {
   const total = async () => Number(await value('select count(*) from private.operations_alerts'));
   const checkSql = 'select public.admin_check_webhook_alerts(500)';
   const expireMine = () => value(`set session_replication_role = replica; update private.operations_alerts set created_at = now() - interval '91 days' where ${mine}; set session_replication_role = origin`);
-  // One round: S1 checks and holds; S2 checks and is observed waiting on an episode lock; S1 ends.
+  // One round: S1 checks and holds; S2 checks and is observed waiting on S1's episode lock (an
+  // advisory lock, before it reads anything); S1 ends. Without the episode lock (mutation M5) S2 would
+  // instead read, try the same insert and wait on S1's uncommitted row ('Lock:transactionid'): the
+  // outcome is the same (record §4.3.1), but the serialization point Codex condition 1 requires is not.
   async function round(label, how) {
     const t0 = await total();
     await open(S1, A); const r1 = json(await S1.run(checkSql), `${label}: first check`);
     await open(S2, A); const pending = S2.run(checkSql);
-    await waitingOnLock(S2, label);
+    assert.equal(await waitingOnLock(S2, label), 'Lock:advisory', `${label}: the second check waits on the episode lock, not on a row`);
     await close(S1, how);
     const r2 = json(await pending, `${label}: second check`); await close(S2, 'commit');
     for (const r of [r1, r2]) assert.equal(r.listed, r.created + r.already_alerted + r.over_limit, `${label}: listed = created + already_alerted + over_limit`);
@@ -331,6 +364,84 @@ try {
     assert.equal(await generations(), events.map(e => [`${e}:1`, `${e}:2`, `${e}:3`]).flat().join(','), 'exactly one new generation per expired episode');
     assert.equal(r2.created, 0, 'the waiting check creates nothing');
     console.log('ok webhook checks on expired episodes, first commits: one generation 3 per episode, none from the waiting check');
+  }
+
+  // The producer path against recipient and admin-role changes (C-2 and Codex condition 2 for the
+  // webhook check, which holds the same two locks as an acknowledgement). (i) The check first: the
+  // change waits for its commit, so every alert it wrote was written while its caller was the admin
+  // recipient. (ii) The change first: the check waits, then is refused (42501) and writes nothing.
+  {
+    let tag = 0;
+    const qualifying = async () => {
+      const ids = Array.from({ length: 2 }, (_, i) => `evt_o2c_${run}_x${tag}_${i}`); tag++;
+      await value(`insert into public.money_webhook_events(event_id,event_type,payload,status,attempt_count,received_at) values
+        ${ids.map((e, i) => `('${e}','checkout_expired','{}','failed',2, now() - interval '40 minutes' + interval '${i} seconds')`).join(',')}`);
+      return ids;
+    };
+    const alertsOf = async ids => Number(await value(`select count(*) from private.operations_alerts where subject_ref in (${ids.map(e => `'${e}'`).join(',')})`));
+    const changes = {
+      recipient: { dml: setRecipientSql(C), keep: true, restore: () => value(setRecipientSql(A)) },
+      'role delete': { dml: `delete from public.user_roles where user_id = '${A}' and role = 'admin'`, keep: false,
+        restore: () => value(`insert into public.user_roles(user_id,role) values ('${A}','admin') on conflict do nothing`) },
+      'role change': { dml: `update public.user_roles set role = 'moderator' where user_id = '${A}' and role = 'admin'`, keep: false,
+        restore: () => value(`update public.user_roles set role = 'admin' where user_id = '${A}' and role = 'moderator'`) },
+    };
+    for (const [name, c] of Object.entries(changes)) {
+      {
+        const ids = await qualifying();
+        await open(S1, A); const r = json(await S1.run(checkSql), `check vs ${name} (i)`);
+        assert.ok(r.created >= ids.length, `check vs ${name} (i): the check alerts the new events`);
+        await open(S3, null); const pending = S3.run(c.dml);
+        await waitingOnLock(S3, `check vs ${name} (i)`);
+        await close(S1, 'commit');
+        assert.equal((await pending).sqlstate, '00000'); await close(S3, c.keep ? 'commit' : 'rollback');
+        assert.equal(await alertsOf(ids), ids.length, `check vs ${name} (i): its alerts are committed`);
+        if (c.keep) {
+          assert.equal(await value(`select (select set_at from private.operations_alert_recipient) > (select max(created_at) from private.operations_alerts
+            where subject_ref in (${ids.map(e => `'${e}'`).join(',')}))`), 't', `check vs ${name} (i): the change's time follows the check's alerts`);
+          await c.restore();
+        }
+        console.log(`ok check vs ${name} (i) check first: the ${name} waits for the check's commit`);
+      }
+      {
+        const ids = await qualifying(); const t0 = await total();
+        await open(S3, null); await ok(S3, c.dml);
+        await open(S1, A); const pending = S1.run(checkSql);
+        await waitingOnLock(S1, `check vs ${name} (ii)`);
+        await close(S3, 'commit');
+        const second = await pending; await close(S1, 'rollback');
+        assert.equal(second.sqlstate, '42501', `check vs ${name} (ii): refused after the ${name} committed`);
+        assert.equal(await total(), t0, `check vs ${name} (ii): nothing written`);
+        assert.equal(await alertsOf(ids), 0);
+        await c.restore();
+        assert.equal(await recipient(), A); assert.equal(await value(`select public.has_role('${A}', 'admin')`), 't');
+        console.log(`ok check vs ${name} (ii) ${name} first: the check waits, then 42501, nothing written`);
+      }
+    }
+    // The (ii) events are still unalerted; the next check alerts them, so later cases start clean.
+    await open(S1, A); json(await S1.run(checkSql), 'catch-up check'); await close(S1, 'commit');
+  }
+
+  // Every recipient-only write path and both owner steps refuse any isolation other than READ
+  // COMMITTED (55000) and write nothing. This is the M4 argument's isolation precondition: a producer
+  // only ever reads after its episode lock with a fresh statement snapshot. The detector's own
+  // refusal is in scripts/sla-detector-concurrency.mjs.
+  {
+    const alert = await testAlert();
+    const before = await value(`select (select count(*) from private.operations_alerts) || '/' || (select count(*) from private.operations_alert_acknowledgements)
+      || '/' || (select count(*) from private.operations_alert_recipient_history)`);
+    for (const level of ['repeatable read', 'serializable']) {
+      for (const [label, sub, sql] of [['webhook check', A, checkSql], ['acknowledgement', A, ackSql(alert, randomUUID())],
+          ['recipient setting', null, setRecipientSql(C)], ['test alert', null, `select private.operations_alert_send_test('${randomUUID()}')`]]) {
+        await ok(S1, `begin isolation level ${level}`);
+        if (sub) await ok(S1, claims(sub));
+        const r = await S1.run(sql); await close(S1, 'rollback');
+        assert.equal(r.sqlstate, '55000', `${label} at ${level}: refused with 55000 (got ${r.sqlstate})`);
+      }
+    }
+    assert.equal(await value(`select (select count(*) from private.operations_alerts) || '/' || (select count(*) from private.operations_alert_acknowledgements)
+      || '/' || (select count(*) from private.operations_alert_recipient_history)`), before, 'isolation refusals write nothing');
+    console.log('ok webhook check, acknowledgement, recipient setting and test alert refuse REPEATABLE READ and SERIALIZABLE (55000), writing nothing');
   }
 
   // No deadlock: the SLA producer (an observation inserted as owner, held open), a webhook check, an

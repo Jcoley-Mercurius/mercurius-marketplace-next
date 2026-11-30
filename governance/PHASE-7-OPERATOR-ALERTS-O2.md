@@ -1,8 +1,8 @@
 # Phase 7 O2 — operator alerts: implementation record (TRACE-162)
 
-**Status:** **IMPLEMENTED LOCALLY, FOR CODEX REVIEW.** Not merged, not pushed to hosted, not deployed, not configured. Not Phase 7 acceptance.
-**Date:** 2026-11-29 (America/New_York).
-**Base:** stacked on PR #227's head `28f85d1` (O2 design, revision 2), because #227 is still open. `main` `441edcc` (#225 merge) re-fetched before work; #227 open and mergeable at `28f85d1`, unchanged. Branch `claude/phase7-o2-alerts-impl`; the PR targets `claude/phase7-o2-alerts-design` and is retargeted to `main` after #227 merges (§7).
+**Status:** **IMPLEMENTED LOCALLY, FOR CODEX IMPLEMENTATION REVIEW.** Not merged, not pushed to hosted, not deployed, not configured. Not Phase 7 acceptance.
+**Date:** 2026-11-29 (America/New_York); review preparation 2026-11-30 ET (§8).
+**Base:** built on PR #227's head `28f85d1` (O2 design, revision 2). On 2026-11-30 ET #227's branch merged `main` `c52c92b` (#226 V2 runbooks, `c4484fc`) and recorded DEC-2026-072 with the design (`61d9757`); that head is merged into this branch. Branch `claude/phase7-o2-alerts-impl`; the PR still targets `claude/phase7-o2-alerts-design` and is retargeted to `main` after #227 merges (§7).
 **Design:** [O2 design](PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md), revision 2. **Owner decisions:** [DEC-2026-071](DECISION-LOG.md) (FD-A, FD-B, FD-G), [DEC-2026-072](DECISION-LOG.md) (AR-1 E-1..E-7, W-1..W-5), both verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
 
 **Not done:** hosted query, dry run or push; recipient configuration; test alert; merge; deployment; production scan, check or purge; scheduler; email; booking or payment change. The alert purge (E-5) is not built.
@@ -32,8 +32,8 @@
 
 | # | Condition (as relayed) | How it is met | Evidence |
 |---|---|---|---|
-| CX-1 | Serialize alert producers per episode, then recheck live rows and compute generation. Test overlapping checks after expiry, including commit and rollback | `operations_alert_produce` takes `pg_advisory_xact_lock` on the episode key, then reads `max(generation)` and liveness in a new statement (READ COMMITTED sees every commit made while it waited), then inserts. Both producers go through it; the check and acknowledgement refuse any isolation other than READ COMMITTED | concurrency: fresh and expired episodes, holder commits and rolls back (4 rounds); SQL 137 D |
-| CX-2 | Role locks must block deletion and changing admin to another role | the caller's admin-role row is locked `FOR SHARE` (design said `FOR KEY SHARE`; §3 I-2) | concurrency: role delete and role change, both orders |
+| CX-1 | Serialize alert producers per episode, then recheck live rows and compute generation. Test overlapping checks after expiry, including commit and rollback | `operations_alert_produce` takes `pg_advisory_xact_lock` on the episode key, then reads `max(generation)` and liveness in a new statement (READ COMMITTED sees every commit made while it waited), then inserts. Both producers go through it; the check and acknowledgement refuse any isolation other than READ COMMITTED | concurrency: fresh and expired episodes, holder commits and rolls back (4 rounds), the waiting check observed on the episode lock itself (`Lock:advisory`); SQL 137 D. Equivalence of M4/M5 and what distinguishes M5: §4.3.1 |
+| CX-2 | Role locks must block deletion and changing admin to another role | the caller's admin-role row is locked `FOR SHARE` (design said `FOR KEY SHARE`; §3 I-2) | concurrency: role delete and role change, both orders, against an acknowledgement and against the webhook check; a role-row UPDATE that changes no key, both orders (I-2). M13: §4.3.1 |
 | CX-3 | Recipient configuration history must use the actual serialized change time | `operations_alert_set_recipient` takes a transaction lock for every change, then `FOR UPDATE` on the singleton (which waits for acknowledgements and checks holding it in share mode), and only then reads `clock_timestamp()`; the singleton and the history row carry that one time | concurrency: two changes (the waiting one's time is after the first commit) and acknowledgement-first (the change's time follows the acknowledgement); SQL 137 K-R |
 | CX-4 | Lock-wait concurrency tests need bounded deadlines and reliable cleanup | every forced wait is observed in `pg_stat_activity` with a 15 s deadline; sessions run with `lock_timeout` and `statement_timeout`; each statement's answer has a 30 s deadline; a 10-minute watchdog; `finally` terminates sessions still in a statement, rolls back the rest, restores the admin role and puts the recipient back as it was (or removes it) | script header; cleanup verified after each run (§4.3) |
 | CX-5 | Preserve the limits on SLA re-alerting and distinguish logical expiry from physical deletion throughout the record and UI | the trigger fires only on inserted observations (no re-alert from expiry alone, SQL 137 S-8a); page text and list fields say "hidden, not deleted", "Shown until … (then hidden, not deleted)", and state that an SLA alert alerts again only after its observation is purged and re-observed | SQL 137 S-8a/b/c, R-4; unit wording test; browser list test |
@@ -46,8 +46,9 @@
 |---|---|
 | `supabase/migrations/20261207001000_phase7_operator_alerts.sql` | new: 5 tables (RLS on, no policies, no client privilege), guard on 3, 1 trigger on `private.operations_sla_observations`, 8 private and 4 public functions |
 | `supabase/tests/137_operator_alerts.sql` | new: groups C, A, A-N, S, W, W-S, K, K-R, N, R, D, T, Z |
-| `scripts/operator-alerts-concurrency.mjs` | new: 19 multi-session cases; CI step in `backend` after the SLA scripts |
-| `supabase/tests/131_sla_breach_observations.sql` | one predicate: its scan Z hash also excludes `operations_alert%` (§3 D-1) |
+| `scripts/operator-alerts-concurrency.mjs` | new: 27 multi-session cases; CI step in `backend` after the SLA scripts |
+| `scripts/operator-alerts-readback.sql` | new (2026-11-30): read-only hosted readback for the rollout (§5): catalog shapes, definition hashes and counts only |
+| `supabase/tests/131_sla_breach_observations.sql` | one predicate: its scan Z hash also excludes the one table `private.operations_alerts` (§3 D-1, §4.3.2) |
 | `src/app/admin/alerts/page.tsx` | new page |
 | `src/lib/operatorAlerts.ts`, `src/lib/operatorAlertsController.ts`, `src/hooks/useOperatorAlerts.ts` | parsers, wording, key rule, controller, hooks (page and sidebar badge) |
 | `src/components/admin/AdminSidebar.tsx` | "Alerts" after "SLA Observations", open count for the recipient only |
@@ -77,17 +78,17 @@
 | ID | Choice | Why |
 |---|---|---|
 | I-1 | `operations_alert_live(created_at)` takes one argument and the retention row has no `basis` column | E-2 (a) was chosen; the design's E-2 (b) branch (`acknowledged` basis) is not built |
-| I-2 | The role row is locked `FOR SHARE`, not `FOR KEY SHARE` | CX-2. `FOR SHARE` blocks every `UPDATE` and `DELETE` of the row regardless of which unique indexes exist. Mutation M13 shows `FOR KEY SHARE` is equivalent today, because `(user_id, role)` is a unique key, so a role change is a key update; `FOR SHARE` keeps that true if the index changes |
+| I-2 | The role row is locked `FOR SHARE`, not `FOR KEY SHARE` | CX-2. `FOR SHARE` blocks every `UPDATE` and `DELETE` of the row regardless of which unique indexes exist. For the tenure invariant `FOR KEY SHARE` is equivalent today (§4.3.1 M13: every column of `user_roles` is a key column); `FOR SHARE` keeps that true if the table or index changes. A concurrency case now pins `FOR SHARE` (M13 caught) and SQL 137 pins the schema facts the equivalence rests on |
 | I-3 | Setting the account that already holds the role writes nothing and returns `true` | a retry of the owner step after an unknown outcome changes nothing; history records changes only |
 | I-4 | The check's response has no `already_alerted_expired` key; `created` includes re-alerts | under E-4 (a) the design's `already_alerted_expired` is always 0 |
-| I-5 | The producer returns `created`, `realerted` or `already_alerted`; the `on conflict … do nothing` stays as defence in depth | mutations M4 and M5 show that the unique key alone already prevents duplicate generations in every tested order; the lock is what CX-1 asks for, and makes the recheck exact |
+| I-5 | The producer returns `created`, `realerted` or `already_alerted`; the `on conflict … do nothing` stays as defence in depth | §4.3.1: under the episode lock the clause is unreachable (M4 is equivalent; its preconditions are pinned). The lock is what CX-1 asks for; without it (M5) rows and answers are the same today, the waiting point differs (now asserted), and the purge package will need it (§6) |
 | I-6 | List items carry `generation` and `expires_at` (created + retention, null when undecided) | the page shows "Alerted again … (alert N)" and "Shown until … (then hidden, not deleted)" (CX-5) |
 | I-7 | `subject_kind` is returned only for SLA alerts; a webhook alert's event type is only inside `at_check` | one place for at-check values (W-3) |
 | I-8 | The client parser refuses unknown rules, missing or extra keys, and a non-recipient status with any third key | content the page was not reviewed to show is never rendered. A database field added later needs a client release first |
 | I-9 | A webhook `event_id` longer than 255 characters would make the check fail (`23514`, nothing written) | `subject_ref` is bounded; Stripe event ids are about 30 characters. Not observed; reported |
 | I-10 | The sidebar reads the status on mount, on navigation and after an acknowledgement or check (a window event); no polling | R-7; the fixture server answers it as a non-recipient by default |
 | I-11 | The SLA page sentence "Nothing here sends an alert or notifies anyone." is replaced by "Scans send no email or message to anyone. T-5 and T-8 observations also create alerts for the project owner." with a link | the old sentence became false with FD-G |
-| D-1 | **Deviation from the design: SQL 131 is changed.** The design (§6) said SQL 131 runs unmodified. Run unmodified on the migrated schema it fails exactly one assertion, test 24 "Z: a scan changes no business table" (174/175), because its hash covers every table except `operations_sla_%` and a scan now writes alerts. The predicate also excludes `operations_alert%`, with a comment. SQL 132 and both SLA concurrency scripts run unmodified | SQL 137 S-9 (identical detector answer and observations with the trigger off and on) and N (a scan changes only the 7.5F ledger and the alert table) carry the assertion 131 can no longer make |
+| D-1 | **Deviation from the design: SQL 131 is changed.** The design (§6) said SQL 131 runs unmodified. Run unmodified on the migrated schema it fails exactly one assertion, test 24 "Z: a scan changes no business table" (174/175), because its hash covers every table except `operations_sla_%` and a scan now writes alerts. The predicate now also excludes the one table `private.operations_alerts`, with a comment. (The first version, `5520381`, excluded every `operations_alert%` table; corrected 2026-11-30, §4.3.2.) SQL 132 and both SLA concurrency scripts run unmodified | §4.3.2 maps each part of the original guarantee to the assertion that now carries it |
 | D-2 | SQL 137 hides other scripts' committed T-5/T-8 queue items inside its own transaction (replica-mode update, rolled back) | the 7.5F detector script commits a 5,008-item T-5 queue; the detector's 200-item cap would otherwise skip the staged items on a local rerun. CI runs the SQL suite before the scripts |
 | D-3 | The 7.5F detector script now also leaves committed T-5 alerts (it already left committed observations) | alerts are append-only; affects only local reruns. No 7.5F script was changed |
 
@@ -121,13 +122,63 @@ The 19 cases: same alert with different keys; same alert with one key; one key f
 
 ### 4.3 Mutations
 
-SQL (`.phase5-local/o2/mutate.py`: drop the O2 objects, apply a mutated migration, run SQL 137 and/or the script, restore). **27 of 30 caught.**
+SQL (`.phase5-local/o2/mutate.py`: drop the O2 objects, apply a mutated migration, run SQL 137 and/or the script, restore). First run (2026-11-29, `5520381`): 27 of 30 caught, M4, M5 and M13 surviving. **Rerun 2026-11-30 with the §4.3.1 cases: 29 of 30 caught; M4 survives and is equivalent (§4.3.1).**
 
 | Caught by SQL 137 | M1 WHEN includes T-3; M2 key without episode; M3 no live recheck; M6 FK to observations; M7 list recipient check removed; M8 null `open_count` to a non-recipient; M9 check not refusing a non-recipient; M10 acknowledgement not refusing; M14 key-reuse check removed (also K); M17 list reads current money status; M18 status uses its own strict expiry test; M19 acknowledgement ignores expiry; M22 acknowledgement writes a notice; M23 exclusion filter removed; M24 threshold ≥ 1; M25 check calls the finance reader; M26 `service_role` granted; M27 payload key in items; M28 trigger on `money_webhook_events`; M30 guard allows DELETE |
 |---|---|
-| Caught by the concurrency script | M11 recipient `FOR SHARE` removed; M12 role lock removed; M15 bare insert of the key (`23505`); M16 alert `FOR UPDATE` removed (`23505`); M29 change time read before serialization (CX-3) |
+| Caught by the concurrency script | M5 producer without the episode lock (the waiting check is on `Lock:transactionid`, not the episode lock; since 2026-11-30); M11 recipient `FOR SHARE` removed; M12 role lock removed; M13 role lock `FOR KEY SHARE` (the no-key role-row UPDATE does not wait; since 2026-11-30); M15 bare insert of the key (`23505`); M16 alert `FOR UPDATE` removed (`23505`); M29 change time read before serialization (CX-3) |
 | Caught by both | M20 generation not incremented; M21 test alert without `on conflict` |
-| **Not caught (equivalent)** | **M4** producer without `on conflict` and **M5** producer without the episode lock: the alert key's unique index already serializes same-generation inserts, and in every forced and unforced order tested the result is identical. The lock is kept because CX-1 asks for it and it makes the recheck exact, but **no test distinguishes it**. **M13** role lock `FOR KEY SHARE`: `(user_id, role)` is a unique key, so a role change is a key update and is blocked by it too (I-2) |
+| **Not caught (equivalent)** | **M4** producer without `on conflict`, episode lock kept. Unreachable under the lock: §4.3.1 |
+
+#### 4.3.1 M4, M5 and M13: equivalence arguments and distinguishing tests (2026-11-30)
+
+Codex asked for a concrete equivalence argument or a distinguishing concurrency test for each, covering overlapping producer calls after expiry, commit and rollback, and recipient and admin-role changes. Result: **M4 is equivalent** (argument below). **M5 is equivalent in every stored row and every answer, and is distinguished** by where the second producer waits, which is the serialization Codex condition 1 requires. **M13 is equivalent for the tenure invariant, and is distinguished** by a statement that cannot end tenure. Each argument depends on facts that are now pinned by tests:
+
+| Fact | Pinned by |
+|---|---|
+| F-1 Only `operations_alert_produce` and `operations_alert_send_test` insert alerts; the producer's only callers are the SLA trigger (T-5/T-8, its `WHEN`) and the webhook check (`WH-*`), so producer keys never meet `TEST` keys | SQL 137 "M4 precondition" (two assertions, new); C-1 (no client table privilege) |
+| F-2 No alert row is updated or deleted | SQL 137 C-5 (guard refuses both, `55000`); M30 |
+| F-3 `(rule_id, item_kind, subject_ref, episode, generation)` is unique | the constraint; M2 |
+| F-4 Every entry that reaches the producer runs at READ COMMITTED, so each statement reads a fresh snapshot | script: the check, acknowledgement, recipient setting and test alert refuse REPEATABLE READ and SERIALIZABLE with `55000` and write nothing (new); `scripts/sla-detector-concurrency.mjs` (detector refusals) |
+| F-5 Retention is at least 7 days, so an alert created by any concurrently running producer is live to every concurrent reader | the retention check constraint; SQL 137 E-1 |
+| F-6 `public.user_roles` has exactly `id`, `user_id`, `role`; each is in a plain (non-partial, non-expression) unique index; `has_role` is unchanged | SQL 137 "M13 precondition" (three assertions, new) |
+
+**M4: producer without `on conflict`, lock kept. Equivalent.** A producer P for episode E takes E's advisory lock before it reads, and holds it to the end of its transaction. Every other row for E was inserted by a producer (F-1) holding the same lock until its commit or rollback. So when P's read statement starts, every such transaction has ended, and P's fresh snapshot (F-4) sees every committed row for E; no uncommitted row for E exists. P inserts generation max + 1 (or 1), which no committed row has. No row for E can be inserted before P's insert (P holds the lock; `TEST` rows never share a key, F-1), and no row changes its key (F-2). The insert therefore never conflicts, and `do nothing` never fires. A second producer call for E in the same transaction finds its own row live (F-5) and returns before inserting. Outside F-4 (unreachable: every entry refuses it), the clause would only turn a `23505` into PostgreSQL's `40001` for a conflicting row invisible to the snapshot; both abort. The clause stays as defence in depth (I-5). Evidence: M4 passes SQL 137 and all 27 script cases, as the argument predicts.
+
+**M5: producer without the episode lock, `on conflict` kept. Same rows and answers; distinguished by the waiting point.** Without the lock, P decides only from the committed rows of E visible to its read statement:
+- A live row is visible: P writes nothing and returns `already_alerted`. With the lock P would wait, read again and find that row still live (F-2): same answer.
+- No live row is visible: P targets generation m + 1 from the visible maximum m. A concurrent Q either sees the same rows and targets the same key, or sees a newer committed row, which is live to it (F-5), and writes nothing. So all concurrent inserters target one key (F-3). The second inserter waits on the first's uncommitted row. If the first commits, `do nothing` fires and the second returns `already_alerted`. If the first rolls back, the second inserts, labelled `created` or `realerted` from the same m. With the lock the second waits on the lock and then reads. If the first committed, it finds the live row and returns `already_alerted`. If the first rolled back, it inserts the same generation with the same label.
+- Producers that started on either side of an expiry boundary have different cutoffs. That changes only which of the two cases above applies to generation m, and each case has the same result with or without the lock.
+
+Overlapping checks after expiry, with the holder committing and rolling back, are the script's four webhook rounds. With the lock they pass. Under M5, a copy of the current script with only the wait-point assertion turned into a log line (`.phase5-local/o2/oneoff.py`) passed **every** case; its four rounds logged `Lock:transactionid`. The one observable difference is what the waiting producer waits on and when it reads. Codex condition 1 requires serialization per episode, so the rounds now assert that the waiting check is on the episode lock (`Lock:advisory`) before reading anything. Under M5 it waits on the row (`Lock:transactionid`), and the script fails. **When the equivalence ends:** a physical purge (E-5, not built) breaks F-2. A producer that read generation m before a purge commits and one that reads after it would insert m + 1 and 1: two live alerts for one episode. The episode lock prevents that only if the purge takes the same lock (§6).
+
+**M13: role row `FOR KEY SHARE` instead of `FOR SHARE`. Equivalent for tenure; distinguished.** `FOR KEY SHARE` conflicts only with `FOR UPDATE`. `FOR SHARE` also conflicts with `FOR NO KEY UPDATE`. `DELETE` takes `FOR UPDATE`. An `UPDATE` takes `FOR UPDATE` when it changes the value of a column in a non-partial, non-expression unique index, and `FOR NO KEY UPDATE` otherwise. `TRUNCATE`'s `ACCESS EXCLUSIVE` conflicts with the `ROW SHARE` either mode takes. Admin tenure is exactly "a `user_roles` row with this `user_id` and `role = 'admin'` exists" (F-6). It ends only through one of these:
+- a `DELETE` of that row, directly or by the `ON DELETE CASCADE` from `auth.users`;
+- an `UPDATE` that changes `user_id` or `role`, which is a key change;
+- `TRUNCATE`.
+
+Both modes block all three. The only statements the modes treat differently are `UPDATE`s that change no key value (today only one like `set role = role`, since every column is a key column), and those cannot end tenure. Under M13 a copy of the current script without the I-2 case passed every case, including every tenure case: role delete and role change, both orders, against an acknowledgement and against the webhook check (`.phase5-local/o2/oneoff.py`). The full script fails only at the I-2 case: a no-key `UPDATE` of the caller's role row waits for an acknowledgement, and an acknowledgement waits for it, in both orders. `FOR SHARE` is kept because the equivalence rests on F-6. If a non-key column were added, or the unique index became partial, a tenure-ending change could become a no-key update. The F-6 pins fail on such a schema change, and the I-2 case pins the stronger mode.
+
+**Recipient changes** (the other lock both write paths take) were already distinguished: M11 (recipient `FOR SHARE` removed) and M29 (change time read before serialization) are caught. They are now also covered for the producer path. The webhook check against a recipient change, a role deletion and a role change, both orders:
+- check first: the change waits for the check's commit, and for a recipient change its `set_at` follows the check's alerts;
+- change first: the check waits, then gets `42501` and writes nothing.
+
+#### 4.3.2 SQL 131's assertion change and what preserves its guarantee
+
+**Original guarantee** (SQL 131 test 24, "Z: a scan changes no business table, HTTP request or cron job"): over a completed scan, the row count and content md5 of every `public` and `private` table except the 7.5F ledger (`operations_sla_%`), the outbound HTTP request count and the cron job count are unchanged.
+
+**Why it changed:** FD-G requires a scan to write one alert per newly inserted T-5/T-8 observation. Unmodified on the migrated schema, test 24 fails exactly (174/175).
+
+**Correction (2026-11-30):** the first version (`5520381`) excluded every `operations\_alert%` table, so all five O2 tables. That left the acknowledgement, recipient, recipient-history and retention tables outside any content check. SQL 137 N compares row counts only, and neither the recipient nor the retention singleton has an `UPDATE` guard, so a scan that updated either would have gone unseen. SQL 131 now excludes only `private.operations_alerts`, and SQL 137 gained two content assertions for that table.
+
+| Part of the original guarantee | Asserted now by |
+|---|---|
+| Every `public`/`private` table except the 7.5F ledger and `private.operations_alerts`, including the other four O2 tables: count and content unchanged | SQL 131 test 24, same method |
+| No outbound HTTP request and no cron job | SQL 131 test 24; SQL 137 N (counts include `net.http_request_queue` and `cron.job`) |
+| `private.operations_alerts`: no row is inserted except the scan's own alerts | SQL 137 "N: the scan's only alert writes are one per inserted T-5/T-8 observation (no other alert anywhere)" (new): the total delta equals the run's inserted T-5 plus T-8 |
+| `private.operations_alerts`: no existing row is changed or deleted | SQL 137 "N: every alert that existed before the scan is unchanged, by content" (new); C-5 (the guard refuses `UPDATE` and `DELETE`) |
+| The alerts are exactly those of the run's T-5/T-8 observations, and the trigger changes nothing else in the scan | SQL 137 S-9 (same answer and observations with the trigger off and on; alerts equal the T-5/T-8 observations); S-1, S-2 (per rule); S-7 (every observation has its alert and every SLA alert its observation) |
+| Every table touched by a scan, by name | SQL 137 N "a scan changes only the 7.5F ledger and the alert table" (row counts of every `public`/`private` table) |
 
 Client (`.phase5-local/o2/client-mutants.py` against `tests/unit/operator-alerts.test.ts`): **8 of 8 caught**: non-recipient status with a count accepted; one key for every alert; unknown acknowledgement reported as refused; `P0002` treated as unknown; list called for a non-recipient; key retired after an unknown outcome; extra item keys accepted; webhook snapshot not required.
 
@@ -151,21 +202,99 @@ Exact-head CI is in the PR body.
 
 ---
 
-## 5. Rollout (not authorized; design §7)
+## 5. Hosted rollout checklist and expected readbacks (not authorized)
 
-Each step needs its own owner authorization; none was run.
-1. Codex reviews this PR. #227 (design) merges first; this PR is then retargeted to `main` (§7).
-2. Hosted dry run must list exactly `20261207001000`; then the push (DEC-2026-037), before merge.
-3. Read-only readback: objects and grants; the five tables (alert, acknowledgement, recipient, history empty; retention `90 days`); existing T-5/T-8 observations counted (no backfill); fingerprint `61 | eb3f9702…` and the §4 Z md5 values.
-4. Recipient: `select private.operations_alert_set_recipient('<the project owner''s sign-in email>')` as the database owner, the email supplied at run time and written nowhere; readback `recipient_configured = true` only. Before the merge.
-5. Merge; READY readback.
-6. HQ-6: `private.operations_alert_send_test(<run-time key>)`, the same key reused after an unknown outcome; readback of exactly one `TEST` alert for it; the owner acknowledges it on `/admin/alerts`.
-7. First production SLA scan (V5) and webhook check: separate authorizations.
-8. Runbook alert response (#226 README §4): after merge, as a V2 follow-up.
+Each lettered authorization is a separate owner instruction. None has been given, and none was run. Every readback is `scripts/operator-alerts-readback.sql` (read-only: catalog shapes, definition hashes and counts; never a row's content, an account id or an email) unless stated. Run it with `npx supabase db query --linked -f scripts/operator-alerts-readback.sql`. Any value other than the expected one: **stop**, change nothing further, and report it.
 
-**Release hazard:** after step 2, any hosted T-5/T-8 scan writes alerts before the page ships. None is authorized between steps 2 and 5.
+**0. Before any hosted step (no authorization needed):**
+- Codex's implementation review of this PR is complete.
+- #227 has merged.
+- This PR is retargeted to `main`, with `main` merged in if needed, and the full diff re-inspected.
+- Exact-head CI on the final head is green (`backend`, `lifecycle`, `application`; `Analytics privacy` where it runs).
 
----
+**1. Authorization A: hosted baseline readback and dry run (read-only).**
+- `npx supabase db query --linked -f scripts/operator-alerts-readback.sql`. Expected:
+  - R1: `0` recorded; latest `20261206001000`;
+  - R2, R3 rows and retention, R4, R5: `absent`;
+  - R3 T-5/T-8 observations: a count. 0 is expected; if it is not 0, record it. These observations get no alert, because there is no backfill.
+  - Z: the values in the table below. Record the money-table md5 as this step's baseline.
+- `npx supabase db push --linked --dry-run`. Expected: exactly `20261207001000`. Anything else: stop.
+
+**2. Authorization B: push (DEC-2026-037, before merge).**
+- `npx supabase db push --linked`, then the readback. Expected:
+
+| Step | Check | Expected |
+|---|---|---|
+| R1 | migration recorded / latest | `1` / `20261207001000` |
+| R2 | tables | `operations_alert_acknowledgements,operations_alert_recipient,operations_alert_recipient_history,operations_alert_retention,operations_alerts` |
+| R2 | functions (`name:secdef:authenticated:anon:service_role`) | @@R2FN@@ |
+| R2 | definitions | `@@R2MD5@@` |
+| R2 | triggers | `@@R2TRG@@` |
+| R3 | rows alerts/acknowledgements/recipient/history | `0/0/0/0` |
+| R3 | retention \| decision_ref | `90 days \| E-1, E-2: owner approval 2026-11-29 ET (DEC-2026-072): CFG-011 operational records, 90 days from alert creation` |
+| R3 | T-5/T-8 observations | equal to step 1 |
+| R4 | recipient rows holding admin / history rows | `0/0` |
+| R5 | alerts TEST/other, acknowledgements | `0/0/0` |
+| Z | promotion-money fingerprint | `61\|eb3f9702d45f9f22e61f6a7da17349c4` |
+| Z | function definitions | @@ZFN@@ |
+| Z | triggers on 7.5F tables other than the guard | `private.operations_sla_observations operations_alerts_from_sla_observation` (step 1: `none`) |
+| Z | money tables: triggers, policies, ACLs | equal to step 1's baseline (local: `@@ZACL@@`) |
+| Z | `user_roles` columns | `id,user_id,role` |
+
+- **Release hazard:** from this step until step 4, any hosted T-5/T-8 scan writes alerts before the page ships. No hosted scan or webhook check is authorized in that window.
+
+**3. Authorization C: recipient configuration (before merge).** Run by the database owner. The project owner's sign-in email is typed at run time into a hidden prompt; it is written to no file, log, record or chat:
+
+```sh
+read -rs O2_EMAIL
+npx supabase db query --linked "select private.operations_alert_set_recipient('$O2_EMAIL') as configured"
+unset O2_EMAIL
+```
+
+- Expected answer: `configured = true`.
+- Refusals write nothing; stop and report:
+  - `22023` "The email must match exactly one account";
+  - `42501` "The alert recipient must hold the admin role".
+- Unknown outcome: rerun the same statement. Setting the account that already holds the role writes nothing (I-3).
+- Readback, expected:
+  - R3 `0/0/1/1`;
+  - R4 `1/1`: one recipient holding admin, one history row.
+- AG-1 (two hosted admins) is unaffected. The owner names the account.
+
+**4. Authorization D: merge this PR (the release, DEC-2026-037).** Vercel deploys `main`. Readback:
+- the production deployment for the merge commit is READY;
+- signed in as the recipient, `/admin/alerts` shows "0 open alerts" and "No open alerts", and the sidebar shows no badge (one appears only above 0);
+- signed in as any other admin, it shows "Alerts are addressed to the project owner" with no content or count.
+
+Rollback: `vercel promote <previous dpl_id>`. The schema stays: it is additive, and no client calls it without the page.
+
+**5. Authorization E: HQ-6 test alert (W-5).** Run by the database owner. Generate the key once and record it, then reuse it after any unknown outcome:
+
+```sh
+O2_TEST_KEY=$(cat /proc/sys/kernel/random/uuid); echo "$O2_TEST_KEY"
+npx supabase db query --linked "select private.operations_alert_send_test('$O2_TEST_KEY')"
+```
+
+- Expected answer: `{"live": true, "created": true, "replayed": false}`.
+- A rerun with the same key gives `{"live": true, "created": false, "replayed": true}` and writes nothing.
+- Readback, expected:
+  - R5 `1/0/0`;
+  - `npx supabase db query --linked "select count(*) from private.operations_alerts where rule_id = 'TEST' and episode = '$O2_TEST_KEY'"` gives `1`.
+- The owner sees the test alert on `/admin/alerts` and acknowledges it. Readback, expected:
+  - R5 `1/0/1`;
+  - `select count(*) from private.operations_alert_acknowledgements k join private.operations_alerts a on a.id = k.alert_id where a.rule_id = 'TEST' and a.episode = '<the key>'` gives `1`.
+- This is HQ-6 evidence only. It is not Phase 7 acceptance.
+
+**6. Authorization F: first production SLA scan (V5).** Run from `/admin/sla-observations`, per the 7.5F runbook. Expected:
+- the scan's answer and observations are as without O2 (S-9);
+- the R5 "other" count rises by exactly the run's inserted T-5 plus T-8 observations;
+- each new alert appears on `/admin/alerts`.
+
+**7. Authorization G: first production webhook check.** Run by the recipient on `/admin/alerts`. While payments are inactive (W-2), the expected answer is `listed 0, created 0` unless a failed or dead-lettered event exists. `listed` always equals `created + already_alerted + over_limit`.
+
+**8. Runbooks (V2 follow-up, before steps 6 and 7):** the runbook statements that O2 makes false (§6) are corrected, and README §4 (alert response) is written and adopted (X-7). This is not in this PR (design §7 step 9).
+
+**Rollback (forward only):** a reviewed migration can revoke execute on the webhook check and acknowledgement, and drop the SLA trigger, to stop new alerts. Stored rows stay until the E-5 purge exists.
 
 ## 6. Open items and limitations
 
