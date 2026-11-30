@@ -1,11 +1,11 @@
 # Phase 7 O2 — operator alerts: implementation record (TRACE-162)
 
-**Status:** **IMPLEMENTED LOCALLY, FOR CODEX IMPLEMENTATION REVIEW.** Not merged, not pushed to hosted, not deployed, not configured. Not Phase 7 acceptance.
-**Date:** 2026-11-29 (America/New_York); review preparation 2026-11-30 ET (§4.3.1, §4.3.2, §5); Codex review corrections 2026-11-30 ET (§8).
+**Status:** **MERGED TO `main` (`d16b953`); MIGRATION `20261207001000` PRESENT ON HOSTED, MATCHING THE EXPECTED POST-PUSH READBACK; HOW IT WAS APPLIED IS UNCONFIRMED (§9.4).** Codex re-review at `a0c8070` cleared the review findings; it was given in conversation, not as a GitHub review (§9.1). `db push` was not run. Recipient configuration (prepared, §9.5), Production READY verification, test alert, first SLA scan and first webhook check are pending. Not Phase 7 acceptance; runbook adoption open.
+**Date:** 2026-11-29 (America/New_York); review preparation 2026-11-30 ET (§4.3.1, §4.3.2, §5); Codex review corrections 2026-11-30 ET (§8); re-review, merge and hosted readback 2026-11-30 ET (§9).
 **Base:** built on PR #227's head `28f85d1` (O2 design, revision 2). On 2026-11-30 ET #227's branch merged `main` `c52c92b` (#226 V2 runbooks, `c4484fc`) and recorded DEC-2026-072 with the design (`61d9757`); that head is merged into this branch. Branch `claude/phase7-o2-alerts-impl`; the PR still targets `claude/phase7-o2-alerts-design` and is retargeted to `main` after #227 merges (§7).
 **Design:** [O2 design](PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md), revision 2. **Owner decisions:** [DEC-2026-071](DECISION-LOG.md) (FD-A, FD-B, FD-G), [DEC-2026-072](DECISION-LOG.md) (AR-1 E-1..E-7, W-1..W-5), both verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
 
-**Not done:** hosted query, dry run or push; recipient configuration; test alert; merge; deployment; production scan, check or purge; scheduler; email; booking or payment change. The alert purge (E-5) is not built.
+**Not done:** `db push` (nothing to push, §9.4); recipient configuration; deployment verification; test alert; production scan, check or purge; scheduler; email; booking or payment change. The alert purge (E-5) is not built. (The merge and Vercel's automatic deployment happened on 2026-11-30, out of §5's order: §9.2.)
 
 ---
 
@@ -403,3 +403,153 @@ Unchanged in this pass. SQL 131's exclusion stays narrowed to the one table `pri
 | Runbook link check (scratch script; 7 changed documents) | 0 missing; a planted bad link is caught |
 
 Exact-head CI is in the PR body.
+
+---
+
+## 9. Codex re-review, the merge, and the hosted readback (2026-11-30 ET)
+
+### 9.1 Re-review of #228 at `a0c8070`
+
+Codex re-reviewed #228 at `a0c8070`. The review was given in conversation and relayed by the owner. It is not a GitHub review.
+
+- **Cleared:** the acknowledgement-count finding (§8.1) and the outcome-wording finding (§8.2).
+- **Accepted:** the refusal-after-unknown wording (§8.2, the case beyond the finding) and the runbook README S-7 authorization bullet (§8.3).
+- **Still open:** owner adoption of the runbooks (X-7), including README §4, and Phase 7 acceptance.
+
+### 9.2 Merge and deployment (observed on GitHub)
+
+| Fact | Observed |
+|---|---|
+| #228 | merged 2026-11-30 16:50:08 UTC (11:50 ET) from the owner's GitHub account; merge commit `d16b953` |
+| `main` | `d16b953`; its tree is identical to the PR head `a0c8070` |
+| Exact-head CI on `a0c8070` | CI run 46451311628 success (`backend`, `lifecycle`, `application`); Analytics privacy run 46451311502 success. Push-event CI run 46451301785 on the same head: cancelled, not rerun |
+| CI on `d16b953` | Analytics privacy run 46466440896 success. CI run 46466441159: `backend` success (16:50:14–17:02:43), `lifecycle` success (17:02:47–17:07:53), `application` in progress at 17:08 UTC |
+| GitHub commit status "Vercel" on `d16b953` | `pending` "Vercel is deploying your app" at 16:50:12 UTC; `success` "Deployment has completed" at 16:51:45 UTC. Not verified further: the Production deployment's READY state, its alias and what it serves are step 4's verification, still pending |
+| Check run "Supabase Preview" on `d16b953` | app `supabase`; success, 16:50:37–16:50:44 UTC; its details link is the production project's dashboard; no title, summary or text |
+| Migrations on `main` | `20261207001000` is the only migration after `20261206001000` |
+
+**Order deviation.** §5 placed B (push) and C (recipient) before D (merge), as DEC-2026-037 requires for a PR with a migration. The merge came before any of them. No hosted query was run between the merge and §9.4, so hosted's state during 16:50–17:21 UTC was not observed.
+
+### 9.3 Step A gate: commands, expected values and stop conditions
+
+The checkout was `main` `d16b953`, with no change under `supabase/`. The CLI (v2.116.0) was linked to project ref `vugqqyemuptlvcieihww` (production).
+
+1. `npx supabase db query --linked -f scripts/operator-alerts-readback.sql -o csv`. Expected: the §5 step 1 values.
+2. `npx supabase db push --linked --dry-run`. Expected: exactly `20261207001000`.
+
+**Stop** (change nothing, report) if any of these happen:
+- the readback errors;
+- R1 recorded is `1`, or the latest migration is not `20261206001000`;
+- any R2, R3 (rows or retention), R4 or R5 value is not `absent`;
+- a Z value differs from §5's table;
+- the dry run lists anything other than exactly `20261207001000`.
+
+### 9.4 Push instruction and hosted readback
+
+**Instruction.** The owner wrote "Please push migration" (2026-11-30 ET). The step A gate ran first.
+
+**Observed.** Both commands are read-only. The readback output is kept in the git-ignored `.phase5-local/o2/hosted-readback-A.txt`, last written 17:21:42 UTC. The dry run ran after it in the same session, before 17:37 UTC.
+
+| Check | Expected before a push (§5 step 1) | Expected after a push (§5 step 2) | Actual |
+|---|---|---|---|
+| R1 `20261207001000` recorded / latest | `0` / `20261206001000` | `1` / `20261207001000` | `1` / `20261207001000` |
+| R2 tables | `absent` | the five `operations_alert*` tables | the five tables, RLS on, no policy, no client privilege |
+| R2 functions | `absent` | the eight private `:false:false:false:false`, the four public `:true:true:false:false` | identical to the expected list |
+| R2 definitions | `absent` | `12\|b8a609c23fab83db545e598f40b2b406` | `12\|b8a609c23fab83db545e598f40b2b406` |
+| R2 triggers | `absent` | the three guards and `operations_alerts_from_sla_observation` | identical |
+| R3 alerts/acknowledgements/recipient/history | `absent` | `0/0/0/0` | `0/0/0/0` |
+| R3 retention \| decision_ref | `absent` | `90 days \| E-1, E-2: …DEC-2026-072…` | identical |
+| R3 T-5/T-8 observations | a count (0 expected) | equal to step 1 | `0` |
+| R4 recipient holding admin / history | `absent` | `0/0` | `0/0` |
+| R5 alerts TEST/other, acknowledgements | `absent` | `0/0/0` | `0/0/0` |
+| Z promotion-money fingerprint | `61\|eb3f9702d45f9f22e61f6a7da17349c4` | same | `61\|eb3f9702d45f9f22e61f6a7da17349c4` |
+| Z sixteen definition hashes | §5's list | same | identical to §5's list |
+| Z triggers on 7.5F tables other than the guard | `none` | `private.operations_sla_observations operations_alerts_from_sla_observation` | the post-push value |
+| Z money tables md5 | recorded as the baseline | equal to the baseline | `e56fa2de0d1245d957556fc27c0eb3ce`, equal to the local value. No pre-merge hosted baseline exists |
+| Z `user_roles` columns | `id,user_id,role` | same | `id,user_id,role` |
+| Dry run | exactly `20261207001000` | none pending | `{"upToDate":true,"dryRun":true,"migrations":[]}` |
+
+- **The readback hit a stop condition.** R1 showed the migration already recorded. Every actual value equals the post-push expectation.
+- **`supabase db push` was not run.** There was nothing to push. No hosted write was made.
+
+**Not established.**
+- **Who or what applied the migration, and when.** It was applied between 16:50:08 UTC (the merge) and 17:21:42 UTC (the readback).
+- **The repository configures no mechanism for it.**
+  - `vercel.json` controls only which branches Vercel deploys.
+  - No workflow runs `supabase db push` or `supabase link`.
+  - `supabase/config.toml` has no remote or branching section.
+  - The Supabase GitHub integration's settings live in the Supabase dashboard, which was not inspected.
+- **The candidates are unconfirmed.**
+  - The "Supabase Preview" check run on `d16b953` is consistent with an integration deployment to production, but it records no migration output.
+  - A manual push by someone with access is not excluded.
+- **Earlier repository evidence points the other way.** On 2026-11-19, #179's merged migration `20261126001000` did not reach production and was pushed by hand ([7.3C-1 record](PHASE-7-EMAIL-DELIVERY-EVIDENCE-7-3C-1.md) §5.1a). `main`'s "Supabase Preview" was failing then on a version mismatch.
+- **How to confirm.** Confirmation needs one of:
+  - the integration's settings and its workflow log for `d16b953`;
+  - the owner's account of any push in that window;
+  - a separately authorized read of `supabase_migrations.schema_migrations` metadata.
+
+  Until then, merging is **not** recorded as applying production migrations. DEC-2026-037's push-before-merge order stands.
+- **Whether production ran O2's code without the schema.** With the apply time unknown, it is not known whether such a window occurred. If it did, the code (not observed in production) would have behaved like this:
+  - the sidebar's status read failed quietly, with no badge;
+  - `/admin/alerts` showed "The alert status couldn’t be loaded … Nothing was changed.";
+  - the SLA page's alert sentence was not yet true.
+
+**State at the readback.**
+- The schema is present, and no alert, acknowledgement or recipient exists.
+- `/admin/alerts` (from the code) tells every admin that alerts are kept but no one can read them until the recipient is configured.
+
+**Pending, each needing its own owner authorization:**
+- C, recipient configuration (§9.5);
+- step 4's Production READY and page verification;
+- E, the HQ-6 test alert;
+- F, the first production SLA scan;
+- G, the first webhook check.
+
+D (merge) has already happened. Runbook adoption (X-7) and Phase 7 acceptance stay open.
+
+### 9.5 Prepared: owner-run recipient configuration (step C, not run)
+
+This is §5 step 3 as reviewed, with its preconditions spelled out. **Not executed. It needs the owner's authorization, and the owner runs it.**
+
+**Before running:**
+- Use a bash terminal at the repository root, on a checkout of `main`.
+- `cat supabase/.temp/project-ref` prints `vugqqyemuptlvcieihww`.
+- The Supabase CLI is logged in.
+- `npx supabase db push --linked --dry-run` reports the remote database up to date.
+- The owner decides which sign-in account receives alerts. AG-1 (two hosted admins) is unaffected, and the account must hold `admin`.
+- The email must not contain a single quote (`'`), because the reviewed command places it inside a SQL string literal. If it does, stop and ask for a revised command.
+
+**Run.** The email is typed into a hidden prompt. It is not echoed or written to any file, record or chat:
+
+```sh
+read -rs O2_EMAIL
+npx supabase db query --linked "select private.operations_alert_set_recipient('$O2_EMAIL') as configured"
+unset O2_EMAIL
+```
+
+Run `unset O2_EMAIL` even when the query fails. Do not add `--debug`. If the CLI prints the statement in an error, do not copy that output anywhere. Report only the SQLSTATE and the message.
+
+**Expected answer:** `configured = true`.
+
+**Stop conditions.** Refusals write nothing. Stop, change nothing, and report the code and message:
+- `22023` "The email must match exactly one account" (no match, or more than one);
+- `22023` "A sign-in email is required" (empty input);
+- `42501` "The alert recipient must hold the admin role";
+- `55000` (isolation other than READ COMMITTED);
+- any other error;
+- any readback value other than expected.
+
+**Unknown outcome** (a timeout or lost connection): rerun the same three lines. Setting the account that already holds the role writes nothing and returns `true` (I-3).
+
+**Non-sensitive verification:** `npx supabase db query --linked -f scripts/operator-alerts-readback.sql -o csv`. Expected:
+- R3 rows `0/0/1/1`;
+- R4 `1/1`, one recipient holding admin and one history row;
+- R5 `0/0/0`;
+- every other value as in §9.4.
+
+The readback shows counts and hashes only, never the account id or email. The history row stores the database role that ran the change (`set_by_db_role`), not a person.
+
+**Not included in step C** (each separately authorized):
+- signing in to check `/admin/alerts` and the sidebar badge (step 4 verification);
+- the test alert;
+- any scan or webhook check.
