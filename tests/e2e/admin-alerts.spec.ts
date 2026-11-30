@@ -192,8 +192,119 @@ test("a retry of an alert that expired meanwhile: no longer shown, nothing recor
   await row.getByRole("button", { name: "Acknowledge" }).click();
   await expect(row.getByTestId("ack-status")).toContainText("We couldn’t confirm the acknowledgement");
   await row.getByRole("button", { name: "Try acknowledging again" }).click();
-  await expect(row.getByTestId("ack-status")).toHaveText("This alert is no longer shown (it expired or doesn’t exist). Nothing was recorded. Reload to see the current list.");
+  const status = row.getByTestId("ack-status");
+  await expect(status).toContainText("This alert is no longer shown (it expired or doesn’t exist), so this retry recorded nothing.");
+  await expect(status).toContainText("Your earlier attempt may still have been recorded before then.");
+  await expect(status).not.toContainText("Nothing was recorded");
+  await expect(status).toBeFocused();
   await expect(row.getByRole("button", { name: /Acknowledg/ })).toHaveCount(0);
+});
+
+test("an alert that is no longer shown on the first attempt: nothing was recorded", async ({ page }) => {
+  await open(page, (s) => { s.handlers.admin_acknowledge_operations_alert = () => ({ status: 404, json: { code: "P0002", message: "No such alert is shown" } }); });
+  await ready(page);
+  const row = rows(page).nth(0);
+  await row.getByRole("button", { name: "Acknowledge" }).click();
+  await expect(row.getByTestId("ack-status")).toHaveText("This alert is no longer shown (it expired or doesn’t exist). Nothing was recorded. Reload to see the current list.");
+});
+
+// The server's open count, as a test-controlled number, behind the status read.
+function serverCount(store: Store, start = 3) {
+  const server = { open: start, failStatus: false, holdNext: null as Promise<void> | null };
+  store.handlers.admin_operations_alert_status = () => {
+    if (server.failStatus) return { status: 500, json: { message: "Synthetic outage" } };
+    const hold = server.holdNext ?? undefined;
+    server.holdNext = null;
+    return { json: { ...RECIPIENT, open_count: server.open }, hold };   // the count as at the read, even if answered later
+  };
+  return server;
+}
+
+test("a committed acknowledgement whose answer was lost: the replayed retry shows the server's count", async ({ page }) => {
+  let server!: ReturnType<typeof serverCount>;
+  let attempt = 0;
+  await open(page, (s) => {
+    server = serverCount(s);
+    s.handlers.admin_acknowledge_operations_alert = (body) => {
+      if (++attempt === 1) { server.open -= 1; return { abort: true }; }       // committed; the answer is lost
+      return { json: ack(body.p_alert_id as number, { replayed: true }) };
+    };
+  });
+  await ready(page);
+  await expect(page.getByTestId("open-count")).toHaveText("3 open alerts");
+  const row = rows(page).nth(1);
+  await row.getByRole("button", { name: "Acknowledge" }).click();
+  await expect(row.getByTestId("ack-status")).toContainText("We couldn’t confirm the acknowledgement");
+  await expect(page.getByTestId("open-count")).toHaveText("3 open alerts");        // unknown: nothing is assumed
+  await row.getByRole("button", { name: "Try acknowledging again" }).focus();
+  await page.keyboard.press("Enter");
+  const status = row.getByTestId("ack-status");
+  await expect(status).toHaveText("Your earlier acknowledgement was recorded. Nothing new was recorded.");
+  await expect(page.getByTestId("open-count")).toHaveText("2 open alerts");
+  await expect(nav(page).getByRole("link", { name: "Alerts (2 open)" })).toBeVisible();
+  await expect(status).toBeFocused();                                               // the count read moved nothing
+  await expect(row).toContainText("Acknowledged by you");
+  await expect(page.getByTestId("open-count-stale")).toHaveCount(0);
+  await accessible(page);
+});
+
+test("an alert another tab acknowledged: the row says so and the count is the server's", async ({ page }) => {
+  let server!: ReturnType<typeof serverCount>;
+  await open(page, (s) => {
+    server = serverCount(s);
+    s.handlers.admin_acknowledge_operations_alert = (body) => ({ json: ack(body.p_alert_id as number, { by_you: false, already_acknowledged: true }) });
+  });
+  await ready(page);
+  server.open = 2;                                                                  // the other tab's acknowledgement
+  const row = rows(page).nth(0);
+  await row.getByRole("button", { name: "Acknowledge" }).click();
+  await expect(row.getByTestId("ack-status")).toHaveText("This alert was already acknowledged. Nothing new was recorded.");
+  await expect(row).toContainText("Acknowledged by another account");
+  await expect(page.getByTestId("open-count")).toHaveText("2 open alerts");
+  await expect(row.getByTestId("ack-status")).toBeFocused();
+});
+
+test("a status read issued before the acknowledgement and answered after it never replaces the newer count", async ({ page }) => {
+  let server!: ReturnType<typeof serverCount>;
+  await open(page, (s) => {
+    server = serverCount(s);
+    s.handlers.admin_acknowledge_operations_alert = (body) => { server.open -= 1; return { json: ack(body.p_alert_id as number) }; };
+  });
+  await ready(page);
+  let release!: () => void;
+  server.holdNext = new Promise<void>((resolve) => { release = resolve; });
+  await page.getByRole("button", { name: "Refresh" }).click();                     // reads 3, held
+  const row = rows(page).nth(2);
+  await row.getByRole("button", { name: "Acknowledge" }).click();
+  await expect(row.getByTestId("ack-status")).toHaveText("Acknowledged. The item itself is unchanged and stays in its queue.");
+  await expect(page.getByTestId("open-count")).toHaveText("2 open alerts");
+  const late = page.waitForResponse((response) => response.url().includes("/rpc/admin_operations_alert_status"));
+  release();
+  expect(await (await late).json()).toMatchObject({ open_count: 3 });              // the older read answered last
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(page.getByTestId("open-count")).toHaveText("2 open alerts");
+});
+
+test("a failed count read after an acknowledgement: the outcome and focus stay, and the count is marked out of date", async ({ page }) => {
+  let server!: ReturnType<typeof serverCount>;
+  await open(page, (s) => {
+    server = serverCount(s);
+    s.handlers.admin_acknowledge_operations_alert = (body) => { server.open -= 1; server.failStatus = true; return { json: ack(body.p_alert_id as number) }; };
+  });
+  await ready(page);
+  const row = rows(page).nth(2);
+  await row.getByRole("button", { name: "Acknowledge" }).click();
+  const status = row.getByTestId("ack-status");
+  await expect(status).toHaveText("Acknowledged. The item itself is unchanged and stays in its queue.");
+  await expect(page.getByTestId("open-count-stale")).toHaveText("The count couldn’t be read again after the acknowledgement, so it may be out of date. Refresh to update it.");
+  await expect(page.getByTestId("open-count")).toHaveText("3 open alerts");
+  await expect(status).toBeFocused();
+  await expect(rows(page)).toHaveCount(3);
+  await accessible(page);
+  server.failStatus = false;
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page.getByTestId("open-count")).toHaveText("2 open alerts");
+  await expect(page.getByTestId("open-count-stale")).toHaveCount(0);
 });
 
 test("the webhook check runs only when pressed, shows its counts and reloads the list", async ({ page }) => {
@@ -207,15 +318,42 @@ test("the webhook check runs only when pressed, shows its counts and reloads the
   await expect(status).toBeFocused();
   expect(store.of("admin_check_webhook_alerts").map((c) => c.body)).toEqual([{ p_limit: 200 }]);
   await expect.poll(() => store.of("admin_operations_alerts").length).toBe(2);
+  await expect(status).toContainText("The list below was reloaded after the check.");
+  await expect(status).toBeFocused();
   await accessible(page);
 });
 
-test("a webhook check with a lost answer is not called failed; the list is the record", async ({ page }) => {
-  await open(page, (s) => { s.handlers.admin_check_webhook_alerts = () => ({ abort: true }); });
+test("a webhook check with a lost answer is not called failed; the list is the record once it is reloaded", async ({ page }) => {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  const store = await open(page, (s) => { s.handlers.admin_check_webhook_alerts = () => ({ abort: true }); });
   await ready(page);
+  const base = store.handlers.admin_operations_alerts;
+  store.handlers.admin_operations_alerts = async (body, st) => ({ ...(await base(body, st)), hold: held });
   await page.getByRole("button", { name: "Check webhook failures" }).click();
-  await expect(page.getByTestId("check-status")).toContainText("We couldn’t confirm the webhook check");
-  await expect(page.getByTestId("check-status")).toContainText("never duplicates an alert");
+  const status = page.getByTestId("check-status");
+  await expect(status).toContainText("We couldn’t confirm the webhook check");
+  await expect(status).toContainText("never duplicates an alert");
+  await expect(status).toContainText("Reloading the list to see what was recorded…");
+  await expect(status).not.toContainText("was reloaded");
+  release();
+  await expect(status).toContainText("The list below was reloaded after the check; it is the record.");
+  await expect(status).toBeFocused();
+});
+
+test("a webhook check whose list reload fails never says the list was reloaded", async ({ page }) => {
+  const store = await open(page, (s) => { s.handlers.admin_check_webhook_alerts = () => ({ abort: true }); });
+  await ready(page);
+  store.handlers.admin_operations_alerts = () => ({ status: 500, json: { message: "Synthetic outage" } });
+  await page.getByRole("button", { name: "Check webhook failures" }).click();
+  const status = page.getByTestId("check-status");
+  await expect(status).toContainText("The list couldn’t be reloaded after the check, so what the check recorded isn’t shown. Try loading it again.");
+  await expect(status).not.toContainText("was reloaded");
+  await expect(page.getByRole("heading", { name: "Alerts couldn’t be loaded" })).toBeVisible();
+  await accessible(page);
+  store.handlers.admin_operations_alerts = () => ({ json: { checked_at: T, items: [webhook(4)], next_before_id: null } });
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(status).toContainText("The list below was reloaded after the check; it is the record.");
 });
 
 for (const width of [1440, 320]) {

@@ -2,6 +2,7 @@
 
 **Status:** **DOCUMENTATION FOR REVIEW (Codex) AND OWNER ADOPTION.** No application, test, database or configuration change. No hosted query or action; not merged or deployed. No email activation, scheduler, booking or payment change. Not Phase 7 acceptance. It approves no policy or deferral.
 **Date:** 2026-11-29 (America/New_York).
+**Dated note (2026-11-30 ET, O2, PR #228):** the alert section is now written. README §4 describes the in-app alerts O2 implements. README §5 and S-7, QUEUES Q-10 and SCANS-AND-PURGES §2 were corrected where O2 made them false ([O2 record](PHASE-7-OPERATOR-ALERTS-O2.md) §6, §8). The statements below about §4 being pending describe this package as delivered. Owner adoption (X-7) is still open for every runbook, including §4.
 **Base:** `main` `85715cf` (#224 merge), fetched before work. Open PRs at start: #225 (M1) only. Branch `claude/phase7-v2-operator-runbooks`.
 **Authority:**
 - The owner's V2 instruction (2026-11-29 ET).

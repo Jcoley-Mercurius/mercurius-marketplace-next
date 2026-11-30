@@ -233,5 +233,58 @@ export function checkResultText(result: CheckResult): string {
   return `${parts.join(", ")}.`;
 }
 
+const sentence = (message: string) => message.replace(/[.\s]+$/, "");
+
+/** Shown under the open count when the read after an acknowledgement failed. */
+export const COUNT_STALE_STATEMENT = "The count couldn’t be read again after the acknowledgement, so it may be out of date. Refresh to update it.";
+
+/**
+ * A settled acknowledgement as its row says it. `afterUnknown`: an earlier attempt with the same key had
+ * an unknown outcome, so "nothing was recorded" can only be said of this retry, never of that attempt.
+ */
+export type AckOutcome =
+  | { phase: "done"; result: Pick<AckResult, "replayed" | "alreadyAcknowledged"> }
+  | { phase: "gone"; afterUnknown: boolean }
+  | { phase: "refused"; message: string; afterUnknown: boolean }
+  | { phase: "unknown"; message: string };
+export function ackOutcomeText(ack: AckOutcome): { title: string | null; lines: string[] } {
+  if (ack.phase === "done") {
+    return { title: null, lines: [ack.result.alreadyAcknowledged ? "This alert was already acknowledged. Nothing new was recorded."
+      : ack.result.replayed ? "Your earlier acknowledgement was recorded. Nothing new was recorded." : "Acknowledged. The item itself is unchanged and stays in its queue."] };
+  }
+  if (ack.phase === "gone") {
+    return { title: null, lines: [ack.afterUnknown
+      ? "This alert is no longer shown (it expired or doesn’t exist), so this retry recorded nothing. Your earlier attempt may still have been recorded before then. This page can’t confirm it: alerts that are no longer shown aren’t listed."
+      : "This alert is no longer shown (it expired or doesn’t exist). Nothing was recorded. Reload to see the current list."] };
+  }
+  if (ack.phase === "refused") {
+    return { title: null, lines: [ack.afterUnknown
+      ? `${sentence(ack.message)}. This retry recorded nothing. Your earlier attempt may still have been recorded: reload the list to see.`
+      : `${sentence(ack.message)}. Nothing was recorded.`] };
+  }
+  return { title: "We couldn’t confirm the acknowledgement",
+    lines: [`${sentence(ack.message)}. It may have been recorded. Reload the list to see, or try again: a retry of this alert uses the same key and can’t record it twice.`] };
+}
+
+/** A settled webhook check. The list is called reloaded only after a list read issued after the answer succeeds. */
+export type CheckOutcome =
+  | { phase: "done"; result: CheckResult; reload: "pending" | "done" | "failed" }
+  | { phase: "refused"; message: string }
+  | { phase: "unknown"; message: string; reload: "pending" | "done" | "failed" };
+export function checkOutcomeText(check: CheckOutcome): { title: string; lines: string[] } {
+  if (check.phase === "refused") return { title: "The webhook check was refused", lines: [`${sentence(check.message)}. Nothing was written.`] };
+  if (check.phase === "done") {
+    return { title: "Webhook check complete", lines: [`${checkResultText(check.result)} Checked at ${formatAlertTime(check.result.evaluatedAt)}.`,
+      check.reload === "done" ? "The list below was reloaded after the check."
+        : check.reload === "failed" ? "The list couldn’t be reloaded after the check, so new alerts may be missing from it. Try loading it again."
+          : "Reloading the list…"] };
+  }
+  return { title: "We couldn’t confirm the webhook check", lines: [
+    `${sentence(check.message)}. Its alerts may have been recorded. Running the check again is a new check and never duplicates an alert.`,
+    check.reload === "done" ? "The list below was reloaded after the check; it is the record."
+      : check.reload === "failed" ? "The list couldn’t be reloaded after the check, so what the check recorded isn’t shown. Try loading it again."
+        : "Reloading the list to see what was recorded…"] };
+}
+
 /** Dispatched on window after an acknowledgement or check, so the sidebar badge re-reads the status. */
 export const ALERTS_CHANGED_EVENT = "mercurius:operator-alerts-changed";

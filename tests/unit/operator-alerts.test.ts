@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  ACK_STATEMENT, AckKeys, EXPIRY_STATEMENT, RULE_LABEL, SLA_ALERT_LINE, SLA_REALERT_STATEMENT, WEBHOOK_STATEMENT, alertDestination,
-  checkResultText, classifyAckError, classifyCheckError, parseAckResult, parseAlert, parseAlertPage, parseCheckResult, parseStatus,
+  ACK_STATEMENT, AckKeys, EXPIRY_STATEMENT, RULE_LABEL, SLA_ALERT_LINE, SLA_REALERT_STATEMENT, WEBHOOK_STATEMENT, ackOutcomeText, alertDestination,
+  checkOutcomeText, checkResultText, classifyAckError, classifyCheckError, parseAckResult, parseAlert, parseAlertPage, parseCheckResult, parseStatus,
 } from "@/lib/operatorAlerts";
 import { OperatorAlertsController, type RpcAnswer } from "@/lib/operatorAlertsController";
 
@@ -87,6 +87,36 @@ describe("wording", () => {
     expect(WEBHOOK_STATEMENT).toMatch(/nothing checks automatically/);
     expect(WEBHOOK_STATEMENT).toMatch(/failed at least twice/);
     expect(SLA_ALERT_LINE).toBe("T-5 and T-8 observations also create alerts for the project owner.");
+  });
+
+  it("never says nothing was recorded of an earlier attempt whose outcome was unknown", () => {
+    const gone = ackOutcomeText({ phase: "gone", afterUnknown: false }).lines.join(" ");
+    expect(gone).toBe("This alert is no longer shown (it expired or doesn’t exist). Nothing was recorded. Reload to see the current list.");
+    const goneAfter = ackOutcomeText({ phase: "gone", afterUnknown: true }).lines.join(" ");
+    expect(goneAfter).toMatch(/so this retry recorded nothing/);
+    expect(goneAfter).toMatch(/Your earlier attempt may still have been recorded before then/);
+    expect(goneAfter).not.toMatch(/Nothing was recorded/);
+    expect(ackOutcomeText({ phase: "refused", message: "Admin access required.", afterUnknown: false }).lines).toEqual(["Admin access required. Nothing was recorded."]);
+    const refusedAfter = ackOutcomeText({ phase: "refused", message: "Admin access required.", afterUnknown: true }).lines.join(" ");
+    expect(refusedAfter).toBe("Admin access required. This retry recorded nothing. Your earlier attempt may still have been recorded: reload the list to see.");
+    expect(ackOutcomeText({ phase: "done", result: { replayed: true, alreadyAcknowledged: false } }).lines).toEqual(["Your earlier acknowledgement was recorded. Nothing new was recorded."]);
+    expect(ackOutcomeText({ phase: "unknown", message: "Failed to fetch" })).toEqual({ title: "We couldn’t confirm the acknowledgement",
+      lines: ["Failed to fetch. It may have been recorded. Reload the list to see, or try again: a retry of this alert uses the same key and can’t record it twice."] });
+  });
+
+  it("says the list was reloaded after a check only once that read succeeded", () => {
+    const result = parseCheckResult({ evaluated_at: T, listed: 1, created: 1, already_alerted: 0, over_limit: 0, excluded: 0 })!;
+    const unknown = (reload: "pending" | "done" | "failed") => checkOutcomeText({ phase: "unknown", message: "Failed to fetch", reload }).lines.join(" ");
+    for (const reload of ["pending", "failed"] as const) expect(unknown(reload)).not.toMatch(/was reloaded/);
+    expect(unknown("pending")).toMatch(/Reloading the list to see what was recorded…/);
+    expect(unknown("failed")).toMatch(/The list couldn’t be reloaded after the check, so what the check recorded isn’t shown/);
+    expect(unknown("done")).toMatch(/The list below was reloaded after the check; it is the record\./);
+    for (const reload of ["pending", "done", "failed"] as const) expect(unknown(reload)).toMatch(/Its alerts may have been recorded\. Running the check again is a new check and never duplicates an alert\./);
+    const done = (reload: "pending" | "done" | "failed") => checkOutcomeText({ phase: "done", result, reload }).lines;
+    expect(done("pending")[1]).toBe("Reloading the list…");
+    expect(done("done")[1]).toBe("The list below was reloaded after the check.");
+    expect(done("failed")[1]).toMatch(/couldn’t be reloaded after the check, so new alerts may be missing/);
+    expect(checkOutcomeText({ phase: "refused", message: "Only the alert recipient can run this check" }).lines).toEqual(["Only the alert recipient can run this check. Nothing was written."]);
   });
 
   it("links each alert to where its item is handled", () => {
@@ -191,16 +221,114 @@ describe("controller", () => {
     call.resolve(ok({ alert_id: 1053, state: "acknowledged", acknowledged_at: T, by_you: true, replayed: true, already_acknowledged: false }));
     expect(await retry).toBe("done");
     expect(controller.getSnapshot().list.items.find((item) => item.id === 1053)?.acknowledgement).toEqual({ acknowledgedAt: T, byYou: true });
-    expect(controller.getSnapshot().status.data).toEqual({ recipientConfigured: true, isRecipient: true, openCount: 2 }); // replayed: not counted twice
     expect(controller.pendingKey(1053)).toBeNull();
     expect(changes()).toBe(1);
+    // The first attempt committed; only its answer was lost. The count is read from the server, not computed.
+    expect(controller.getSnapshot().status.data).toMatchObject({ openCount: 2 });
+    client.take("admin_operations_alert_status").resolve(ok({ ...RECIPIENT, open_count: 1 }));
+    await settle();
+    expect(controller.getSnapshot().status).toMatchObject({ status: "ready", count: "current", data: { openCount: 1 } });
+    expect(controller.getSnapshot().acks[1053]).toEqual({ phase: "done", result: { alertId: 1053, acknowledgedAt: T, byYou: true, replayed: true, alreadyAcknowledged: false } });
+    expect(client.log.filter((entry) => entry.fn === "admin_operations_alerts")).toHaveLength(1); // the list is not reloaded
 
     const other = controller.acknowledge(2164);
     const otherCall = client.take("admin_acknowledge_operations_alert");
     expect(otherCall.args?.p_ack_key).not.toBe("key-1");                 // never another alert's key
     otherCall.resolve(ok({ alert_id: 2164, state: "acknowledged", acknowledged_at: T, by_you: true, replayed: false, already_acknowledged: false }));
     await other;
+    client.take("admin_operations_alert_status").resolve(ok({ ...RECIPIENT, open_count: 0 }));
+    await settle();
+    expect(controller.getSnapshot().status.data).toMatchObject({ openCount: 0 });
+  });
+
+  it("an alert acknowledged in another tab: the count is the server's, and the row says who acknowledged it", async () => {
+    const { client, controller } = await recipient();
+    const ack = controller.acknowledge(2164);
+    client.take("admin_acknowledge_operations_alert").resolve(ok({ alert_id: 2164, state: "acknowledged", acknowledged_at: T, by_you: false, replayed: false, already_acknowledged: true }));
+    expect(await ack).toBe("done");
+    expect(controller.getSnapshot().list.items.find((item) => item.id === 2164)?.acknowledgement).toEqual({ acknowledgedAt: T, byYou: false });
+    // The other tab's acknowledgement already lowered the server's count; nothing is subtracted here.
+    client.take("admin_operations_alert_status").resolve(ok({ ...RECIPIENT, open_count: 1 }));
+    await settle();
     expect(controller.getSnapshot().status.data).toMatchObject({ openCount: 1 });
+  });
+
+  it("delayed status reads: the latest issued read governs, whichever answers first", async () => {
+    for (const order of ["older answers last", "older answers first"] as const) {
+      const { client, controller } = await recipient();
+      const refresh = controller.loadAll();                               // issued before the acknowledgement commits
+      const olderRead = client.take("admin_operations_alert_status");
+      const ack = controller.acknowledge(1053);
+      client.take("admin_acknowledge_operations_alert").resolve(ok({ alert_id: 1053, state: "acknowledged", acknowledged_at: T, by_you: true, replayed: false, already_acknowledged: false }));
+      await ack;
+      const newerRead = client.take("admin_operations_alert_status");
+      if (order === "older answers last") {
+        newerRead.resolve(ok({ ...RECIPIENT, open_count: 1 }));
+        await settle();
+        olderRead.resolve(ok({ ...RECIPIENT, open_count: 2 }));
+      } else {
+        olderRead.resolve(ok({ ...RECIPIENT, open_count: 2 }));
+        await settle();
+        expect(controller.getSnapshot().status.data).toMatchObject({ openCount: 2 }); // the older answer is never applied
+        newerRead.resolve(ok({ ...RECIPIENT, open_count: 1 }));
+      }
+      await settle();
+      expect(controller.getSnapshot().status.data, order).toMatchObject({ openCount: 1 });
+      // The refresh the operator asked for still reloads the list, after the governing status answer.
+      client.take("admin_operations_alerts").resolve(ok({ checked_at: T, items: [WEBHOOK, SLA], next_before_id: null }));
+      await refresh;
+      await settle();
+      expect(controller.getSnapshot().list.status).toBe("ready");
+      expect(controller.getSnapshot().acks[1053]?.phase).toBe("done");
+    }
+  });
+
+  it("a reconciling read after an account change is discarded", async () => {
+    const { client, controller } = await recipient();
+    const ack = controller.acknowledge(1053);
+    client.take("admin_acknowledge_operations_alert").resolve(ok({ alert_id: 1053, state: "acknowledged", acknowledged_at: T, by_you: true, replayed: false, already_acknowledged: false }));
+    await ack;
+    const reconcile = client.take("admin_operations_alert_status");
+    controller.setOwner(B);
+    reconcile.resolve(ok({ ...RECIPIENT, open_count: 7 }));
+    await settle();
+    expect(controller.getSnapshot().owner).toBe(B);
+    expect(controller.getSnapshot().status).toMatchObject({ status: "loading", data: null });
+    client.take("admin_operations_alert_status").resolve(ok({ recipient_configured: true, is_recipient: false }));
+    await settle();
+    expect(controller.getSnapshot().status.data).toEqual({ recipientConfigured: true, isRecipient: false });
+
+    // A sign-out issues no read of its own, so only the account guard keeps the old answer out.
+    const second = await recipient();
+    const ack2 = second.controller.acknowledge(1053);
+    second.client.take("admin_acknowledge_operations_alert").resolve(ok({ alert_id: 1053, state: "acknowledged", acknowledged_at: T, by_you: true, replayed: false, already_acknowledged: false }));
+    await ack2;
+    const late = second.client.take("admin_operations_alert_status");
+    second.controller.setOwner(null);
+    late.resolve(ok({ ...RECIPIENT, open_count: 7 }));
+    await settle();
+    expect(second.controller.getSnapshot()).toMatchObject({ owner: null, status: { status: "loading", data: null } });
+  });
+
+  it("a failed reconciling read keeps the page, the row's outcome and the list, and marks the count stale", async () => {
+    for (const failure of [err("57014", "canceling statement due to statement timeout"), ok({ recipient_configured: true, is_recipient: true })]) {
+      const { client, controller } = await recipient();
+      const ack = controller.acknowledge(1053);
+      client.take("admin_acknowledge_operations_alert").resolve(ok({ alert_id: 1053, state: "acknowledged", acknowledged_at: T, by_you: true, replayed: true, already_acknowledged: false }));
+      await ack;
+      const before = controller.getSnapshot();
+      client.take("admin_operations_alert_status").resolve(failure);
+      await settle();
+      const after = controller.getSnapshot();
+      expect(after.status).toMatchObject({ status: "ready", count: "stale", data: { openCount: 2 } });
+      expect(after.acks).toBe(before.acks);                                // feedback (and so focus) untouched
+      expect(after.list).toBe(before.list);
+      // The next successful read clears it.
+      void controller.refreshStatus();
+      client.take("admin_operations_alert_status").resolve(ok({ ...RECIPIENT, open_count: 1 }));
+      await settle();
+      expect(controller.getSnapshot().status).toMatchObject({ count: "current", data: { openCount: 1 } });
+    }
   });
 
   it("maps P0002 on a retry to no longer shown, and a timeout code to unknown", async () => {
@@ -211,8 +339,24 @@ describe("controller", () => {
     const retry = controller.acknowledge(1053);
     client.take("admin_acknowledge_operations_alert").resolve(err("P0002", "No such alert is shown"));
     expect(await retry).toBe("gone");
-    expect(controller.getSnapshot().acks[1053]).toEqual({ phase: "gone" });
+    expect(controller.getSnapshot().acks[1053]).toEqual({ phase: "gone", afterUnknown: true }); // the first attempt may have committed
     expect(controller.pendingKey(1053)).toBeNull();
+    client.take("admin_operations_alert_status").resolve(ok({ ...RECIPIENT, open_count: 1 }));
+    await settle();
+    expect(controller.getSnapshot().status.data).toMatchObject({ openCount: 1 });
+
+    const fresh = controller.acknowledge(2164);
+    client.take("admin_acknowledge_operations_alert").resolve(err("P0002", "No such alert is shown"));
+    expect(await fresh).toBe("gone");
+    expect(controller.getSnapshot().acks[2164]).toEqual({ phase: "gone", afterUnknown: false });
+
+    const refusedAfter = controller.acknowledge(9);
+    client.take("admin_acknowledge_operations_alert").reject(new Error("Failed to fetch"));
+    await refusedAfter;
+    const refusedRetry = controller.acknowledge(9);
+    client.take("admin_acknowledge_operations_alert").resolve(err("42501", "Admin access required"));
+    expect(await refusedRetry).toBe("refused");
+    expect(controller.getSnapshot().acks[9]).toEqual({ phase: "refused", message: "Admin access required", afterUnknown: true });
   });
 
   it("an unreadable success is unknown, not acknowledged", async () => {
@@ -234,7 +378,7 @@ describe("controller", () => {
     expect(controller.pendingKey(1053)).toBeNull();
   });
 
-  it("runs the webhook check only when asked, then reloads; an unknown outcome says to reload", async () => {
+  it("runs the webhook check only when asked; says the list was reloaded only after that read succeeds", async () => {
     const { client, controller } = await recipient();
     expect(client.log.some((entry) => entry.fn === "admin_check_webhook_alerts")).toBe(false);
     const run = controller.check();
@@ -242,11 +386,57 @@ describe("controller", () => {
     expect(call.args).toEqual({ p_limit: 200 });
     call.reject(new Error("Failed to fetch"));
     await settle();
-    expect(controller.getSnapshot().check).toEqual({ phase: "unknown", message: "Failed to fetch" });
+    expect(controller.getSnapshot().check).toMatchObject({ phase: "unknown", message: "Failed to fetch", reload: "pending" });
     client.take("admin_operations_alert_status").resolve(ok(RECIPIENT));
     await settle();
+    expect(controller.getSnapshot().check).toMatchObject({ reload: "pending" });    // status read, list not yet
     client.take("admin_operations_alerts").resolve(ok({ checked_at: T, items: [], next_before_id: null }));
     await run;
     expect(controller.getSnapshot().list.items).toEqual([]);
+    expect(controller.getSnapshot().check).toMatchObject({ phase: "unknown", reload: "done" });
+  });
+
+  it("a failed list read after a check: reload failed, then a later successful read settles it", async () => {
+    const { client, controller } = await recipient();
+    const run = controller.check();
+    client.take("admin_check_webhook_alerts").resolve(ok({ evaluated_at: T, listed: 1, created: 1, already_alerted: 0, over_limit: 0, excluded: 0 }));
+    await settle();
+    const id = (controller.getSnapshot().check as { id: number }).id;
+    client.take("admin_operations_alert_status").resolve(ok(RECIPIENT));
+    await settle();
+    client.take("admin_operations_alerts").resolve(err("57014", "canceling statement due to statement timeout"));
+    await run;
+    expect(controller.getSnapshot().check).toMatchObject({ phase: "done", reload: "failed", id });
+    const again = controller.loadList();
+    client.take("admin_operations_alerts").resolve(ok({ checked_at: T, items: [WEBHOOK], next_before_id: null }));
+    await again;
+    expect(controller.getSnapshot().check).toMatchObject({ phase: "done", reload: "done", id }); // same outcome: focus does not move again
+
+    // A failed status read during the reload means no list was read.
+    const second = controller.check();
+    client.take("admin_check_webhook_alerts").reject(new Error("Failed to fetch"));
+    await settle();
+    client.take("admin_operations_alert_status").resolve(err("08006", "connection failure"));
+    await second;
+    expect(controller.getSnapshot().check).toMatchObject({ phase: "unknown", reload: "failed" });
+    expect((controller.getSnapshot().check as { id: number }).id).toBe(id + 1);
+  });
+
+  it("a list read issued before the check answered never counts as the reload", async () => {
+    const { client, controller } = await recipient();
+    const filter = controller.loadList("all");                        // issued while the check is pending
+    const run = controller.check();
+    const checkCall = client.take("admin_check_webhook_alerts");
+    const early = client.take("admin_operations_alerts");
+    checkCall.reject(new Error("Failed to fetch"));
+    await settle();
+    early.resolve(ok({ checked_at: T, items: [SLA], next_before_id: null }));
+    await filter;
+    expect(controller.getSnapshot().check).toMatchObject({ phase: "unknown", reload: "pending" });
+    client.take("admin_operations_alert_status").resolve(ok(RECIPIENT));
+    await settle();
+    client.take("admin_operations_alerts").resolve(ok({ checked_at: T, items: [WEBHOOK, SLA], next_before_id: null }));
+    await run;
+    expect(controller.getSnapshot().check).toMatchObject({ reload: "done" });
   });
 });

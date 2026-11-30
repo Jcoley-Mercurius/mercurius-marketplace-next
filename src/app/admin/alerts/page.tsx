@@ -17,8 +17,8 @@ import { PageState } from "@/components/ui/page-state";
 import { Select } from "@/components/ui/select";
 import { useOperatorAlerts } from "@/hooks/useOperatorAlerts";
 import {
-  ACK_STATEMENT, ADDRESS_STATEMENT, ALERT_STATES, AT_CHECK_STATEMENT, EXPIRY_STATEMENT, RULE_LABEL, SLA_REALERT_STATEMENT, STATE_LABEL,
-  WEBHOOK_STATEMENT, type Alert, type AlertState, alertDestination, checkResultText, formatAlertTime, subjectText,
+  ACK_STATEMENT, ADDRESS_STATEMENT, ALERT_STATES, AT_CHECK_STATEMENT, COUNT_STALE_STATEMENT, EXPIRY_STATEMENT, RULE_LABEL, SLA_REALERT_STATEMENT, STATE_LABEL,
+  WEBHOOK_STATEMENT, type Alert, type AlertState, ackOutcomeText, alertDestination, checkOutcomeText, formatAlertTime, subjectText,
 } from "@/lib/operatorAlerts";
 import type { AckState, AlertsPageState, CheckState, OperatorAlertsController } from "@/lib/operatorAlertsController";
 import { cn } from "@/lib/utils";
@@ -74,7 +74,10 @@ function Alerts() {
         </Button>
         <Button variant="outline" onClick={() => void controller.loadAll()} disabled={busy}><RefreshCw aria-hidden="true" className="h-4 w-4" />Refresh</Button>
       </>)}
-      <p className="text-sm font-medium" data-testid="open-count">{status.data.openCount === 1 ? "1 open alert" : `${status.data.openCount} open alerts`}</p>
+      <div className="space-y-1">
+        <p className="text-sm font-medium" data-testid="open-count">{status.data.openCount === 1 ? "1 open alert" : `${status.data.openCount} open alerts`}</p>
+        {status.count === "stale" && <p className="text-sm text-status-warning" data-testid="open-count-stale">{COUNT_STALE_STATEMENT}</p>}
+      </div>
       <Explainer />
       <CheckStatus check={state.check} />
       <AlertList list={state.list} acks={state.acks} controller={controller} />
@@ -99,17 +102,16 @@ function Explainer() {
 
 function CheckStatus({ check }: { check: CheckState }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (check.phase !== "idle" && check.phase !== "pending") ref.current?.focus(); }, [check]);
+  // Focus moves to a new outcome only; the list reload settling later updates the text in place.
+  const outcome = check.phase === "idle" || check.phase === "pending" ? null : check.id;
+  useEffect(() => { if (outcome !== null) ref.current?.focus(); }, [outcome]);
   if (check.phase === "idle") return <p className="text-sm text-muted-foreground">No webhook check has been run on this page. Opening or refreshing it never runs one.</p>;
   if (check.phase === "pending") return <div role="status" data-testid="check-status" className={cn("rounded-lg border p-4 text-sm", TONE.info)}>Checking current webhook state…</div>;
-  const box = (tone: keyof typeof TONE, alert: boolean, title: string, body: string) =>
-    <div ref={ref} tabIndex={-1} role={alert ? "alert" : "status"} data-testid="check-status" className={cn("space-y-1 rounded-lg border p-4 text-sm", TONE[tone], focusRing)}>
-      <p className="font-semibold">{title}</p><p>{body}</p>
-    </div>;
-  if (check.phase === "done") return box("success", false, "Webhook check complete", `${checkResultText(check.result)} Checked at ${formatAlertTime(check.result.evaluatedAt)}.`);
-  if (check.phase === "refused") return box("danger", true, "The webhook check was refused", `${check.message.replace(/[.\s]+$/, "")}. Nothing was written.`);
-  return box("warning", true, "We couldn’t confirm the webhook check",
-    `${check.message.replace(/[.\s]+$/, "")}. Its alerts may have been recorded. The list below was reloaded; it is the record. Running the check again is a new check and never duplicates an alert.`);
+  const { title, lines } = checkOutcomeText(check);
+  const tone: keyof typeof TONE = check.phase === "refused" ? "danger" : check.phase === "unknown" || check.reload === "failed" ? "warning" : "success";
+  return <div ref={ref} tabIndex={-1} role={check.phase === "done" ? "status" : "alert"} data-testid="check-status" className={cn("space-y-1 rounded-lg border p-4 text-sm", TONE[tone], focusRing)}>
+    <p className="font-semibold">{title}</p>{lines.map((line) => <p key={line}>{line}</p>)}
+  </div>;
 }
 
 function AlertList({ list, acks, controller }: { list: AlertsPageState["list"]; acks: AlertsPageState["acks"]; controller: OperatorAlertsController }) {
@@ -210,17 +212,12 @@ function AlertRow({ item, ack, controller, onAnnounce, refCallback }: {
 
 function AckStatus({ ack, statusRef, controller }: { ack: AckState | undefined; statusRef: RefObject<HTMLDivElement | null>; controller: OperatorAlertsController }) {
   if (!ack || ack.phase === "pending") return null;
-  const box = (tone: keyof typeof TONE, alert: boolean, children: ReactNode) =>
-    <div ref={statusRef} tabIndex={-1} role={alert ? "alert" : "status"} data-testid="ack-status" className={cn("space-y-1 rounded-lg border p-3 text-sm", TONE[tone], focusRing)}>{children}</div>;
-  if (ack.phase === "done") {
-    return box("success", false, <p>{ack.result.alreadyAcknowledged ? "This alert was already acknowledged. Nothing new was recorded."
-      : ack.result.replayed ? "Your earlier acknowledgement was recorded. Nothing new was recorded." : "Acknowledged. The item itself is unchanged and stays in its queue."}</p>);
-  }
-  if (ack.phase === "gone") return box("neutral", false, <p>This alert is no longer shown (it expired or doesn’t exist). Nothing was recorded. Reload to see the current list.</p>);
-  if (ack.phase === "refused") return box("danger", true, <p>{ack.message.replace(/[.\s]+$/, "")}. Nothing was recorded.</p>);
-  return box("warning", true, <>
-    <p className="font-semibold">We couldn’t confirm the acknowledgement</p>
-    <p>{ack.message.replace(/[.\s]+$/, "")}. It may have been recorded. Reload the list to see, or try again: a retry of this alert uses the same key and can’t record it twice.</p>
-    <Button size="sm" variant="outline" onClick={() => void controller.loadAll()}><RefreshCw aria-hidden="true" className="h-4 w-4" />Reload alerts</Button>
-  </>);
+  const { title, lines } = ackOutcomeText(ack);
+  const tone: keyof typeof TONE = ack.phase === "done" ? "success" : ack.phase === "gone" ? "neutral" : ack.phase === "refused" ? "danger" : "warning";
+  const alert = ack.phase === "refused" || ack.phase === "unknown";
+  return <div ref={statusRef} tabIndex={-1} role={alert ? "alert" : "status"} data-testid="ack-status" className={cn("space-y-1 rounded-lg border p-3 text-sm", TONE[tone], focusRing)}>
+    {title && <p className="font-semibold">{title}</p>}
+    {lines.map((line) => <p key={line}>{line}</p>)}
+    {ack.phase === "unknown" && <Button size="sm" variant="outline" onClick={() => void controller.loadAll()}><RefreshCw aria-hidden="true" className="h-4 w-4" />Reload alerts</Button>}
+  </div>;
 }

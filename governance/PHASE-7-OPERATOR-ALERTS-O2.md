@@ -1,7 +1,7 @@
 # Phase 7 O2 — operator alerts: implementation record (TRACE-162)
 
 **Status:** **IMPLEMENTED LOCALLY, FOR CODEX IMPLEMENTATION REVIEW.** Not merged, not pushed to hosted, not deployed, not configured. Not Phase 7 acceptance.
-**Date:** 2026-11-29 (America/New_York); review preparation 2026-11-30 ET (§8).
+**Date:** 2026-11-29 (America/New_York); review preparation 2026-11-30 ET (§4.3.1, §4.3.2, §5); Codex review corrections 2026-11-30 ET (§8).
 **Base:** built on PR #227's head `28f85d1` (O2 design, revision 2). On 2026-11-30 ET #227's branch merged `main` `c52c92b` (#226 V2 runbooks, `c4484fc`) and recorded DEC-2026-072 with the design (`61d9757`); that head is merged into this branch. Branch `claude/phase7-o2-alerts-impl`; the PR still targets `claude/phase7-o2-alerts-design` and is retargeted to `main` after #227 merges (§7).
 **Design:** [O2 design](PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md), revision 2. **Owner decisions:** [DEC-2026-071](DECISION-LOG.md) (FD-A, FD-B, FD-G), [DEC-2026-072](DECISION-LOG.md) (AR-1 E-1..E-7, W-1..W-5), both verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
 
@@ -187,7 +187,7 @@ Client (`.phase5-local/o2/client-mutants.py` against `tests/unit/operator-alerts
 
 | Check | Result |
 |---|---|
-| Unit (`vitest run --exclude '.phase5-local/**'`) | 92 files, 1,539 passed |
+| Unit (`vitest run --exclude '.phase5-local/**'`) | 92 files, 1,539 passed (review corrections: §8.6) |
 | Lint (`npm run lint`), typecheck, secret scan | pass |
 | Build, CI's synthetic env (`NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55831`), `MERCURIUS_BUILD_WORKERS=1` | `EXIT=0`; `/admin/alerts` built; the `.env.local` project host appears in 0 files under `.next/server` and `.next/static` |
 | `tests/e2e/admin-alerts.spec.ts` (14 tests, 320 and 1440 px, axe) | 14/14; repeated (`--repeat-each=2`) 28/28 |
@@ -293,7 +293,7 @@ npx supabase db query --linked "select private.operations_alert_send_test('$O2_T
 
 **7. Authorization G: first production webhook check.** Run by the recipient on `/admin/alerts`. While payments are inactive (W-2), the expected answer is `listed 0, created 0` unless a failed or dead-lettered event exists. `listed` always equals `created + already_alerted + over_limit`.
 
-**8. Runbooks (V2 follow-up, before steps 6 and 7):** the runbook statements that O2 makes false (§6) are corrected, and README §4 (alert response) is written and adopted (X-7). This is not in this PR (design §7 step 9).
+**8. Runbooks:** the five runbook statements O2 made false are corrected in this PR, and README §4 (alert response) describes the implemented alerts (§8.3). The design (§7 step 9) had kept runbook text out of O2; the owner's correction instruction of 2026-11-30 ET put it in. Owner adoption of the runbooks (X-7), including §4, is still open and authorizes none of the steps above.
 
 **Rollback (forward only):** a reviewed migration can revoke execute on the webhook check and acknowledgement, and drop the SLA trigger, to stop new alerts. Stored rows stay until the E-5 purge exists.
 
@@ -311,11 +311,7 @@ npx supabase db query --linked "select private.operations_alert_send_test('$O2_T
 - **AG-1:** two hosted admins; not affected or resolved here.
 - **Visible to every admin regardless:** the number of T-5/T-8 observations (P-3), hence of SLA alerts, is derivable by any admin from the SLA page (design §3.4).
 - **Hosted state not examined.** No hosted query was run, so the hosted observation count (expected 0) is unverified.
-- **Runbook statements O2 makes false (#226, on `main`).** They become false when this PR's migration and page are live. The design keeps runbook text out of O2 (design §7 step 9), so they are not edited here. §5 step 8 places their correction before the first production scan or check:
-  - `governance/runbooks/README.md:131` "No staged failure or SLA breach produces an alert. SQL 128 pins "alert: none"; SF-11 is MISSING under MTS §10.";
-  - `README.md:124` (§4 "waits for the alert-channel decision" FD-A, FD-B, FD-G and O2) and `README.md:143` (§5 lists "FD-A/FD-B/FD-G alerts" as OPEN): decided by DEC-2026-071 and DEC-2026-072 once #227 merges;
-  - `QUEUES.md:211` "A dead-letter webhook (SF-11) has **no alert**";
-  - `SCANS-AND-PURGES.md:36` "**An observation is not an alert**": a newly inserted T-5/T-8 observation now also creates one alert for the project owner.
+- **Runbook statements O2 made false (#226, on `main`):** corrected in this PR (§8.3). README §4 is written; owner adoption (X-7) is open.
 - **C2 communications and O3 monitoring and log retention** stay open; O2 does not touch them.
 - **Advisory-lock hash collisions:** two episodes with the same 64-bit lock hash are serialized together. Same-order acquisition in the check prevents a cycle; the effect is extra waiting, not a wrong result.
 
@@ -323,5 +319,87 @@ npx supabase db query --linked "select private.operations_alert_send_test('$O2_T
 
 ## 7. PR base
 
-The PR targets `claude/phase7-o2-alerts-design` (PR #227), so its diff shows only this implementation. #227's head `61d9757` (`main` `c52c92b` merged in, DEC-2026-072 recorded with the design) is merged into this branch. The conflicts were the two decision files (this branch keeps the linked record), TRACEABILITY (one consolidated TRACE-162 row) and nothing else. It stays stacked until #227 merges. Then it is retargeted to `main`, `main` is merged in if it moved, the full diff against `main` is re-inspected, and exact-head CI is read again (§5 step 0).
+Until 2026-11-30 the PR targeted `claude/phase7-o2-alerts-design` (#227). #227 merged as `main` `7890f51`, whose tree is identical to `61d9757`, which was already merged into this branch. After the review corrections (§8), `main` was merged in, which changed no file, and the PR was retargeted to `main`. Its diff against `main` was re-inspected: O2 only. Exact-head CI on the final head is in the PR body (§5 step 0).
 
+---
+
+## 8. Codex review corrections (2026-11-30 ET)
+
+Codex reviewed #227 at `61d9757` and this PR at `4b15df2`. The owner relayed a bounded correction pass. No SQL, migration, script or hosted state changed in it.
+
+### 8.1 Acknowledgement count reconciliation (finding 1)
+
+- **Defect.** The page computed the open count itself: it subtracted one after an acknowledgement unless the answer was `replayed`. After a committed acknowledgement whose answer was lost, the retry returns `replayed: true`. Nothing was subtracted, so the count stayed one too high; the unit test pinned that (`openCount: 2`). The same arithmetic subtracted for an alert another tab had already acknowledged (`already_acknowledged: true`), whose effect on this page's count is unknown.
+- **Fix.** The page no longer computes the count. After an acknowledgement settles as done (fresh, replayed or already acknowledged) or as no longer shown, the controller reads `admin_operations_alert_status` again (`refreshStatus`) and shows the server's count.
+- **Response-order guard.** Every status read takes the next sequence number, and only the latest-issued read is applied, whenever it answers. A read issued before the acknowledgement and answered after it is discarded. A Refresh whose status read was superseded still reloads the list after the governing answer.
+- **Account-change guard.** Every read is bound to the account epoch, so a sign-out or account change discards it. A sign-out issues no read of its own, so this guard is what discards a late answer there (CM-3, §8.6).
+- **Feedback and focus.** The reconciling read changes only the status. The list, the row's outcome text and the focused outcome stay as they were. If the read fails, the count stays as shown with "The count couldn’t be read again after the acknowledgement, so it may be out of date. Refresh to update it." A refusal (`42501`) still shows the permission state.
+
+### 8.2 Outcome wording (finding 2)
+
+- **Unknown, then no longer shown.** "Nothing was recorded" is said only after a first attempt. After an attempt with an unknown outcome, a `P0002` retry says: "This alert is no longer shown (it expired or doesn’t exist), so this retry recorded nothing. Your earlier attempt may still have been recorded before then. This page can’t confirm it: alerts that are no longer shown aren’t listed." A definite refusal after an unknown attempt makes the same distinction: "This retry recorded nothing. Your earlier attempt may still have been recorded: reload the list to see." That case goes beyond the finding's wording; the reasoning is the same.
+- **Webhook check reload.** The outcome no longer says the list was reloaded when the check answers. It reads:
+  - "Reloading the list…" until a list read issued after the answer succeeds;
+  - then "The list below was reloaded after the check; it is the record." (for a completed check, "The list below was reloaded after the check.");
+  - if that list read, or the status read before it, fails: "The list couldn’t be reloaded after the check, so what the check recorded isn’t shown. Try loading it again."
+
+  A later successful list read settles it. A list read issued before the check answered never counts. Focus moves only to a new check outcome; the reload settling updates the text in its live region.
+- The wording is in `ackOutcomeText` and `checkOutcomeText` (`src/lib/operatorAlerts.ts`), and unit tests pin it.
+
+### 8.3 Runbook corrections (finding 3)
+
+The design (§7 step 9) had kept runbook text out of O2. The owner's instruction puts the five corrections in this PR:
+
+| # | Was (on `main`, #226) | Now |
+|---|---|---|
+| 1 | `runbooks/README.md` §4 "Alert response — PENDING", and the index row "Pending" | §4 "Alert response (O2)": what an alert is (in-app, project owner only, never sent anywhere); its manual producers (scan-time T-5/T-8, Check webhook failures, the database-owner test alert); the eight procedure items; the stop rules |
+| 2 | README §4 "No staged failure or SLA breach produces an alert. SQL 128 pins "alert: none"; SF-11 is MISSING under MTS §10." | T-5/T-8 scans and the manual webhook check alert. No staged failure alerts at detection, and SQL 128 still pins "alert: none" for SF-6, SF-8 and SF-11 (F1) |
+| 3 | README §5 "FD-A/FD-B/FD-G alerts" listed OPEN | FD-A/B/G decided (DEC-2026-071). Still open: T-10 alerts, the E-5 purge, W-2 latency, any external channel |
+| 4 | `QUEUES.md` Q-10 "A dead-letter webhook (SF-11) has **no alert**" | Alerts only when the recipient runs the check; no alert at detection; whether MTS §10 step 7 is met is not decided here; on Production the check needs its own authorization |
+| 5 | `SCANS-AND-PURGES.md` §2 "**An observation is not an alert**" | A newly recorded T-5/T-8 observation also creates one alert. An already-recorded item alerts again only after purge and re-observation (E-4). The SLA purge deletes no alert |
+
+**Preserved:**
+- **Separate production authorizations.** A new README S-7 bullet names each O2 rollout step (§5 A–G). §4 adds the Production rule: no webhook check or scan until a dated instruction names it. SCANS-AND-PURGES §1 is unchanged.
+- **The physical-deletion obligation.** §4: never delete an alert or acknowledgement; deletion needs the separately reviewed E-5 purge, which is not built.
+- **Activation restrictions.** No cadence, external channel or backup operator is defined.
+
+The README header and the [V2 record](PHASE-7-OPERATOR-RUNBOOKS-V2.md) carry dated notes. Owner adoption (X-7) stays open for every runbook.
+
+### 8.4 Analytics privacy run 46440543810 (finding 4)
+
+**Not rerun** (standing restriction). The test, its privacy assertions and its bot-signal override are unchanged.
+
+- **What failed.** `tests/analytics/posthog.pw.ts:105` ("browser privacy signals keep tracking off and preferences are usable at 320px") on `4b15df2`. It loads `/faq` with Global Privacy Control on and a granted-consent cookie, then clicks "Analytics preferences". The region "Usage analytics preferences" was then not found within 5 s. The other 23 tests passed. The failure artifact's page snapshot shows the footer button present and no panel.
+- **Mechanism (from the artifact trace).**
+  - The lane runs `next dev`. The click was performed at 32,573–32,615 ms, after `load`. The page's mount effects ran later: the Vercel Analytics script injection, an effect, was requested at 32,676 ms.
+  - The button only dispatches a window event (`PREFERENCES_EVENT`). `AnalyticsConsent` registers its listener in a mount effect (`src/components/analytics/AnalyticsConsent.tsx`).
+  - A click before that effect runs, or before hydration, is lost, so the panel never opens. The test clicks right after `goto` resolves, with no wait for the page to be interactive. The earlier test at line 47 first waits for the panel, which needs the effect.
+- **Reproduction.** The same test, unchanged config:
+  - **this branch's working tree:** 1 failure in 10, with the same assertion and the same order in its trace (click at about 139,603 ms; the effect's script request at about 139,711 ms);
+  - **`main` `7890f51`, without O2's code** (temporary worktree, removed afterwards): 0 in 10, then 2 in 30, with the same assertion.
+- **Not caused by O2.** No file the lane depends on changed between `5520381` (passed, run 46348517124) and `4b15df2`, and O2 touches no public page. The test failed on `main` without O2.
+- **Classification:** an intermittent, pre-existing timing race. The click can arrive before the page registers its preferences listener. The evidence is the trace order and the reproduction on `main` (2/30). It is not a privacy failure: the failing step is the panel opening. The trace shows no PostHog request; the one outside request, the Vercel Analytics script, was aborted by the test's isolation.
+- **Not fixed here (outside O2).** Two options for review:
+  - a test-only wait for interactivity before the click, which keeps every assertion;
+  - or the product's listener could register before the button is usable. A real visitor's very early click is lost the same way.
+
+  Either belongs to the analytics slice.
+
+### 8.5 SQL 131 and SQL 137
+
+Unchanged in this pass. SQL 131's exclusion stays narrowed to the one table `private.operations_alerts` (§4.3.2). SQL 137's replacement content assertions stay as they are. No database file changed, so the SQL suite and concurrency scripts were not rerun locally. CI's `backend` job runs them on the final head.
+
+### 8.6 Evidence (local, synthetic)
+
+| Check | Result |
+|---|---|
+| `tests/unit/operator-alerts.test.ts` | 22 passed. New: lost-answer retry (count read, not computed), another tab's acknowledgement, delayed reads in both answer orders, account change and sign-out during the read, failed reconciling read (error and unreadable), unknown-then-gone and unknown-then-refused, check reload pending, done, failed and settled later, a list read issued before the check answered, and outcome wording |
+| Unit (`vitest run --exclude '.phase5-local/**'`) | 92 files, 1,547 passed |
+| Lint, typecheck, secret scan, `git diff --check` | pass |
+| Build, CI's synthetic env, `MERCURIUS_BUILD_WORKERS=1` | `EXIT=0`; the `.env.local` project host appears in 0 files under `.next/server` and `.next/static` |
+| `tests/e2e/admin-alerts.spec.ts` (20 tests, 6 new) | 20/20; repeated (`--repeat-each=2`) 40/40. New: replayed retry shows the server's count, with focus kept and the badge updated; another tab; a delayed earlier read; a failed count read (stale note, focus kept, axe); first-attempt "no longer shown"; the check's reload held, then completed; the check's reload failing, then settled |
+| Neighbors: admin notifications, operations, SLA observations, sourcing, portals | 78/78 |
+| Client mutations (`.phase5-local/o2/client-mutants-review2.py`) | 12/12 caught. CM-3 (no account guard on status reads) first survived: an account change issues its own read, which the sequence guard already orders. A sign-out issues none, so a sign-out case was added; then caught |
+| Runbook link check (scratch script; 7 changed documents) | 0 missing; a planted bad link is caught |
+
+Exact-head CI is in the PR body.

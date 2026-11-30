@@ -1,3 +1,18 @@
+# Phase 7 O2 review corrections (TRACE-162) — 2026-11-30 ET
+
+- **Base:** #227 merged as `main` `7890f51` (tree identical to `61d9757`, already in this branch). #228 head was `4b15df2`; Codex reviewed both. The corrections are on `claude/phase7-o2-alerts-impl`. Record: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §8.
+- **Fixed:**
+  - the acknowledgement open count is read from the server (a replayed retry, another tab, delayed reads), with order and account guards, and feedback and focus kept;
+  - wording: nothing is said about an earlier unknown attempt, and "reloaded" appears only after the list read succeeds;
+  - the five runbook corrections, and runbook README §4 (alert response).
+- **Evidence:** operator-alerts unit 22; client mutations 12/12; build `EXIT=0` (synthetic env); alerts spec 20/20 and 40/40 repeated; neighbors 78/78; lint, typecheck, secrets, link check. SQL unchanged and not rerun locally.
+- **Analytics privacy run 46440543810:** a pre-existing timing race: the click lands before `AnalyticsConsent`'s listener effect runs. Evidence: the trace order, 1/10 failures locally on this branch, and 2/30 on `main` `7890f51` without O2. Not caused by O2. Not rerun; the test is unchanged. A fix belongs to the analytics slice (record §8.4).
+- **Retarget:** `main` merged in (no file change); the PR now targets `main`.
+- **Open:** E-5 purge; C2; O3; T-10; F1; AG-1; W-2; runbook adoption (X-7). Phase 7 not accepted.
+- **Not done:** hosted query, dry run or push; recipient configuration; test alert; merge; deploy; scans; checks; purges; CI reruns.
+- **Local:** `phase5-isolated` stopped for the build. Restart it before any SQL work.
+- **Next:** Codex re-reviews the final head. Then the owner authorizes the record §5 steps separately.
+
 # Phase 7 O2 review preparation (TRACE-162) — 2026-11-30 ET
 
 - **Base:** `main` `c52c92b` (#226 merged). #227 head `c4484fc` → `61d9757` (DEC-2026-072 recorded with the design; §8.1 decided; stale "open" statements removed; TRACE-162's duplicate rows from #225/#226 consolidated). #228 was `5520381` (conflicting with its base); `61d9757` merged in (`6b4a844`), then `31880fa` and the evidence commit. Still stacked on #227.

@@ -33,7 +33,10 @@
    - T-8 support first reply (CFG-010), with disputes and dispute appeals once under T-8 (P-1);
    - T-10 `unanswered` offer terms 24 h.
 
-   Each item is recorded once per rule, kind, subject and due time. **An observation is not an alert, not a queue item and not a message.** It changes no business state (DEC-2026-069).
+   Each item is recorded once per rule, kind, subject and due time. **An observation is not a queue item and not a message.** It changes no business state (DEC-2026-069).
+   - **Alerts (DEC-2026-071 FD-G):** each newly recorded T-5 or T-8 observation also creates one in-app alert for the project owner on `/admin/alerts` ([README §4](README.md)). Other rules' observations create none.
+   - An item already recorded creates no new alert, even after its alert expires. It alerts again only after its observation is purged (§3.2) and a later scan records it again (DEC-2026-072 E-4).
+   - The SLA purge deletes no alert. Alerts are hidden after 90 days and stay stored until the separately reviewed alert purge (E-5), which is not built.
 2. **Where:** "SLA Observations":
    - Recent runs: 20 shown, with "Show up to 100 runs".
    - Observations, filtered by rule.

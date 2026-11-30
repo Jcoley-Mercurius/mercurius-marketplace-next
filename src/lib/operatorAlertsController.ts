@@ -6,6 +6,12 @@
 // Opening, refreshing, filtering and paging call only the status and list readbacks, which record
 // nothing. An acknowledgement starts only from acknowledge() (its button), and the webhook check only
 // from check() ("Check webhook failures"). A non-recipient never calls the list. There is no polling.
+//
+// The open count is never computed on the page. After an acknowledgement settles (done or no longer
+// shown) the status is read again and its count replaces the shown one: a replayed retry of a
+// committed acknowledgement whose answer was lost, or an alert another tab acknowledged, is counted
+// as the server counts it. Status reads are ordered by when they were issued (the latest issued wins,
+// whenever it answers), and the reconciling read leaves the list, the row outcomes and focus alone.
 
 import {
   ALERT_PAGE_SIZE,
@@ -29,23 +35,33 @@ export type RpcAnswer = { data: unknown; error: unknown };
 export type AlertsClient = { rpc: (fn: string, args?: Record<string, unknown>) => PromiseLike<RpcAnswer> };
 export type ReadStatus = "loading" | "ready" | "error" | "denied";
 
+/** `afterUnknown`: an earlier attempt for this alert had an unknown outcome and may have been recorded. */
 export type AckState =
   | { phase: "pending" }
   | { phase: "done"; result: AckResult }
   | { phase: "unknown"; message: string }
-  | { phase: "gone" }
-  | { phase: "refused"; message: string };
+  | { phase: "gone"; afterUnknown: boolean }
+  | { phase: "refused"; message: string; afterUnknown: boolean };
 
+/**
+ * After a check answers, the list is read again. `reload` says whether a list read issued after the
+ * answer (list sequence above `afterSeq`) has succeeded, failed, or not yet answered; the page says the
+ * list was reloaded only once it has. `id` changes only with a new outcome (focus follows it).
+ */
+export type ListReload = "pending" | "done" | "failed";
 export type CheckState =
   | { phase: "idle" }
   | { phase: "pending" }
-  | { phase: "done"; result: CheckResult }
-  | { phase: "refused"; message: string }
-  | { phase: "unknown"; message: string };
+  | { phase: "done"; id: number; result: CheckResult; reload: ListReload; afterSeq: number }
+  | { phase: "refused"; id: number; message: string }
+  | { phase: "unknown"; id: number; message: string; reload: ListReload; afterSeq: number };
+
+/** "stale": the read after an acknowledgement failed, so the count shown may be out of date. */
+export type CountState = "current" | "stale";
 
 export type AlertsPageState = {
   owner: string | null;
-  status: { status: ReadStatus; data: AlertStatus | null; message: string | null };
+  status: { status: ReadStatus; data: AlertStatus | null; message: string | null; count: CountState };
   list: { status: ReadStatus | "idle"; state: AlertState; items: Alert[]; nextBeforeId: number | null; loadingMore: boolean; moreFailed: boolean; message: string | null };
   acks: Record<number, AckState>;
   check: CheckState;
@@ -54,7 +70,7 @@ export type AlertsPageState = {
 export function initialAlertsPageState(owner: string | null): AlertsPageState {
   return {
     owner,
-    status: { status: "loading", data: null, message: null },
+    status: { status: "loading", data: null, message: null, count: "current" },
     list: { status: "idle", state: "open", items: [], nextBeforeId: null, loadingMore: false, moreFailed: false, message: null },
     acks: {},
     check: { phase: "idle" },
@@ -86,6 +102,9 @@ export class OperatorAlertsController {
   private epoch = 0;
   private statusSeq = 0;
   private listSeq = 0;
+  private checkSeq = 0;
+  /** Set by loadAll: the next status answer applied (whichever read it came from) also reloads the list. */
+  private listAfterStatus = false;
 
   constructor(private readonly client: AlertsClient, private readonly onChange: () => void = () => undefined, newKey?: () => string) {
     this.keys = new AckKeys(newKey);
@@ -111,6 +130,7 @@ export class OperatorAlertsController {
     if (owner === this.state.owner && this.epoch > 0) return;
     this.epoch++;
     this.keys.clear();
+    this.listAfterStatus = false;
     this.state = initialAlertsPageState(owner);
     for (const listener of this.listeners) listener();
     if (owner) void this.loadAll();
@@ -118,22 +138,41 @@ export class OperatorAlertsController {
 
   /** Status first; the list only for the recipient. Records nothing. */
   async loadAll() {
+    this.listAfterStatus = true;
+    this.update((s) => ({ status: { ...s.status, status: "loading", message: null } }));
+    await this.readStatus();
+  }
+
+  /**
+   * Re-reads the status only, to reconcile the open count with the server. The list, every row's
+   * acknowledgement outcome and focus are untouched. Records nothing.
+   */
+  async refreshStatus() {
+    await this.readStatus();
+  }
+
+  private async readStatus() {
     const epoch = this.epoch;
     const seq = ++this.statusSeq;
-    this.update((s) => ({ status: { ...s.status, status: "loading", message: null } }));
     const answer = await call(this.client, "admin_operations_alert_status");
+    // Account change, or a status read issued later than this one: its answer governs.
     if (epoch !== this.epoch || seq !== this.statusSeq) return;
-    if (answer.error) {
-      const failure = readFailure(answer.error);
-      this.update({ status: { status: failure.status, data: null, message: failure.message } });
-      return;
-    }
-    const data = parseStatus(answer.data);
+    const withList = this.listAfterStatus;
+    this.listAfterStatus = false;
+    const data = answer.error ? null : parseStatus(answer.data);
     if (!data) {
-      this.update({ status: { status: "error", data: null, message: UNREADABLE } });
+      const failure = answer.error ? readFailure(answer.error) : { status: "error" as ReadStatus, message: UNREADABLE };
+      if (!withList && failure.status === "error" && this.state.status.data) {
+        // A reconciling read failed: keep what was shown, and say the count may be out of date.
+        this.update((s) => ({ status: { ...s.status, count: "stale" } }));
+        return;
+      }
+      this.update({ status: { status: failure.status, data: null, message: failure.message, count: "current" } });
+      if (withList) this.settleCheckReload(false);
       return;
     }
-    this.update({ status: { status: "ready", data, message: null } });
+    this.update({ status: { status: "ready", data, message: null, count: "current" } });
+    if (!withList) return;
     if (data.isRecipient) await this.loadList(this.state.list.state);
     else this.update((s) => ({ list: { ...s.list, status: "idle", items: [], nextBeforeId: null } }));
   }
@@ -147,14 +186,30 @@ export class OperatorAlertsController {
     if (answer.error) {
       const failure = readFailure(answer.error);
       this.update((s) => ({ list: { ...s.list, status: failure.status, message: failure.message } }));
+      this.settleCheckReload(false, seq);
       return;
     }
     const page = parseAlertPage(answer.data);
     if (!page) {
       this.update((s) => ({ list: { ...s.list, status: "error", message: UNREADABLE } }));
+      this.settleCheckReload(false, seq);
       return;
     }
     this.update((s) => ({ list: { ...s.list, status: "ready", items: page.items, nextBeforeId: page.nextBeforeId } }));
+    this.settleCheckReload(true, seq);
+  }
+
+  /**
+   * Records whether the list was read again after the last check answered. A list read counts only if
+   * it was issued after that answer (`seq` above the check's `afterSeq`); a failed status read during
+   * the reload means no list was read, so a pending reload failed.
+   */
+  private settleCheckReload(ok: boolean, seq?: number) {
+    const check = this.state.check;
+    if (check.phase !== "done" && check.phase !== "unknown") return;
+    if (seq === undefined ? check.reload !== "pending" : seq <= check.afterSeq) return;
+    const reload: ListReload = ok ? "done" : "failed";
+    if (check.reload !== reload) this.update({ check: { ...check, reload } });
   }
 
   async loadOlder(): Promise<{ added: number; firstId: number | null } | null> {
@@ -184,6 +239,8 @@ export class OperatorAlertsController {
   async acknowledge(alertId: number): Promise<AckState["phase"] | "stale" | "busy"> {
     if (this.state.acks[alertId]?.phase === "pending") return "busy";
     const epoch = this.epoch;
+    // A key is still held only after an unknown outcome, so this is a retry of an attempt that may have committed.
+    const afterUnknown = this.keys.pending(alertId) !== null;
     const key = this.keys.keyFor(alertId);
     this.setAck(alertId, { phase: "pending" });
     const answer = await call(this.client, "admin_acknowledge_operations_alert", { p_alert_id: alertId, p_ack_key: key });
@@ -199,10 +256,10 @@ export class OperatorAlertsController {
       this.update((s) => ({
         list: { ...s.list, items: s.list.items.map((item) => item.id === alertId
           ? { ...item, acknowledgement: { acknowledgedAt: result.acknowledgedAt, byYou: result.byYou } } : item) },
-        status: s.status.data?.isRecipient && !result.replayed
-          ? { ...s.status, data: { ...s.status.data, openCount: Math.max(0, s.status.data.openCount - 1) } } : s.status,
       }));
       this.onChange();
+      // The count comes from the server: replayed, already acknowledged elsewhere and fresh alike.
+      void this.refreshStatus();
       return "done";
     }
     const failure = classifyAckError(answer.error);
@@ -211,8 +268,11 @@ export class OperatorAlertsController {
       return "unknown";
     }
     this.keys.settle(alertId);
-    this.setAck(alertId, failure.kind === "gone" ? { phase: "gone" } : { phase: "refused", message: failure.message });
-    if (failure.kind === "gone") this.onChange();
+    this.setAck(alertId, failure.kind === "gone" ? { phase: "gone", afterUnknown } : { phase: "refused", message: failure.message, afterUnknown });
+    if (failure.kind === "gone") {
+      this.onChange();
+      void this.refreshStatus();
+    }
     return failure.kind;
   }
 
@@ -223,13 +283,17 @@ export class OperatorAlertsController {
     this.update({ check: { phase: "pending" } });
     const answer = await call(this.client, "admin_check_webhook_alerts", { p_limit: WEBHOOK_CHECK_LIMIT });
     if (epoch !== this.epoch) return;
+    const id = ++this.checkSeq;
+    const afterSeq = this.listSeq;
+    let next: CheckState;
     if (!answer.error) {
       const result = parseCheckResult(answer.data);
-      this.update({ check: result ? { phase: "done", result } : { phase: "unknown", message: UNREADABLE } });
+      next = result ? { phase: "done", id, result, reload: "pending", afterSeq } : { phase: "unknown", id, message: UNREADABLE, reload: "pending", afterSeq };
     } else {
       const failure = classifyCheckError(answer.error);
-      this.update({ check: failure.kind === "refused" ? { phase: "refused", message: failure.message } : { phase: "unknown", message: failure.message } });
+      next = failure.kind === "refused" ? { phase: "refused", id, message: failure.message } : { phase: "unknown", id, message: failure.message, reload: "pending", afterSeq };
     }
+    this.update({ check: next });
     this.onChange();
     await this.loadAll();
   }
