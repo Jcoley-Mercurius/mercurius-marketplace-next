@@ -10,10 +10,11 @@
   - keyed acknowledgement, no read state;
   - `/admin/alerts`.
 - **Money isolation:** the design touches no money-fingerprinted function, table, trigger or grant. O2-M (an at-detection trigger on `money_webhook_events`, inside `money_process_payment_event`) is isolated and not proposed.
-- **Open:** owner AR-1, W-1..W-5; Codex R-1..R-8.
+- **Revision 2 (same day, PR #227 in place):** Codex's review of `564d3ea` applied. R-1..R-8 accepted subject to conditions (§8.2). Corrections C-1..C-6 (§8.3): recipient-only webhook-check counts; recipient and role row locks on acknowledgement; one expiry predicate on every path plus deletion and re-alert terms; keyed test alert; at-check webhook snapshot; deterministic refusal of a reused acknowledgement key.
+- **Open:** owner AR-1 (terms E-1..E-7) and W-1..W-5, presented separately with Codex's recommendations. None is recorded as approved. Codex re-review of revision 2.
 - **Not done:** code, test, migration, hosted action, merge, deploy, email, scheduler, booking or payment.
 - **Conflict note:** #226 also appends to the TRACE-162 row and the top of this file. Whichever merges second keeps both entries.
-- **Next:** Codex reviews the design; the owner answers §8.1; implementation in a separate PR from `main`.
+- **Next:** Codex re-reviews revision 2; the owner answers §8.1; implementation in a separate PR from `main`.
 
 # Phase 7 M1 audit-record completeness (TRACE-162) — 2026-11-29 ET
 
