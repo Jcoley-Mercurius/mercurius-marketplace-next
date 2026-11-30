@@ -4,7 +4,7 @@
 - **Codex directions (conversation review, relayed by the owner; not owner approvals):**
   - plan §1: items 1–8;
   - plan §1.1: Q-1 (SF-8b changes in C2a; not F1 or gate acceptance) and Q-3 (truthful admin reply-result wording joins C2a).
-  - Q-2 (the role and ticket-access predicate) and Q-4 (the additive `participant_notification_created` field) are open for source review.
+  - plan §1.2: Codex's plan review at `129b51a` accepts Q-1..Q-4 and is clear subject to four implementation conditions (real-function eligibility tests incl. legacy, admin-only and mixed-role; eligibility fixed at notice creation; replay, rollback, T-8, grants, access and fingerprints preserved; neutral "Reply saved." when the field is absent) and final-head CI.
 - **Planned, not built:**
   - an acknowledgement notice for requests opened through Support;
   - a reply notice only to a participant who can open the ticket (F-1);
@@ -20,7 +20,7 @@
 - **Not done:** application code, migration, hosted action, merge, deploy, email, scan, webhook check, booking, payment.
 - **O2 (unchanged):** the signed-in recipient's page check, the HQ-6 test alert, the first SLA scan and the first webhook check are pending, each separately authorized. Production serves `3c69802`, `dpl_CE6q4Coa9n3f92dvQiDSYKA3a3a1`, READY (Vercel metadata read 2026-11-30 ET).
 - **Conflict note:** #230 also edits the TRACE-162 row and the top of this file. Whichever merges second keeps both entries.
-- **Next:** Codex reviews the plan and Q-2/Q-4; the owner decides A-1..A-7; then the implementation PR, with the hosted push before merge under its own authorization.
+- **Next:** the owner decides A-1..A-7 and authorizes the plan's release; then the implementation PR, with the hosted push before merge under its own authorization. No implementation or merge before then.
 
 # Phase 7 O2 re-review, merge and hosted readback (TRACE-162) — 2026-11-30 ET
 

@@ -1,6 +1,6 @@
 # Phase 7 C2a — support acknowledgement and reply-notice plan (TRACE-162)
 
-**Status: plan only, 2026-11-30 ET.** Nothing here is approved or built. It prepares Codex's review and the owner's decisions. No code, test, migration, hosted query, push, merge or deploy is part of it.
+**Status: plan only, 2026-11-30 ET.** Nothing here is approved or built. Codex's technical review is clear subject to conditions (§1.2); the owner's decisions are pending. No code, test, migration, hosted query, push, merge or deploy is part of it.
 
 - **Part A (A-1..A-7) awaits the owner's approval.**
 - The owner's instruction to commit this plan and open the PR is **not** a policy approval.
@@ -39,6 +39,23 @@ These are a conversation review, not a GitHub review. They are technical directi
 - **Q-1:** change SQL 128 SF-8b in C2a, because its expected behavior changes. This does not complete F1 and does not accept the Phase 7 gate.
 - **Q-3:** include truthful wording for the admin reply result in C2a. It must distinguish the saved reply from whether a participant notification was created, and never imply inbox delivery or that somebody read it. This plan therefore adds A-7 and §4.2.
 - **Q-2 and Q-4:** these stay open for source review. §4.1 documents the exact proposed predicate and the additive result field, with compatibility for existing callers.
+
+### 1.2 Codex plan review at `129b51a` (conversation review, 2026-11-30 ET, relayed by the owner)
+
+Codex reviewed this plan at `129b51a` against `main` `3c69802`. This is a conversation review, not a GitHub review. It is a technical review, **not an owner approval**. Codex's recommendation on Part A is not recorded as approval.
+
+- **Q-1 accepted:** SQL 128 SF-8b changes within C2a. F1 stays open.
+- **Q-2 accepted:** the proposed helper (§4.1) keeps requester access and additionally requires the `homeowner` or `vendor` role.
+- **Q-3 accepted:** C2a includes truthful admin reply-result and help wording (§4.2).
+- **Q-4 accepted:** `participant_notification_created` reports only this call's notification insertion. It is `false` for a replay and for a requester's message. The admin screen checks `replayed` before it interprets the boolean.
+
+**Implementation conditions:**
+1. Test eligibility against the actual `my_support_tickets` and `support_ticket_detail` functions, including legacy, admin-only and mixed-role accounts (§4.3).
+2. Document that eligibility is decided when the notice is created. A later role change does not change stored notices (§4.1).
+3. Preserve replay, transaction rollback, T-8 behavior, existing grants, ticket access and both fingerprints.
+4. A result without the notification field shows the neutral "Reply saved." fallback, with no inference about whether a notification was created (§4.2).
+
+**State:** the technical plan review is clear, subject to these conditions and the final head's CI. Owner policy A-1..A-7 stays pending until the owner approves it. Implementation and merge wait for that approval and the owner's plan-release authorization. No hosted action, and no O2 test, scan or check, is authorized.
 
 ## 2. Owner decision card
 
@@ -122,7 +139,7 @@ The implementation confirms every row against the live function bodies before wr
 ### 4.1 Database
 
 One migration, provisionally `20261208001000_phase7_c2a_support_notices.sql`:
-- **New helper: the exact proposed predicate (Q-2, open for source review).**
+- **New helper: the proposed predicate (Q-2, accepted by Codex, §1.2).**
 
   ```sql
   create function private.support_notice_recipient(t public.support_tickets) returns uuid
@@ -141,7 +158,7 @@ One migration, provisionally `20261208001000_phase7_c2a_support_notices.sql`:
     - `(homeowner)/layout.tsx` admits `homeowner`.
     - `vendor/layout.tsx` admits `has_role(…, 'vendor')`.
     - An admin-only account passes neither and receives nothing (A-4).
-  - **Timing:** it is evaluated when the notice would be written, under the ticket's row lock in `post_support_message` and the key's advisory lock in `open_support_ticket`. A role granted or removed later does not change earlier rows.
+  - **Timing (condition 2):** eligibility is decided when the notice is created, under the ticket's row lock in `post_support_message` and the key's advisory lock in `open_support_ticket`. A role granted or removed later does not retroactively add, change or remove a stored notice.
   - **Privileges:** `stable`, not `security definer`. It runs inside the two definer functions and is revoked from every client role.
   - `has_role` is in the Z definition list. Calling it changes nothing about it.
 - **`open_support_ticket`, `create or replace`:**
@@ -151,8 +168,8 @@ One migration, provisionally `20261208001000_phase7_c2a_support_notices.sql`:
   - signature, grants, return shape, the replay branch and the admin loop are unchanged.
 - **`post_support_message`, `create or replace`:**
   - The operator branch notifies the helper's recipient instead of `t.user_id`, and nobody when it returns null.
-  - **Additive result field (Q-4, open for source review):** `participant_notification_created` (boolean).
-    - It is `true` only when **this call** inserted an in-app notification for a participant.
+  - **Additive result field (Q-4, accepted by Codex, §1.2):** `participant_notification_created` (boolean).
+    - It reports only **this call's** notification insertion: `true` only when this call inserted an in-app notification for a participant.
     - It is `false` for an operator reply with no eligible recipient, for any replay (the replay returns before any notice), and for a requester's message (that notifies admins, not a participant).
     - It describes the row this call wrote, not delivery or reading.
     - The existing keys `message_id` and `replayed` are unchanged.
@@ -171,7 +188,7 @@ One migration, provisionally `20261208001000_phase7_c2a_support_notices.sql`:
     - The generated type is `Returns: Json`, so no type regeneration is needed.
     - No caller compares the whole result object.
     - An old client on the new database ignores the key.
-    - A new client on an old database cannot occur in the planned order (push before merge). If the key is ever absent, the admin screen falls back to "Reply saved." with no claim about notifications (§4.2).
+    - A new client on an old database cannot occur in the planned order (push before merge). If the key is ever absent, the admin screen shows the neutral "Reply saved." with no inference about notification creation (§4.2, condition 4).
   - Everything else is unchanged.
 - **Not changed:**
   - `support_is_requester`, `my_support_tickets`, `support_ticket_detail`, `admin_support_queue`;
@@ -185,14 +202,14 @@ One migration, provisionally `20261208001000_phase7_c2a_support_notices.sql`:
 - `src/lib/vendorNotificationPresentation.ts`: an exact-title entry for "Support request received". **Presentation only** (§1 item 7).
 - The homeowner reader already shows the stored text, and the A-2 text holds no free text.
 - No admin notifications-reader change; admins receive no acknowledgement.
-- **`src/app/admin/tickets/page.tsx` (A-7, Codex Q-3).** The proposed wording awaits the owner's approval.
+- **`src/app/admin/tickets/page.tsx` (A-7, Codex Q-3).** The proposed wording awaits the owner's approval. The screen checks `replayed` first; only a non-replayed result has its `participant_notification_created` value interpreted (Q-4).
 
 | Result | Proposed confirmation |
 |---|---|
 | New reply, `participant_notification_created: true` | "Reply saved. An in-app notification was created for the requester." |
 | New reply, `false` | "Reply saved. No in-app notification was created, because no participant can open this request." |
-| `replayed: true` | "This reply was already saved by an earlier attempt. This attempt created no notification." |
-| Key absent | "Reply saved." |
+| `replayed: true` (checked first, whatever the boolean) | "This reply was already saved by an earlier attempt. This attempt created no notification." |
+| Not replayed, notification key absent | "Reply saved." (neutral; no inference about notifications, condition 4) |
 | Internal note (unchanged) | "Internal note saved" |
 
   - **Help text:** "A reply is visible to a participant who can open this request. An internal note is visible to operations only."
@@ -212,10 +229,12 @@ New **SQL 138** (`supabase/tests/138_support_notices_c2a.sql`):
 | Isolation | The recipient reads the row through RLS; other accounts read 0; `anon` gets `42501` |
 | T-8 | After an acknowledged open: no `support_ticket_messages` row; `support_first_response_at` null; the queue's first-reply and overdue values equal an unacknowledged control ticket's; `admin_detect_sla_breaches` still records T-8 for an overdue acknowledged ticket |
 | F-1 mapping | §3.1 rows 1–10, one operator reply each: a notice exactly where the table says. Rows 6 and 7 write no participant row, while the message is still recorded and still sets `first_response_at` (R-2 unchanged) |
+| Eligibility against real access (condition 1) | For each account kind — homeowner, vendor, legacy (`opened_by` null), admin-only, admin + `homeowner`, admin + `vendor`, homeowner + `vendor` — the helper returns a recipient exactly when that account, signed in, lists the ticket through `my_support_tickets` **and** opens it through `support_ticket_detail` **and** holds `homeowner` or `vendor`. Checked by calling the real functions as the account, not a copy of the predicate |
+| Eligibility at creation (condition 2) | Granting or removing a role after a notice is written leaves the stored notice unchanged; the next eligible event uses the new roles |
 | Access unchanged | SQL 129 R14b refusals, and `my_support_tickets` membership, identical |
 | Fingerprints | Money `61\|eb3f9702d45f9f22e61f6a7da17349c4` unchanged. The md5 of every function in §4.1 "Not changed" equals `main`. Grants on the two replaced functions are unchanged; notifications still has its five policies |
 | Destinations | The homeowner destination of the row is `/support`; the vendor destination is `/vendor/support` (unit test on `notificationDestination`) |
-| Result field | `participant_notification_created` is `true`/`false` exactly as in §4.1 for each §3.1 row, for a replay and for a requester message. `message_id` and `replayed` are unchanged |
+| Result field | `participant_notification_created` is `true`/`false` exactly as in §4.1 for each §3.1 row; `false` for a replay and for a requester message. `message_id` and `replayed` are unchanged |
 
 **Deliberate updates to existing tests**, each named in the PR:
 - SQL 128 SF-8b "communication: none" becomes one participant row, in C2a, because its expected behavior changes (Codex Q-1). This does not complete F1 or accept the Phase 7 gate.
@@ -230,7 +249,7 @@ New **SQL 138** (`supabase/tests/138_support_notices_c2a.sql`):
 - Browser `support.spec.ts`:
   - a homeowner opens a request, sees "Support request received", and its link opens `/support`;
   - a vendor sees it on `/vendor/notifications`, and it opens `/vendor/support`;
-  - on `/admin/tickets`, each §4.2 result shows its exact confirmation, with mocked results for `true`, `false`, a replay and an absent key; the help text appears; no banned word appears;
+  - on `/admin/tickets`, each §4.2 result shows its exact confirmation, with mocked results for `true`, `false`, a replay (including a replay carrying `true`) and an absent key; the help text appears; no banned word appears;
   - at 320 and 1440 px.
 - Mutations, each must be caught:
   - drop the role check;
@@ -242,7 +261,7 @@ New **SQL 138** (`supabase/tests/138_support_notices_c2a.sql`):
 
 ## 5. Gates (unchanged)
 
-1. Codex reviews this plan.
+1. Codex reviews this plan. **Done at `129b51a` (§1.2): clear, subject to conditions 1–4 and final-head CI.**
 2. The owner approves Part A (A-1..A-7) or amends it.
 3. Implementation PR, then Codex's implementation review and exact-head CI.
 4. A hosted dry run and push **before merge** (DEC-2026-037), each under its own owner authorization. Readback:
@@ -257,10 +276,10 @@ No email, scheduler, reminder, booking, payment or matcher change is part of C2a
 
 | ID | Question | State |
 |---|---|---|
-| Q-1 | Change SQL 128 SF-8b in C2a? | Directed: yes, without completing F1 or accepting the gate (§1.1) |
-| Q-2 | The role and ticket-access predicate | **Open for source review.** Exact SQL and its equivalences in §4.1 |
-| Q-3 | Admin reply-result wording in C2a? | Directed: yes (§1.1). Wording proposed in §4.2 as A-7, awaiting the owner |
-| Q-4 | The additive `participant_notification_created` field | **Open for source review.** Semantics and caller compatibility in §4.1 |
+| Q-1 | Change SQL 128 SF-8b in C2a? | Accepted (§1.2); F1 stays open |
+| Q-2 | The role and ticket-access predicate | Accepted (§1.2): requester access kept, `homeowner` or `vendor` role additionally required |
+| Q-3 | Admin reply-result wording in C2a? | Accepted (§1.2). Wording in §4.2 as A-7, awaiting the owner |
+| Q-4 | The additive `participant_notification_created` field | Accepted (§1.2): this call's insertion only; `false` for replay and requester messages; `replayed` checked first |
 
 ## 7. Not decided here
 
