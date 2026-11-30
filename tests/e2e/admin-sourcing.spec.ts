@@ -88,8 +88,9 @@ test("opening and refreshing call only the reader; nothing settles, matches or r
   await page.getByRole("button", { name: "Refresh" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "3 requests" })).toBeVisible();
   expect(calls).toEqual(["POST", "POST"]);
-  // Characterized first: the admin shell sends one has_role check; the page adds only the reader.
-  expect([...new Set(data)].sort()).toEqual(["POST /rest/v1/rpc/admin_sourcing_queue", "POST /rest/v1/rpc/has_role"]);
+  // Characterized first: the admin shell sends one has_role check and (Phase 7 O2) the sidebar reads the
+  // alert status, a readback that writes nothing; the page adds only the reader.
+  expect([...new Set(data)].sort()).toEqual(["POST /rest/v1/rpc/admin_operations_alert_status", "POST /rest/v1/rpc/admin_sourcing_queue", "POST /rest/v1/rpc/has_role"]);
   expect(data.filter((entry) => entry.endsWith("/admin_sourcing_queue"))).toHaveLength(2);
 });
 

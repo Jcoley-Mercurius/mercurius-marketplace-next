@@ -38,7 +38,8 @@ describe("parsers", () => {
     expect(parseAlert({ ...WEBHOOK, payload: {} })).toBeNull();
     expect(parseAlert({ ...WEBHOOK, current_status: "processed" })).toBeNull();
     expect(parseAlert({ ...WEBHOOK, at_check: { ...WEBHOOK.at_check, last_error: "boom" } })).toBeNull();
-    const { generation: _omit, ...missing } = SLA;
+    const missing: Record<string, unknown> = { ...SLA };
+    delete missing.generation;
     expect(parseAlert(missing)).toBeNull();
     expect(parseAlert({ ...WEBHOOK, at_check: null })).toBeNull();             // a webhook alert always carries its snapshot
     expect(parseAlert({ ...SLA, at_check: WEBHOOK.at_check })).toBeNull();     // an SLA alert never does

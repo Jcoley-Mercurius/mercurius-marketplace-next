@@ -256,10 +256,13 @@ test("empty, list error with retry, and status error with retry", async ({ page 
   await expect(page.getByRole("heading", { name: "No open alerts" })).toBeVisible();
   await accessible(page);
 
-  let statuses = 0;
-  store.handlers.admin_operations_alert_status = () => (++statuses === 1 ? { abort: true } : { json: RECIPIENT });
+  // Every status read fails (the page's and the sidebar's) until Try again is pressed.
+  let failing = true;
+  store.handlers.admin_operations_alert_status = () => (failing ? { abort: true } : { json: RECIPIENT });
   await page.reload();
   await expect(page.getByRole("heading", { name: "The alert status couldn’t be loaded" })).toBeVisible();
+  await expect(page.getByTestId("alerts-badge")).toHaveCount(0);
+  failing = false;
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByTestId("open-count")).toHaveText("3 open alerts");
 });
@@ -272,7 +275,7 @@ test("the sidebar entry: count for the recipient only, current page marked, on o
   await ready(page);
 });
 
-test("a homeowner is refused by the admin layout and never calls an O2 function", async ({ page }) => {
+test("a homeowner is sent home by the server proxy and never calls an O2 function", async ({ page }) => {
   const calls: string[] = [];
   await page.route(/\/rest\/v1\/rpc\//, (route) => {
     const fn = new URL(route.request().url()).pathname.split("/").pop() as string;
@@ -281,6 +284,8 @@ test("a homeowner is refused by the admin layout and never calls an O2 function"
   });
   await syntheticSession(page.context(), "homeowner");
   await page.goto("/admin/alerts");
-  await expect(page.getByRole("heading", { name: "Admin access required" })).toBeVisible();
+  await expect(page).toHaveURL("http://127.0.0.1:3103/");
+  await expect(page.getByRole("heading", { level: 1, name: "Alerts" })).toHaveCount(0);
+  await page.waitForTimeout(500);
   expect(calls.filter((fn) => O2_FUNCTIONS.includes(fn))).toEqual([]);
 });
