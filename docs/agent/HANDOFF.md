@@ -1,6 +1,6 @@
-# Phase 7 O2 re-review, merge and hosted readback (TRACE-162) — 2026-11-30 ET
+# Phase 7 O2 re-review, merge, hosted readback and recipient (TRACE-162) — 2026-11-30 ET
 
-- **Base:** `main` `d16b953` (#228 merged 16:50:08 UTC; tree = PR head `a0c8070`). Documentation-only branch `claude/phase7-o2-rollout-a-prep`. Record: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §9.
+- **Base:** `main` `d16b953` (#228 merged 16:50:08 UTC; tree = PR head `a0c8070`). Evidence through §9.5 merged as #229 (`main` `3c69802`); §9.6 on `claude/phase7-o2-recipient-evidence`. Record: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §9.
 - **Re-review:** Codex re-reviewed `a0c8070` in conversation (not a GitHub review):
   - §8.1 and §8.2 are cleared;
   - the refusal-after-unknown wording and the S-7 bullet are accepted.
@@ -18,10 +18,13 @@
   - The "Supabase Preview" check on `d16b953` is consistent with one but records no output.
   - On 2026-11-19, a merged migration did not reach production.
   - Merging is not recorded as applying migrations.
-- **Prepared, not run:** owner-run recipient configuration (record §9.5): a hidden email prompt, readback R3 `0/0/1/1` and R4 `1/1`, and stop conditions.
-- **Pending, each separately authorized:** recipient configuration; Production READY and page verification; HQ-6 test alert; first production SLA scan; first webhook check.
+- **Recipient configured (owner: "can you handle recipient setup?"):** 20:23:51 UTC, `configured = true`.
+  - The owner-notification address was read from `src/lib/ownerNotifications.ts` into the shell (never printed), not typed into a hidden prompt.
+  - Readback: R3 `0/0/1/1`, R4 `1/1`, R5 `0/0/0`; all else identical to §9.4.
+  - Record §9.6.
+- **Pending, each separately authorized:** Production READY and page verification; HQ-6 test alert; first production SLA scan; first webhook check.
 - **Open:** E-5 purge; C2; O3; T-10; F1; AG-1; W-2; runbook adoption (X-7). Phase 7 not accepted.
-- **Next:** the owner confirms the migration's provenance if known, and authorizes step C when ready.
+- **Next:** the owner confirms the migration's provenance if known. Step 4 verification: signed in as the recipient, `/admin/alerts` shows "0 open alerts"/"No open alerts" and no badge; another admin sees "Alerts are addressed to the project owner".
 
 # Phase 7 O2 review corrections (TRACE-162) — 2026-11-30 ET
 
