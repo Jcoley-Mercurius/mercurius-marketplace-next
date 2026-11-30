@@ -195,9 +195,9 @@ describe("admin navigation", () => {
     const hrefs = [...primaryEntries.slice(1), ...navigationGroups.flatMap((group) => group.items)].map((item) => item.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
     // Phase 7.5E: Overview, then the operator's own notices, outside the task groups; Phase 7.5F-2:
-    // then SLA observations.
+    // then SLA observations; Phase 7 O2 (R-7): then Alerts.
     expect(primaryEntries.map((item) => [item.label, item.href])).toEqual([
-      ["Overview", "/admin"], ["Notifications", "/admin/notifications"], ["SLA Observations", "/admin/sla-observations"],
+      ["Overview", "/admin"], ["Notifications", "/admin/notifications"], ["SLA Observations", "/admin/sla-observations"], ["Alerts", "/admin/alerts"],
     ]);
     // Phase 7.5G-2 (SG-9): /admin/sourcing has no sidebar entry in this slice; the overview's
     // sourcing row is its only entry point.

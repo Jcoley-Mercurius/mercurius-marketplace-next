@@ -141,6 +141,8 @@ export const ADMIN_NOTIFICATION_ROUTES: ReadonlyMap<string, string> = new Map([
   ["/admin", "Overview"],
   // Phase 7.5F-2: no producer links here (the detector writes no notice); listed as an existing page.
   ["/admin/sla-observations", "SLA Observations"],
+  // Phase 7 O2: no producer links here (alerts are not notices); listed as an existing page.
+  ["/admin/alerts", "Alerts"],
   ["/admin/requests", "Service Requests"],
   ["/admin/applications", "Applications"],
   ["/admin/recruiting", "Recruiting Readiness"],

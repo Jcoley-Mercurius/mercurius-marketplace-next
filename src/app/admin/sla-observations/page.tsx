@@ -27,6 +27,7 @@ import {
   formatTime, kindLabel, lagText, observationDestination, plural, purgeDeletedText, purgeRemainingText, ruleResultText, ticketKindLabel,
 } from "@/lib/slaObservations";
 import type { PurgeState, ReadStatus, ScanState, SlaObservationsController, SlaPageState, SummaryWindow } from "@/lib/slaObservationsController";
+import { SLA_ALERT_LINE } from "@/lib/operatorAlerts";
 import { cn } from "@/lib/utils";
 
 const TONE = {
@@ -110,7 +111,8 @@ function Explainer() {
           </dd>
         </div>
       </dl>
-      <p className="mt-3">{INTERVAL_STATEMENT} Nothing here sends an alert or notifies anyone.</p>
+      <p className="mt-3">{INTERVAL_STATEMENT} Scans send no email or message to anyone. {SLA_ALERT_LINE}{" "}
+        <Link href="/admin/alerts" className="font-semibold underline underline-offset-2">Alerts</Link></p>
     </section>
   );
 }
@@ -153,6 +155,7 @@ function ScanStatus({ scan, controller }: { scan: ScanState; controller: SlaObse
       {scan.replayed && <p>This scan had already run. This is its stored result; nothing was scanned again.</p>}
       {scan.via === "lookup" && <p>Confirmed by looking up the scan’s run key.</p>}
       {run.outcome !== "skipped" && <p>{plural(run.totals.inserted, "item")} newly recorded, {plural(run.totals.alreadyRecorded, "item")} already recorded{run.totals.overLimit > 0 ? `, ${plural(run.totals.overLimit, "item")} left for a later scan by the per-rule limit` : ""}.</p>}
+      {run.outcome !== "skipped" && <p>{SLA_ALERT_LINE} <Link href="/admin/alerts" className="font-semibold underline underline-offset-2">Open Alerts</Link></p>}
       <RuleResults run={run} />
     </>);
   }

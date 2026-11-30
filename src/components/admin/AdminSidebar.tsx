@@ -4,8 +4,9 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AlertTriangle, Archive, BadgePercent, BarChart3, Bell, BookOpen, CalendarClock, ChevronLeft, ClipboardList, DollarSign, FileText, Hourglass, House, LayoutDashboard, Loader2, LogOut, Mail, MailCheck, MapPin, MessageSquare, Radar, Receipt, Scale, Shield, ShieldCheck, Sparkles, Star, Tags, Ticket, TrendingUp, UserCheck, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Archive, BellRing, BadgePercent, BarChart3, Bell, BookOpen, CalendarClock, ChevronLeft, ClipboardList, DollarSign, FileText, Hourglass, House, LayoutDashboard, Loader2, LogOut, Mail, MailCheck, MapPin, MessageSquare, Radar, Receipt, Scale, Shield, ShieldCheck, Sparkles, Star, Tags, Ticket, TrendingUp, UserCheck, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useOperatorAlertBadge } from "@/hooks/useOperatorAlerts";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -51,11 +52,13 @@ export const navigationGroups: { label: string; items: NavEntry[] }[] = [
 const overview: NavEntry = { label: "Overview", href: "/admin", icon: LayoutDashboard };
 // Phase 7.5E (TRACE-159, OD-5): the operator's own in-app notices span every queue, so the entry sits
 // with Overview, outside the task groups. Phase 7.5F-2 (TRACE-159): SLA observations, recorded by manual
-// scans across five queues, sit beside it for the same reason.
+// scans across five queues, sit beside it for the same reason. Phase 7 O2 (TRACE-162, R-7): Alerts,
+// addressed to the project owner, follow them; only the recipient sees a count.
 export const primaryEntries: NavEntry[] = [
   overview,
   { label: "Notifications", href: "/admin/notifications", icon: Bell },
   { label: "SLA Observations", href: "/admin/sla-observations", icon: Hourglass },
+  { label: "Alerts", href: "/admin/alerts", icon: BellRing },
 ];
 const allEntries: NavEntry[] = [...primaryEntries, ...navigationGroups.flatMap((group) => group.items)];
 
@@ -65,6 +68,7 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const { signOut } = useAuth();
+  const openAlerts = useOperatorAlertBadge(pathname);
 
   async function handleSignOut() {
     if (isSigningOut) return;
@@ -87,7 +91,7 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
       </Link>
 
       <nav aria-label="admin navigation" className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3">
-        <ul className="space-y-1">{primaryEntries.map((item) => <li key={item.href}><NavLink item={item} pathname={pathname} onNavigate={onNavigate} /></li>)}</ul>
+        <ul className="space-y-1">{primaryEntries.map((item) => <li key={item.href}><NavLink item={item} pathname={pathname} onNavigate={onNavigate} badge={item.href === "/admin/alerts" ? openAlerts : null} /></li>)}</ul>
         {navigationGroups.map((group) => {
           const id = `admin-nav-${group.label.toLowerCase().replace(/[^a-z]+/g, "-")}`;
           return <section key={group.label} aria-labelledby={id}>
@@ -108,10 +112,13 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function NavLink({ item, pathname, onNavigate }: { item: NavEntry; pathname: string; onNavigate?: () => void }) {
+function NavLink({ item, pathname, onNavigate, badge = null }: { item: NavEntry; pathname: string; onNavigate?: () => void; badge?: number | null }) {
   // The most specific matching entry wins, so a nested queue does not also mark its parent.
   const matches = (href: string) => href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
   const active = matches(item.href) && !allEntries.some((other) => other.href.length > item.href.length && other.href.startsWith(item.href) && matches(other.href));
   const Icon = item.icon;
-  return <Link href={item.href} aria-current={active ? "page" : undefined} onClick={onNavigate} className={cn("flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors", active ? "bg-accent/10 font-medium text-accent" : "text-muted-foreground hover:bg-muted hover:text-foreground")}><Icon className="h-5 w-5" aria-hidden />{item.label}</Link>;
+  return <Link href={item.href} aria-current={active ? "page" : undefined} onClick={onNavigate} className={cn("flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors", active ? "bg-accent/10 font-medium text-accent" : "text-muted-foreground hover:bg-muted hover:text-foreground")}><Icon className="h-5 w-5" aria-hidden />{item.label}
+    {badge !== null && badge > 0 && <span data-testid="alerts-badge" className="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">
+      <span aria-hidden="true">{badge}</span><span className="sr-only">({badge} open)</span>
+    </span>}</Link>;
 }
