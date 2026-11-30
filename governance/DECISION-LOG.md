@@ -271,6 +271,30 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-072 — O2 alert retention, expiry and deletion terms (AR-1 E-1..E-7) and webhook-alert rules (W-1..W-5)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-11-29 (America/New_York). **Date:** 2026-11-29.
+
+**Source of approval.** The owner's O2 implementation instruction (2026-11-29 ET), recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 O2 alert retention and webhook terms — 2026-11-29"). It answers the O2 design's §8.1, each term as Codex and Claude recommended.
+
+**What it settles:**
+- **E-1:** alerts and their acknowledgements are CFG-011 operational records with 90-day retention.
+- **E-2:** expiry runs from the alert's creation, for unacknowledged alerts too.
+- **E-3:** an expired alert is hidden from every list and count and cannot be acknowledged (one live predicate on every path). This is **logical expiry**: the row stays stored.
+- **E-4:** a still-qualifying condition may alert again after expiry, at its producer's next run, as a new generation. For T-5/T-8 the producer runs only when an observation is newly inserted, so an SLA re-alert needs the 7.5F purge of the old observation and a later re-observation; an expired SLA alert never re-alerts on its own.
+- **E-5:** **physical deletion** is a separately reviewed manual purge of expired rows only. O2 builds none; the obligation stays open.
+- **E-6:** after physical deletion a qualifying episode may alert again. No tombstones.
+- **E-7:** recipient history is kept for the life of the configuration as configuration evidence, never purged with alerts.
+- **W-1:** "repeated failure" (MTS §10 step 7) is `status = 'failed'` with at least two attempts.
+- **W-2:** webhook alerts come from manual checks while payments stay inactive. Detection latency is reassessed before payment activation (O2-M stays isolated and unproposed).
+- **W-3:** a webhook alert shows the minimal immutable at-check metadata: event id, event type, status, attempt count and received time as at the check.
+- **W-4:** only the configured recipient may run the webhook check.
+- **W-5:** the keyed, database-owner-only test-alert function is implemented. Running it in Production needs separate authorization.
+
+**What it is not.** Not authorization for hosted queries or migration pushes, recipient configuration, a test alert, merge, deployment, a production scan, check or purge, a scheduler or cadence, email or an external channel, booking or payment changes. Not a decision on T-10 alerts (FD-G), the alert purge itself, or any other scope-freeze decision. Not Phase 7 acceptance.
+
+**Implementation:** TRACE-162, package O2: migration `20261207001000`, SQL 137, `scripts/operator-alerts-concurrency.mjs`, `/admin/alerts` ([record](PHASE-7-OPERATOR-ALERTS-O2.md)). **Reads:** CFG-011; DEC-2026-069 P-2; DEC-2026-071; MTS §10 step 7.
+
 ### DEC-2026-071 — FD-A, FD-B, FD-G: in-app operator alerts addressed to the project owner; CFG-015 queue items are the alert; T-5 and T-8 alert at scan time
 
 **Status:** **APPROVED** by the owner (Josh), 2026-11-29 (America/New_York). **Date:** 2026-11-29.

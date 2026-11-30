@@ -141,12 +141,16 @@ begin
 end $$;
 
 -- Business state: row count and content md5 of every public/private table except the 7.5F tables,
--- plus outbound HTTP requests and cron jobs.
+-- plus outbound HTTP requests and cron jobs. Phase 7 O2 (TRACE-162, migration 20261207001000): the
+-- operator-alert tables are excluded too, because a scan that inserts T-5/T-8 observations now also
+-- writes their alerts by design (FD-G). SQL 137 S-9 and N assert that a scan changes only the 7.5F
+-- ledger and the alert table, and that the detector's answer and observations are unchanged.
 create function pg_temp.business_state() returns text language plpgsql as $$
 declare t record; acc text := ''; h text; http bigint := 0; jobs bigint := 0;
 begin
   for t in select n.nspname, c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
-            where n.nspname in ('public','private') and c.relkind in ('r','p') and c.relname not like 'operations_sla_%' order by 1, 2 loop
+            where n.nspname in ('public','private') and c.relkind in ('r','p') and c.relname not like 'operations_sla_%'
+              and c.relname not like 'operations\_alert%' order by 1, 2 loop
     execute format('select count(*)::text||'':''||coalesce(md5(string_agg(x::text, ''|'' order by x::text)), '''') from %I.%I x', t.nspname, t.relname) into h;
     acc := acc || t.nspname || '.' || t.relname || '=' || h || ';';
   end loop;
