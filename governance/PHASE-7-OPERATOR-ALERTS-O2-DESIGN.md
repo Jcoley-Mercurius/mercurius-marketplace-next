@@ -1,11 +1,12 @@
 # Phase 7 O2 — operator alerts: implementation design (TRACE-162)
 
-**Status:** **DESIGN, REVISION 2, FOR CODEX RE-REVIEW. DOCUMENTATION ONLY.** Nothing here is built. Approves no policy beyond the owner decisions recorded in §1. Not Phase 7 acceptance.
+**Status:** **DESIGN, REVISION 2, FOR CODEX RE-REVIEW. DOCUMENTATION ONLY.** Nothing in this PR is built; the implementation is PR #228, stacked on this one. Approves no policy beyond the owner decisions recorded in §1 and §8.1. Not Phase 7 acceptance.
 **Date:** 2026-11-29 (America/New_York).
-**Base:** `main` `441edcc` (#225 merge), re-fetched before revision 2. Open: PR #226 (V2 runbooks, documentation only), untouched. Branch `claude/phase7-o2-alerts-design`, PR #227.
-**Revision 2:** applies Codex's review of revision 1 (`564d3ea`), as relayed by the owner on 2026-11-29 ET. R-1..R-8 are recorded as accepted subject to conditions (§8.2). Corrections C-1..C-6 are applied where marked; §8.3 maps each to its sections and tests. The six owner decisions are presented separately in §8.1, each with Codex's recommendation. **No recommendation is an owner approval.**
+**Base:** `main` `441edcc` (#225 merge), re-fetched before revision 2. PR #226 (V2 runbooks) was open and untouched then; it merged as `c52c92b` and `main` was merged into this branch (`c4484fc`). Branch `claude/phase7-o2-alerts-design`, PR #227.
+**Revision 2:** applies Codex's review of revision 1 (`564d3ea`), as relayed by the owner on 2026-11-29 ET. R-1..R-8 are recorded as accepted subject to conditions (§8.2). Corrections C-1..C-6 are applied where marked; §8.3 maps each to its sections and tests. The six owner decisions are presented separately in §8.1, each with Codex's recommendation.
+**Decision status (updated 2026-11-30 ET):** the owner answered all six on 2026-11-29 ET, each as recommended. They are recorded as [DEC-2026-072](DECISION-LOG.md), verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 O2 alert retention and webhook terms — 2026-11-29"). §8.1 marks the chosen option for each. The branches not chosen are not built: E-2 (b) (an `acknowledged` basis), E-4 (b) (hold), E-6 (b) (tombstones), W-4 (a) and W-5 (b). Codex's technical conditions on revision 2 and the implementation's deviations from this design are recorded in the implementation record on PR #228 (§1.2, §3), not here.
 **Scope:** package O2 as defined in the [scope-freeze proposal](PHASE-7-SCOPE-FREEZE-PROPOSAL.md) §7.2 ("MR-1: AO-1..AO-5 on the FD-A channel for SF-11 and the FD-G rules; FD-B outcome for CFG-015 scenarios"). No other package is changed or added.
-**Authority:** owner O2 instruction 2026-11-29 ET (FD-A, FD-B, FD-G; [DEC-2026-071](DECISION-LOG.md)); proposal §4 (AO-1..AO-5, §4.3 staged-failure table); [DEC-2026-068](DECISION-LOG.md) (OD-5 limited); [DEC-2026-069](DECISION-LOG.md) (OD-1, OD-2, P-1..P-7); MTS §10 webhook step 7, §11; CFG-010 (escalation owner), CFG-011 (operational logs 90 days), CFG-015; [7.5F plan](PHASE-7-SLA-BREACH-OBSERVATION-PLAN-7-5F.md) and records [7.5F-1](PHASE-7-SLA-BREACH-OBSERVATION-7-5F-1.md), [7.5F-2](PHASE-7-SLA-BREACH-OBSERVATION-7-5F-2.md); `governance/runbooks/README.md` §4 on PR #226, not yet on `main` (pending this package).
+**Authority:** owner O2 instruction 2026-11-29 ET (FD-A, FD-B, FD-G; [DEC-2026-071](DECISION-LOG.md)); proposal §4 (AO-1..AO-5, §4.3 staged-failure table); [DEC-2026-068](DECISION-LOG.md) (OD-5 limited); [DEC-2026-069](DECISION-LOG.md) (OD-1, OD-2, P-1..P-7); MTS §10 webhook step 7, §11; CFG-010 (escalation owner), CFG-011 (operational logs 90 days), CFG-015; [7.5F plan](PHASE-7-SLA-BREACH-OBSERVATION-PLAN-7-5F.md) and records [7.5F-1](PHASE-7-SLA-BREACH-OBSERVATION-7-5F-1.md), [7.5F-2](PHASE-7-SLA-BREACH-OBSERVATION-7-5F-2.md); `governance/runbooks/README.md` §4 (#226, now on `main`; still pending this package).
 
 **What this design does not do:** no code, test, migration, hosted query or action, merge, deployment, email, external channel, scheduler, scan cadence, booking or payment change. It writes no runbook text (#226's §4 stays pending until O2 is implemented).
 
@@ -26,7 +27,7 @@
 8. **The test alert is keyed and retry-safe** (§3.8, C-4, W-5).
 9. **No money-fingerprinted function, money table, trigger, grant or policy is changed.** The webhook check only reads `public.money_webhook_events` and `public.money_event_exclusions`. The at-detection alternative, a trigger on the webhook table, would run inside `money_process_payment_event`. It is isolated as **O2-M**, which is not proposed (§4).
 10. **One additive migration, one SQL test file, one concurrency script and CI step, one admin page.** Exact tests in §6, rollout in §7.
-11. **Six owner decisions remain open** (§8.1). Implementation cannot start until they are answered.
+11. **The six owner decisions in §8.1 are answered** (2026-11-29 ET, [DEC-2026-072](DECISION-LOG.md)): 90-day retention from creation, logical expiry on every path, re-alert after expiry, a later separately reviewed purge, no tombstones, recipient history kept; W-1 two failures, W-2 manual checks, W-3 minimal at-check metadata, W-4 recipient only, W-5 keyed database-owner test alert.
 
 ---
 
@@ -42,7 +43,7 @@ Recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 O2 operator
 | Scans | Preserve manual scans: no scheduler or scan cadence is approved | Every producer runs inside an operator-invoked call. No cron, worker, `service_role` grant or cadence text |
 | Channel | These decisions authorize no email or external alert channel | In-app only. No Resend, HTTP or `net` call |
 
-**Not decided by these answers** (and so not assumed here): AR-1 and W-1..W-5 (§8.1). Unchanged: DEC-2026-068's limit on `/admin/notifications`; NM-1 G3-03 (existing admin notices, which already address every admin in SF-6b and SF-8, stay as they are); AG-1.
+**Not decided by these answers:** AR-1 and W-1..W-5. They were answered separately, later the same day, as [DEC-2026-072](DECISION-LOG.md) (§8.1). Unchanged: DEC-2026-068's limit on `/admin/notifications`; NM-1 G3-03 (existing admin notices, which already address every admin in SF-6b and SF-8, stay as they are); AG-1.
 
 ---
 
@@ -276,6 +277,8 @@ Queue links follow the existing `observationDestination` mapping:
 
 Revision 1 offered retention options without fixing how expiry applies to each path, what deletion does, or how keys behave after either. Revision 2 fixes the mechanism and states every term the owner must decide (§8.1 AR-1, terms E-1..E-7).
 
+**Decided (DEC-2026-072):** E-1 (a) 90 days; E-2 (a) from creation, so the `basis` column and the `acknowledged` branch below are not built; E-3 as stated; E-4 (a) re-alert; E-5 (a) a later purge package, none in O2; E-6 (a) no tombstones, so no tombstone table; E-7 (a) recipient history kept. The (b) branches below remain as the options that were presented.
+
 #### 3.7.1 Retention row
 
 `private.operations_alert_retention`: a singleton shaped like `private.operations_sla_retention` (`retention interval` null or ≥ 7 days, `decision_ref text`, `basis text not null check in ('created','acknowledged')`). Basis `acknowledged` means E-2 (b): an unacknowledged alert never expires. Null `retention` means undecided: nothing expires, and every path treats every alert as live. The migration inserts the row from the AR-1 answer. It is changed only by a reviewed migration naming the owner's decision.
@@ -482,20 +485,20 @@ Each hosted step needs its own owner authorization. None is requested by this PR
 
 1. **Before implementation:**
    - Codex re-reviews revision 2 against its conditions (§8.2, §8.3).
-   - The owner answers AR-1 (every term E-1..E-7) and W-1..W-5 (§8.1).
-   - Implementation then goes in a separate PR from `main`.
+   - The owner answers AR-1 (every term E-1..E-7) and W-1..W-5 (§8.1). **Done:** answered 2026-11-29 ET as DEC-2026-072.
+   - Implementation then goes in a separate PR (PR #228, stacked on this one until it merges).
 2. **Implementation PR:** local and CI evidence per §6.
 3. **Hosted dry run, then push, before merge** (DEC-2026-037):
    - `npx supabase db push --linked --dry-run` must list exactly `20261207001000`. Stop otherwise.
    - Then `npx supabase db push --linked`.
 4. **Read-only readback**, counting schema, privileges and counts only, never row content:
    - the objects and grants;
-   - the alert, acknowledgement, recipient and history tables empty; the retention row equal to the AR-1 answer;
+   - the alert, acknowledgement, recipient and history tables empty; the retention row equal to the AR-1 answer (`90 days`, DEC-2026-072);
    - existing T-5/T-8 observations counted (expected 0, no backfill);
    - the §6 Z values.
 5. **Recipient configuration:** an owner-authorized hosted step, run by the database owner with the email supplied at run time, then a readback of `recipient_configured = true` (a boolean only). It needs `20261207001000` pushed, and it must come before the merge so that the release never runs without a recipient.
 6. **Merge**: Vercel deploys `main`. Read back READY for the deployment.
-7. **HQ-6 test alert:** owner-authorized; depends on W-5 (a). The operator runs `operations_alert_send_test` with a run-time key, reruns with the same key after any unknown outcome, and reads back exactly one `TEST` alert for that key. The owner sees it on `/admin/alerts` and acknowledges it, and the readback counts one acknowledgement for it.
+7. **HQ-6 test alert:** owner-authorized; W-5 (a) was chosen, so the function exists, but running it in Production still needs its own authorization. The operator runs `operations_alert_send_test` with a run-time key, reruns with the same key after any unknown outcome, and reads back exactly one `TEST` alert for that key. The owner sees it on `/admin/alerts` and acknowledges it, and the readback counts one acknowledgement for it.
 8. **First production SLA scan (V5) and first webhook check:** separate authorizations. They are not part of this package.
 9. **Runbook alert response:** the #226 README §4 is written after the implementation merges, as a V2 follow-up. Not in this PR.
 
@@ -506,15 +509,15 @@ Each hosted step needs its own owner authorization. None is requested by this PR
 - The application rolls back with `vercel promote <previous dpl_id>`.
 - No business data is written, so nothing needs repair.
 
-**Dependencies:** none on #226 for code. F1 (gate acceptance) later flips SQL 128's SF-6, SF-8 and SF-11 alert columns against this package. O3 (uptime and errors) is independent. The purge, if E-5 (a), is a later package; it must exist before the first alert reaches the retention period only if the owner wants rows physically removed then, since hiding is already enforced by the predicate.
+**Dependencies:** none on #226 for code. F1 (gate acceptance) later flips SQL 128's SF-6, SF-8 and SF-11 alert columns against this package. O3 (uptime and errors) is independent. The purge (E-5 (a), chosen) is a later package; it must exist before the first alert reaches the retention period only if the owner wants rows physically removed then, since hiding is already enforced by the predicate.
 
 ---
 
 ## 8. Decisions and rulings
 
-### 8.1 Owner decisions (open)
+### 8.1 Owner decisions (answered 2026-11-29 ET: DEC-2026-072)
 
-Each decision is separate. Codex's recommendation, relayed by the owner on 2026-11-29 ET, is shown with each; so is Claude's where it differs or adds detail. **These are recommendations. None is recorded in OWNER-APPROVALS or the decision log, and none is applied as approved.** Where the design depends on the answer, both branches are specified above and tested in §6.
+Each decision is separate. Codex's recommendation, relayed by the owner on 2026-11-29 ET, is shown with each; so is Claude's where it differs or adds detail. **The owner answered every term as recommended**, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) and as [DEC-2026-072](DECISION-LOG.md). The options are kept as they were presented; the chosen one is marked **Decided** under each. Branches not chosen are not built. DEC-2026-072 authorizes no hosted action, recipient configuration, test alert, merge or deployment.
 
 #### AR-1 — Alert retention, expiry and deletion terms
 
@@ -530,6 +533,8 @@ Codex: AR-1 needs explicit expiry and deletion terms. The terms to decide:
 | E-6 | Deduplication after deletion | (a) a deleted key no longer exists; a still-qualifying episode alerts again at the next producer run; (b) key-only tombstones keep blocking | (a). With E-4 (a) the visible behavior is the same as after expiry, and no tombstone needs its own retention rule |
 | E-7 | Recipient history | (a) retained for the life of the configuration, as configuration evidence, never purged with alerts; (b) the same 90 days | (a). It shows who could acknowledge when, which the tenure invariant relies on |
 
+**Decided:** E-1 (a), E-2 (a), E-3 as stated, E-4 (a), E-5 (a), E-6 (a), E-7 (a). The owner's E-5 text adds: "O2 does not implement deletion; that obligation remains open."
+
 Effect: the migration's retention row and the producers' generation rule follow E-1, E-2 and E-4. Tests R-3..R-6, D and S-8 run the chosen branch.
 
 #### W-1 — Meaning of "repeated failures" (MTS §10 step 7)
@@ -537,6 +542,8 @@ Effect: the migration's retention row and the producers' generation rule follow 
 | Options | Codex | Claude |
 |---|---|---|
 | (a) `failed` with ≥ 2 attempts; (b) ≥ 3; (c) dead letter only | (a) two failures | (a) |
+
+**Decided:** (a), failed with at least two attempts.
 
 Effect: the `WH-REPEATED` condition; test W and the `>= 1` mutation.
 
@@ -546,6 +553,8 @@ Effect: the `WH-REPEATED` condition; test W and the `>= 1` mutation.
 |---|---|---|
 | (a) at a manual check, no cadence (consistent with DEC-2026-069 and the scan instruction); (b) at detection, which needs O2-M as a separate money-reviewed package | (a) manual checks while payments are inactive | (a); revisit at R1 readiness |
 
+**Decided:** (a), manual checks while payments remain inactive; detection latency is reassessed before payment activation.
+
 Effect: under (b), O2 still ships (a), and O2-M is proposed separately (§4).
 
 #### W-3 — Webhook alert content for a recipient who may hold no money authority
@@ -553,6 +562,8 @@ Effect: under (b), O2 still ships (a), and O2-M is proposed separately (§4).
 | Options | Codex | Claude |
 |---|---|---|
 | (a) minimal metadata: `event_id`, `event_type`, status, attempt count and received time, all as at the check (§3.3.1); (b) a count only | (a) minimal metadata | (a) |
+
+**Decided:** (a), the minimal immutable at-check metadata.
 
 Effect: what `at_check` the list returns. The snapshot is stored under either option (C-5).
 
@@ -562,6 +573,8 @@ Effect: what `at_check` the list returns. The snapshot is stored under either op
 |---|---|---|
 | (a) any admin, with a count-free response for a non-recipient (§3.4); (b) the recipient only | (b) recipient only | (b). Revision 1 recommended (a); with C-1 applied, (b) is simpler and gives no non-recipient a money-adjacent write |
 
+**Decided:** (b), only the configured recipient may run the check.
+
 Effect: the check's caller rule, the page control and tests A-N.
 
 #### W-5 — HQ-6 test-alert mechanism (X-2 needs one test alert reaching the recipient)
@@ -569,6 +582,8 @@ Effect: the check's caller rule, the page control and tests A-N.
 | Options | Codex | Claude |
 |---|---|---|
 | (a) the keyed, database-owner-only `private.operations_alert_send_test(uuid)` run as an owner-authorized hosted step (§3.8); (b) none in O2; HQ-6 waits for a real alert | (a) keyed DB-owner test | (a) |
+
+**Decided:** (a), implement the keyed, database-owner-only function. Running it in Production still needs separate authorization.
 
 Effect: whether the `TEST` rule, the function, test group T and rollout step 7 exist.
 
@@ -606,5 +621,5 @@ Recorded from Codex's review of `564d3ea`, as relayed by the owner on 2026-11-29
 
 - No code, test, migration, hosted query or action, merge, deployment, email, external channel, scheduler, cadence, booking or payment change.
 - No change to SQL 128, the proposal's package list, PR #226 or any runbook.
-- No owner decision recorded beyond DEC-2026-071. Codex's recommendations in §8.1 are not approvals.
+- Revision 2 recorded no owner decision beyond DEC-2026-071. The §8.1 decisions were answered afterwards as DEC-2026-072, which is recorded with this PR and authorizes no hosted action.
 - Not Phase 7 acceptance. HQ-6 stays unmet until §7 step 7 runs under W-5.
