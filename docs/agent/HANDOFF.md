@@ -1,3 +1,18 @@
+# Phase 7 O2 review preparation (TRACE-162) — 2026-11-30 ET
+
+- **Base:** `main` `c52c92b` (#226 merged). #227 head `c4484fc` → `61d9757` (DEC-2026-072 recorded with the design; §8.1 decided; stale "open" statements removed; TRACE-162's duplicate rows from #225/#226 consolidated). #228 was `5520381` (conflicting with its base); `61d9757` merged in (`6b4a844`), then `31880fa` and the evidence commit. Still stacked on #227.
+- **M4/M5/M13** (record §4.3.1):
+  - M4 is equivalent: under the episode lock the `on conflict` is unreachable, and its preconditions are now pinned (SQL 137, script isolation refusals).
+  - M5 has the same rows and answers; it is now distinguished by the waiting point (`Lock:advisory`).
+  - M13 is equivalent for tenure (every `user_roles` column is a key column); it is now distinguished by a no-key role-row UPDATE (I-2).
+  - Rerun: 29/30 caught, M4 the only survivor. One-offs confirm M5 outcomes and M13 tenure cases unchanged.
+- **SQL 131:** the exclusion is narrowed to `private.operations_alerts` (the first version left four O2 tables without a content check). Mapping of the guarantee: record §4.3.2.
+- **Evidence:** clean replay 243; full SQL 130 files / 9,785 PASS; SQL 137 209/209; concurrency 27/27 after both SLA scripts (all pass); mutations 29/30 (M4 equivalent); readback script values recorded in record §5; lint (script) and secrets pass. No application code changed, so unit, build and browser were not rerun locally; CI runs them.
+- **Rollout:** record §5, steps A–G, each separately authorized; `scripts/operator-alerts-readback.sql` gives the expected readbacks.
+- **Open:** E-5 purge (it must take the episode lock); runbook lines O2 makes false (record §6; V2 follow-up before the first scan or check); C2; O3; T-10; F1; AG-1. Phase 7 not accepted.
+- **Not done:** hosted query, dry run or push; recipient configuration; test alert; merge; deploy; scans; checks; purges; scheduler; email; booking; payments; CI reruns.
+- **Next:** Codex reviews #227 and #228. After #227 merges: retarget #228 to `main`, merge `main` if it moved, inspect the diff, read final-head CI.
+
 # Phase 7 O2 operator alerts implementation (TRACE-162) — 2026-11-29 ET
 
 - **Base:** stacked on #227's head `28f85d1` (design rev 2, still open); `main` `441edcc` re-fetched. Branch `claude/phase7-o2-alerts-impl`, PR base `claude/phase7-o2-alerts-design`; retarget to `main` after #227 merges. Record: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md).

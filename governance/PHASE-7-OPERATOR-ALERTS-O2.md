@@ -103,9 +103,9 @@ All runs local, on the synthetic `phase5-isolated` stack and the synthetic brows
 | Check | Result |
 |---|---|
 | Clean replay (`prepare-phase5-local.mjs`, then `phase5-db.sh reset`) | 243 migrations, latest `20261207001000`; alert and observation ledgers empty |
-| Full SQL suite (`phase5-db.sh test`) on that replay | **130 files, 9,778 tests, PASS** |
-| SQL 137 | 202/202, in the suite and directly. Also 202/202 directly against a ledger dirtied by the concurrency scripts (D-2) |
-| SQL 131 unmodified, on the migrated schema | 174/175: only test 24 (scan Z) fails, as predicted (D-1). With the one predicate change: 175/175 |
+| Full SQL suite (`phase5-db.sh test`) on that replay | **130 files, 9,778 tests, PASS** (2026-11-29). **Rerun 2026-11-30 on a new clean replay at `31880fa`: 130 files, 9,785 tests, PASS** (SQL 137 +7) |
+| SQL 137 | 202/202, in the suite and directly. Also 202/202 directly against a ledger dirtied by the concurrency scripts (D-2). 2026-11-30: **209/209** (five precondition pins, two scan-content assertions), in the suite and directly |
+| SQL 131 unmodified, on the migrated schema | 174/175: only test 24 (scan Z) fails, as predicted (D-1). With the one predicate change: 175/175. With the narrowed predicate (2026-11-30): passes in the suite on the clean replay |
 | SQL 132 unmodified | 42/42 |
 | Promotion-money fingerprint (`scripts/promotion-money-fingerprint.sql`) | `61 \| eb3f9702d45f9f22e61f6a7da17349c4`, unchanged |
 | Pinned in SQL 137 Z | the fingerprint; md5 of the webhook and money functions, the four queue readers, `admin_operations_summary` (`5d98e849…`, as read back for 7.5G-2), `admin_detect_sla_breaches` (`8556973a…`), `admin_purge_sla_records`, `admin_sla_observations`, `run_lifecycle_batch`; one md5 over every trigger, policy and ACL on `public.money_*` |
@@ -116,9 +116,10 @@ All runs local, on the synthetic `phase5-isolated` stack and the synthetic brows
 |---|---|
 | `scripts/sla-detector-concurrency.mjs` (unchanged) | pass (K1–K4, U ×20, F, R, L, READ COMMITTED refusals) |
 | `scripts/sla-replay-purge-concurrency.mjs` (unchanged) | pass (W ×10, H ×10, B ×3) |
-| `scripts/operator-alerts-concurrency.mjs` (new) | **19/19 cases pass**, about 7 s; recipient restored to none afterwards. Repeated 3 times in total, all pass |
+| `scripts/operator-alerts-concurrency.mjs` (new) | **19/19 cases pass**, about 7 s; recipient restored to none afterwards. Repeated 3 times in total, all pass. 2026-11-30: **27/27** on the clean replay after both SLA scripts, and 27/27 on the earlier stack |
+| Readback `scripts/operator-alerts-readback.sql` on the fresh replay (before any test) | the §5 step 2 expected values |
 
-The 19 cases: same alert with different keys; same alert with one key; one key for two alerts with the holder committing and rolling back; 20 unforced key races; acknowledgement against a recipient change, both orders; acknowledgement against a role DELETE and a role change, both orders each; two recipient changes; webhook checks on fresh and expired episodes, with the holder committing and rolling back (4 rounds); SLA producer, check, acknowledgement and scan together; test-alert key in two sessions, commit and rollback.
+The 2026-11-30 additions (8 cases): the waiting webhook check is asserted on the episode lock in the four rounds; the webhook check against a recipient change, a role deletion and a role change, both orders (6); a no-key role-row UPDATE, both orders (I-2); READ COMMITTED refusals of the check, acknowledgement, recipient setting and test alert at REPEATABLE READ and SERIALIZABLE. The original 19 cases: same alert with different keys; same alert with one key; one key for two alerts with the holder committing and rolling back; 20 unforced key races; acknowledgement against a recipient change, both orders; acknowledgement against a role DELETE and a role change, both orders each; two recipient changes; webhook checks on fresh and expired episodes, with the holder committing and rolling back (4 rounds); SLA producer, check, acknowledgement and scan together; test-alert key in two sessions, commit and rollback.
 
 ### 4.3 Mutations
 
@@ -198,7 +199,7 @@ Two browser-test errors were mine and fixed: the homeowner case expected the lay
 
 ### 4.5 CI
 
-Exact-head CI is in the PR body.
+Exact-head CI is in the PR body. Completed and pending runs are reported separately. No run was rerun.
 
 ---
 
@@ -227,18 +228,18 @@ Each lettered authorization is a separate owner instruction. None has been given
 |---|---|---|
 | R1 | migration recorded / latest | `1` / `20261207001000` |
 | R2 | tables | `operations_alert_acknowledgements,operations_alert_recipient,operations_alert_recipient_history,operations_alert_retention,operations_alerts` |
-| R2 | functions (`name:secdef:authenticated:anon:service_role`) | @@R2FN@@ |
-| R2 | definitions | `@@R2MD5@@` |
-| R2 | triggers | `@@R2TRG@@` |
+| R2 | functions (`name:secdef:authenticated:anon:service_role`) | the eight `private.operations_alert_*` functions `:false:false:false:false`; the four `public` functions `:true:true:false:false`. In full: `private.operations_alert_cutoff:false:false:false:false,private.operations_alert_from_sla_observation:false:false:false:false,private.operations_alert_guard:false:false:false:false,private.operations_alert_live:false:false:false:false,private.operations_alert_lock_recipient:false:false:false:false,private.operations_alert_produce:false:false:false:false,private.operations_alert_send_test:false:false:false:false,private.operations_alert_set_recipient:false:false:false:false,public.admin_acknowledge_operations_alert:true:true:false:false,public.admin_check_webhook_alerts:true:true:false:false,public.admin_operations_alert_status:true:true:false:false,public.admin_operations_alerts:true:true:false:false` |
+| R2 | definitions | `12\|b8a609c23fab83db545e598f40b2b406` |
+| R2 | triggers | `private.operations_alert_acknowledgements operations_alert_acknowledgements_guard,private.operations_alert_recipient_history operations_alert_recipient_history_guard,private.operations_alerts operations_alerts_guard,private.operations_sla_observations operations_alerts_from_sla_observation` |
 | R3 | rows alerts/acknowledgements/recipient/history | `0/0/0/0` |
 | R3 | retention \| decision_ref | `90 days \| E-1, E-2: owner approval 2026-11-29 ET (DEC-2026-072): CFG-011 operational records, 90 days from alert creation` |
 | R3 | T-5/T-8 observations | equal to step 1 |
 | R4 | recipient rows holding admin / history rows | `0/0` |
 | R5 | alerts TEST/other, acknowledgements | `0/0/0` |
 | Z | promotion-money fingerprint | `61\|eb3f9702d45f9f22e61f6a7da17349c4` |
-| Z | function definitions | @@ZFN@@ |
+| Z | function definitions | `admin_detect_sla_breaches(uuid,integer)=8556973a4224090772e873997320367a,admin_fulfillment_queue()=d3e94c1f6a6963be9c52184a3615f786,admin_offer_terms_queue()=6d3fa5f539f35cbb599222e387db4f5a,admin_operations_summary()=5d98e8493d8ccbf6bbd561f3db003710,admin_purge_sla_records(integer)=94218deabea843502cd99dcd3aa2aea7,admin_quote_queue()=b56a6dc01644b2c1817da38729da5c08,admin_sla_observations(text,bigint,integer)=6e1a427cd4542ced29b60821bbf41f96,admin_support_queue(boolean)=c426ab1ab2dd1c79db02168e6e3fb752,has_role(uuid,app_role)=187a79a40c4f51499677e49b6aa4e456,money_exclude_event(text,uuid,uuid,text,text)=35fd21d1e0b0a68183ba9c4a23789ac9,money_finance_reconciliation()=970355af439541043ecb22f526f1f38b,money_process_event(text)=1901606ec030ae7510ece675584f5b5b,money_process_payment_event(text)=bd646edcd981068174acf300c5915f6c,money_receive_event(text,text,jsonb)=697f6804858922691a57a8e260662a7b,money_replay_event(text,uuid,text)=be1d24d1a5a0d66769497bd4536683ce,run_lifecycle_batch(uuid,uuid)=82818770ffd0ba38d53a2066df181877` (equal to step 1) |
 | Z | triggers on 7.5F tables other than the guard | `private.operations_sla_observations operations_alerts_from_sla_observation` (step 1: `none`) |
-| Z | money tables: triggers, policies, ACLs | equal to step 1's baseline (local: `@@ZACL@@`) |
+| Z | money tables: triggers, policies, ACLs | equal to step 1's baseline (local: `e56fa2de0d1245d957556fc27c0eb3ce`) |
 | Z | `user_roles` columns | `id,user_id,role` |
 
 - **Release hazard:** from this step until step 4, any hosted T-5/T-8 scan writes alerts before the page ships. No hosted scan or webhook check is authorized in that window.
@@ -298,17 +299,29 @@ npx supabase db query --linked "select private.operations_alert_send_test('$O2_T
 
 ## 6. Open items and limitations
 
-- **E-5 purge not built.** Expired alerts are hidden but stay stored. The purge package must delete only rows the live predicate calls expired (acknowledgement first), log counts only, keep recipient history (E-7), and need its own review.
+- **E-5 purge not built; physical alert deletion stays open** (DEC-2026-072 E-5). Expired alerts are hidden but stay stored. The purge package must:
+  - delete only rows the live predicate calls expired, acknowledgement first;
+  - log counts only;
+  - keep recipient history (E-7);
+  - **take each purged episode's producer lock** (`pg_advisory_xact_lock` on the same episode key), because deletion ends the M5 equivalence (§4.3.1);
+  - have its own review.
 - **W-2:** detection latency is reassessed before payment activation; O2-M (an at-detection trigger inside webhook processing) stays isolated and unproposed.
 - **T-10** alerts undecided (FD-G); no path built.
 - **F1:** SQL 128 still pins "alert: none" for SF-6, SF-8 and SF-11 as characterization; flipping it is F1.
 - **AG-1:** two hosted admins; not affected or resolved here.
 - **Visible to every admin regardless:** the number of T-5/T-8 observations (P-3), hence of SLA alerts, is derivable by any admin from the SLA page (design §3.4).
 - **Hosted state not examined.** No hosted query was run, so the hosted observation count (expected 0) is unverified.
+- **Runbook statements O2 makes false (#226, on `main`).** They become false when this PR's migration and page are live. The design keeps runbook text out of O2 (design §7 step 9), so they are not edited here. §5 step 8 places their correction before the first production scan or check:
+  - `governance/runbooks/README.md:131` "No staged failure or SLA breach produces an alert. SQL 128 pins "alert: none"; SF-11 is MISSING under MTS §10.";
+  - `README.md:124` (§4 "waits for the alert-channel decision" FD-A, FD-B, FD-G and O2) and `README.md:143` (§5 lists "FD-A/FD-B/FD-G alerts" as OPEN): decided by DEC-2026-071 and DEC-2026-072 once #227 merges;
+  - `QUEUES.md:211` "A dead-letter webhook (SF-11) has **no alert**";
+  - `SCANS-AND-PURGES.md:36` "**An observation is not an alert**": a newly inserted T-5/T-8 observation now also creates one alert for the project owner.
+- **C2 communications and O3 monitoring and log retention** stay open; O2 does not touch them.
 - **Advisory-lock hash collisions:** two episodes with the same 64-bit lock hash are serialized together. Same-order acquisition in the check prevents a cycle; the effect is extra waiting, not a wrong result.
 
 ---
 
 ## 7. PR base
 
-The PR targets `claude/phase7-o2-alerts-design` (PR #227), so its diff shows only this implementation. After #227 merges into `main`, the PR is retargeted to `main` and `main` merged in if needed; the exact-head CI is then re-read.
+The PR targets `claude/phase7-o2-alerts-design` (PR #227), so its diff shows only this implementation. #227's head `61d9757` (`main` `c52c92b` merged in, DEC-2026-072 recorded with the design) is merged into this branch. The conflicts were the two decision files (this branch keeps the linked record), TRACEABILITY (one consolidated TRACE-162 row) and nothing else. It stays stacked until #227 merges. Then it is retargeted to `main`, `main` is merged in if it moved, the full diff against `main` is re-inspected, and exact-head CI is read again (§5 step 0).
+
