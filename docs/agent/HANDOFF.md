@@ -1,3 +1,19 @@
+# Phase 7 O2 operator alerts implementation (TRACE-162) — 2026-11-29 ET
+
+- **Base:** stacked on #227's head `28f85d1` (design rev 2, still open); `main` `441edcc` re-fetched. Branch `claude/phase7-o2-alerts-impl`, PR base `claude/phase7-o2-alerts-design`; retarget to `main` after #227 merges. Record: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md).
+- **Owner decisions recorded:** AR-1 E-1..E-7 and W-1..W-5 as [DEC-2026-072](../../governance/DECISION-LOG.md), verbatim in OWNER-APPROVALS. Codex's five rev-2 conditions mapped in record §1.2.
+- **Built:**
+  - migration `20261207001000`;
+  - SQL 137;
+  - `scripts/operator-alerts-concurrency.mjs` and its CI step;
+  - `/admin/alerts`, the recipient-only sidebar count, and the SLA-page wording fix.
+  - SQL 131 changed on purpose (D-1: the design's "unchanged" claim was wrong).
+- **Evidence:** clean replay 243; full SQL 130 files / 9,778 PASS; SQL 137 202/202; concurrency 19/19 and both SLA scripts unchanged and passing; fingerprint `61 | eb3f9702…`; mutations 27/30 SQL (M4/M5/M13 equivalent) and 8/8 client; unit 1,539; lint, typecheck, secrets; build `EXIT=0` with synthetic env; alerts spec 28/28 repeated; 399 admin-page browser tests 397, then 2 flakes passing on rerun. Full browser suite left to CI.
+- **Open:** E-5 purge not built; W-2 reassess before payments; T-10; F1; AG-1; runbook §4.
+- **Not done:** hosted query, dry run or push; recipient configuration; test alert; merge; deploy; scans; checks; purges; scheduler; email; booking; payments.
+- **Local:** `phase5-isolated` left running on the clean replay (the mutation harness restored the original migration); `phase7-3d1` untouched.
+- **Next:** Codex reviews the PR; #227 merges, then retarget; owner authorizes the rollout steps in record §5 separately.
+
 # Phase 7 O2 operator-alerts design (TRACE-162) — 2026-11-29 ET
 
 - **Base:** `main` `441edcc` (#225 merged), fetched before work. Open PR #226 (V2 runbooks) untouched. Branch `claude/phase7-o2-alerts-design`. Design: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md).

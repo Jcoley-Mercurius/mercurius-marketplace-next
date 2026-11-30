@@ -54,7 +54,7 @@
 | `src/app/admin/sla-observations/page.tsx` | corrected "Nothing here sends an alert" (now false); a completed scan links to Alerts |
 | `src/lib/notificationDestination.ts`, `src/lib/adminOperations.test.ts` | `/admin/alerts` added to the admin route set and the navigation test |
 | `tests/unit/operator-alerts.test.ts`, `tests/e2e/admin-alerts.spec.ts` | new |
-| `tests/e2e/admin-sla-observations.spec.ts`, `tests/fixtures/portal-server.mjs` | one assertion for the scan line; a non-recipient status by default (the sidebar reads it on every admin page) |
+| `tests/e2e/admin-sla-observations.spec.ts`, `tests/e2e/admin-sourcing.spec.ts`, `tests/fixtures/portal-server.mjs` | one assertion for the scan line; the sourcing spec's pinned call set includes the sidebar's status read; a non-recipient status by default (the sidebar reads it on every admin page) |
 | `.github/workflows/ci.yml` | one step |
 | `governance/*`, `docs/agent/HANDOFF.md` | decisions, this record, traceability, handoff |
 
@@ -95,7 +95,59 @@
 
 ## 4. Evidence
 
-EVIDENCE_PLACEHOLDER
+All runs local, on the synthetic `phase5-isolated` stack and the synthetic browser fixture. No hosted service was contacted. Logs kept in the git-ignored `.phase5-local/o2/`.
+
+### 4.1 Database
+
+| Check | Result |
+|---|---|
+| Clean replay (`prepare-phase5-local.mjs`, then `phase5-db.sh reset`) | 243 migrations, latest `20261207001000`; alert and observation ledgers empty |
+| Full SQL suite (`phase5-db.sh test`) on that replay | **130 files, 9,778 tests, PASS** |
+| SQL 137 | 202/202, in the suite and directly. Also 202/202 directly against a ledger dirtied by the concurrency scripts (D-2) |
+| SQL 131 unmodified, on the migrated schema | 174/175: only test 24 (scan Z) fails, as predicted (D-1). With the one predicate change: 175/175 |
+| SQL 132 unmodified | 42/42 |
+| Promotion-money fingerprint (`scripts/promotion-money-fingerprint.sql`) | `61 \| eb3f9702d45f9f22e61f6a7da17349c4`, unchanged |
+| Pinned in SQL 137 Z | the fingerprint; md5 of the webhook and money functions, the four queue readers, `admin_operations_summary` (`5d98e849…`, as read back for 7.5G-2), `admin_detect_sla_breaches` (`8556973a…`), `admin_purge_sla_records`, `admin_sla_observations`, `run_lifecycle_batch`; one md5 over every trigger, policy and ACL on `public.money_*` |
+
+### 4.2 Concurrency, in CI order on the clean replay
+
+| Script | Result |
+|---|---|
+| `scripts/sla-detector-concurrency.mjs` (unchanged) | pass (K1–K4, U ×20, F, R, L, READ COMMITTED refusals) |
+| `scripts/sla-replay-purge-concurrency.mjs` (unchanged) | pass (W ×10, H ×10, B ×3) |
+| `scripts/operator-alerts-concurrency.mjs` (new) | **19/19 cases pass**, about 7 s; recipient restored to none afterwards. Repeated 3 times in total, all pass |
+
+The 19 cases: same alert with different keys; same alert with one key; one key for two alerts with the holder committing and rolling back; 20 unforced key races; acknowledgement against a recipient change, both orders; acknowledgement against a role DELETE and a role change, both orders each; two recipient changes; webhook checks on fresh and expired episodes, with the holder committing and rolling back (4 rounds); SLA producer, check, acknowledgement and scan together; test-alert key in two sessions, commit and rollback.
+
+### 4.3 Mutations
+
+SQL (`.phase5-local/o2/mutate.py`: drop the O2 objects, apply a mutated migration, run SQL 137 and/or the script, restore). **27 of 30 caught.**
+
+| Caught by SQL 137 | M1 WHEN includes T-3; M2 key without episode; M3 no live recheck; M6 FK to observations; M7 list recipient check removed; M8 null `open_count` to a non-recipient; M9 check not refusing a non-recipient; M10 acknowledgement not refusing; M14 key-reuse check removed (also K); M17 list reads current money status; M18 status uses its own strict expiry test; M19 acknowledgement ignores expiry; M22 acknowledgement writes a notice; M23 exclusion filter removed; M24 threshold ≥ 1; M25 check calls the finance reader; M26 `service_role` granted; M27 payload key in items; M28 trigger on `money_webhook_events`; M30 guard allows DELETE |
+|---|---|
+| Caught by the concurrency script | M11 recipient `FOR SHARE` removed; M12 role lock removed; M15 bare insert of the key (`23505`); M16 alert `FOR UPDATE` removed (`23505`); M29 change time read before serialization (CX-3) |
+| Caught by both | M20 generation not incremented; M21 test alert without `on conflict` |
+| **Not caught (equivalent)** | **M4** producer without `on conflict` and **M5** producer without the episode lock: the alert key's unique index already serializes same-generation inserts, and in every forced and unforced order tested the result is identical. The lock is kept because CX-1 asks for it and it makes the recheck exact, but **no test distinguishes it**. **M13** role lock `FOR KEY SHARE`: `(user_id, role)` is a unique key, so a role change is a key update and is blocked by it too (I-2) |
+
+Client (`.phase5-local/o2/client-mutants.py` against `tests/unit/operator-alerts.test.ts`): **8 of 8 caught**: non-recipient status with a count accepted; one key for every alert; unknown acknowledgement reported as refused; `P0002` treated as unknown; list called for a non-recipient; key retired after an unknown outcome; extra item keys accepted; webhook snapshot not required.
+
+### 4.4 Application
+
+| Check | Result |
+|---|---|
+| Unit (`vitest run --exclude '.phase5-local/**'`) | 92 files, 1,539 passed |
+| Lint (`npm run lint`), typecheck, secret scan | pass |
+| Build, CI's synthetic env (`NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55831`), `MERCURIUS_BUILD_WORKERS=1` | `EXIT=0`; `/admin/alerts` built; the `.env.local` project host appears in 0 files under `.next/server` and `.next/static` |
+| `tests/e2e/admin-alerts.spec.ts` (14 tests, 320 and 1440 px, axe) | 14/14; repeated (`--repeat-each=2`) 28/28 |
+| Neighbors: SLA observations, notifications, operations, sourcing, portals | 77/78, then 78/78. The one failure was `admin-sourcing` pinning the exact set of RPCs an admin page makes; the sidebar now adds `admin_operations_alert_status` (a readback). Updated on purpose, then 9/9 |
+| The other 30 specs that open an admin page (399 tests) | 397/399; the 2 failures (`account-linking` 320 px light, `email-evidence-purge` confirmation) were element-not-found timeouts in a 20-minute run and passed on rerun, 33/33. Recorded as load flakes, not fixed |
+| Full browser suite (1,061 tests) | **not run locally** (well over an hour on this host). CI's `application` job runs it (`test:a11y`); see the PR body |
+
+Two browser-test errors were mine and fixed: the homeowner case expected the layout's refusal, but the server proxy sends a non-admin home first (as the SLA spec asserts); the status-error case let the sidebar take the one aborted answer.
+
+### 4.5 CI
+
+Exact-head CI is in the PR body.
 
 ---
 

@@ -380,7 +380,7 @@ insert into public.support_tickets(id,user_id,ticket_number,subject,description,
  values ('f7a26000-0000-4000-8000-000000000061', 'f7a20000-0000-4000-8000-000000000003', 'O2-61', 'O2 ticket 61', 'Synthetic question', 'general', 'open', 'standard',
    now() - interval '30 minutes', now() - interval '1 day');
 $b$);
-select pg_temp.owner_err(format('alter table private.operations_alerts add constraint o2_s6_fault check (subject_ref <> %L) not valid', pg_temp.r(62)));
+select is(pg_temp.owner_err(format('alter table private.operations_alerts add constraint o2_s6_fault check (subject_ref <> %L) not valid', pg_temp.r(62))), 'ok', 'S-6 setup: a fault for the second of three new T-5 subjects');
 insert into res values ('k6', pg_temp.scan(2, pg_temp.k(now(), 6)));
 select is((select v->>'outcome' from res where label = 'k6'), 'partial', 'S-6: the run is partial');
 select is(pg_temp.rule((select v from res where label = 'k6'), 'T-5') - 'observed_at',
@@ -391,7 +391,7 @@ select is((select count(*)::int from private.operations_alerts where subject_ref
   'S-6: and no T-5 alert, not even for the subjects before the fault');
 select is(pg_temp.rule((select v from res where label = 'k6'), 'T-8')->>'status', 'ok', 'S-6: T-8 completes');
 select is((select count(*)::int from private.operations_alerts where subject_ref = pg_temp.t(61)::text and run_id = pg_temp.k(now(), 6)), 1, 'S-6: with its alert');
-select pg_temp.owner_err('alter table private.operations_alerts drop constraint o2_s6_fault');
+select is(pg_temp.owner_err('alter table private.operations_alerts drop constraint o2_s6_fault'), 'ok', 'S-6b setup: the fault is removed');
 insert into res values ('k7', pg_temp.scan(2, pg_temp.k(now(), 7)));
 select is((select v->>'outcome' from res where label = 'k7'), 'complete', 'S-6b: after the fault is removed the next scan completes');
 select is((select count(*)::int from private.operations_sla_observations where run_id = pg_temp.k(now(), 7) and subject_id in (pg_temp.r(61), pg_temp.r(62), pg_temp.r(63))), 3,
