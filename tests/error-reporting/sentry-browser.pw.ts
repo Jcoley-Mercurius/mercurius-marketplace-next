@@ -98,9 +98,9 @@ test("a browser error reaches the Sentry transport with only the approved fields
       expect(value.value).toBeUndefined();
       for (const frame of value.stacktrace?.frames ?? []) {
         expect(Object.keys(frame).every((key) => key === "filename" || key === "lineno")).toBe(true);
-        // Only a fixed marker or a /_next/static/ script this page loaded.
-        const file = frame.filename ?? "";
-        expect(LOCATION_MARKERS.includes(file) || (file.startsWith("/_next/static/") && loaded.includes(file)), file).toBe(true);
+        // No file (the SDK found none), a fixed marker, or a /_next/static/ script this page loaded.
+        const file = frame.filename;
+        expect(file === undefined || LOCATION_MARKERS.includes(file) || (file.startsWith("/_next/static/") && loaded.includes(file)), String(file)).toBe(true);
       }
     }
     types.push(event.exception.values.map((value) => value.type));

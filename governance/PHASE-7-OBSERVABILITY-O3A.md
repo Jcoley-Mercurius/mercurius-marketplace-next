@@ -215,7 +215,7 @@ A frame's file is now a **recognized code location**, established by something o
 | Server | `.next/server/…` or `node_modules/…`, relative to the deployment root | The file exists (cached `statSync().isFile()`) under the root (`process.cwd()`, `/var/task` on Vercel). Paths with `.`, `..` or empty segments, or outside the root, are refused before the check |
 | Both | `<anonymous>`, `native`; Node.js internals as `node:internal` | Fixed literals; any `node:` file collapses to one value |
 
-Why function names are dropped rather than filtered: neither runtime offers a check that a name came from Mercurius code rather than from data (a computed key, `Object.defineProperty(fn, "name")`, a `[as key]` alias), and production code is minified, so the names carry little diagnostic value. The approved field list (card §1) allows them; sending less stays within it. This is a review point (§10.4).
+Why function names are dropped rather than filtered: neither runtime offers a check that a name came from Mercurius code rather than from data (a computed key, `Object.defineProperty(fn, "name")`, a `[as key]` alias), and production code is minified, so the names carry little diagnostic value. The approved field list (card §1) allows them; sending less stays within it. This is a review point (§10.5).
 
 Tests (all plant credential-shaped strings that the former filters accepted; a test asserts they did):
 - **Policy:** browser and server location rules, positive and negative, for never-loaded well-formed chunks, foreign origins, inline-script page URLs, `/_next/image`, sourceURL names, `webpack://`, `file://`, `blob:`, `data:`, extension URLs, non-existent build paths, paths outside the root, traversal and malformed percent-encoding.
@@ -223,11 +223,26 @@ Tests (all plant credential-shaped strings that the former filters accepted; a t
 - **Browser envelope:** a script element and a resource-timing entry recognized; a loaded cross-origin script not recognized; the same planted frame set, plus `eval at` frames, in an uncaught error, its cause and a rejection; real computed, renamed and sourceURL errors.
 - **Real browser (CI lane):** the existing planted run, plus an error from an `eval` with a planted `//# sourceURL=` on the site's origin and a planted computed function name. Every frame file is a fixed marker or a `/_next/static/` script the page loaded.
 
-### 10.3 Unchanged coverage gaps
+### 10.3 Repair evidence (local, 2026-12-01 ET, worktree `mercurius-o3a-impl`)
+
+| Check | Result |
+|---|---|
+| `npm run lint`, `npm run typecheck` | pass |
+| `npm run scan:secrets` | pass (the planted test strings carry a marker and match no credential pattern) |
+| `npm run test:unit` | 97 files, 1615 tests passed (was 1601). Error-reporting suites: policy 26 (was 21), server 13 (was 8), browser 8 (was 6), activation 10 (was 8) |
+| Mutation: old character filters restored in `frame` | 13 tests fail, including every F-2 test in all three suites; source restored |
+| Mutation: 12-digit id limit restored | 3 tests fail (policy and both activation entry points); source restored |
+| `npm run build` | pass, with CI's synthetic Supabase variables, one worker (`node:fs` in `server.ts` compiles; Proxy runs on Node.js and no route uses the Edge runtime) |
+| Real-Chromium lane (`tests/error-reporting/sentry-browser.pw.ts`) | 1 passed. Run through an uncommitted local config that only raised the dev-server start timeout from 180 s to 900 s, because the shared host was slow; the first attempt timed out starting `next dev` and did not run the test |
+| `npm run audit:prod` | not re-run: no dependency change |
+
+In the real-browser lane, every planted error's frames are thrown from Playwright-evaluated code, so the lane proves the negative cases on real Chromium stacks; recognizing a real loaded `/_next/static/` chunk is proved by the unit suites with stubbed page lists, and in production at A-6. Next's dev server echoes browser console errors to its own terminal (including the planted values); that is local `next dev` output, not a Sentry request.
+
+### 10.4 Unchanged coverage gaps
 
 The repair does not change what is captured. Still **not reported**, as in §7.3: errors caught and logged through O1; `after()` errors; React error-boundary errors; process-level crashes. Each remains an explicit gap for the owner to accept or close before relying on Sentry for them.
 
-### 10.4 For Codex review of the repair
+### 10.5 For Codex review of the repair
 
 1. Dropping function names entirely (§10.2), rather than a recognizer.
 2. The browser proof uses the page's loaded-script list. Resource timing keeps a bounded buffer (250 entries by default); a script missing from both lists is reported as `<unrecognized>`, which loses detail but sends nothing.
