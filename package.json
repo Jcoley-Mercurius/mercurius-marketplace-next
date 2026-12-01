@@ -25,10 +25,13 @@
     "check": "npm run scan:secrets && npm run lint && npm run typecheck && npm run test:unit && npm run build",
     "test:a11y": "playwright test --grep-invert @visual",
     "test:visual": "playwright test --grep @visual",
-    "test:analytics": "playwright test --config playwright.analytics.config.ts"
+    "test:analytics": "playwright test --config playwright.analytics.config.ts",
+    "test:error-reporting": "playwright test --config playwright.error-reporting.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
+    "@sentry/browser": "11.21.0",
+    "@sentry/core": "11.21.0",
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.112.0",
     "@vercel/analytics": "^2.0.1",

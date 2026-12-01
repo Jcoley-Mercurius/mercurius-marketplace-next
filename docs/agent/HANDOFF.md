@@ -1,3 +1,12 @@
+# Phase 7 O3a implementation: errors, uptime and health (TRACE-162) — 2026-12-01 ET
+
+- **Base:** `main` `2a01bc1` (#233 merged; tree equal to #233 head `38744ef`, where this was built). PR #234 retargeted to `main` 2026-12-01 ET; no merge commit was needed. Branch `claude/phase7-o3a-errors-uptime`, worktree `mercurius-o3a-impl`. The main checkout's uncommitted AN-R1 edits are not part of it.
+- **Authority:** [DEC-2026-074](../../governance/DECISION-LOG.md) with Codex's implementation conditions. Record: [O3a](../../governance/PHASE-7-OBSERVABILITY-O3A.md); [ADR-006](../../governance/ADR-006-ERROR-MONITORING-AND-UPTIME.md).
+- **Built:** `/api/health` (liveness only); `src/lib/observability/errorReporting/` (policy, route templates, SDK options, browser and server clients); `src/instrumentation.ts`; the client hook; `@sentry/browser` and `@sentry/core` 11.21.0; `.env.example`; the "Error reporting privacy" workflow and `playwright.error-reporting.config.ts`.
+- **Evidence:** lint, typecheck, secret scan, audit (0), unit 97 files and 1601 tests pass locally. `next build` and the real-Chromium lane were not run locally because of host memory pressure; CI runs both.
+- **Not done:** any Sentry or UptimeRobot account, DSN, monitor, alert rule or production telemetry; hosted change; merge; deploy. O3b undecided. C2a production verification, O2 checks and Phase 7 acceptance pending.
+- **Next:** Codex reviews the PR (record §7 lists the review points, including the four coverage gaps in §7.3). Activation follows record §8 in three separately authorized stages: R code release (merge), S Sentry production telemetry, U external monitors.
+
 # Phase 7 O3a approval recorded on #233 (TRACE-162) — 2026-12-01 ET
 
 - **Base:** #233 head `6e36453` (revision 4, on `main` `fe63602`). Same branch and worktree as below. The main checkout's uncommitted AN-R1 edits are not part of it.
