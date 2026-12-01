@@ -10,19 +10,29 @@
   - The migration is already pushed (C2a record §8.1). Do not push it again.
   - §8.2's pre-merge readback waits for Josh's authorization. A mismatched head, hash, ACL, fingerprint or migration state means stop.
   - Merge and production verification are separately authorized.
-  - **Blocker found:** #232 is `CONFLICTING` with `main` (HANDOFF, TRACEABILITY) since #230 merged. Merging needs a resolution commit, so the head would no longer be `0e0ff24`: S-5. Codex re-checks the new head, and exact-head CI reruns on it, before §8.2.
-- **O3 card, revision 2** (Codex's publication directions; not owner approvals):
+  - **Conflict:** #232 conflicted with `main` (HANDOFF, TRACEABILITY) after #230 merged, which is S-5 at the reviewed head.
+  - **Resolution, on the owner's instruction:** `main` `ef97ed7` was merged into #232 as `8cf721a` (no force push). Migration, application code, tests and scripts are identical to `0e0ff24`; only HANDOFF, TRACEABILITY and the O2 record (equal to `main`) differ.
+  - Codex reviews the resolution at the new head. The §8.2 readback and the merge stay pending their separate authorizations.
+- **O3 card, revisions 2 and 3** (Codex's directions; not owner approvals):
   - prices, quotas and commercial-use terms from official vendor pages only;
   - export separated from destination costs; "under a dollar a month" withdrawn;
   - S3 destination with a 90-day lifecycle rule (§3.4); illustrative totals on stated volumes;
   - the CFG-011 platform-log scope is owner decision O3-6;
   - separate S/D/R/B/P approvals.
-  - Corrections to revision 1: Better Stack's free tier is "for personal projects"; Sentry Logs keeps 30 days, so it cannot be the log store; a direct drain exports client IP, user agent and query strings.
-- **Merge-artifact repair** (separate commit): the duplicate TRACE-162 row and the orphaned HANDOFF heading left by #230's merge.
+  - Corrections to revision 1: Better Stack's free tier is "for personal projects"; Sentry Logs keeps 30 days, so it cannot be the log store.
+  - Revision 3:
+    - Vercel's team-wide IP hiding ("IP addresses are hidden in your Drains"), to be verified before it is relied on;
+    - query strings, referrers, fingerprints and raw messages are not covered by it. Mercurius carries one-time credentials in query strings (`/set-password`, `/api/early-access/unsubscribe`);
+    - O3-5a/O3-5b separate event time, object creation, expiration eligibility and physical deletion. S3 Lifecycle alone does not bound deletion, so the tolerance is Josh's decision;
+    - the recommendation is data minimization through an allowlisting receiver, not a raw drain. Every choice stays unapproved.
+- **Merge-artifact repair** (separate commit `3d60fd7`): the duplicate TRACE-162 row and the orphaned HANDOFF heading left by #230's merge.
+  - **No unique governance evidence was removed.** The one dropped sentence ("Owner-run recipient configuration is prepared, not run.") was superseded by the recipient-configured sentence, which is kept.
+  - A scripted check shows every other fragment of both rows is in the result.
+  - The HANDOFF change only moves a heading.
 - **Evidence:** whitespace, link and secret checks (PR body). No tests (documentation only).
 - **Not done:** hosted query or write; usage read; any account, drain, monitor or service configuration; merge; deploy; O2 test alert; SLA scan; webhook check.
-- **Open:** O3-1..O3-12; C2a merge path (above); E-5 purge; T-10; F1; AG-1; W-2; X-7. Phase 7 not accepted.
-- **Next:** Josh decides O3-1..O3-12. For #232: resolve the conflict, then Codex re-review, then §8.2 on Josh's authorization.
+- **Open:** O3-1..O3-12 (O3-5 now O3-5a and O3-5b); C2a merge path (above); E-5 purge; T-10; F1; AG-1; W-2; X-7. Phase 7 not accepted.
+- **Next:** Codex reviews #233 revision 3 and #232's conflict resolution. Josh decides O3. #232 and #233 both edit the TRACE-162 row and the top of this file; whichever merges second resolves the conflict, keeping both entries.
 
 # Phase 7 C2a plan: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
 
