@@ -125,11 +125,35 @@ Fingerprint query: the 7.5D record's Appendix A (functions = name, identity argu
 
 ### 7.2 Results
 
-RESULTS_PLACEHOLDER
+| Check | Result |
+|---|---|
+| Clean replay (`stack.sh reset`, 244 migrations) | pass; latest `20261208001000` |
+| SQL 138 | 94/94 |
+| Full SQL suite (`supabase test db`, isolated stack) | 131 files / 9,881 tests, PASS |
+| `scripts/support-concurrency.mjs` | pass (S1 one acknowledgement; S8 one message, one notice, one `false/true` result and five `true/false`) |
+| Unit (`vitest run`) | 92 files / 1,554 tests pass |
+| Typecheck (`tsc --noEmit`) | pass |
+| ESLint (changed files) | pass |
+| Secret scan (`scripts/scan-secrets.mjs`) | pass |
+| `git diff --check` | pass |
+| Build (synthetic `NEXT_PUBLIC_SUPABASE_*`, CI's values) | `EXIT=0`; the hosted project reference appears nowhere under `.next` |
+| Browser (changed specs) | `support.spec.ts`, `homeowner-notifications.spec.ts`, `vendor-notifications.spec.ts`: 43/43, including the 6 new cases |
 
 ### 7.3 SQL mutations
 
-MUTATIONS_PLACEHOLDER
+Each mutant replaced the migration's functions on the isolated stack, SQL 138 ran, and the migration was restored (md5s back to `59edec1d…`, `efc26899…`, `b8efda04…`; SQL 138 94/94 again).
+
+| Mutant | Caught by (first failures) |
+|---|---|
+| M1 drop the role check | B (A-4): admin-only and roleless openers acknowledged (3 failures, then the file stops on an error) |
+| M2 drop the requester predicate | G (rows 6–7 notify the homeowner); H matrix; H rows 6–7 (3 failures) |
+| M3 notify before the replay return | B: recipients and the acknowledgement shape (2 failures, then the file stops on an error) |
+| M3b reply notice on a replayed operator reply | C: the replay returns `true` and writes a second notice (2 failures) |
+| M4 acknowledgement carries the related request and provider | B: the vendor's and the homeowner's acknowledgements about a job (2 failures) |
+| M5 a support message instead of a notice | B: no acknowledgement row, recipients (13 failures, then the file stops on an error) |
+| M6 `participant_notification_created` true on every non-replay | C (requester message), G (rows 3, 6, 7), I (3 failures) |
+
+7/7 caught.
 
 ## 8. Rollout and rollback (each hosted step needs the owner's separate authorization)
 
