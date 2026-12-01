@@ -41,7 +41,7 @@ The server client is fed by Next.js's own `onRequestError` hook (installed Next.
 ## Consequences
 
 - Without source maps or column numbers (not in the approved list), browser stack frames point at minified files and lines; a minified bundle is often one line. Adding columns or source maps needs a new data or tooling decision.
-- Stack frames carry only a recognized code location (a loaded `/_next/static/` script, or an existing file under `.next/server/` or `node_modules/`) and a line; function names are not sent (O3a-R1 repair F-2, [O3a record](PHASE-7-OBSERVABILITY-O3A.md) §10).
+- Stack frames carry only a recognized code location (a `/_next/static/` script whose path is in the build's own prerendered script list, or an existing file under `.next/server/` or `node_modules/`) and a line; function names are not sent (O3a-R1/R2 repair F-2, [O3a record](PHASE-7-OBSERVABILITY-O3A.md) §10, §10.6).
 - Only errors Next.js reports through `onRequestError` (render, route handler, server action, proxy) and uncaught browser errors and rejections are reported. Failures that route code catches and logs through O1 stay in O1's logs.
 - Each vendor is a free plan that the vendor may end at any time. Losing it removes alerts, not application behavior: the code is dormant without its DSN.
 - Activation (accounts, DSN, monitors, alert rules, deploy) is a separate owner authorization with its own checklist ([record](PHASE-7-OBSERVABILITY-O3A.md) §8).

@@ -1,6 +1,6 @@
 # Phase 7 O3a — error reporting, uptime and health: implementation record (TRACE-162)
 
-**Status (2026-12-01 ET): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the repair is in PR O3a-R1 (branch `claude/phase7-o3a-repair`), for Codex review. Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Sentry activation (§8.2) is blocked until Codex has reviewed the repair and CI has passed on that PR's exact head.** Not activated. Not MR-5 or Phase 7 acceptance.
+**Status (2026-12-01 ET): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the repair is in PR #235 (O3a-R1, branch `claude/phase7-o3a-repair`); Codex's source review of `aa84586` kept F-2 open for browser frames, and revision O3a-R2 (§10.6) is on the same PR, for Codex review. Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Sentry activation (§8.2) is blocked until Codex has reviewed the repair and CI has passed on that PR's exact head.** Not activated. Not MR-5 or Phase 7 acceptance.
 
 - **Authority:** owner approval of the O3a card as written at `6e36453`, subject to Codex's implementation conditions ([DEC-2026-074](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)). Card: [O3](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1. ADR: [ADR-006](ADR-006-ERROR-MONITORING-AND-UPTIME.md).
 - **Base:** `main` `2a01bc1`. Implemented on #233 head `38744ef` (approval record); #233 merged as `main` `2a01bc1`, whose tree equals `38744ef`'s, and this PR (#234) was retargeted to `main` on 2026-12-01 ET without a merge commit, because `main` added no content.
@@ -45,7 +45,7 @@ The hook builds a **new** event from these fields. Nothing from the SDK's event 
 |---|---|
 | `exception.values[].type` | The error's type if it is in `APPROVED_EXCEPTION_TYPES`; otherwise `UnlistedError` |
 | `exception.values[].value` | Only if the whole message is in `CODE_DEFINED_MESSAGES` (8 literals; a test checks each is a string literal in `src/`). Otherwise absent |
-| `exception.values[].stacktrace.frames[]` | `filename` and `lineno` only (repair F-2, §10). `filename` is a recognized code location or `<unrecognized>`: browser, the `/_next/static/...` path of a script the page loaded from its own origin; server, the root-relative path of a file that exists under `.next/server/` or `node_modules/`; `<anonymous>`, `native`, or `node:internal`. Function names are not sent. At most 50 frames, at most 5 linked errors (the `cause` chain) |
+| `exception.values[].stacktrace.frames[]` | `filename` and `lineno` only (repair F-2, §10). `filename` is a recognized code location or `<unrecognized>`: browser, the `/_next/static/...` path of a script this build wrote, checked against a list prerendered from the build output (O3a-R2, §10.6); server, the root-relative path of a file that exists under `.next/server/` or `node_modules/`; `<anonymous>`, `native`, or `node:internal`. Function names are not sent. At most 50 frames, at most 5 linked errors (the `cause` chain) |
 | `tags.runtime` | `server` or `browser` |
 | `tags.route` | A template from `routeTemplates.ts` (for example `/providers/[id]`) or `unmatched`. Never the concrete path or query |
 | `tags.http_method` | Server only; one of the standard methods |
@@ -123,7 +123,7 @@ Reporting turns on only when both the DSN and Production hold. Without them neit
 - **Server** (`error-reporting-server.test.ts`): the real server client with the production options and a synthetic transport. A request with planted query, cookies, authorization, forwarded IP, referer and agent; an error with a planted message, planted own properties and a planted `cause`; planted user, tags, extras, contexts and breadcrumbs on the shared scopes. The bytes sent contain no marker, IP, id or email. The complete key-path set of the event equals the approved list. The envelope header is `event_id`, `sent_at`, and the SDK sets no headers. Also covered: cause chain types, a code-defined message, an unlisted type, non-error throws, `AggregateError`, route fallback, unmatched routes, dormancy, a failing transport.
 - **Browser** (`error-reporting-browser.test.ts`): the real `@sentry/browser` client; errors enter through the global `onerror` and `onunhandledrejection` handlers it installs; URL, cookies, referrer, title and agent are planted in stubbed browser globals. Same assertions, plus `sdk.settings.infer_ip: "never"`, frame locations (§10.2), rejections with non-error values, and no message, span, transaction, breadcrumb or client report.
 - **Stack strings (repair F-2):** see §10.2 for the planted filename, function-name, file-URL, nested-cause and sourceURL tests in all three suites.
-- **Real browser** (`tests/error-reporting/sentry-browser.pw.ts`, CI): Chromium on the real `/contact` page with the browser client on. Planted data in the URL, a cookie, `localStorage`, the console and every form field. An uncaught error with a cause, and an unhandled rejection. Each intercepted request has the approved shape and no marker. The connection headers are recorded: no cookie, origin-only referer, the browser's user agent (§3.2). No Sentry cookie or storage key is left.
+- **Real browser** (`tests/error-reporting/sentry-browser.pw.ts`, CI): Chromium on the real `/contact` page of a production build (`next build`, then `next start`, since O3a-R2) with the browser client on. Planted data in the URL, a cookie, `localStorage`, the console and every form field. An uncaught error with a cause, and an unhandled rejection. Each intercepted request has the approved shape and no marker. The connection headers are recorded: no cookie, origin-only referer, the browser's user agent (§3.2). No Sentry cookie or storage key is left.
 
 ### 6.3 No real telemetry in local or CI tests
 
@@ -150,7 +150,7 @@ Reporting turns on only when both the DSN and Production hold. Without them neit
 
 Three separate stages, each needing the owner's own authorization. Merging this PR is only stage R. Record each readback in this file. Step ids A-1..A-10 are unchanged and referenced from §3.2 and §4.
 
-**Gate added by the retrospective review (§10):** stage S (A-1..A-8) is **blocked** until (1) Codex has reviewed the O3a-R1 repair PR, (2) CI, including the "Error reporting privacy" workflow, has passed on that PR's exact head, and (3) the repair is on `main`. The merged `8c6d654` code must not be activated: its DSN check refuses current Sentry DSNs (F-1) and its frame filter can send credential-shaped file and function names (F-2). Stage U is unaffected.
+**Gate added by the retrospective review (§10):** stage S (A-1..A-8) is **blocked** until (1) Codex has reviewed the repair PR #235, including revision O3a-R2 (§10.6), (2) CI, including the "Error reporting privacy" workflow, has passed on that PR's exact head, and (3) the repair is on `main`. The merged `8c6d654` code must not be activated: its DSN check refuses current Sentry DSNs (F-1) and its frame filter can send credential-shaped file and function names (F-2). Stage U is unaffected.
 
 ### 8.1 Stage R — code release (merge of this PR under DEC-2026-037)
 
@@ -190,7 +190,7 @@ Before A-6, also check that the frames of the A-6 event name a `/_next/static/..
 
 ## 9. Still open
 
-Sentry activation, blocked on the O3a-R1 repair review and exact-head CI (§8, §10); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
+Sentry activation, blocked on Codex's review of #235 (O3a-R1 and R2) and exact-head CI (§8, §10, §10.6); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
 
 ## 10. Retrospective conversation review of #234 and repair O3a-R1
 
@@ -211,7 +211,7 @@ A frame's file is now a **recognized code location**, established by something o
 
 | Runtime | Recognized | How it is established |
 |---|---|---|
-| Browser | `/_next/static/….js` path | The frame URL's origin is the page's origin **and** its `origin + path` is a script the page actually loaded (`document.scripts` or `performance.getEntriesByType("resource")`). Sent without origin, query or fragment |
+| Browser | `/_next/static/….js` path | As revised by O3a-R2 (§10.6): the frame URL's origin is the page's origin **and** the SHA-256 digest of its path is in the build-scripts list prerendered from `.next/static/` during `next build`. Sent without origin, query or fragment. (At `aa84586` this was the page's `document.scripts` and resource timing entries.) |
 | Server | `.next/server/…` or `node_modules/…`, relative to the deployment root | The file exists (cached `statSync().isFile()`) under the root (`process.cwd()`, `/var/task` on Vercel). Paths with `.`, `..` or empty segments, or outside the root, are refused before the check |
 | Both | `<anonymous>`, `native`; Node.js internals as `node:internal` | Fixed literals; any `node:` file collapses to one value |
 
@@ -221,7 +221,7 @@ Tests (all plant credential-shaped strings that the former filters accepted; a t
 - **Policy:** browser and server location rules, positive and negative, for never-loaded well-formed chunks, foreign origins, inline-script page URLs, `/_next/image`, sourceURL names, `webpack://`, `file://`, `blob:`, `data:`, extension URLs, non-existent build paths, paths outside the root, traversal and malformed percent-encoding.
 - **Server envelope:** existing build and dependency files kept as relative paths with line numbers, function names dropped, including `file://` frames and a `[as key]` alias; planted filenames, file URLs, sourceURL names, traversal, `data:` and `Promise.all (index …)` frames, in the error and its nested cause, all become `<unrecognized>`; real errors thrown through a computed key, a renamed function, an `eval` with `//# sourceURL=` and a vm script with a planted file name leave no marker in the bytes sent; a real error thrown in the test resolves to `node_modules/…` paths with no absolute path.
 - **Browser envelope:** a script element and a resource-timing entry recognized; a loaded cross-origin script not recognized; the same planted frame set, plus `eval at` frames, in an uncaught error, its cause and a rejection; real computed, renamed and sourceURL errors.
-- **Real browser (CI lane):** the existing planted run, plus an error from an `eval` with a planted `//# sourceURL=` on the site's origin and a planted computed function name. Every frame file is a fixed marker or a `/_next/static/` script the page loaded.
+- **Real browser (CI lane):** the existing planted run, plus an error from an `eval` with a planted `//# sourceURL=` on the site's origin and a planted computed function name. Every frame file is a fixed marker or a `/_next/static/` script the page loaded. (Superseded by O3a-R2, §10.6.)
 
 ### 10.3 Repair evidence (local, 2026-12-01 ET, worktree `mercurius-o3a-impl`)
 
@@ -248,3 +248,37 @@ The repair does not change what is captured. Still **not reported**, as in §7.3
 2. The browser proof uses the page's loaded-script list. Resource timing keeps a bounded buffer (250 entries by default); a script missing from both lists is reported as `<unrecognized>`, which loses detail but sends nothing.
 3. The server proof assumes the working directory is the deployment root. Not observed on Vercel (no hosted check authorized); A-8 records it.
 4. `node:` frames collapse to `node:internal`.
+
+### 10.6 Revision O3a-R2: browser frames recognized from the build output (PR #235)
+
+**Codex's source review of #235 at `aa84586` (2026-12-01 ET):** F-1 is addressed (keep the validation and SDK initialization tests). F-2 stays open for the browser: `document.scripts` holds failed, pending and never-run scripts, and a resource timing entry shows only that a request was made, so neither establishes that a file is trusted application code. A token-shaped `/_next/static/…js` name held by the page and reused in a `//# sourceURL=` would have been sent.
+
+**Repair.** The page's collections are no longer consulted. A browser frame's file is recognized only when its path's SHA-256 digest is in this build's script list:
+
+| Part | What it does |
+|---|---|
+| `src/app/api/error-reporting/build-scripts/route.ts` | `force-static` GET route, prerendered once during `next build`. In a production build it lists the SHA-256 of the public path (`/_next/static/…`) of every `.js` file under `.next/static/`; otherwise, or if that directory cannot be read, an empty list. It reads no request data, secret or database |
+| `buildScriptManifest.ts` (server-only) | Walks `.next/static/`; a file is listed only when its name is its own URL path (no `%`, nothing a URL re-encodes) |
+| `buildScripts.ts` | The list format (`{version: 1, sha256: [...]}`); any malformed entry, wrong version or oversize list makes the whole list empty |
+| `browser.ts` | Fetches the list once when reporting starts (same origin, no credentials, no redirects, no cache). Each report waits at most 3 s for it, hashes each same-origin `/_next/static/…js` frame path with Web Crypto, and recognizes only paths whose digest is listed. A failed, non-OK, redirected, slow or malformed list, or no Web Crypto, recognizes nothing |
+| `policy.ts` | `browserFrameLocation` takes only paths already matched against the list; `loadedScripts`/`scriptKey` are removed. Function names remain dropped; the server rule (existing file under `.next/server/` or `node_modules/`) is unchanged |
+
+Digests, not paths, so the public route does not publish an index of every client chunk, admin and vendor screens included. Fail-closed throughout: the worst case is `<unrecognized>` in place of a real chunk path.
+
+**Evidence (local, 2026-12-01 ET, worktree `mercurius-o3a-impl`):**
+
+| Check | Result |
+|---|---|
+| Real-Chromium lane, now on a production build (`next build` then `next start`, synthetic `NEXT_PUBLIC_*`, one build worker) | 3 passed (13.7 min, mostly the build): (1) the served list equals the SHA-256 of every `.js` path under the build's `.next/static/` (129 files) and contains no path; (2) the planted personal-data run as before; (3) four token-named `/_next/static/chunks/<token>.js` scripts the build never wrote — **failed** (404, `error` event), **pending** (request held, never answered), **inert** (inserted through `innerHTML`, never requested), and **served** (answered 200, ran, and defines a function that later throws) — each confirmed present in `document.scripts` (and, for failed and served, in resource timing), each name reused in a `//# sourceURL=` eval that throws, plus a real call into the served script. No token appears in any envelope. Positive control: an error raised inside React's event dispatcher in the application's own chunk; its frames name `/_next/static/…` files, every one present on disk in the build |
+| `.next/prerender-manifest.json` | `/api/error-reporting/build-scripts`: `routeType: route`, `compute: static`, `response: complete`, `initialRevalidateSeconds: false` |
+| Unit suites | build-scripts 12 (new: list contents, digests not paths, route only in production, malformed lists, fetch options and failures, recognition, no Web Crypto, and a real client with an available, failing and never-arriving list); policy and browser updated to the build-list rule, with the page holding token-named scripts in `document.scripts` and resource timing that are still not recognized |
+| `npm run lint`, `npm run typecheck`, `npm run scan:secrets`; `npm run test:unit` | pass; 98 files, 1628 tests passed (was 97, 1615) |
+| Mutation: recognize every same-origin `/_next/static/` path without the digest check | 7 tests fail (browser F-2 envelope tests and build-scripts tests); source restored |
+| CI workflow | "Error reporting privacy" now runs the build-scripts unit file and the production-build lane; job timeout 15 → 30 min |
+
+**For Codex review of O3a-R2:**
+1. The route reads `.next/static/` at prerender time. Locally the prerender ran after the client bundles were written (the list matched all 129 files). On Vercel the same `next build` runs; that the deployed list matches the deployed chunks, including any `/_next/static/immutable/` layout, is not observed (no hosted check authorized). If it does not match, frames read `<unrecognized>` and nothing extra is sent. Add to A-6: the event's frames name `/_next/static/…` paths.
+2. The route's function trace does not include `.next/static/`; if the route were ever executed at request time instead of served from the prerender, it would list nothing (fail closed).
+3. A tab still open across a deploy fetches the new deployment's list and may report its old chunks as `<unrecognized>`.
+4. The lane now builds for production (about 12 minutes locally on one worker); CI's job timeout is 30 minutes.
+5. The real-browser negative cases were not mutation-tested in the browser (a rebuild per mutant); the unit mutation above covers the recognition logic, and the lane asserts each planted name was held by the page, so the former rule would have sent it.
