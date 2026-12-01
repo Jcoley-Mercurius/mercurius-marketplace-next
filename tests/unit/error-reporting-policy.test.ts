@@ -10,6 +10,7 @@ import {
   browserFrameLocation,
   browserFromUserAgent,
   CODE_DEFINED_MESSAGES,
+  frameFiles,
   errorReportingConfig,
   MAX_EXCEPTIONS,
   MAX_FRAMES,
@@ -17,7 +18,7 @@ import {
   osFromUserAgent,
   routeTemplate,
   routeTemplateFromRoutePath,
-  scriptKey,
+  staticScriptPath,
   serverFrameLocation,
   UNLISTED_TYPE,
   UNMATCHED_ROUTE,
@@ -206,7 +207,8 @@ describe("browser and OS reduced to a name and major version", () => {
 
 const ORIGIN = "https://mercuriusmarketplace.com";
 const LOADED = `${ORIGIN}/_next/static/chunks/app-1a2b.js`;
-const PAGE = { origin: ORIGIN, loadedScripts: new Set([LOADED, "https://cdn.example.com/_next/static/chunks/app-1a2b.js"]) };
+// The candidate paths already matched against the build-scripts list (browser.ts does the matching).
+const PAGE = { origin: ORIGIN, buildScripts: new Set(["/_next/static/chunks/app-1a2b.js"]) };
 const ROOT = "/var/task";
 const EXISTING = new Set([`${ROOT}/.next/server/chunks/ssr/app-page.js`, `${ROOT}/node_modules/next/dist/server/app-render.js`]);
 const CODE = { root: ROOT, isFile: (path: string) => EXISTING.has(path) };
@@ -220,20 +222,21 @@ describe("stack frame locations: recognized code only (F-2)", () => {
     }
   });
 
-  it("browser: keeps the /_next/static path of a script this page loaded from its own origin", () => {
+  it("browser: keeps the /_next/static path of one of this build's scripts on the page's origin", () => {
     expect(browserFrameLocation(`${LOADED}?dpl=${PLANTED}#${PLANTED}`, PAGE)).toBe("/_next/static/chunks/app-1a2b.js");
     expect(browserFrameLocation("<anonymous>", PAGE)).toBe("<anonymous>");
     expect(browserFrameLocation("native", PAGE)).toBe("native");
-    expect(scriptKey(`${LOADED}?dpl=1#x`)).toBe(LOADED);
-    expect(scriptKey("blob:https://mercuriusmarketplace.com/1")).toBeUndefined();
+    expect(staticScriptPath(`${LOADED}?dpl=1#x`, ORIGIN)).toBe("/_next/static/chunks/app-1a2b.js");
+    expect(staticScriptPath("blob:https://mercuriusmarketplace.com/1", ORIGIN)).toBeUndefined();
+    expect(staticScriptPath(`${ORIGIN}/providers/x`, ORIGIN)).toBeUndefined();
+    expect(staticScriptPath(LOADED, undefined)).toBeUndefined();
   });
 
   it("browser: everything else is unrecognized, however it is spelled", () => {
-    const loadedTokens = { origin: ORIGIN, loadedScripts: new Set(PAGE.loadedScripts) };
     for (const token of TOKENS) {
       for (const file of [
-        `${ORIGIN}/_next/static/chunks/${token}.js`, // well-formed, but never loaded
-        `https://cdn.example.com/_next/static/chunks/app-1a2b.js?k=${token}`, // loaded, other origin
+        `${ORIGIN}/_next/static/chunks/${token}.js`, // well-formed, but not one of the build's scripts
+        `https://cdn.example.com/_next/static/chunks/app-1a2b.js?k=${token}`, // a build path, other origin
         `${ORIGIN}/providers/${token}`, // an inline script reports the page URL
         `${ORIGIN}/_next/image/${token}.js`, // outside /_next/static
         token, // a //# sourceURL= name
@@ -245,11 +248,28 @@ describe("stack frame locations: recognized code only (F-2)", () => {
         `chrome-extension://${token}/content.js`,
         `<data:text/javascript,${token}>`,
       ]) {
-        expect(browserFrameLocation(file, loadedTokens), file).toBe(UNRECOGNIZED_LOCATION);
+        expect(browserFrameLocation(file, PAGE), file).toBe(UNRECOGNIZED_LOCATION);
       }
     }
-    expect(browserFrameLocation(LOADED, { origin: undefined, loadedScripts: PAGE.loadedScripts })).toBe(UNRECOGNIZED_LOCATION);
-    expect(browserFrameLocation(`${ORIGIN}/providers/x`, { origin: ORIGIN, loadedScripts: new Set([`${ORIGIN}/providers/x`]) })).toBe(UNRECOGNIZED_LOCATION);
+    // A page with no origin, or no build-scripts list (failed, slow or malformed), recognizes nothing.
+    expect(browserFrameLocation(LOADED, { origin: undefined, buildScripts: PAGE.buildScripts })).toBe(UNRECOGNIZED_LOCATION);
+    expect(browserFrameLocation(LOADED, { origin: ORIGIN, buildScripts: new Set() })).toBe(UNRECOGNIZED_LOCATION);
+    // Only /_next/static/ scripts can be recognized, even if a list named another path.
+    expect(browserFrameLocation(`${ORIGIN}/providers/x`, { origin: ORIGIN, buildScripts: new Set(["/providers/x"]) })).toBe(UNRECOGNIZED_LOCATION);
+  });
+
+  it("browser: lists every distinct raw frame file of an event for the build-scripts check", () => {
+    const event = {
+      exception: {
+        values: [
+          { stacktrace: { frames: [{ filename: LOADED }, { abs_path: `${ORIGIN}/x.js` }, { filename: "" }, {}] } },
+          { stacktrace: { frames: [{ filename: LOADED }] } },
+          {},
+        ],
+      },
+    } as ErrorEvent;
+    expect(frameFiles(event)).toEqual([LOADED, `${ORIGIN}/x.js`]);
+    expect(frameFiles({ type: undefined } as ErrorEvent)).toEqual([]);
   });
 
   it("server: keeps an existing build-output or dependency file, relative to the root", () => {
