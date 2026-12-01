@@ -1,11 +1,11 @@
 # Phase 7 O2 — operator alerts: implementation record (TRACE-162)
 
-**Status:** **MERGED TO `main` (`d16b953`); MIGRATION `20261207001000` PRESENT ON HOSTED, MATCHING THE EXPECTED POST-PUSH READBACK; HOW IT WAS APPLIED IS UNCONFIRMED (§9.4).** Codex re-review at `a0c8070` cleared the review findings; it was given in conversation, not as a GitHub review (§9.1). `db push` was not run. Recipient configuration (prepared, §9.5), Production READY verification, test alert, first SLA scan and first webhook check are pending. Not Phase 7 acceptance; runbook adoption open.
+**Status:** **MERGED TO `main` (`d16b953`); MIGRATION `20261207001000` PRESENT ON HOSTED, MATCHING THE EXPECTED POST-PUSH READBACK; HOW IT WAS APPLIED IS UNCONFIRMED (§9.4).** Codex re-review at `a0c8070` cleared the review findings; it was given in conversation, not as a GitHub review (§9.1). `db push` was not run. Recipient configured 2026-11-30 20:23 UTC (§9.6). Production READY verification, test alert, first SLA scan and first webhook check are pending. Not Phase 7 acceptance; runbook adoption open.
 **Date:** 2026-11-29 (America/New_York); review preparation 2026-11-30 ET (§4.3.1, §4.3.2, §5); Codex review corrections 2026-11-30 ET (§8); re-review, merge and hosted readback 2026-11-30 ET (§9).
 **Base:** built on PR #227's head `28f85d1` (O2 design, revision 2). On 2026-11-30 ET #227's branch merged `main` `c52c92b` (#226 V2 runbooks, `c4484fc`) and recorded DEC-2026-072 with the design (`61d9757`); that head is merged into this branch. Branch `claude/phase7-o2-alerts-impl`; the PR still targets `claude/phase7-o2-alerts-design` and is retargeted to `main` after #227 merges (§7).
 **Design:** [O2 design](PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md), revision 2. **Owner decisions:** [DEC-2026-071](DECISION-LOG.md) (FD-A, FD-B, FD-G), [DEC-2026-072](DECISION-LOG.md) (AR-1 E-1..E-7, W-1..W-5), both verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
 
-**Not done:** `db push` (nothing to push, §9.4); recipient configuration; deployment verification; test alert; production scan, check or purge; scheduler; email; booking or payment change. The alert purge (E-5) is not built. (The merge and Vercel's automatic deployment happened on 2026-11-30, out of §5's order: §9.2.)
+**Not done:** `db push` (nothing to push, §9.4); deployment verification; test alert; production scan, check or purge; scheduler; email; booking or payment change. The alert purge (E-5) is not built. (The merge and Vercel's automatic deployment happened on 2026-11-30, out of §5's order: §9.2.)
 
 ---
 
@@ -553,3 +553,39 @@ The readback shows counts and hashes only, never the account id or email. The hi
 - signing in to check `/admin/alerts` and the sidebar badge (step 4 verification);
 - the test alert;
 - any scan or webhook check.
+
+### 9.6 Recipient configuration (step C), run 2026-11-30 ET
+
+**Instruction.** The owner asked "can you handle recipient setup?" (2026-11-30 ET). That authorized step C only.
+
+**Account.** The project owner's notification address, `DEFAULT_OWNER_EMAIL` in `src/lib/ownerNotifications.ts`. The owner confirmed it as their contact on 2026-09-30.
+
+**Deviation from §9.5.** No interactive prompt was available, so the address was loaded into the shell variable from that source file, not typed into a hidden prompt.
+- It was never printed, and any output was filtered to mask addresses.
+- The variable was unset afterwards.
+- The address is not in this record, the handoff, chat or the kept readback.
+
+**Preconditions, observed:**
+- the checkout's `supabase/` equals `main` `d16b953`;
+- project ref `vugqqyemuptlvcieihww`;
+- the address is non-empty, has one `@` and no quote;
+- the dry run reported up to date.
+
+**Run** (20:23:49–20:23:51 UTC): `npx supabase db query --linked -o csv "select private.operations_alert_set_recipient('$O2_EMAIL') as configured"`. Answer: `configured` = `true`, exit 0, on the first attempt.
+
+**Readback** (`scripts/operator-alerts-readback.sql`, completed 20:23:58 UTC; output kept in the git-ignored `.phase5-local/o2/hosted-readback-C.txt`, which holds counts and hashes only):
+
+| Check | Expected (§9.5) | Actual |
+|---|---|---|
+| R3 alerts/acknowledgements/recipient/history | `0/0/1/1` | `0/0/1/1` |
+| R4 recipient holding admin / history | `1/1` | `1/1` |
+| R5 alerts TEST/other, acknowledgements | `0/0/0` | `0/0/0` |
+| Every other R1, R2, R3, Z value | as in §9.4 | identical to §9.4 (line-by-line comparison) |
+
+**Not done:**
+- the sign-in check of `/admin/alerts` and the sidebar (step 4: Production READY and page verification);
+- E, the HQ-6 test alert;
+- F, the first production SLA scan;
+- G, the first webhook check.
+
+Each needs its own owner authorization. The question of which admin holds the second admin role (AG-1) is unchanged. Phase 7 acceptance and runbook adoption (X-7) stay open.
