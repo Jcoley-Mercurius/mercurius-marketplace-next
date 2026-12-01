@@ -1,6 +1,6 @@
 # Phase 7 O3a — error reporting, uptime and health: implementation record (TRACE-162)
 
-**Status (2026-12-01 ET): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the repair is in PR #235 (O3a-R1, branch `claude/phase7-o3a-repair`); Codex's source review of `aa84586` kept F-2 open for browser frames, and revision O3a-R2 (§10.6) is on the same PR, for Codex review. Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Sentry activation (§8.2) is blocked until Codex has reviewed the repair and CI has passed on that PR's exact head.** Not activated. Not MR-5 or Phase 7 acceptance.
+**Status (2026-12-01 ET): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the O3a-R1 repair, PR #235, merged as `main` `0ff9d1e` from head `aa84586`. Codex's source review of `aa84586` kept F-2 open for browser frames; revision O3a-R2 (§10.6) is in a new PR (branch `claude/phase7-o3a-r2-build-scripts`), for Codex review. Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Sentry activation (§8.2) is blocked until Codex has reviewed the repair and CI has passed on that PR's exact head.** Not activated. Not MR-5 or Phase 7 acceptance.
 
 - **Authority:** owner approval of the O3a card as written at `6e36453`, subject to Codex's implementation conditions ([DEC-2026-074](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)). Card: [O3](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1. ADR: [ADR-006](ADR-006-ERROR-MONITORING-AND-UPTIME.md).
 - **Base:** `main` `2a01bc1`. Implemented on #233 head `38744ef` (approval record); #233 merged as `main` `2a01bc1`, whose tree equals `38744ef`'s, and this PR (#234) was retargeted to `main` on 2026-12-01 ET without a merge commit, because `main` added no content.
@@ -150,7 +150,7 @@ Reporting turns on only when both the DSN and Production hold. Without them neit
 
 Three separate stages, each needing the owner's own authorization. Merging this PR is only stage R. Record each readback in this file. Step ids A-1..A-10 are unchanged and referenced from §3.2 and §4.
 
-**Gate added by the retrospective review (§10):** stage S (A-1..A-8) is **blocked** until (1) Codex has reviewed the repair PR #235, including revision O3a-R2 (§10.6), (2) CI, including the "Error reporting privacy" workflow, has passed on that PR's exact head, and (3) the repair is on `main`. The merged `8c6d654` code must not be activated: its DSN check refuses current Sentry DSNs (F-1) and its frame filter can send credential-shaped file and function names (F-2). Stage U is unaffected.
+**Gate added by the retrospective review (§10):** stage S (A-1..A-8) is **blocked** until (1) Codex has reviewed the repair, including revision O3a-R2 (§10.6) in its own PR, (2) CI, including the "Error reporting privacy" workflow, has passed on that PR's exact head, and (3) the repair is on `main`. The merged `8c6d654` code must not be activated: its DSN check refuses current Sentry DSNs (F-1) and its frame filter can send credential-shaped file and function names (F-2). Stage U is unaffected.
 
 ### 8.1 Stage R — code release (merge of this PR under DEC-2026-037)
 
@@ -190,7 +190,7 @@ Before A-6, also check that the frames of the A-6 event name a `/_next/static/..
 
 ## 9. Still open
 
-Sentry activation, blocked on Codex's review of #235 (O3a-R1 and R2) and exact-head CI (§8, §10, §10.6); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
+Sentry activation, blocked on Codex's review of the O3a-R2 PR and exact-head CI (§8, §10, §10.6); `main` at `0ff9d1e` still has the page-held browser rule F-2 objected to, dormant; O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
 
 ## 10. Retrospective conversation review of #234 and repair O3a-R1
 
@@ -249,9 +249,9 @@ The repair does not change what is captured. Still **not reported**, as in §7.3
 3. The server proof assumes the working directory is the deployment root. Not observed on Vercel (no hosted check authorized); A-8 records it.
 4. `node:` frames collapse to `node:internal`.
 
-### 10.6 Revision O3a-R2: browser frames recognized from the build output (PR #235)
+### 10.6 Revision O3a-R2: browser frames recognized from the build output (follow-up to #235)
 
-**Codex's source review of #235 at `aa84586` (2026-12-01 ET):** F-1 is addressed (keep the validation and SDK initialization tests). F-2 stays open for the browser: `document.scripts` holds failed, pending and never-run scripts, and a resource timing entry shows only that a request was made, so neither establishes that a file is trusted application code. A token-shaped `/_next/static/…js` name held by the page and reused in a `//# sourceURL=` would have been sent.
+**Codex's source review of #235 at `aa84586` (2026-12-01 ET; #235 merged as `main` `0ff9d1e` the same day, before this revision could be pushed to it):** F-1 is addressed (keep the validation and SDK initialization tests). F-2 stays open for the browser: `document.scripts` holds failed, pending and never-run scripts, and a resource timing entry shows only that a request was made, so neither establishes that a file is trusted application code. A token-shaped `/_next/static/…js` name held by the page and reused in a `//# sourceURL=` would have been sent.
 
 **Repair.** The page's collections are no longer consulted. A browser frame's file is recognized only when its path's SHA-256 digest is in this build's script list:
 
