@@ -1,4 +1,3 @@
-# Phase 7 O2 re-review, merge, hosted readback and recipient (TRACE-162) — 2026-11-30 ET
 # Phase 7 C2a plan: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
 
 - **Base:** `main` `3c69802` (#229 merged). Documentation-only branch `claude/phase7-c2a-plan`, in a separate worktree. The main checkout's uncommitted AN-R1 edits (TRACE-157) are not part of it. Plan: [C2a](../../governance/PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md).
@@ -23,7 +22,7 @@
 - **Conflict note:** #230 also edits the TRACE-162 row and the top of this file. Whichever merges second keeps both entries.
 - **Next:** the owner decides A-1..A-7 and authorizes the plan's release; then the implementation PR, with the hosted push before merge under its own authorization. No implementation or merge before then.
 
-# Phase 7 O2 re-review, merge and hosted readback (TRACE-162) — 2026-11-30 ET
+# Phase 7 O2 re-review, merge, hosted readback and recipient (TRACE-162) — 2026-11-30 ET
 
 - **Base:** `main` `d16b953` (#228 merged 16:50:08 UTC; tree = PR head `a0c8070`). Evidence through §9.5 merged as #229 (`main` `3c69802`); §9.6 on `claude/phase7-o2-recipient-evidence`. Record: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §9.
 - **Re-review:** Codex re-reviewed `a0c8070` in conversation (not a GitHub review):
