@@ -1,5 +1,26 @@
+# Phase 7 O3 decision card revision 4 and C2a status reconciliation (TRACE-162) — 2026-12-01 ET
+
+- **Base:** `main` `fe63602` (#232 merged), already merged into #233's branch as `dcc7f47`. Same branch and worktree as below. The main checkout's uncommitted edits are not part of it.
+- **Owner instructions (2026-12-01 ET):** split O3; correct O3-5; a short O3a approval card; O3b costs explicit; reconcile C2a. Not an approval of any O3 choice.
+- **Card revision 4** ([O3](../../governance/PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md)):
+  - **O3a** (errors, uptime, `/api/health`) and **O3b** (allowlisted log export and retention) are separate packages with separate decisions (§0, §7);
+  - **O3a approval card** (§1): Sentry Developer and UptimeRobot Free; the Sentry field allowlist and exclusions, proved by a test; Josh by vendor email; `/`, `/login`, `/api/health` every 5 minutes; $0 a month. Production activation is not on the card;
+  - **O3-5 corrected:** revision 3's "both minimum and maximum" with an accepted unbounded removal delay is withdrawn. Policy A (90-day target, asynchronous unbounded deletion) and Policy B (at most 90 + N days, by a scheduled sweep) are separate choices (§5.5);
+  - **O3b costs:** receiver hosting priced (AWS Lambda or a separate Vercel project, official pages read 2026-12-01), plus storage and each policy's deletion costs. All totals are arithmetic on stated assumptions until O3-11/O3-12 measure usage; CloudWatch Logs and any query service are not priced;
+  - new IDs: O3-5 (replaces O3-5a/5b), O3-8a/8b, O3-10a/10b, O3-13.
+- **C2a status, observed through GitHub only (about 11:55 UTC):**
+  - #232 merged from the owner's account at 11:48:02 UTC as `fe63602`; head `8cf721a`, whose code, migration, tests and scripts equal the reviewed `0e0ff24` (`git diff --stat` touches only HANDOFF, TRACEABILITY and the O2 record);
+  - GitHub shows Vercel Production deployment `8194647150` for `fe63602`, status `success` at 11:48:48 UTC. Vercel's own READY state and production behavior were not checked;
+  - post-merge Analytics privacy 46639930867 passed; CI 46639930855 was in progress;
+  - not recorded anywhere: §8.2's pre-merge readback, and Codex's review of `8cf721a`;
+  - recorded in the C2a record §8.3. Production verification stays pending under its own authorization. No migration push.
+- **Not done:** O3 implementation; any account, monitor, drain or configuration; hosted query or usage read; merge of #233; O2 test alert, SLA scan, webhook check.
+- **Open:** O3-1..O3-13 (O3a and O3b); C2a production verification; E-5 purge; T-10; F1; AG-1; W-2; X-7. O2 checks pending. Phase 7 not accepted.
+- **Next:** Codex reviews #233 revision 4. Josh decides the O3a card; O3b's decisions can follow separately.
+
 # Phase 7 O3 decision card PR and C2a implementation review record (TRACE-162) — 2026-11-30 ET
 
+- **Superseded in part (2026-12-01):** the #232 gates below describe the state before the merge. See the entry above for #232's merged state, and card revision 4 for O3-5.
 - **Base:** `main` `ef97ed7` (#230 merged). Documentation-only branch `claude/phase7-o3-decision-card`, in its own worktree. The main checkout's uncommitted AN-R1 edits (TRACE-157) are not part of it. Card: [O3](../../governance/PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md).
 - **#232 review (conversation review, relayed by the owner):** Codex reviewed `0e0ff24`.
   - No blocking implementation finding; D-1..D-6 accepted.
@@ -48,6 +69,7 @@
 - **Prepared, not run (2026-11-30 ET):** pre-merge hosted verification, record §8.2: `scripts/support-notices-readback.sql` (read-only), the money fingerprint and a dry run, with expected values and stop conditions S-1..S-6. No push is expected; the migration is already applied.
 - **Separate:** #230's O2 evidence is untouched. O2's owner page check, HQ-6 test alert, first SLA scan and first webhook check stay pending. The O3 decision card is on its own branch (`claude/phase7-o3-decision-card`), not in this PR.
 - **Next:** Codex's final review of this PR at its exact head with green CI. Then, each under its own owner authorization: §8.2 verification, merge, Production READY.
+- **Status 2026-12-01 (supersedes "Not done: merge; deploy" and "Next" above):** merged as `main` `fe63602`; GitHub reports a successful Vercel Production deployment; §8.2 and production verification not recorded as run. Details in the entry at the top and the C2a record §8.3.
 
 # Phase 7 C2a plan: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
 

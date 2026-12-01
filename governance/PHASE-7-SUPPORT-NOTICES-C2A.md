@@ -1,6 +1,6 @@
 # Phase 7 C2a — support acknowledgement and reply notice (TRACE-162)
 
-**Status: implemented for Codex review, 2026-11-30 ET.** Migration pushed to hosted on the owner's instruction (§8.1). Not merged, not released. Not F1 completion or Phase 7 acceptance.
+**Status: implemented 2026-11-30 ET; merged from the owner's account as `main` `fe63602` on 2026-12-01 (§8.3).** Migration pushed to hosted on the owner's instruction (§8.1). §8.2 and production verification are not recorded as run (§8.3). Not F1 completion or Phase 7 acceptance.
 
 - **Authority:** owner approval of Part A, A-1..A-7, as written in PR #231 at `9217600`, including Codex's implementation conditions 1–4 ([DEC-2026-073](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)). Plan: [C2a plan](PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md).
 - **Base:** `main` `3e71bbd` (#231 merged; tree = PR head `9217600`).
@@ -213,6 +213,15 @@ Run from this branch's worktree, linked to project `vugqqyemuptlvcieihww`, with 
 - **S-6.** Any command needs a credential typed into chat, or prints one. Stop; credentials go only into the CLI's own prompt or the local secret store (CFG-013).
 
 The migration is additive and compatible with the live application: the old admin screen ignores the new key, and the new screen shows the neutral "Reply saved." if the key is ever absent. **Rollback** is forward only: a reviewed migration that restores the two `20261103001000` bodies (and may leave the unused helper). Stored acknowledgements stay as ordinary notices.
+
+### 8.3 Merge and release status (recorded 2026-12-01 ET, from GitHub only)
+
+Observed read-only through GitHub at about 11:55 UTC; nothing hosted was queried:
+- **Merged.** #232 was merged from the owner's account at 2026-12-01 11:48:02 UTC as `main` `fe63602`. The head at merge was `8cf721a` (the conflict resolution described in the handoff); its code, migration, tests and scripts equal the `0e0ff24` that Codex reviewed.
+- **Deployment, as GitHub records it.** Vercel created Production deployment `8194647150` for `fe63602` at 11:48:48 UTC, with status `success` ("Deployment has completed"). This is Vercel's report to GitHub. Production READY was not checked in Vercel, and no production behavior was verified.
+- **Post-merge CI on `fe63602`.** Analytics privacy run 46639930867 passed. CI run 46639930855 was still in progress when this was recorded.
+- **Not recorded in the repository:** whether §8.2's pre-merge readback ran, and Codex's review of the conflict resolution at `8cf721a`. They are not marked as done here.
+- **Still pending, each under its own owner authorization:** production verification of C2a, and a hosted readback if the owner wants §8.2's checks after the fact. No migration push is expected; §8.1 already applied it.
 
 ## 9. Still open
 
