@@ -1,6 +1,6 @@
 # Phase 7 O3a — error reporting, uptime and health: implementation record (TRACE-162)
 
-**Status: implemented for Codex review, 2026-12-01 ET. Dormant: no account, DSN, monitor, alert rule or production telemetry exists.** Not merged, not released, not activated. Not Phase 7 acceptance.
+**Status (2026-12-01 ET): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the repair is in PR O3a-R1 (branch `claude/phase7-o3a-repair`), for Codex review. Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Sentry activation (§8.2) is blocked until Codex has reviewed the repair and CI has passed on that PR's exact head.** Not activated. Not MR-5 or Phase 7 acceptance.
 
 - **Authority:** owner approval of the O3a card as written at `6e36453`, subject to Codex's implementation conditions ([DEC-2026-074](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)). Card: [O3](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1. ADR: [ADR-006](ADR-006-ERROR-MONITORING-AND-UPTIME.md).
 - **Base:** `main` `2a01bc1`. Implemented on #233 head `38744ef` (approval record); #233 merged as `main` `2a01bc1`, whose tree equals `38744ef`'s, and this PR (#234) was retargeted to `main` on 2026-12-01 ET without a merge commit, because `main` added no content.
@@ -45,7 +45,7 @@ The hook builds a **new** event from these fields. Nothing from the SDK's event 
 |---|---|
 | `exception.values[].type` | The error's type if it is in `APPROVED_EXCEPTION_TYPES`; otherwise `UnlistedError` |
 | `exception.values[].value` | Only if the whole message is in `CODE_DEFINED_MESSAGES` (8 literals; a test checks each is a string literal in `src/`). Otherwise absent |
-| `exception.values[].stacktrace.frames[]` | `filename`, `function`, `lineno` only. Browser script URLs become their `/_next/...` path (no origin, query or fragment); other URLs become `<external>`. At most 50 frames, at most 5 linked errors (the `cause` chain) |
+| `exception.values[].stacktrace.frames[]` | `filename` and `lineno` only (repair F-2, §10). `filename` is a recognized code location or `<unrecognized>`: browser, the `/_next/static/...` path of a script the page loaded from its own origin; server, the root-relative path of a file that exists under `.next/server/` or `node_modules/`; `<anonymous>`, `native`, or `node:internal`. Function names are not sent. At most 50 frames, at most 5 linked errors (the `cause` chain) |
 | `tags.runtime` | `server` or `browser` |
 | `tags.route` | A template from `routeTemplates.ts` (for example `/providers/[id]`) or `unmatched`. Never the concrete path or query |
 | `tags.http_method` | Server only; one of the standard methods |
@@ -98,7 +98,7 @@ A 200 means only that this deployment answered an HTTP request. It does **not** 
 
 | Variable | Set by | Meaning |
 |---|---|---|
-| `NEXT_PUBLIC_SENTRY_DSN` | Josh, in Vercel **Production only**, at activation | The project's public DSN. Empty everywhere until then. Validated: `https://<32 hex>@o<n>.ingest[.us\|.de].sentry.io/<n>`; anything else keeps reporting off. Inlined at build, so a change needs a redeploy |
+| `NEXT_PUBLIC_SENTRY_DSN` | Josh, in Vercel **Production only**, at activation | The project's public DSN. Empty everywhere until then. Validated: `https://<32 hex>@o<digits>.ingest[.us\|.de].sentry.io/<digits>`, ids of any length (repair F-1, §10), no port, query, fragment, secret or further path; anything else keeps reporting off. Inlined at build, so a change needs a redeploy |
 | `VERCEL_ENV` / `NEXT_PUBLIC_VERCEL_ENV` | Vercel (system) | Must be exactly `production` for the server / browser client |
 | `VERCEL_GIT_COMMIT_SHA` / `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA` | Vercel (system) | Release; sent only if it is a 40-hex SHA |
 
@@ -121,7 +121,8 @@ Reporting turns on only when both the DSN and Production hold. Without them neit
 ### 6.2 What the payload tests prove
 
 - **Server** (`error-reporting-server.test.ts`): the real server client with the production options and a synthetic transport. A request with planted query, cookies, authorization, forwarded IP, referer and agent; an error with a planted message, planted own properties and a planted `cause`; planted user, tags, extras, contexts and breadcrumbs on the shared scopes. The bytes sent contain no marker, IP, id or email. The complete key-path set of the event equals the approved list. The envelope header is `event_id`, `sent_at`, and the SDK sets no headers. Also covered: cause chain types, a code-defined message, an unlisted type, non-error throws, `AggregateError`, route fallback, unmatched routes, dormancy, a failing transport.
-- **Browser** (`error-reporting-browser.test.ts`): the real `@sentry/browser` client; errors enter through the global `onerror` and `onunhandledrejection` handlers it installs; URL, cookies, referrer, title and agent are planted in stubbed browser globals. Same assertions, plus `sdk.settings.infer_ip: "never"`, frame-URL reduction, rejections with non-error values, and no message, span, transaction, breadcrumb or client report.
+- **Browser** (`error-reporting-browser.test.ts`): the real `@sentry/browser` client; errors enter through the global `onerror` and `onunhandledrejection` handlers it installs; URL, cookies, referrer, title and agent are planted in stubbed browser globals. Same assertions, plus `sdk.settings.infer_ip: "never"`, frame locations (§10.2), rejections with non-error values, and no message, span, transaction, breadcrumb or client report.
+- **Stack strings (repair F-2):** see §10.2 for the planted filename, function-name, file-URL, nested-cause and sourceURL tests in all three suites.
 - **Real browser** (`tests/error-reporting/sentry-browser.pw.ts`, CI): Chromium on the real `/contact` page with the browser client on. Planted data in the URL, a cookie, `localStorage`, the console and every form field. An uncaught error with a cause, and an unhandled rejection. Each intercepted request has the approved shape and no marker. The connection headers are recorded: no cookie, origin-only referer, the browser's user agent (§3.2). No Sentry cookie or storage key is left.
 
 ### 6.3 No real telemetry in local or CI tests
@@ -134,7 +135,7 @@ Reporting turns on only when both the DSN and Production hold. Without them neit
 ## 7. For Codex review
 
 1. **SDK choice.** `@sentry/browser` and `@sentry/core`'s minimal server client instead of `@sentry/nextjs` (ADR-006). No source maps, no build plugin, no OpenTelemetry.
-2. **Browser stack quality.** Column numbers and source maps are not in the approved list, so minified browser frames carry a file and a line only. Adding either is a new decision (columns: data; source maps: an auth token and a build step).
+2. **Stack quality.** Column numbers and source maps are not in the approved list, so minified browser frames carry a file and a line only. Adding either is a new decision (columns: data; source maps: an auth token and a build step). Since the F-2 repair, function names are not sent either (§10.2).
 3. **Coverage.** Server: only errors Next passes to `onRequestError`. Browser: uncaught errors and unhandled rejections only. **Not reported** in O3a:
    - **Errors caught and logged through O1.** Route code that catches an error and logs it through the `mercurius.oplog.v2` logger handles it itself, so Next never sees it. These appear in O1 logs only.
    - **`after()` errors.** The installed Next.js documentation (`instrumentation.md`) lists the `onRequestError` contexts as `render`, `route`, `action` and `proxy`; work scheduled with `after()` is not among them, and O3a does not test it. Treat these as not covered.
@@ -149,11 +150,15 @@ Reporting turns on only when both the DSN and Production hold. Without them neit
 
 Three separate stages, each needing the owner's own authorization. Merging this PR is only stage R. Record each readback in this file. Step ids A-1..A-10 are unchanged and referenced from §3.2 and §4.
 
+**Gate added by the retrospective review (§10):** stage S (A-1..A-8) is **blocked** until (1) Codex has reviewed the O3a-R1 repair PR, (2) CI, including the "Error reporting privacy" workflow, has passed on that PR's exact head, and (3) the repair is on `main`. The merged `8c6d654` code must not be activated: its DSN check refuses current Sentry DSNs (F-1) and its frame filter can send credential-shaped file and function names (F-2). Stage U is unaffected.
+
 ### 8.1 Stage R — code release (merge of this PR under DEC-2026-037)
 
 | What it does | What it does not do |
 |---|---|
 | Vercel deploys `main`: `/api/health` becomes reachable in production; the dormant reporting code and the `@sentry/browser`/`@sentry/core` dependencies ship | No Sentry or UptimeRobot account, DSN, alert rule or monitor. `NEXT_PUBLIC_SENTRY_DSN` is unset, so neither SDK module is imported, the browser never requests the SDK chunk and **no telemetry is sent** (§5, activation test). Nothing polls `/api/health` |
+
+**Status:** #234 merged as `main` `8c6d654` on 2026-12-01 ET; under DEC-2026-037 that merge is the stage R release. The release readback below has **not** been performed: it is a hosted check, not authorized in the repair slice.
 
 Readback after release: deployment id and commit; `GET /api/health` returns 200 `{"status":"ok"}` with `Cache-Control: no-store` (a hosted check, separately authorized); no request to a Sentry host in the browser's network panel on `/`.
 
@@ -168,7 +173,9 @@ Readback after release: deployment id and commit; `GET /api/health` returns 200 
 | A-5 | Redeploy production after A-4 (the DSN is inlined at build). This is the step that turns telemetry on. | Deployment id and commit |
 | A-6 | Browser check: Josh, on production, runs in DevTools `setTimeout(() => { throw new Error("Unexpected intake limit result") })`. | Network panel: one envelope POST to the DSN host; body matches §3.1–§3.2 |
 | A-7 | **Stored-event readback:** Josh opens the event's JSON in Sentry and records every stored field. Compare with §3.1: note anything Sentry derived from connection metadata (§3.2), such as `user.ip_address`, request headers, or browser and OS details parsed from the user agent. Any personal data stored → remove the DSN (rollback) and report. | Field list recorded here |
-| A-8 | Server check: no safe production trigger exists in O3a. Record the first real server event's stored fields as in A-7, or authorize a separately reviewed test hook. | First server event readback |
+| A-8 | Server check: no safe production trigger exists in O3a. Record the first real server event's stored fields as in A-7, or authorize a separately reviewed test hook. Note whether its frames resolve to `.next/server/...` or `node_modules/...` paths: that rule assumes the function's working directory is the deployment root (`/var/task` on Vercel), which was not observed. | First server event readback |
+
+Before A-6, also check that the frames of the A-6 event name a `/_next/static/...` path rather than only `<unrecognized>`: the recognized-location rules (§3.1) were tested locally and in CI, not against a Vercel deployment.
 
 **Rollback (S):** remove `NEXT_PUBLIC_SENTRY_DSN` from Vercel and redeploy; the code goes dormant. Nothing in the database or application data changes.
 
@@ -183,4 +190,46 @@ Readback after release: deployment id and commit; `GET /api/health` returns 200 
 
 ## 9. Still open
 
-O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
+Sentry activation, blocked on the O3a-R1 repair review and exact-head CI (§8, §10); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
+
+## 10. Retrospective conversation review of #234 and repair O3a-R1
+
+**Recorded as a retrospective conversation review:** Codex reviewed #234 at head `a02c97c` in conversation with the owner on 2026-12-01 ET, after the PR had merged as `main` `8c6d654`. The review was not a pre-merge gate and is not a PR review on GitHub. It found the two defects below. Both are in dormant code: no DSN is configured, so neither defect has sent or refused anything in production.
+
+| Id | Finding (at `a02c97c`) | Effect if activated as merged |
+|---|---|---|
+| F-1 | DSN validation limited the organization and project ids to 12 digits (`o\d{1,12}`, `/\d{1,12}`). Sentry does not document such a limit, and current Sentry ids are longer | A valid production DSN would be refused, so reporting would stay silently off after A-5 |
+| F-2 | Stack frame `filename` and `function` were filtered by allowed characters only (`SAFE_FILE`, `SAFE_FUNCTION`). Characters do not show that a string is safe: credential-shaped values such as `sk_live_…`, `ghp_…`, `AKIA…` or a dotted JWT pass both filters, and a computed or renamed function, a `[as key]` call alias, a `//# sourceURL=` name, a `file://` path or a vm script name can carry them | Untrusted text from `error.stack` could be copied into reports |
+
+### 10.1 F-1 repair
+
+`SENTRY_DSN` in `policy.ts` now accepts numeric ids of any length (`o\d+`, `/\d+$`). Unchanged: HTTPS only; a 32-hex public key and no secret; host exactly `o<digits>.ingest[.us|.de].sentry.io`; no port, query, fragment, trailing slash or further path; no whitespace. Tests: long ids (16 and 24 digits) accepted for the `us`, `de` and default hosts; 35 malformed host, path, key, scheme and whitespace variants refused (7 from O3a, 28 added) (`error-reporting-policy.test.ts`); the long-id DSN reaches `startServerErrorReporting` and `startBrowserErrorReporting` (`error-reporting-activation.test.ts`); the server and browser clients initialized with it POST to `https://o4508123456789012.ingest.us.sentry.io/api/4508123456789013/envelope/` (`error-reporting-server.test.ts`, `error-reporting-browser.test.ts`, which now runs entirely on the long-id DSN).
+
+### 10.2 F-2 repair
+
+A frame's file is now a **recognized code location**, established by something other than its spelling; everything else becomes the fixed marker `<unrecognized>`. Function names are never sent.
+
+| Runtime | Recognized | How it is established |
+|---|---|---|
+| Browser | `/_next/static/….js` path | The frame URL's origin is the page's origin **and** its `origin + path` is a script the page actually loaded (`document.scripts` or `performance.getEntriesByType("resource")`). Sent without origin, query or fragment |
+| Server | `.next/server/…` or `node_modules/…`, relative to the deployment root | The file exists (cached `statSync().isFile()`) under the root (`process.cwd()`, `/var/task` on Vercel). Paths with `.`, `..` or empty segments, or outside the root, are refused before the check |
+| Both | `<anonymous>`, `native`; Node.js internals as `node:internal` | Fixed literals; any `node:` file collapses to one value |
+
+Why function names are dropped rather than filtered: neither runtime offers a check that a name came from Mercurius code rather than from data (a computed key, `Object.defineProperty(fn, "name")`, a `[as key]` alias), and production code is minified, so the names carry little diagnostic value. The approved field list (card §1) allows them; sending less stays within it. This is a review point (§10.4).
+
+Tests (all plant credential-shaped strings that the former filters accepted; a test asserts they did):
+- **Policy:** browser and server location rules, positive and negative, for never-loaded well-formed chunks, foreign origins, inline-script page URLs, `/_next/image`, sourceURL names, `webpack://`, `file://`, `blob:`, `data:`, extension URLs, non-existent build paths, paths outside the root, traversal and malformed percent-encoding.
+- **Server envelope:** existing build and dependency files kept as relative paths with line numbers, function names dropped, including `file://` frames and a `[as key]` alias; planted filenames, file URLs, sourceURL names, traversal, `data:` and `Promise.all (index …)` frames, in the error and its nested cause, all become `<unrecognized>`; real errors thrown through a computed key, a renamed function, an `eval` with `//# sourceURL=` and a vm script with a planted file name leave no marker in the bytes sent; a real error thrown in the test resolves to `node_modules/…` paths with no absolute path.
+- **Browser envelope:** a script element and a resource-timing entry recognized; a loaded cross-origin script not recognized; the same planted frame set, plus `eval at` frames, in an uncaught error, its cause and a rejection; real computed, renamed and sourceURL errors.
+- **Real browser (CI lane):** the existing planted run, plus an error from an `eval` with a planted `//# sourceURL=` on the site's origin and a planted computed function name. Every frame file is a fixed marker or a `/_next/static/` script the page loaded.
+
+### 10.3 Unchanged coverage gaps
+
+The repair does not change what is captured. Still **not reported**, as in §7.3: errors caught and logged through O1; `after()` errors; React error-boundary errors; process-level crashes. Each remains an explicit gap for the owner to accept or close before relying on Sentry for them.
+
+### 10.4 For Codex review of the repair
+
+1. Dropping function names entirely (§10.2), rather than a recognizer.
+2. The browser proof uses the page's loaded-script list. Resource timing keeps a bounded buffer (250 entries by default); a script missing from both lists is reported as `<unrecognized>`, which loses detail but sends nothing.
+3. The server proof assumes the working directory is the deployment root. Not observed on Vercel (no hosted check authorized); A-8 records it.
+4. `node:` frames collapse to `node:internal`.

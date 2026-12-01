@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LONG_ID_DSN } from "../fixtures/sentry-envelope";
 
 // TRACE-162 (Phase 7 O3a, DEC-2026-074): both instrumentation entry points leave error reporting
 // dormant, without even loading the SDK module, unless a valid DSN and Vercel Production are set.
@@ -65,6 +66,14 @@ describe("server instrumentation", () => {
     await instrumentation.onRequestError(error, REQUEST, CONTEXT);
     expect(server.reportServerRequestError).toHaveBeenCalledWith(error, REQUEST, CONTEXT);
   });
+
+  it("starts with a DSN whose organization and project ids are longer than 12 digits (F-1)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", LONG_ID_DSN);
+    vi.stubEnv("VERCEL_ENV", "production");
+    const instrumentation = await import("@/instrumentation");
+    await instrumentation.register();
+    expect(server.startServerErrorReporting).toHaveBeenCalledWith({ dsn: LONG_ID_DSN, environment: "production", release: undefined });
+  });
 });
 
 describe("client instrumentation", () => {
@@ -82,5 +91,12 @@ describe("client instrumentation", () => {
     vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
     await import("@/instrumentation-client");
     await vi.waitFor(() => expect(browser.startBrowserErrorReporting).toHaveBeenCalledWith({ dsn: DSN, environment: "production", release: undefined }));
+  });
+
+  it("starts browser reporting with a long-id DSN (F-1)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", LONG_ID_DSN);
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
+    await import("@/instrumentation-client");
+    await vi.waitFor(() => expect(browser.startBrowserErrorReporting).toHaveBeenCalledWith({ dsn: LONG_ID_DSN, environment: "production", release: undefined }));
   });
 });

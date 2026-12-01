@@ -9,13 +9,13 @@ import { createTransport, type BaseTransportOptions, type Transport } from "@sen
 // tests that compare against these lists.
 export const SERVER_EVENT_PATHS = [
   "environment", "event_id",
-  "exception.values[].stacktrace.frames[].filename", "exception.values[].stacktrace.frames[].function",
+  "exception.values[].stacktrace.frames[].filename",
   "exception.values[].stacktrace.frames[].lineno", "exception.values[].type",
   "level", "platform", "release", "tags.http_method", "tags.route", "tags.runtime", "timestamp",
 ];
 export const BROWSER_EVENT_PATHS = [
   "contexts.browser.name", "contexts.browser.version", "contexts.os.name", "environment", "event_id",
-  "exception.values[].stacktrace.frames[].filename", "exception.values[].stacktrace.frames[].function",
+  "exception.values[].stacktrace.frames[].filename",
   "exception.values[].stacktrace.frames[].lineno", "exception.values[].type",
   "level", "platform", "release",
   "sdk.integrations[]", "sdk.name", "sdk.packages[].name", "sdk.packages[].version", "sdk.settings.infer_ip", "sdk.version",
@@ -23,6 +23,24 @@ export const BROWSER_EVENT_PATHS = [
 ];
 // Optional members: a message only when code-defined; an OS version only where the agent has one.
 export const OPTIONAL_EVENT_PATHS = ["exception.values[].value", "contexts.os.version"];
+
+// Credential-shaped strings, each carrying a marker. Every one passes the character rules O3a first
+// used for frame files and function names (FORMER_SAFE_FILE and FORMER_SAFE_FUNCTION, kept here
+// only to show that), so they test recognition rather than spelling.
+export function tokenLike(marker: string): string[] {
+  return [
+    `sk_live_${marker}4eC39HqLyjWDarjtT1zdp7dc`,
+    `ghp_${marker}16C7e42F292c6912E7710c8a`,
+    `eyJhbGciOiJIUzI1NiJ9.${marker}.c2lnbmF0dXJl`,
+    `AKIA${marker}EXAMPLE7`,
+  ];
+}
+export const FORMER_SAFE_FUNCTION = /^[\w$.<>[\]/ -]{1,160}$/;
+export const FORMER_SAFE_FILE = /^[\w$.@()[\]/:-]{1,300}$/;
+
+// Long numeric organization and project ids, as current Sentry DSNs have (no real project).
+export const LONG_ID_DSN = "https://0123456789abcdef0123456789abcdef@o4508123456789012.ingest.us.sentry.io/4508123456789013";
+export const LONG_ID_ENVELOPE_URL = "https://o4508123456789012.ingest.us.sentry.io/api/4508123456789013/envelope/?sentry_version=7&sentry_key=0123456789abcdef0123456789abcdef";
 
 export type CapturedRequest = Readonly<{ url: string; headers: Record<string, string>; body: string }>;
 
