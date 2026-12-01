@@ -115,3 +115,13 @@ describe("vendor destinations", () => {
     expect(vendorDestinationLabel("/somewhere")).toBe("Overview");
   });
 });
+
+// Phase 7 C2a (TRACE-162, A-2): the acknowledgement is stored with link "/support" and no related ids.
+describe("support acknowledgement destination", () => {
+  const acknowledgement = { link: "/support", related_request_id: null };
+  it("opens Support for a homeowner and vendor Support for a vendor", () => {
+    expect(notificationDestination(acknowledgement, "homeowner")).toBe("/support");
+    expect(notificationDestination(acknowledgement, "vendor")).toBe("/vendor/support");
+    expect(vendorDestinationLabel(notificationDestination(acknowledgement, "vendor"))).toBe("Support");
+  });
+});

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  describeSupportError, firstReplyCell, payoutText, refundText, responseDueText, ticketFollowsDecision, ticketKindLabel,
+  describeSupportError, firstReplyCell, MESSAGE_HELP, payoutText, refundText, REPLY_RESULT, replyResultText, responseDueText,
+  ticketFollowsDecision, ticketKindLabel,
 } from "@/lib/support";
 import { formatAppointment } from "@/lib/appointments";
 
@@ -87,5 +88,37 @@ describe("refusals", () => {
     expect(describeSupportError({ code: "42501", message: "internal detail" })).not.toMatch(/internal detail/);
     expect(describeSupportError({ code: "22023", message: "Add a subject of up to 160 characters" })).toBe("Add a subject of up to 160 characters");
     expect(describeSupportError(new Error("socket hang up"))).toMatch(/didn't go through/);
+  });
+});
+
+// Phase 7 C2a (TRACE-162, A-7; Codex Q-3/Q-4 and condition 4): the admin reply result reports what
+// this attempt saved and created, never delivery or reading.
+describe("admin reply result wording", () => {
+  it("states what this attempt created", () => {
+    expect(replyResultText({ message_id: "m", replayed: false, participant_notification_created: true }))
+      .toBe("Reply saved. An in-app notification was created for the requester.");
+    expect(replyResultText({ message_id: "m", replayed: false, participant_notification_created: false }))
+      .toBe("Reply saved. No in-app notification was created, because no participant can open this request.");
+  });
+
+  it("checks replayed first, whatever the notification value", () => {
+    const replayed = "This reply was already saved by an earlier attempt. This attempt created no notification.";
+    expect(replyResultText({ message_id: "m", replayed: true, participant_notification_created: false })).toBe(replayed);
+    expect(replyResultText({ message_id: "m", replayed: true, participant_notification_created: true })).toBe(replayed);
+    expect(replyResultText({ message_id: "m", replayed: true })).toBe(replayed);
+  });
+
+  it("is neutral when the key is absent or not a boolean", () => {
+    for (const result of [{ message_id: "m", replayed: false }, { replayed: false, participant_notification_created: "true" },
+      { participant_notification_created: 1 }, null, undefined, "x", [], {}]) {
+      expect(replyResultText(result)).toBe("Reply saved.");
+    }
+  });
+
+  it("never claims sending, delivery or reading", () => {
+    for (const text of [...Object.values(REPLY_RESULT), MESSAGE_HELP]) {
+      expect(text).not.toMatch(/\b(sent|send|delivered|emailed|email|seen|read)\b/i);
+    }
+    expect(MESSAGE_HELP).toBe("A reply is visible to a participant who can open this request. An internal note is visible to operations only.");
   });
 });

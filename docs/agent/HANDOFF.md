@@ -1,4 +1,17 @@
-# Phase 7 O2 re-review, merge, hosted readback and recipient (TRACE-162) — 2026-11-30 ET
+# Phase 7 C2a implementation: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
+
+- **Authority:** owner approval of C2a Part A, A-1..A-7, as written at `9217600`, with Codex's conditions 1–4 ([DEC-2026-073](../../governance/DECISION-LOG.md)). Part B's ten groups stay open.
+- **Merged first:** #231 (plan, documentation only) at verified head `9217600` with exact-head CI 46512570586 success; `main` `3e71bbd`.
+- **Base:** `main` `3e71bbd`. Branch `claude/phase7-c2a-impl` in the worktree `/home/josh/projects/mercurius-c2a-plan` (stack script `.phase5-local/stack.sh`, `phase5-isolated` ports 5552x). The main checkout's uncommitted AN-R1 edits (TRACE-157) are untouched and not part of it. Record: [C2a](../../governance/PHASE-7-SUPPORT-NOTICES-C2A.md).
+- **Built:** migration `20261208001000` (`private.support_notice_recipient`; acknowledgement in `open_support_ticket`; reply notice only to an eligible participant and `participant_notification_created` in `post_support_message`); A-7 admin reply-result and help wording; vendor controlled copy for the acknowledgement.
+- **Evidence:** clean replay (244); SQL 138 94/94; full SQL 131 files / 9,881 PASS; support concurrency pass (S1, S8); mutations 7/7 caught; unit 1,554; typecheck; lint (changed files); secret scan; build `EXIT=0` (synthetic env); changed browser specs 43/43. Money and schema fingerprints unchanged apart from the two restated functions and the helper (record §7.1). Local `phase5-isolated` was stopped for the build; restart it before SQL work.
+- **For Codex:** record §6 D-1..D-6 (SF-8c and SQL 130 D also change; vendor copy wording; spec placement; admin + homeowner self-reply; two extra mutants).
+- **Hosted (owner: "please push any migrations"):** readback matched base; dry run listed only `20261208001000`; pushed 01:05:37 UTC; readback after equals the local replay (functions, helper owner-only, money and "not changed" fingerprints); dry run up to date. Record §8.1. Done before Codex review and before exact-head CI finished.
+- **Not done:** merge; deploy; production checks; O2 test alert, scans, webhook checks; email, reminders, scheduler, booking, payments.
+- **Prepared, not run (2026-11-30 ET):** pre-merge hosted verification, record §8.2: `scripts/support-notices-readback.sql` (read-only), the money fingerprint and a dry run, with expected values and stop conditions S-1..S-6. No push is expected; the migration is already applied.
+- **Separate:** #230's O2 evidence is untouched. O2's owner page check, HQ-6 test alert, first SLA scan and first webhook check stay pending. The O3 decision card is on its own branch (`claude/phase7-o3-decision-card`), not in this PR.
+- **Next:** Codex's final review of this PR at its exact head with green CI. Then, each under its own owner authorization: §8.2 verification, merge, Production READY.
+
 # Phase 7 C2a plan: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
 
 - **Base:** `main` `3c69802` (#229 merged). Documentation-only branch `claude/phase7-c2a-plan`, in a separate worktree. The main checkout's uncommitted AN-R1 edits (TRACE-157) are not part of it. Plan: [C2a](../../governance/PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md).
@@ -23,7 +36,7 @@
 - **Conflict note:** #230 also edits the TRACE-162 row and the top of this file. Whichever merges second keeps both entries.
 - **Next:** the owner decides A-1..A-7 and authorizes the plan's release; then the implementation PR, with the hosted push before merge under its own authorization. No implementation or merge before then.
 
-# Phase 7 O2 re-review, merge and hosted readback (TRACE-162) — 2026-11-30 ET
+# Phase 7 O2 re-review, merge, hosted readback and recipient (TRACE-162) — 2026-11-30 ET
 
 - **Base:** `main` `d16b953` (#228 merged 16:50:08 UTC; tree = PR head `a0c8070`). Evidence through §9.5 merged as #229 (`main` `3c69802`); §9.6 on `claude/phase7-o2-recipient-evidence`. Record: [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §9.
 - **Re-review:** Codex re-reviewed `a0c8070` in conversation (not a GitHub review):

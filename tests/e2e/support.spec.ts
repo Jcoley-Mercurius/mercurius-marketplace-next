@@ -171,3 +171,43 @@ test("operations: a non-operator sees a permission error, not data", async ({ pa
   await expect(page.getByText(/You don't have access to this/)).toBeVisible();
   await expect(page.getByRole("button", { name: /TKT-/ })).toHaveCount(0);
 });
+
+// Phase 7 C2a (TRACE-162, A-7; Codex Q-3/Q-4, condition 4): the reply result says only what this attempt
+// saved and created. replayed is read first; a result without participant_notification_created gets the
+// neutral "Reply saved.". The database behind each result is SQL 138.
+const HELP = "A reply is visible to a participant who can open this request. An internal note is visible to operations only.";
+const RESULTS: Array<[Row, string]> = [
+  [{ message_id: "m1", replayed: false, participant_notification_created: true }, "Reply saved. An in-app notification was created for the requester."],
+  [{ message_id: "m2", replayed: false, participant_notification_created: false }, "Reply saved. No in-app notification was created, because no participant can open this request."],
+  [{ message_id: "m1", replayed: true, participant_notification_created: true }, "This reply was already saved by an earlier attempt. This attempt created no notification."],
+  [{ message_id: "m3", replayed: true, participant_notification_created: false }, "This reply was already saved by an earlier attempt. This attempt created no notification."],
+  [{ message_id: "m4", replayed: false }, "Reply saved."],
+];
+for (const [theme, width] of [["light", 1440], ["dark", 320]] as const) {
+  test(`operations ${theme} ${width}px: the reply result reports what was saved and whether a notification was created`, async ({ page }) => {
+    const commands: Record<string, Row[]> = {};
+    await page.route("**/rest/v1/rpc/admin_support_queue", route => route.fulfill({ json: queue([queueItem()]) }));
+    await page.route("**/rest/v1/rpc/support_ticket_detail", route => route.fulfill({ json: detail() }));
+    await capture(page, /rest\/v1\/rpc\/post_support_message$/, commands, () => RESULTS[(commands.post_support_message?.length ?? 1) - 1][0]);
+    await open(page, "admin", "/admin/tickets", theme, width);
+    await page.getByRole("button", { name: /TKT-101 Gate code/ }).first().click();
+    const dialog = page.getByRole("dialog", { name: /TKT-101: Gate code/ });
+    await expect(dialog.getByText(HELP, { exact: true })).toBeVisible();
+    await expect(page.getByText("A reply is visible to the requester.", { exact: false })).toHaveCount(0);
+    const toasts = page.locator("[data-sonner-toaster]");
+    for (const [index, [, text]] of RESULTS.entries()) {
+      await dialog.getByLabel("Message").fill(`Synthetic answer ${index}`);
+      await dialog.getByRole("button", { name: "Send reply" }).click();
+      await expect.poll(() => commands.post_support_message?.length ?? 0).toBe(index + 1);
+      await expect(toasts.getByText(text, { exact: true }).first()).toBeVisible();
+      await expect(dialog.getByLabel("Message")).toHaveValue("");
+    }
+    expect(commands.post_support_message.map((body) => body._body)).toEqual(RESULTS.map((_, index) => `Synthetic answer ${index}`));
+    await expect(page.getByText("Reply sent to the requester")).toHaveCount(0);
+    for (const text of [HELP, ...RESULTS.map(([, t]) => t)]) expect(text).not.toMatch(/\b(sent|delivered|emailed|seen|read)\b/i);
+    await expect(toasts).not.toContainText(/\b(sent|delivered|emailed|seen|read)\b/i);
+    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
+    await axe(page);
+    await noHorizontalScroll(page);
+  });
+}
