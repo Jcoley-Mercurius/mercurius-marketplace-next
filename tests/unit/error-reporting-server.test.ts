@@ -1,12 +1,26 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { runInThisContext } from "node:vm";
 import { getGlobalScope, getIsolationScope } from "@sentry/core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SERVER_EVENT_PATHS, captureTransport, forbidNetwork, keyPaths, parseEnvelope, type CapturedRequest } from "../fixtures/sentry-envelope";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  captureTransport,
+  forbidNetwork,
+  keyPaths,
+  LONG_ID_DSN,
+  LONG_ID_ENVELOPE_URL,
+  parseEnvelope,
+  SERVER_EVENT_PATHS,
+  tokenLike,
+  type CapturedRequest,
+} from "../fixtures/sentry-envelope";
 import {
   reportServerRequestError,
   startServerErrorReporting,
   stopServerErrorReporting,
 } from "@/lib/observability/errorReporting/server";
-import type { ErrorReportingConfig } from "@/lib/observability/errorReporting/policy";
+import { NODE_INTERNAL, UNRECOGNIZED_LOCATION, type ErrorReportingConfig } from "@/lib/observability/errorReporting/policy";
 
 // TRACE-162 (Phase 7 O3a, DEC-2026-074): the server client's actual outbound payload, read from
 // the serialized envelope handed to a synthetic transport. No request leaves the process: global
@@ -70,8 +84,8 @@ const REQUEST = {
 };
 const CONTEXT = { routerKind: "App Router", routePath: "/admin/vendors/[id]/page", routeType: "render" };
 
-async function report(error: unknown, request: object = REQUEST, context: object = CONTEXT) {
-  startServerErrorReporting(CONFIG, captureTransport(sink));
+async function report(error: unknown, request: object = REQUEST, context: object = CONTEXT, root?: string) {
+  startServerErrorReporting(CONFIG, captureTransport(sink), root);
   await reportServerRequestError(error, request, context);
 }
 
@@ -179,5 +193,124 @@ describe("server client: unapproved telemetry is off", () => {
     expect(sink).toHaveLength(0);
     startServerErrorReporting(CONFIG, () => ({ send: () => Promise.reject(new Error("down")), flush: () => Promise.resolve(true) }));
     await expect(reportServerRequestError(new Error("transport down"), REQUEST, CONTEXT)).resolves.toBeUndefined();
+  });
+});
+
+describe("server client: configuration with long Sentry ids (F-1)", () => {
+  it("initializes with a long-id DSN and posts to that project's envelope endpoint", async () => {
+    startServerErrorReporting({ dsn: LONG_ID_DSN, environment: "production", release: RELEASE }, captureTransport(sink));
+    await reportServerRequestError(new Error("Unexpected intake limit result"), { path: "/api/early-access", method: "POST" }, {});
+    expect(sink).toHaveLength(1);
+    expect(sink[0].url).toBe(LONG_ID_ENVELOPE_URL);
+    expect(keyPaths(parseEnvelope(sink[0].body).items[0].payload)).toEqual([...SERVER_EVENT_PATHS, "exception.values[].value"].sort());
+  });
+});
+
+// F-2: stack strings. A synthetic deployment root holds one build-output file and one dependency
+// file; every other location in these stacks is either absent from disk or outside the root.
+describe("server stack frames: recognized code locations only (F-2)", () => {
+  const TOKENS = tokenLike(PLANTED);
+  let root: string;
+  const files = [".next/server/chunks/ssr/app-page.js", "node_modules/next/dist/server/app-render.js"];
+
+  beforeAll(() => {
+    root = mkdtempSync(join(tmpdir(), "o3a-frames-"));
+    for (const file of files) {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), "// synthetic build file\n");
+    }
+  });
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+  function withStack(error: Error, lines: string[]) {
+    error.stack = [`${error.name}: ${error.message}`, ...lines].join("\n");
+    return error;
+  }
+
+  function sentFrames() {
+    const { event } = onlyEvent();
+    return (event.exception.values as Array<{ type: string; stacktrace?: { frames: Array<Record<string, unknown>> } }>).map((value) => value.stacktrace?.frames ?? []);
+  }
+
+  function expectNoTokens() {
+    expectNothingPlanted();
+    for (const request of sink) for (const token of TOKENS) expect(request.body).not.toContain(token);
+  }
+
+  it("keeps existing build and dependency files as relative paths and line numbers, never function names", async () => {
+    const error = withStack(new Error("x"), [
+      `    at ${TOKENS[0]} (${root}/.next/server/chunks/ssr/app-page.js:12:34)`,
+      `    at Object.handler [as ${TOKENS[1]}] (${root}/node_modules/next/dist/server/app-render.js:7:8)`,
+      `    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)`,
+      `    at async ${TOKENS[2]} (file://${root}/.next/server/chunks/ssr/app-page.js:40:1)`,
+    ]);
+    await report(error, REQUEST, CONTEXT, root);
+    expectNoTokens();
+    expect(sentFrames()).toEqual([[
+      { filename: ".next/server/chunks/ssr/app-page.js", lineno: 40 },
+      { filename: NODE_INTERNAL, lineno: 105 },
+      { filename: "node_modules/next/dist/server/app-render.js", lineno: 7 },
+      { filename: ".next/server/chunks/ssr/app-page.js", lineno: 12 },
+    ]]);
+  });
+
+  it("drops planted filenames, file URLs and sourceURL-style names, including in nested causes", async () => {
+    const planted = (token: string) => [
+      `    at load (${root}/.next/server/chunks/${token}.js:1:2)`,
+      `    at load (${root}/node_modules/${token}/index.js:3:4)`,
+      `    at load (file:///home/${token}/project/src/app/page.tsx:5:6)`,
+      `    at load (${token}:7:8)`,
+      `    at load (${token}.js:9:10)`,
+      `    at load (${root}/.next/server/../../${token}.js:11:12)`,
+      `    at async Promise.all (index ${token})`,
+      `    at load (data:text/javascript;base64,${token}:1:1)`,
+    ];
+    const cause = withStack(new RangeError("inner"), planted(TOKENS[3]));
+    const error = withStack(new TypeError("outer", { cause }), planted(TOKENS[0]));
+    await report(error, REQUEST, CONTEXT, root);
+    expectNoTokens();
+    const frames = sentFrames();
+    expect(frames).toHaveLength(2);
+    for (const list of frames) {
+      expect(list.length).toBeGreaterThan(0);
+      for (const frame of list) {
+        expect(Object.keys(frame).every((key) => key === "filename" || key === "lineno")).toBe(true);
+        expect(frame.filename).toBe(UNRECOGNIZED_LOCATION);
+      }
+    }
+  });
+
+  it("drops real computed, renamed and sourceURL function and file names from thrown errors", async () => {
+    // Computed keys and sourceURL names may be any string; an eval'd function name must be an identifier.
+    const [sourceName, renamed, computedName, scriptName] = TOKENS;
+    const computed = { [computedName]: () => { throw new Error("computed"); } };
+    const caught = (fn: () => void) => { try { fn(); } catch (error) { return error as Error; } throw new Error("did not throw"); };
+
+    const fromComputed = caught(() => computed[computedName]());
+    const fromRenamed = caught(() => {
+      const fn = () => { throw new Error("renamed"); };
+      Object.defineProperty(fn, "name", { value: renamed });
+      fn();
+    });
+    // eval with a sourceURL comment, and a vm script with a planted file name.
+    const fromSourceUrl = caught(() => (0, eval)(`(function ${sourceName}() { throw new Error("sourceURL"); })()\n//# sourceURL=${computedName}.js`));
+    const fromVm = caught(() => runInThisContext(`(() => { throw new Error("vm"); })()`, { filename: `/var/task/.next/server/${scriptName}.js` }));
+    for (const error of [fromComputed, fromRenamed, fromSourceUrl, fromVm]) {
+      expect(error.stack).toMatch(/PLANTED/);
+      sink.length = 0;
+      await report(new Error("wrapper", { cause: error }), REQUEST, CONTEXT, root);
+      expectNoTokens();
+    }
+  });
+
+  it("recognizes the real dependency frames of an error thrown here, relative to the root", async () => {
+    sink.length = 0;
+    await report(new Error("real stack"), REQUEST, CONTEXT, process.cwd());
+    const filenames = sentFrames().flat().map((frame) => frame.filename as string);
+    expect(filenames.some((file) => file.startsWith("node_modules/"))).toBe(true);
+    for (const file of filenames) {
+      expect(file.startsWith("/") || file.includes(process.cwd())).toBe(false);
+      expect([UNRECOGNIZED_LOCATION, NODE_INTERNAL, "<anonymous>", "native"].includes(file) || /^(?:node_modules|\.next\/server)\//.test(file), file).toBe(true);
+    }
   });
 });

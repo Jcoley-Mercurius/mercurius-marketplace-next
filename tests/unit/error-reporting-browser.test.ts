@@ -1,7 +1,17 @@
 import { addBreadcrumb, captureMessage, getClient, getGlobalScope, setExtra, setTag, setUser, startSpan } from "@sentry/browser";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { BROWSER_EVENT_PATHS, captureTransport, forbidNetwork, keyPaths, parseEnvelope, type CapturedRequest } from "../fixtures/sentry-envelope";
+import {
+  BROWSER_EVENT_PATHS,
+  captureTransport,
+  forbidNetwork,
+  keyPaths,
+  LONG_ID_DSN,
+  parseEnvelope,
+  tokenLike,
+  type CapturedRequest,
+} from "../fixtures/sentry-envelope";
 import { startBrowserErrorReporting } from "@/lib/observability/errorReporting/browser";
+import { UNRECOGNIZED_LOCATION } from "@/lib/observability/errorReporting/policy";
 
 // TRACE-162 (Phase 7 O3a, DEC-2026-074): the browser client's actual outbound payload. The real
 // @sentry/browser client is started with the production options and a synthetic transport; errors
@@ -10,11 +20,19 @@ import { startBrowserErrorReporting } from "@/lib/observability/errorReporting/b
 // planted through stubbed browser globals. No request leaves the process. A real-browser run of
 // the same path is tests/error-reporting/sentry-browser.pw.ts.
 
-const DSN = "https://0123456789abcdef0123456789abcdef@o1.ingest.us.sentry.io/2";
+// A DSN with long organization and project ids, as current Sentry projects have (F-1).
+const DSN = LONG_ID_DSN;
 const RELEASE = "b".repeat(40);
 const PLANTED = "PLANTED";
 const ID = "6f1c2a9e-3b4d-4c5e-8f60-718293a4b5c6";
 const AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.7012.88 Safari/537.36";
+const ORIGIN = "https://mercuriusmarketplace.com";
+// Scripts the stubbed page "loaded": one script element, one resource timing entry, and a
+// cross-origin script that must still not be recognized.
+const APP_CHUNK = `${ORIGIN}/_next/static/chunks/app-1a2b.js`;
+const VENDOR_CHUNK = `${ORIGIN}/_next/static/chunks/vendor-9f8e.js`;
+const FOREIGN_CHUNK = "https://cdn.example.com/_next/static/chunks/app-1a2b.js";
+const TOKENS = tokenLike(PLANTED);
 const sink: CapturedRequest[] = [];
 const network = forbidNetwork();
 
@@ -33,13 +51,19 @@ beforeAll(() => {
     referrer: `https://mercuriusmarketplace.com/login?next=${PLANTED}-referrer`,
     title: `${PLANTED}-title`,
     visibilityState: "visible",
+    scripts: [{ src: `${APP_CHUNK}?dpl=${PLANTED}-dpl` }, { src: "" }],
     addEventListener() {},
     removeEventListener() {},
   });
+  vi.spyOn(performance, "getEntriesByType").mockImplementation(((type: string) =>
+    type === "resource" ? [{ name: VENDOR_CHUNK }, { name: FOREIGN_CHUNK }] : []) as typeof performance.getEntriesByType);
   startBrowserErrorReporting({ dsn: DSN, environment: "production", release: RELEASE }, captureTransport(sink));
 });
 
-afterAll(() => vi.unstubAllGlobals());
+afterAll(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 beforeEach(() => { sink.length = 0; });
 afterEach(() => { expect(network.calls).toHaveLength(0); });
 
@@ -89,7 +113,8 @@ describe("browser error report: the outbound envelope", () => {
     expect(requests).toHaveLength(1);
     expectNothingPlanted(requests);
     const [{ request, envelope }] = requests;
-    expect(request.url).toBe("https://o1.ingest.us.sentry.io/api/2/envelope/?sentry_version=7&sentry_key=0123456789abcdef0123456789abcdef&sentry_client=sentry.javascript.browser%2F11.21.0");
+    // The long-id DSN reached SDK initialization: the envelope goes to that project (F-1).
+    expect(request.url).toBe("https://o4508123456789012.ingest.us.sentry.io/api/4508123456789013/envelope/?sentry_version=7&sentry_key=0123456789abcdef0123456789abcdef&sentry_client=sentry.javascript.browser%2F11.21.0");
     expect(request.headers).toEqual({});
     expect(keyPaths(envelope.header)).toEqual(["event_id", "sdk.name", "sdk.version", "sent_at"]);
     expect(envelope.items.map((item) => item.header)).toEqual([{ type: "event" }]);
@@ -109,20 +134,79 @@ describe("browser error report: the outbound envelope", () => {
     expect(event.exception.values.map((value) => [value.type, value.value])).toEqual([["RangeError", undefined], ["TypeError", undefined]]);
   });
 
-  it("reduces script URLs to /_next paths and other scripts to <external>", async () => {
+  it("keeps the /_next/static path of scripts this page loaded, and no function names", async () => {
     const error = new SyntaxError("stack test");
     error.stack = [
       "SyntaxError: stack test",
-      `    at render (https://mercuriusmarketplace.com/_next/static/chunks/app-1a2b.js?dpl=${PLANTED}:1:2345)`,
-      `    at load (https://cdn.example.com/widget.js?key=${PLANTED}:3:4)`,
+      `    at ${TOKENS[0]} (${APP_CHUNK}?dpl=${PLANTED}:1:2345)`,
+      `    at Object.render [as ${TOKENS[1]}] (${VENDOR_CHUNK}:3:99)`,
+      `    at load (${FOREIGN_CHUNK}?key=${PLANTED}:3:4)`,
     ].join("\n");
     uncaught(error);
-    const [{ envelope }] = await flushed();
-    const frames = (envelope.items[0].payload as { exception: { values: Array<{ stacktrace: { frames: unknown[] } }> } }).exception.values[0].stacktrace.frames;
+    const requests = await flushed();
+    expectNothingPlanted(requests);
+    const frames = (requests[0].envelope.items[0].payload as { exception: { values: Array<{ stacktrace: { frames: unknown[] } }> } }).exception.values[0].stacktrace.frames;
     expect(frames).toEqual([
-      { filename: "<external>", function: "load", lineno: 3 },
-      { filename: "/_next/static/chunks/app-1a2b.js", function: "render", lineno: 1 },
+      { filename: UNRECOGNIZED_LOCATION, lineno: 3 },
+      { filename: "/_next/static/chunks/vendor-9f8e.js", lineno: 3 },
+      { filename: "/_next/static/chunks/app-1a2b.js", lineno: 1 },
     ]);
+  });
+
+  it("drops planted filenames, file URLs and sourceURL-style frames, including in nested causes (F-2)", async () => {
+    const planted = (token: string) => [
+      `    at ${token} (${ORIGIN}/_next/static/chunks/${token}.js:1:1)`, // well-formed, never loaded
+      `    at Object.a [as ${token}] (${ORIGIN}/providers/${ID}:10:5)`, // inline script: the page URL
+      `    at load (${ORIGIN}/_next/image/${token}.js:2:2)`,
+      `    at load (${token}.js:3:3)`, // a //# sourceURL= name
+      `    at load (webpack://_N_E/${token}.js:4:4)`,
+      `    at load (file:///Users/${token}/project/app.js:5:5)`,
+      `    at load (blob:${ORIGIN}/${token}:6:6)`,
+      `    at load (chrome-extension://${token}/content.js:7:7)`,
+      `    at eval (eval at run (${ORIGIN}/_next/static/chunks/${token}.js:8:8), <anonymous>:1:1)`,
+    ];
+    const cause = new RangeError("inner");
+    cause.stack = ["RangeError: inner", ...planted(TOKENS[2])].join("\n");
+    const error = new TypeError("outer", { cause });
+    error.stack = ["TypeError: outer", ...planted(TOKENS[3])].join("\n");
+    uncaught(error);
+    rejected(Object.assign(new Error("rejected"), { stack: ["Error: rejected", ...planted(TOKENS[0])].join("\n") }));
+    const requests = await flushed();
+    expect(requests).toHaveLength(2);
+    expectNothingPlanted(requests);
+    for (const { request } of requests) for (const token of TOKENS) expect(request.body).not.toContain(token);
+    for (const { envelope } of requests) {
+      const values = (envelope.items[0].payload as { exception: { values: Array<{ stacktrace?: { frames: Array<Record<string, unknown>> } }> } }).exception.values;
+      for (const value of values) {
+        expect(value.stacktrace?.frames.length).toBeGreaterThan(0);
+        for (const frame of value.stacktrace?.frames ?? []) {
+          expect(Object.keys(frame).every((key) => key === "filename" || key === "lineno")).toBe(true);
+          expect(["<anonymous>", UNRECOGNIZED_LOCATION]).toContain(frame.filename);
+        }
+      }
+    }
+  });
+
+  it("drops real computed, renamed and sourceURL names from errors thrown here", async () => {
+    const [sourceName, renamed, computedName] = TOKENS;
+    const caught = (fn: () => void) => { try { fn(); } catch (error) { return error as Error; } throw new Error("did not throw"); };
+    const computed = { [computedName]: () => { throw new Error("computed"); } };
+    const errors = [
+      caught(() => computed[computedName]()),
+      caught(() => {
+        const fn = () => { throw new Error("renamed"); };
+        Object.defineProperty(fn, "name", { value: renamed });
+        fn();
+      }),
+      caught(() => (0, eval)(`(function ${sourceName}() { throw new Error("sourceURL"); })()\n//# sourceURL=${ORIGIN}/_next/static/chunks/${computedName}.js`)),
+    ];
+    for (const error of errors) {
+      expect(error.stack).toMatch(/PLANTED/);
+      uncaught(new Error("wrapper", { cause: error }));
+    }
+    const requests = await flushed();
+    expect(requests).toHaveLength(errors.length);
+    expectNothingPlanted(requests);
   });
 
   it("reports a rejection with a non-error value by type only", async () => {

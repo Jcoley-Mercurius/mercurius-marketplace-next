@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { BROWSER_EVENT_PATHS, OPTIONAL_EVENT_PATHS, keyPaths, parseEnvelope } from "../fixtures/sentry-envelope";
+import { BROWSER_EVENT_PATHS, OPTIONAL_EVENT_PATHS, keyPaths, parseEnvelope, tokenLike } from "../fixtures/sentry-envelope";
 
 // TRACE-162 (Phase 7 O3a, DEC-2026-074): real Chromium, the real page and the real browser SDK,
 // switched on with a synthetic DSN (playwright.error-reporting.config.ts). Every request to the
@@ -12,7 +12,9 @@ import { BROWSER_EVENT_PATHS, OPTIONAL_EVENT_PATHS, keyPaths, parseEnvelope } fr
 // of the connection) is network metadata outside the SDK; it is recorded here, not scrubbed.
 
 const PLANTED = "PLANTED";
+const TOKENS = tokenLike(PLANTED);
 const ORIGIN = "http://127.0.0.1:3105";
+const LOCATION_MARKERS = ["<anonymous>", "native", "<unrecognized>"];
 
 type Captured = { url: string; headers: Record<string, string>; body: string };
 
@@ -53,7 +55,24 @@ test("a browser error reaches the Sentry transport with only the approved fields
     void Promise.reject(new Error(`${planted}-rejection ${localStorage.getItem("planted")}`));
   }, PLANTED);
 
-  await expect.poll(() => sentry.length, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
+  // F-2: credential-shaped names in a computed function name, and in an eval'd function whose
+  // `//# sourceURL=` claims a well-formed chunk path on this origin that the page never loaded.
+  await page.evaluate((tokens) => {
+    setTimeout(() => {
+      const computed = { [tokens[2]]: () => { throw new Error("computed name"); } };
+      computed[tokens[2]]();
+    }, 0);
+    setTimeout(() => {
+      (0, eval)(`(function ${tokens[0]}() { throw new Error("sourceURL"); })()\n//# sourceURL=${location.origin}/_next/static/chunks/${tokens[1]}.js`);
+    }, 0);
+  }, TOKENS);
+
+  await expect.poll(() => sentry.length, { timeout: 15_000 }).toBeGreaterThanOrEqual(4);
+  const loaded = await page.evaluate(() =>
+    [...Array.from(document.scripts, (script) => script.src), ...performance.getEntriesByType("resource").map((entry) => entry.name)]
+      .filter((url) => url.startsWith(location.origin))
+      .map((url) => new URL(url).pathname),
+  );
 
   const allowed = new Set([...BROWSER_EVENT_PATHS, ...OPTIONAL_EVENT_PATHS]);
   const types: string[][] = [];
@@ -62,11 +81,12 @@ test("a browser error reaches the Sentry transport with only the approved fields
       expect(text).not.toContain(PLANTED);
       expect(text).not.toContain("example.com");
       expect(text).not.toContain("token=");
+      for (const token of TOKENS) expect(text).not.toContain(token);
     }
     const envelope = parseEnvelope(request.body);
     expect(envelope.items.map((item) => item.header)).toEqual([{ type: "event" }]);
     expect(keyPaths(envelope.header)).toEqual(["event_id", "sdk.name", "sdk.version", "sent_at"]);
-    const event = envelope.items[0].payload as Record<string, unknown> & { exception: { values: Array<{ type: string; value?: string; stacktrace?: { frames?: Array<{ filename?: string }> } }> } };
+    const event = envelope.items[0].payload as Record<string, unknown> & { exception: { values: Array<{ type: string; value?: string; stacktrace?: { frames?: Array<{ filename?: string; lineno?: number }> } }> } };
     for (const path of keyPaths(event)) expect(allowed.has(path), path).toBe(true);
     for (const path of BROWSER_EVENT_PATHS.filter((p) => !p.includes("frames") && p !== "sdk.integrations[]")) expect(keyPaths(event)).toContain(path);
     expect(event.tags).toEqual({ runtime: "browser", route: "/contact" });
@@ -76,7 +96,12 @@ test("a browser error reaches the Sentry transport with only the approved fields
     expect((event.sdk as { settings: unknown }).settings).toEqual({ infer_ip: "never" });
     for (const value of event.exception.values) {
       expect(value.value).toBeUndefined();
-      for (const frame of value.stacktrace?.frames ?? []) expect(frame.filename ?? "").not.toMatch(/^https?:|\?|#/);
+      for (const frame of value.stacktrace?.frames ?? []) {
+        expect(Object.keys(frame).every((key) => key === "filename" || key === "lineno")).toBe(true);
+        // No file (the SDK found none), a fixed marker, or a /_next/static/ script this page loaded.
+        const file = frame.filename;
+        expect(file === undefined || LOCATION_MARKERS.includes(file) || (file.startsWith("/_next/static/") && loaded.includes(file)), String(file)).toBe(true);
+      }
     }
     types.push(event.exception.values.map((value) => value.type));
 
@@ -87,6 +112,7 @@ test("a browser error reaches the Sentry transport with only the approved fields
   }
   expect(types).toContainEqual(["RangeError", "TypeError"]);
   expect(types).toContainEqual(["Error"]);
+  expect(types.filter((list) => list.length === 1 && list[0] === "Error").length).toBeGreaterThanOrEqual(3);
 
   for (const entry of refused) expect(entry).not.toContain(PLANTED);
 

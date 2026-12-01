@@ -1,3 +1,12 @@
+# Phase 7 O3a repair O3a-R1: DSN ids and stack strings (TRACE-162) — 2026-12-01 ET
+
+- **Base:** `main` `8c6d654` (#234 merged from `a02c97c`). Branch `claude/phase7-o3a-repair`, worktree `mercurius-o3a-impl`. The main checkout's uncommitted edits are not part of it.
+- **Why:** Codex's retrospective conversation review of `a02c97c`: F-1 DSN ids capped at 12 digits; F-2 frame file and function names filtered by characters only. Record: [O3a](../../governance/PHASE-7-OBSERVABILITY-O3A.md) §10.
+- **Changed:** `policy.ts` (DSN ids of any length; `browserFrameLocation`, `serverFrameLocation`; no function names), `browser.ts` (loaded-script list), `server.ts` (deployment root, existing-file check); policy, server, browser, activation and real-Chromium tests; record status line and §§3.1, 5, 6.2, 7, 8, 9, 10; ADR-006.
+- **Evidence:** record §10.3: lint, typecheck, secret scan, 1615 unit tests, build and the real-Chromium lane pass locally. Mutation checks: restoring the old character filters fails 13 tests; restoring the 12-digit limit fails 3.
+- **Not done:** any DSN, account, monitor, alert rule, production telemetry, hosted check, merge or deploy. The stage R readback of `8c6d654` is not performed.
+- **Next:** Codex reviews the repair PR. Sentry activation (record §8.2) stays blocked until that review and CI pass on the exact head. Coverage gaps (caught O1 errors, `after()`, React error boundaries, process crashes) stay open. MR-5 and Phase 7 not accepted.
+
 # Phase 7 O3a implementation: errors, uptime and health (TRACE-162) — 2026-12-01 ET
 
 - **Base:** `main` `2a01bc1` (#233 merged; tree equal to #233 head `38744ef`, where this was built). PR #234 retargeted to `main` 2026-12-01 ET; no merge commit was needed. Branch `claude/phase7-o3a-errors-uptime`, worktree `mercurius-o3a-impl`. The main checkout's uncommitted AN-R1 edits are not part of it.
