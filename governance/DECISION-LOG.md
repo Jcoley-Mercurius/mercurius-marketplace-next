@@ -271,6 +271,28 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-074 — O3a: Sentry Developer and UptimeRobot Free, restricted error data, Josh-only vendor email alerts, $0 budget, uptime scope and beta objective
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-01 (America/New_York). **Date:** 2026-12-01.
+
+**Source of approval.** The owner's instruction of 2026-12-01 ET, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 O3a errors, uptime and health — 2026-12-01"). It approves the O3a approval card ([O3 decision card](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1 and §7.1) as written in PR #233 revision 4 at head `6e36453`, subject to Codex's implementation conditions stated in the same instruction.
+
+**What it settles (card §1, §7.1):**
+- **S (O3-1, O3-2):** Sentry Developer for error reporting, accepting its No-Charge terms; UptimeRobot Free for uptime, at its 5-minute interval.
+- **Monitoring scope (O3-3):** three HTTPS GET monitors expecting 200 on `/`, `/login` and `/api/health`; Sentry for server and browser errors in production only. Webhook health is deferred to payment activation (W-2).
+- **`/api/health`:** GET only; 200 with a fixed `{"status":"ok"}` and `Cache-Control: no-store`; no authentication, database call, environment value, version or dependency status. It is **application liveness only**: it claims nothing about the database, authentication or webhooks.
+- **D (O3-8a):** UptimeRobot holds only the three public URLs, the status and timing it records and the alert contact. Sentry receives only: exception type; stack frames (file, function, line); release (commit SHA); environment; server or browser; route path without the query string; HTTP method and status; the O1 request id; timestamp; browser and OS name with major version; the exception message only when its text is fixed in Mercurius code. Not sent: user identity, names, email addresses, IP addresses, cookies, headers, request and response bodies, query strings, referrers, form values, local variables, console and URL breadcrumbs, session replay, performance tracing, profiling and attachments. The limit is enforced by an allowlist in the SDK and proved by tests.
+- **R (O3-9):** alerts go to Josh only, by each vendor's own email. Separate from O2's in-app alerts; not Mercurius email (FD-H). The card's "optional vendor app push" is not named in the approval and is not treated as approved.
+- **O3-4:** MTS §14's 99.5% monthly for critical routes is the beta baseline objective; the webhook objective waits for payment activation.
+- **B (O3-10a):** $0 a month; any on-demand or pay-as-you-go allowance stays at $0; a paid plan needs a new budget approval.
+- **O3-13:** Sentry events are 30-day alert copies, not CFG-011's 90-day log record; the CFG-011 gap remains until O3b.
+
+**Codex's implementation conditions** (from the same instruction; review conditions, not further owner decisions): a minimal, uncached `GET /api/health`; production-only Sentry error reporting, dormant without configuration; strict data allowlisting, normalized route templates and approved exception types with code-defined messages; tracing, replay, profiling, attachments and other unapproved telemetry off; tests inspecting the actual outbound SDK payloads for browser and server errors, including nested and SDK-added fields, through a synthetic transport; no real telemetry during local or CI tests; an ADR, configuration-variable documentation and an activation checklist; scrubbed event fields distinguished from network connection metadata.
+
+**What it is not.** Not approval of O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12). Not production activation: no Sentry or UptimeRobot account, DSN, monitor, alert rule, production telemetry, hosted change, merge or deployment. Not a change to CFG-011, the PostHog contract, O1 or O2. Not C2a verification, O2's checks or Phase 7 acceptance.
+
+**Implementation:** TRACE-162, package O3a, in a separate PR stacked on #233. **Reads:** MTS §2, §5, §11, §14, §15 item 6; CFG-011; CFG-013; O1 (#223); DEC-2026-071/072.
+
 ### DEC-2026-073 — C2a support acknowledgement and reply notice (Part A, A-1..A-7)
 
 **Status:** **APPROVED** by the owner (Josh), 2026-11-30 (America/New_York). **Date:** 2026-11-30.

@@ -174,3 +174,34 @@ Josh approved Part A of the [C2a plan](PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md) on 2
 > This approves only C2a; the other ten notification groups remain open.
 
 The same instruction authorized merging the documentation-only PR #231 if its head and passing exact-head CI were unchanged (verified: head `9217600`, CI run 46512570586 success; merged as `main` `3e71bbd`), and the C2a implementation, its tests and documentation, commits, a push and an implementation PR for Codex review. It did not authorize pushing the migration to hosted, merging the implementation PR, production checks, O2 test alerts, scans or webhook checks, or any email, reminder, scheduler, booking or payment activation.
+
+## Phase 7 O3a errors, uptime and health — 2026-12-01
+
+Josh approved the O3a approval card of the [O3 decision card](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1, as written in PR #233 revision 4 at head `6e36453`, on 2026-12-01 (America/New_York), recorded as [DEC-2026-074](DECISION-LOG.md). The instruction's approval text, verbatim:
+
+> I approve the O3a approval card in #233 revision 4 at 6e36453,
+> subject to Codex's implementation conditions below. This approves
+> O3a's service selection, restricted data categories, Josh-only vendor
+> email alerts, $0 monthly budget, monitoring scope, proposed beta
+> objective and O3-13 classification.
+>
+> It does not approve O3b or production activation.
+
+Codex's implementation conditions, as the same instruction states them, verbatim:
+
+> Implement O3a in a separate PR, preserving unrelated edits:
+> - minimal, uncached GET /api/health;
+> - production-only Sentry error reporting, dormant without configuration;
+> - strict data allowlisting, normalized route templates and approved
+>   exception types/code-defined messages;
+> - tracing, replay, profiling, attachments and other unapproved telemetry off;
+> - tests inspecting actual outbound SDK payloads for browser and server
+>   errors, including nested and SDK-added fields, with synthetic transport;
+> - no real telemetry during local or CI tests;
+> - ADR, configuration-variable documentation and activation checklist.
+>
+> Describe /api/health as application liveness only. Do not claim database,
+> authentication or webhook health. Distinguish scrubbed event fields from
+> network connection metadata.
+
+The same instruction asked for the approval to be recorded accurately and for the UptimeRobot Free email-alert statement to be updated from UptimeRobot's official availability-monitoring documentation (card §1, §4.2). It authorized the O3a implementation in a separate PR, appropriate checks, commits, a push and an implementation PR for Codex review, and, if #233 must merge first, preparing #233's final head for the owner's release decision. It did not authorize accounts, DSNs, monitors, alert rules, production telemetry, hosted changes, merge or deployment. C2a verification, O2 checks and Phase 7 acceptance stay pending, and O3b's decisions stay separate.
