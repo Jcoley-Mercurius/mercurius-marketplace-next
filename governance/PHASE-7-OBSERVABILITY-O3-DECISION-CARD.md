@@ -1,6 +1,6 @@
 # Phase 7 O3 — error reporting, uptime and log retention: decision card (TRACE-162)
 
-**Status: decision card only, revision 4, 2026-12-01 ET.** Nothing here is approved, configured or built. It answers scope-freeze decisions **FD-D** (error reporting and uptime) and **FD-E** (CFG-011 logs). Base: `main` `fe63602` (#232 merged).
+**Status: revision 4, 2026-12-01 ET. The O3a approval card (§1) is approved by the owner as written at `6e36453`, subject to Codex's implementation conditions ([DEC-2026-074](DECISION-LOG.md); approval record below).** O3b (§5, §7.2) and production activation are **not** approved. Nothing is configured here. It answers scope-freeze decisions **FD-D** (error reporting and uptime) and **FD-E** (CFG-011 logs). Base: `main` `fe63602` (#232 merged).
 
 Revision 4 applies the owner's instructions of 2026-12-01 ET:
 - O3 is split into two packages: **O3a** (errors, uptime and a minimal health endpoint) and **O3b** (allowlisted log export and retention) (§0);
@@ -9,6 +9,12 @@ Revision 4 applies the owner's instructions of 2026-12-01 ET:
 - O3b's receiver, storage and deletion costs are explicit, and every estimate stays an assumption until usage is measured (§5.2–§5.4).
 
 Revisions 2 and 3 applied Codex's publication directions and Codex's review of #233. Those were directions, not owner approvals (§9).
+
+**Approval record (2026-12-01 ET).** Josh approved the O3a approval card in #233 revision 4 at `6e36453`, subject to Codex's implementation conditions, recorded as [DEC-2026-074](DECISION-LOG.md) with the text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
+- **Approved:** service selection (O3-1 Sentry Developer, O3-2 UptimeRobot Free); the restricted data categories (O3-8a); Josh-only alerts by each vendor's email (O3-9); the $0 monthly budget (O3-10a); the monitoring scope (O3-3); the proposed beta objective (O3-4); the O3-13 classification.
+- **Not approved:** O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); production activation (P): no account, DSN, monitor, alert rule, production telemetry, hosted change, merge or deployment. The card's "optional vendor app push" is not named in the approval, so it is not treated as approved.
+- **Codex's implementation conditions** (from the same instruction): a minimal, uncached `GET /api/health`, described as application liveness only (no database, authentication or webhook health claimed); production-only Sentry error reporting, dormant without configuration; strict data allowlisting, normalized route templates, and approved exception types with code-defined messages; tracing, replay, profiling, attachments and other unapproved telemetry off; tests that inspect the actual outbound SDK payloads for browser and server errors, including nested and SDK-added fields, through a synthetic transport; no real telemetry during local or CI tests; an ADR, configuration-variable documentation and an activation checklist; scrubbed event fields kept distinct from network connection metadata.
+- **Edits after approval:** only this record, the status line, the §7 approval notes, §9 and the UptimeRobot email statement (§1, §4.2, §10), which the same instruction asked to update from UptimeRobot's official availability-monitoring page. No other approved text changed.
 
 ## 0. Two packages
 
@@ -27,7 +33,7 @@ Neither package's approval implies the other's. O3a can be approved, built and a
 
 ## 1. O3a approval card
 
-**For Josh to approve or change, line by line. Approving this card does not activate anything.** Each line is Claude's recommendation; none is approved.
+**Approved by Josh on 2026-12-01 ET as written at `6e36453`, subject to Codex's implementation conditions (DEC-2026-074; record above). Approving this card does not activate anything.** Each line below was Claude's recommendation. The UptimeRobot email statement in "Alert recipient and channel" was updated after approval on the owner's instruction.
 
 | Item | Recommendation |
 |---|---|
@@ -39,7 +45,7 @@ Neither package's approval implies the other's. O3a can be approved, built and a
 | **Permitted data, Sentry** (D; O3-8a) | Only: exception type; stack frames (file, function, line); release (commit SHA); environment; server or browser; route path **without** the query string; HTTP method and status; the O1 request id; timestamp; browser and OS name with major version. The exception message only when its text is fixed in Mercurius code; otherwise it is dropped and the type and stack remain |
 | **Not sent to Sentry** (D; O3-8a) | User identity, names, email addresses, IP addresses, cookies, headers, request and response bodies, query strings, referrers, form values, local variables, console and URL breadcrumbs, session replay, performance tracing, profiling and attachments |
 | **How the data limit is proved** | An allowlist in the SDK's send hook, not vendor defaults. A unit test feeds an event carrying a seeded value in every excluded field and shows none survives. After activation, the first real event's stored fields are read back and recorded |
-| **Alert recipient and channel** (R; O3-9) | **Josh only**, by each vendor's own email (Sentry Developer lists "Alerts and notifications via email"). Optional vendor app push. This is separate from O2's in-app alerts and is not Mercurius email (FD-H). UptimeRobot's pricing page lists email among its notification channels but does not show clearly which plan includes which; confirm email works on Free at account setup |
+| **Alert recipient and channel** (R; O3-9) | **Josh only**, by each vendor's own email (Sentry Developer lists "Alerts and notifications via email"). Optional vendor app push. This is separate from O2's in-app alerts and is not Mercurius email (FD-H). UptimeRobot's availability-monitoring page states: "The Free plan includes 50 monitors with 5-minute checks for websites, keywords, ping and ports, with email alerts" (read 2026-12-01; the page's metadata gives a modification date of 2026-11-25). The same page lists other channels (SMS, voice call, mobile push and integrations) without saying which plans include them; only email is relied on (updated after approval; see the approval record at the top) |
 | **Objective** (O3-4) | MTS §14's 99.5% monthly for critical routes, as the beta baseline. The webhook objective waits for payment activation |
 | **Budget** (B; O3-10a) | **$0 a month.** Any on-demand or pay-as-you-go allowance stays at $0. A paid plan needs a new budget approval: Sentry Team is $26 a month billed annually; UptimeRobot Solo is $12 a month billed annually or $13 monthly |
 | **Accepted free-plan limits** | Sentry Developer: 1 user; 5,000 errors a month; errors kept 30 days; a "No-Charge Product" that Sentry may end "at any time for any reason", with no support or service levels; use "only for its internal business purposes". UptimeRobot Free: 50 monitors; 5-minute checks |
@@ -93,7 +99,7 @@ Every price, quota and commercial-use statement below was read from the vendor's
 
 | | Approach | Price and quota (official) | Commercial use (official) | Notes |
 |---|---|---|---|---|
-| U1a | UptimeRobot Free | $0; 50 monitors; 5-minute interval; "Only 5 integrations" (read 2026-12-01) | "Good for personal and commercial projects" | The page lists "Email, SMS, Voice call, Email2SMS" as personal notification channels but does not show clearly which plan includes which. Confirm email on Free at setup |
+| U1a | UptimeRobot Free | $0; 50 monitors; 5-minute interval; "Only 5 integrations" (pricing page, read 2026-12-01) | "Good for personal and commercial projects" | **Email alerts are included on Free**: the availability-monitoring page states "The Free plan includes 50 monitors with 5-minute checks for websites, keywords, ping and ports, with email alerts" (read 2026-12-01). It does not say which plans include SMS, voice call, mobile push or other integrations |
 | U1b | Better Stack Free | $0; 10 monitors and heartbeats; 1 status page; Slack and e-mail alerts | Labelled "**Free for personal projects**" | Not cleared for Mercurius unless Better Stack confirms commercial use in writing. Paid: $34 per responder licence a month ("Starts at just $29" on annual billing) |
 | U2 | UptimeRobot Solo or Team | Solo: $13 a month, or $12 a month billed annually; 10 monitors; 60-second checks. Team: $46, or $39 billed annually; 100 monitors; 3 seats | Paid | Only if the MTS §14 objective needs faster detection |
 | U3 | Scheduled GitHub Actions check | CI minutes | n/a | Scheduled automation, which needs its own approval (like DEC-2026-010). It cannot alert unless something else delivers the alert |
@@ -263,11 +269,13 @@ Activation is not a decision on this card. Like O2's rollout steps, it is author
 
 ## 7. Decisions for Josh
 
-**Every service, export, retention policy, budget and activation choice here remains unapproved.** The recommendations are Claude's.
+**The O3a decisions in §7.1 are approved (DEC-2026-074, 2026-12-01 ET). Every O3b service, export, retention policy and budget choice, and every production activation, remains unapproved.** The recommendations are Claude's.
 
 ### 7.1 O3a
 
-| ID | Type | Decision | Claude's recommendation (unapproved) |
+**Approved by Josh on 2026-12-01 ET as recommended below** (DEC-2026-074), subject to Codex's implementation conditions. The alert channel is each vendor's email; optional app push is not treated as approved.
+
+| ID | Type | Decision | Claude's recommendation (approved 2026-12-01) |
 |---|---|---|---|
 | O3-1 | S | Error reporting: E1, E2, E3 or E4 | **E3 Sentry Developer**, accepting its No-Charge terms. Or E2 if Josh prefers no new vendor and accepts amending the PostHog contract |
 | O3-2 | S | Uptime provider and interval | **U1a UptimeRobot Free**, 5 minutes |
@@ -304,7 +312,8 @@ O2's pending items (page check, HQ-6 test alert, first SLA scan, first webhook c
 - **Revision 1** (the branch's first commit; not published). Used third-party price summaries; gave "under a dollar a month" for the drain alone; called the Supabase exclusion a clarification; named Sentry as a possible 90-day log store.
 - **Revision 2** (published in #233; Codex's publication directions, not owner approvals). Official sources; export and destination costs separated; S3 destination with its lifecycle mechanism; Supabase scope made an owner decision; separate approvals. It wrongly implied a direct drain must export client IPs, and treated lifecycle expiration as if it enforced 90 days.
 - **Revision 3** (Codex's review of #233; directions, not approvals). Vercel IP hiding with a verification requirement; the other exported fields handled separately; the four retention times; O3-5a/O3-5b; data minimization through an allowlisting receiver. Its O3-5a "both" with O3-5b T1 promised a maximum that lifecycle alone cannot bound.
-- **Revision 4** (this file; the owner's instructions of 2026-12-01 ET). O3a/O3b split; the O3a approval card; O3-5 as Policy A (target) or Policy B (bounded), replacing O3-5a/O3-5b; receiver hosting priced (§5.2) and the deletion costs of each policy stated; O3-8 and O3-10 split by package; O3-13 added. Section numbers changed: earlier HANDOFF and TRACEABILITY entries cite revision 3's numbering.
+- **Revision 4** (`6e36453`; the owner's instructions of 2026-12-01 ET). O3a/O3b split; the O3a approval card; O3-5 as Policy A (target) or Policy B (bounded), replacing O3-5a/O3-5b; receiver hosting priced (§5.2) and the deletion costs of each policy stated; O3-8 and O3-10 split by package; O3-13 added. Section numbers changed: earlier HANDOFF and TRACEABILITY entries cite revision 3's numbering.
+- **Approval record** (after `6e36453`; the owner's approval instruction of 2026-12-01 ET). Records the O3a approval (DEC-2026-074) and Codex's implementation conditions. Replaces the unverified UptimeRobot email statement with the availability-monitoring page's Free-plan statement. No other approved content changed.
 
 ## 10. Sources (official vendor pages, read 2026-11-30 unless marked)
 
@@ -313,5 +322,5 @@ O2's pending items (page check, HQ-6 test alert, first SLA scan, first webhook c
 - AWS: [S3 pricing](https://aws.amazon.com/s3/pricing/) (DELETE, LIST and Inventory reread 2026-12-01); [Lambda pricing](https://aws.amazon.com/lambda/pricing/) (2026-12-01); [Expiring objects (S3 Lifecycle)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-expire-general-considerations.html); [Setting a Lifecycle configuration (expiration delay)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/how-to-set-lifecycle-configuration-intro.html); [Troubleshooting Lifecycle (midnight UTC rounding)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshoot-lifecycle.html)
 - Sentry: [Pricing](https://sentry.io/pricing/); [Data retention periods](https://docs.sentry.io/security-legal-pii/security/data-retention-periods/); [Terms of Service](https://sentry.io/terms/)
 - PostHog: [Pricing](https://posthog.com/pricing); [Error tracking pricing](https://posthog.com/docs/error-tracking/pricing)
-- UptimeRobot: [Pricing](https://uptimerobot.com/pricing/) (reread 2026-12-01)
+- UptimeRobot: [Pricing](https://uptimerobot.com/pricing/) (reread 2026-12-01); [Availability monitoring](https://uptimerobot.com/availability-monitoring/) (read 2026-12-01; FAQ "Is availability monitoring free?")
 - Better Stack: [Pricing](https://betterstack.com/pricing)

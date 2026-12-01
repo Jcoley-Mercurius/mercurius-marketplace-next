@@ -1,3 +1,12 @@
+# Phase 7 O3a approval recorded on #233 (TRACE-162) — 2026-12-01 ET
+
+- **Base:** #233 head `6e36453` (revision 4, on `main` `fe63602`). Same branch and worktree as below. The main checkout's uncommitted AN-R1 edits are not part of it.
+- **Owner approval (2026-12-01 ET), [DEC-2026-074](../../governance/DECISION-LOG.md):** the O3a card §1 as written at `6e36453`, subject to Codex's implementation conditions (verbatim in OWNER-APPROVALS). Not O3b; not production activation.
+- **Recorded:** card status, approval record, §7 notes, §9; OWNER-APPROVALS; DECISION-LOG; TRACE-162. The UptimeRobot email statement now quotes the availability-monitoring page's FAQ: the Free plan includes 5-minute checks "with email alerts" (read 2026-12-01).
+- **Implementation:** separate PR stacked on this branch (`claude/phase7-o3a-errors-uptime`).
+- **Not done:** any account, DSN, monitor, alert rule or production telemetry; hosted change; merge; deploy. C2a production verification, O2 checks and Phase 7 acceptance stay pending.
+- **Next:** Codex reviews this head; Josh decides #233's release. If #233 merges first, the implementation PR is retargeted to `main`.
+
 # Phase 7 O3 decision card revision 4 and C2a status reconciliation (TRACE-162) — 2026-12-01 ET
 
 - **Base:** `main` `fe63602` (#232 merged), already merged into #233's branch as `dcc7f47`. Same branch and worktree as below. The main checkout's uncommitted edits are not part of it.
