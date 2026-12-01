@@ -3,7 +3,7 @@
 **Status: implemented for Codex review, 2026-12-01 ET. Dormant: no account, DSN, monitor, alert rule or production telemetry exists.** Not merged, not released, not activated. Not Phase 7 acceptance.
 
 - **Authority:** owner approval of the O3a card as written at `6e36453`, subject to Codex's implementation conditions ([DEC-2026-074](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)). Card: [O3](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1. ADR: [ADR-006](ADR-006-ERROR-MONITORING-AND-UPTIME.md).
-- **Base:** #233 head `38744ef` (approval record), on `main` `fe63602`. Stacked PR; retargeted to `main` if #233 merges first.
+- **Base:** `main` `2a01bc1`. Implemented on #233 head `38744ef` (approval record); #233 merged as `main` `2a01bc1`, whose tree equals `38744ef`'s, and this PR (#234) was retargeted to `main` on 2026-12-01 ET without a merge commit, because `main` added no content.
 - **Not in scope:** O3b (log export and retention), webhook health, the C2a verification, O2's checks.
 
 ## 1. Codex's conditions and where each is met
@@ -135,7 +135,11 @@ Reporting turns on only when both the DSN and Production hold. Without them neit
 
 1. **SDK choice.** `@sentry/browser` and `@sentry/core`'s minimal server client instead of `@sentry/nextjs` (ADR-006). No source maps, no build plugin, no OpenTelemetry.
 2. **Browser stack quality.** Column numbers and source maps are not in the approved list, so minified browser frames carry a file and a line only. Adding either is a new decision (columns: data; source maps: an auth token and a build step).
-3. **Coverage.** Server: only errors Next passes to `onRequestError`. Errors that route code catches and logs through O1, work inside `after()` that Next does not report there, and process-level crashes are not reported. Browser: uncaught errors and rejections only. An error a React error boundary catches is reported only if React or Next re-reports it to `window` (not verified; Mercurius has no `error.tsx` today).
+3. **Coverage.** Server: only errors Next passes to `onRequestError`. Browser: uncaught errors and unhandled rejections only. **Not reported** in O3a:
+   - **Errors caught and logged through O1.** Route code that catches an error and logs it through the `mercurius.oplog.v2` logger handles it itself, so Next never sees it. These appear in O1 logs only.
+   - **`after()` errors.** The installed Next.js documentation (`instrumentation.md`) lists the `onRequestError` contexts as `render`, `route`, `action` and `proxy`; work scheduled with `after()` is not among them, and O3a does not test it. Treat these as not covered.
+   - **React error-boundary errors.** An error a React error boundary catches is reported only if React or Next re-reports it to `window`. Not verified; Mercurius has no `error.tsx` today, so adding one could silently remove errors from browser coverage.
+   - **Process-level crashes.** An uncaught exception or rejection outside a request (or a function instance that dies) is not reported; no process handler is installed.
 4. **The message catalog** holds 8 literals. Adding to it should be reviewed like any data change.
 5. **Consent.** Browser reporting does not wait for analytics consent: it sends no identifier and stores nothing on the device (§6.2). Whether the privacy notice should name Sentry and UptimeRobot is an owner/content question, not changed here.
 6. **The SDK marks captured error objects** (`checkOrSetAlreadyCaught` sets a private property on the thrown error) so it is not reported twice. It does not change behavior.
@@ -143,7 +147,17 @@ Reporting turns on only when both the DSN and Production hold. Without them neit
 
 ## 8. Activation checklist (P) — not authorized
 
-Each step needs the owner's separate authorization. Record each readback in this file.
+Three separate stages, each needing the owner's own authorization. Merging this PR is only stage R. Record each readback in this file. Step ids A-1..A-10 are unchanged and referenced from §3.2 and §4.
+
+### 8.1 Stage R — code release (merge of this PR under DEC-2026-037)
+
+| What it does | What it does not do |
+|---|---|
+| Vercel deploys `main`: `/api/health` becomes reachable in production; the dormant reporting code and the `@sentry/browser`/`@sentry/core` dependencies ship | No Sentry or UptimeRobot account, DSN, alert rule or monitor. `NEXT_PUBLIC_SENTRY_DSN` is unset, so neither SDK module is imported, the browser never requests the SDK chunk and **no telemetry is sent** (§5, activation test). Nothing polls `/api/health` |
+
+Readback after release: deployment id and commit; `GET /api/health` returns 200 `{"status":"ok"}` with `Cache-Control: no-store` (a hosted check, separately authorized); no request to a Sentry host in the browser's network panel on `/`.
+
+### 8.2 Stage S — Sentry production telemetry (after R; A-5 needs a redeploy)
 
 | Step | Action | Readback |
 |---|---|---|
@@ -151,14 +165,21 @@ Each step needs the owner's separate authorization. Record each readback in this
 | A-2 | Project Security & Privacy: turn on IP-address storage prevention and the default server-side data scrubbing; turn off JavaScript source fetching (Sentry would otherwise fetch scripts from the site). Exact setting names are confirmed in the dashboard at that time; they were not verified here. | Screenshot or written readback of each setting |
 | A-3 | One alert rule: new issue → email to Josh. No other integration. | Rule readback |
 | A-4 | In Vercel, set `NEXT_PUBLIC_SENTRY_DSN` for **Production only** (not Preview or Development). Confirm Vercel exposes the system variables, so `NEXT_PUBLIC_VERCEL_ENV` and `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA` exist at build. | `vercel env ls` shows the name in Production only; no value printed |
-| A-5 | Release: the reviewed PR merged to `main` and deployed (DEC-2026-037), or a redeploy after A-4 if it merged earlier. | Deployment id and commit |
+| A-5 | Redeploy production after A-4 (the DSN is inlined at build). This is the step that turns telemetry on. | Deployment id and commit |
 | A-6 | Browser check: Josh, on production, runs in DevTools `setTimeout(() => { throw new Error("Unexpected intake limit result") })`. | Network panel: one envelope POST to the DSN host; body matches §3.1–§3.2 |
 | A-7 | **Stored-event readback:** Josh opens the event's JSON in Sentry and records every stored field. Compare with §3.1: note anything Sentry derived from connection metadata (§3.2), such as `user.ip_address`, request headers, or browser and OS details parsed from the user agent. Any personal data stored → remove the DSN (rollback) and report. | Field list recorded here |
 | A-8 | Server check: no safe production trigger exists in O3a. Record the first real server event's stored fields as in A-7, or authorize a separately reviewed test hook. | First server event readback |
+
+**Rollback (S):** remove `NEXT_PUBLIC_SENTRY_DSN` from Vercel and redeploy; the code goes dormant. Nothing in the database or application data changes.
+
+### 8.3 Stage U — external uptime monitors (independent of S; needs R for `/api/health`)
+
+| Step | Action | Readback |
+|---|---|---|
 | A-9 | Josh creates the UptimeRobot Free account and three HTTP(S) monitors: `https://<production host>/`, `/login`, `/api/health`. Method **GET**, 5-minute interval, success = status 200. Alert contact: Josh's email only. | Monitor list; a test notification received by email |
 | A-10 | Note the objective (99.5% monthly for critical routes) next to the monitors. | Recorded |
 
-**Rollback:** remove `NEXT_PUBLIC_SENTRY_DSN` from Vercel and redeploy; the code goes dormant. Pause or delete the monitors. Nothing in the database or application data changes.
+**Rollback (U):** pause or delete the monitors. No application change.
 
 ## 9. Still open
 
