@@ -47,6 +47,7 @@ export const ROUTE_TEMPLATES = [
   "/api/early-access",
   "/api/early-access/manage",
   "/api/early-access/unsubscribe",
+  "/api/error-reporting/build-scripts",
   "/api/health",
   "/api/invitations/open",
   "/api/renewal-documents",

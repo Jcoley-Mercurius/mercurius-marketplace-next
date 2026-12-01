@@ -11,6 +11,7 @@ import {
   type CapturedRequest,
 } from "../fixtures/sentry-envelope";
 import { startBrowserErrorReporting } from "@/lib/observability/errorReporting/browser";
+import { scriptPathDigest } from "@/lib/observability/errorReporting/buildScriptManifest";
 import { UNRECOGNIZED_LOCATION } from "@/lib/observability/errorReporting/policy";
 
 // TRACE-162 (Phase 7 O3a, DEC-2026-074): the browser client's actual outbound payload. The real
@@ -27,12 +28,16 @@ const PLANTED = "PLANTED";
 const ID = "6f1c2a9e-3b4d-4c5e-8f60-718293a4b5c6";
 const AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.7012.88 Safari/537.36";
 const ORIGIN = "https://mercuriusmarketplace.com";
-// Scripts the stubbed page "loaded": one script element, one resource timing entry, and a
-// cross-origin script that must still not be recognized.
+// Two of this build's scripts (their digests are the build-scripts list handed to the client), and
+// the same path on another origin, which must still not be recognized.
 const APP_CHUNK = `${ORIGIN}/_next/static/chunks/app-1a2b.js`;
 const VENDOR_CHUNK = `${ORIGIN}/_next/static/chunks/vendor-9f8e.js`;
 const FOREIGN_CHUNK = "https://cdn.example.com/_next/static/chunks/app-1a2b.js";
 const TOKENS = tokenLike(PLANTED);
+const BUILD_SCRIPTS = new Set(["/_next/static/chunks/app-1a2b.js", "/_next/static/chunks/vendor-9f8e.js"].map(scriptPathDigest));
+// Token-named /_next/static/ scripts the page holds (an element and a resource timing entry) but the
+// build never emitted: holding them recognizes nothing (F-2).
+const PAGE_HELD = TOKENS.map((token) => `${ORIGIN}/_next/static/chunks/${token}.js`);
 const sink: CapturedRequest[] = [];
 const network = forbidNetwork();
 
@@ -51,13 +56,13 @@ beforeAll(() => {
     referrer: `https://mercuriusmarketplace.com/login?next=${PLANTED}-referrer`,
     title: `${PLANTED}-title`,
     visibilityState: "visible",
-    scripts: [{ src: `${APP_CHUNK}?dpl=${PLANTED}-dpl` }, { src: "" }],
+    scripts: [{ src: `${APP_CHUNK}?dpl=${PLANTED}-dpl` }, { src: "" }, ...PAGE_HELD.slice(0, 2).map((src) => ({ src }))],
     addEventListener() {},
     removeEventListener() {},
   });
   vi.spyOn(performance, "getEntriesByType").mockImplementation(((type: string) =>
-    type === "resource" ? [{ name: VENDOR_CHUNK }, { name: FOREIGN_CHUNK }] : []) as typeof performance.getEntriesByType);
-  startBrowserErrorReporting({ dsn: DSN, environment: "production", release: RELEASE }, captureTransport(sink));
+    type === "resource" ? [{ name: VENDOR_CHUNK }, { name: FOREIGN_CHUNK }, ...PAGE_HELD.slice(2).map((name) => ({ name }))] : []) as typeof performance.getEntriesByType);
+  startBrowserErrorReporting({ dsn: DSN, environment: "production", release: RELEASE }, captureTransport(sink), async () => BUILD_SCRIPTS);
 });
 
 afterAll(() => {
@@ -134,7 +139,7 @@ describe("browser error report: the outbound envelope", () => {
     expect(event.exception.values.map((value) => [value.type, value.value])).toEqual([["RangeError", undefined], ["TypeError", undefined]]);
   });
 
-  it("keeps the /_next/static path of scripts this page loaded, and no function names", async () => {
+  it("keeps the /_next/static path of this build's scripts, and no function names", async () => {
     const error = new SyntaxError("stack test");
     error.stack = [
       "SyntaxError: stack test",
@@ -155,7 +160,7 @@ describe("browser error report: the outbound envelope", () => {
 
   it("drops planted filenames, file URLs and sourceURL-style frames, including in nested causes (F-2)", async () => {
     const planted = (token: string) => [
-      `    at ${token} (${ORIGIN}/_next/static/chunks/${token}.js:1:1)`, // well-formed, never loaded
+      `    at ${token} (${ORIGIN}/_next/static/chunks/${token}.js:1:1)`, // held by the page, not in the build
       `    at Object.a [as ${token}] (${ORIGIN}/providers/${ID}:10:5)`, // inline script: the page URL
       `    at load (${ORIGIN}/_next/image/${token}.js:2:2)`,
       `    at load (${token}.js:3:3)`, // a //# sourceURL= name
