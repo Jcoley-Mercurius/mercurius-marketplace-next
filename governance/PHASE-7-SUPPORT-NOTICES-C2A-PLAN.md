@@ -1,5 +1,7 @@
 # Phase 7 C2a — support acknowledgement and reply-notice plan (TRACE-162)
 
+> **Update 2026-11-30 ET:** the owner approved Part A (A-1..A-7) as written at `9217600`, including Codex's conditions 1–4, as [DEC-2026-073](DECISION-LOG.md). Part B stays open. Implementation for review: [C2a record](PHASE-7-SUPPORT-NOTICES-C2A.md). The text below is unchanged from the reviewed plan.
+
 **Status: plan only, 2026-11-30 ET.** Nothing here is approved or built. Codex's technical review is clear subject to conditions (§1.2); the owner's decisions are pending. No code, test, migration, hosted query, push, merge or deploy is part of it.
 
 - **Part A (A-1..A-7) awaits the owner's approval.**

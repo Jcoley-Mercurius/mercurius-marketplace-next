@@ -282,8 +282,9 @@ select ok((select count(*) from jsonb_array_elements(pg_temp.call(3, 'select pub
 -- R14b Work items filed by a provider or an operator (schedule_exception: user_id = the homeowner,
 -- opened_by = the caller). support_is_requester needs opened_by = the viewer, so NO participant can
 -- open them; the row predicate still counts an operations participant reply (R-2). The reply's
--- N-SUP-03 still goes to the homeowner with a /support link where the ticket is not listed: recorded
--- as finding F-1 (7.5D record), not repaired here. Permissions and notification producers unchanged.
+-- 7.5D recorded finding F-1 here: N-SUP-03 went to the homeowner with a /support link the homeowner
+-- cannot open. Phase 7 C2a (TRACE-162, migration 20261208001000) repaired it; the expectation below was
+-- changed on purpose (it was "the homeowner is still told"). Permissions are unchanged.
 select pg_temp.produced('by_provider', 4, 'schedule_exception', 'Review service exception, replacement options and policy consequences');
 select pg_temp.produced('by_operator', 1, 'schedule_exception', 'Review service exception, replacement options and policy consequences');
 select is((select array_agg((user_id = pg_temp.u(3))::text || '/' || (opened_by = pg_temp.u(c))::text order by n) from
@@ -303,10 +304,11 @@ select set_config('t.n_before', (select count(*) from public.notifications where
 select pg_temp.reply('by_provider', 1, 141);
 select is(pg_temp.state('by_provider'), format('false / false / %s / %s', pg_temp.at('by_provider'), pg_temp.at('by_provider')),
   'R14b: an operations participant reply counts (row predicate), though no participant can open it');
-select is((select array_agg(title || ' -> ' || coalesce(link, '')) from public.notifications where user_id = pg_temp.u(3) and created_at = now() and title like 'Mercurius replied on %'
-    and title like '%' || (select ticket_number from public.support_tickets where id = pg_temp.t('by_provider'))),
-  array['Mercurius replied on ' || (select ticket_number from public.support_tickets where id = pg_temp.t('by_provider')) || ' -> /support'],
-  'R14b F-1 (pinned, not repaired): the homeowner is still told "Mercurius replied" with a /support link');
+select is((select count(*)::int from public.notifications where created_at = now() and title like 'Mercurius replied on %'
+    and title like '%' || (select ticket_number from public.support_tickets where id = pg_temp.t('by_provider'))), 0,
+  'R14b F-1 (repaired by C2a): nobody is told "Mercurius replied" about an item no participant can open');
+select is((select count(*)::int from public.notifications where user_id = pg_temp.u(3))::text, current_setting('t.n_before'),
+  'R14b F-1 (C2a): the homeowner receives no notice for the reply');
 select is(pg_temp.refused(3, format('select public.support_ticket_detail(%L)', pg_temp.t('by_provider'))), '42501', 'R14b F-1: and still cannot open it after the reply');
 select is(pg_temp.state('by_operator'), 'true / true / none / none', 'R14b: operator-filed, unanswered: still overdue');
 

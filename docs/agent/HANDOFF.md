@@ -1,3 +1,14 @@
+# Phase 7 C2a implementation: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
+
+- **Authority:** owner approval of C2a Part A, A-1..A-7, as written at `9217600`, with Codex's conditions 1–4 ([DEC-2026-073](../../governance/DECISION-LOG.md)). Part B's ten groups stay open.
+- **Merged first:** #231 (plan, documentation only) at verified head `9217600` with exact-head CI 46512570586 success; `main` `3e71bbd`.
+- **Base:** `main` `3e71bbd`. Branch `claude/phase7-c2a-impl` in the worktree `/home/josh/projects/mercurius-c2a-plan` (stack script `.phase5-local/stack.sh`, `phase5-isolated` ports 5552x). The main checkout's uncommitted AN-R1 edits (TRACE-157) are untouched and not part of it. Record: [C2a](../../governance/PHASE-7-SUPPORT-NOTICES-C2A.md).
+- **Built:** migration `20261208001000` (`private.support_notice_recipient`; acknowledgement in `open_support_ticket`; reply notice only to an eligible participant and `participant_notification_created` in `post_support_message`); A-7 admin reply-result and help wording; vendor controlled copy for the acknowledgement.
+- **Evidence:** EVIDENCE_PLACEHOLDER
+- **For Codex:** record §6 D-1..D-6 (SF-8c and SQL 130 D also change; vendor copy wording; spec placement; admin + homeowner self-reply; two extra mutants).
+- **Not done:** hosted readback, dry run or push; merge; deploy; production checks; O2 test alert, scans, webhook checks; email, reminders, scheduler, booking, payments.
+- **Next:** Codex reviews the implementation PR and its exact-head CI. Then, each under its own owner authorization: hosted readback, dry run and push before merge (record §8), merge, Production READY.
+
 # Phase 7 C2a plan: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
 
 - **Base:** `main` `3c69802` (#229 merged). Documentation-only branch `claude/phase7-c2a-plan`, in a separate worktree. The main checkout's uncommitted AN-R1 edits (TRACE-157) are not part of it. Plan: [C2a](../../governance/PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md).

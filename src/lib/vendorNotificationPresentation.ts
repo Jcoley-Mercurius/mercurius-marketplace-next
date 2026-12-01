@@ -185,6 +185,17 @@ const BY_TITLE: Record<string, Record<string, Copy>> = {
     "Your approved price is live": pricePublished("price_published_approved"),
     "Mercurius published a price for you": pricePublished("price_published"),
   },
+  support: {
+    // Phase 7 C2a (TRACE-162, A-2): the acknowledgement open_support_ticket writes to a requester who
+    // can open Support. Its stored text is fixed (no ticket number, subject or free text); the vendor
+    // copy is fixed here too.
+    "Support request received": {
+      key: "support_received",
+      category: "support",
+      title: "Support request received",
+      description: "Your support request was saved. Open Support to see its status and any replies.",
+    },
+  },
 };
 
 // N-SUP-03: "Mercurius replied on <ticket number>". Only the fixed prefix is matched; the ticket

@@ -162,3 +162,15 @@ Josh answered the O2 design's open decisions AR-1 (terms E-1..E-7) and W-1..W-5 
 >      Running it in Production still needs separate authorization.
 
 The same instruction relayed Codex's five technical conditions on design revision 2 (recorded in the [O2 implementation record](PHASE-7-OPERATOR-ALERTS-O2.md) §1.2, not here, because they are review conditions, not owner decisions). It authorized local implementation, tests, commits, pushes and PR creation, and did not authorize hosted queries or pushes, recipient configuration, test alerts, merge, deployment, production scans, checks or purges, a scheduler, email activation, booking or payments. "No other scope-freeze decisions are approved."
+
+## Phase 7 C2a support notices — 2026-11-30
+
+Josh approved Part A of the [C2a plan](PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md) on 2026-11-30 (America/New_York), recorded as [DEC-2026-073](DECISION-LOG.md). The instruction's approval text, verbatim:
+
+> I approve C2a Part A, A-1 through A-7, as written in PR #231
+> at head 9217600, including Codex's recorded implementation conditions.
+>
+> Record this as Josh's owner approval dated November 30, 2026 ET.
+> This approves only C2a; the other ten notification groups remain open.
+
+The same instruction authorized merging the documentation-only PR #231 if its head and passing exact-head CI were unchanged (verified: head `9217600`, CI run 46512570586 success; merged as `main` `3e71bbd`), and the C2a implementation, its tests and documentation, commits, a push and an implementation PR for Codex review. It did not authorize pushing the migration to hosted, merging the implementation PR, production checks, O2 test alerts, scans or webhook checks, or any email, reminder, scheduler, booking or payment activation.
