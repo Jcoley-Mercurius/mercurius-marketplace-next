@@ -1,6 +1,6 @@
 # Phase 7 C2a — support acknowledgement and reply notice (TRACE-162)
 
-**Status: implemented for Codex review, 2026-11-30 ET.** Not merged, not pushed to hosted, not released. Not F1 completion or Phase 7 acceptance.
+**Status: implemented for Codex review, 2026-11-30 ET.** Migration pushed to hosted on the owner's instruction (§8.1). Not merged, not released. Not F1 completion or Phase 7 acceptance.
 
 - **Authority:** owner approval of Part A, A-1..A-7, as written in PR #231 at `9217600`, including Codex's implementation conditions 1–4 ([DEC-2026-073](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)). Plan: [C2a plan](PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md).
 - **Base:** `main` `3e71bbd` (#231 merged; tree = PR head `9217600`).
@@ -161,6 +161,20 @@ Each mutant replaced the migration's functions on the isolated stack, SQL 138 ra
 2. Before merge (DEC-2026-037): read-only readback, then `supabase db push --linked --dry-run` (expect only `20261208001000`), then `supabase db push --linked`.
 3. Readback after the push: the migration is recorded; `open_support_ticket` `59edec1d…`, `post_support_message` `efc26899…`, the helper `b8efda04…` with no client execute; the money fingerprint `61 | eb3f9702…`; the "Not changed" md5s in SQL 138 Z.
 4. Merge is the release. Then Production READY and a look-only check, separately authorized.
+
+### 8.1 Hosted push (2026-11-30 ET, owner instruction "please push any migrations")
+
+Run from this branch at `c16003f`, project linked to production. The owner's instruction came before Codex's implementation review and before exact-head CI finished (the PR run was in progress; the push-event run was cancelled as superseded).
+
+| Step | Result |
+|---|---|
+| Read-only readback before | 243 migrations, latest `20261207001000`; `20261208001000` not recorded; `open_support_ticket` `37da03e4…` and `post_support_message` `6fa634c8…` (= base), grants `{postgres, service_role, authenticated}`; helper absent; "not changed" aggregate `d648b5ac68ba17bf3365db86b0ba3fb5` (equal to the local replay after C2a); notifications policies 5; money `61 \| eb3f9702…` |
+| `supabase db push --linked --dry-run` | would push only `20261208001000_phase7_c2a_support_notices.sql` |
+| `supabase db push --linked` | applied 01:05:30–01:05:37 UTC (2026-12-01 UTC; 2026-11-30 20:05 ET) |
+| Readback after | 244 migrations, latest `20261208001000`; `open_support_ticket` `59edec1d…`, `post_support_message` `efc26899…`, same grants; helper `b8efda04…`, owner only (`anon`, `authenticated`, `service_role` cannot execute); "not changed" `d648b5ac…`; policies 5; money `61 \| eb3f9702…` — every value equal to the local replay |
+| Dry run again | remote database is up to date |
+
+From this point production writes acknowledgements and the narrowed reply notices. The deployed application ignores the new result key until this PR merges. Merge, Production READY and any production check remain separately authorized.
 
 The migration is additive and compatible with the live application: the old admin screen ignores the new key, and the new screen shows the neutral "Reply saved." if the key is ever absent. **Rollback** is forward only: a reviewed migration that restores the two `20261103001000` bodies (and may leave the unused helper). Stored acknowledgements stay as ordinary notices.
 

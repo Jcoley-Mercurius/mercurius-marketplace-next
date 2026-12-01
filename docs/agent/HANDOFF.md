@@ -6,8 +6,9 @@
 - **Built:** migration `20261208001000` (`private.support_notice_recipient`; acknowledgement in `open_support_ticket`; reply notice only to an eligible participant and `participant_notification_created` in `post_support_message`); A-7 admin reply-result and help wording; vendor controlled copy for the acknowledgement.
 - **Evidence:** clean replay (244); SQL 138 94/94; full SQL 131 files / 9,881 PASS; support concurrency pass (S1, S8); mutations 7/7 caught; unit 1,554; typecheck; lint (changed files); secret scan; build `EXIT=0` (synthetic env); changed browser specs 43/43. Money and schema fingerprints unchanged apart from the two restated functions and the helper (record §7.1). Local `phase5-isolated` was stopped for the build; restart it before SQL work.
 - **For Codex:** record §6 D-1..D-6 (SF-8c and SQL 130 D also change; vendor copy wording; spec placement; admin + homeowner self-reply; two extra mutants).
-- **Not done:** hosted readback, dry run or push; merge; deploy; production checks; O2 test alert, scans, webhook checks; email, reminders, scheduler, booking, payments.
-- **Next:** Codex reviews the implementation PR and its exact-head CI. Then, each under its own owner authorization: hosted readback, dry run and push before merge (record §8), merge, Production READY.
+- **Hosted (owner: "please push any migrations"):** readback matched base; dry run listed only `20261208001000`; pushed 01:05:37 UTC; readback after equals the local replay (functions, helper owner-only, money and "not changed" fingerprints); dry run up to date. Record §8.1. Done before Codex review and before exact-head CI finished.
+- **Not done:** merge; deploy; production checks; O2 test alert, scans, webhook checks; email, reminders, scheduler, booking, payments.
+- **Next:** Codex reviews the implementation PR and its exact-head CI. Then, each under its own owner authorization: merge, Production READY.
 
 # Phase 7 C2a plan: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
 
