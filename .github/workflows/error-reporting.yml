@@ -1,0 +1,47 @@
+name: Error reporting privacy
+
+# TRACE-162 (Phase 7 O3a): the Sentry payload tests and the real-browser lane. No real telemetry:
+# the unit tests use a synthetic transport, and the browser lane intercepts every Sentry request
+# while Chromium resolves no external host.
+on:
+  pull_request:
+    paths: ['src/**', 'tests/error-reporting/**', 'tests/unit/error-reporting*', 'tests/unit/health-route*', 'tests/fixtures/sentry-envelope.ts', 'package*.json', 'playwright.error-reporting.config.ts', '.github/workflows/error-reporting.yml']
+  push:
+    branches: [main]
+    paths: ['src/**', 'tests/error-reporting/**', 'tests/unit/error-reporting*', 'tests/unit/health-route*', 'tests/fixtures/sentry-envelope.ts', 'package*.json', 'playwright.error-reporting.config.ts', '.github/workflows/error-reporting.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: error-reporting-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  error-reporting-privacy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Prepare browser
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - run: npx vitest run tests/unit/error-reporting-policy.test.ts tests/unit/error-reporting-server.test.ts tests/unit/error-reporting-browser.test.ts tests/unit/error-reporting-activation.test.ts tests/unit/health-route.test.ts
+      - run: npm run test:error-reporting
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: error-reporting-privacy-failure
+          path: test-results/
+          retention-days: 7
