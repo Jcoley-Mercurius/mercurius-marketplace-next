@@ -271,6 +271,25 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-073 — C2a support acknowledgement and reply notice (Part A, A-1..A-7)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-11-30 (America/New_York). **Date:** 2026-11-30.
+
+**Source of approval.** The owner's instruction of 2026-11-30 ET, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 C2a support notices — 2026-11-30"). It approves Part A of the [C2a plan](PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md) §2.1 as written in PR #231 at head `9217600`, including Codex's recorded implementation conditions (plan §1.2, conditions 1–4).
+
+**What it settles (plan §2.1, as written):**
+- **A-1:** one in-app acknowledgement to the requester when they open a request through Support; the Support page is the fallback. No email.
+- **A-2:** title "Support request received", body "Your support request has been saved. You can view its status and any replies in Support.", link `/support`, type `support`, severity `info`; no ticket number, subject or free text.
+- **A-3:** only requests opened through Support (`open_support_ticket`); none for tickets that other commands create.
+- **A-4:** the requester receives it only if the account holds the `homeowner` or `vendor` role; an admin-only account gets none.
+- **A-5:** an operator reply notifies the ticket's user only when that user can open the ticket and holds an A-4 role; provider- and operator-filed schedule exceptions notify no one. Ticket access is unchanged.
+- **A-6:** transactional, in-app; retention follows every other notice (G3-06 open).
+- **A-7:** the admin reply result and help text in plan §4.2, which report only what an attempt saved and created, never delivery or reading.
+
+**What it is not.** Not approval of Part B (the other ten FD-C notification groups stay open), G3-05, G3-02, PD-3, PD-4 or FD-H. Not authorization for a hosted query, dry run or migration push, merge of the implementation PR, production checks, O2 test alerts, scans or webhook checks, email, reminders, a scheduler, booking or payment changes. Not F1 completion or Phase 7 acceptance.
+
+**Implementation:** TRACE-162, package C2a: migration `20261208001000`, SQL 138 ([record](PHASE-7-SUPPORT-NOTICES-C2A.md)). **Reads:** NM-1 §5.5 (N-SUP-01..03); 7.5D F-1, R-2; DEC-2026-054, DEC-2026-063, DEC-2026-065.
+
 ### DEC-2026-072 — O2 alert retention, expiry and deletion terms (AR-1 E-1..E-7) and webhook-alert rules (W-1..W-5)
 
 **Status:** **APPROVED** by the owner (Josh), 2026-11-29 (America/New_York). **Date:** 2026-11-29.

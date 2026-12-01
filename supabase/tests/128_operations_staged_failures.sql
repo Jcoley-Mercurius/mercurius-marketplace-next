@@ -7,7 +7,9 @@
 -- Where a producer is missing the test asserts the gap ("alert: none"), so a later slice has to change
 -- the expectation on purpose. Passing here is characterization only: it is NOT Phase 7 gate acceptance
 -- (contract §7.1, RV-4). SF-9 pinned a KNOWN DEFECT (DF-3) until 7.5D repaired it (2026-11-24: its
--- expectations were changed on purpose, see SF-9); SF-12 pins the 7.5B repair of DF-1.
+-- expectations were changed on purpose, see SF-9); SF-12 pins the 7.5B repair of DF-1. Phase 7 C2a
+-- (TRACE-162, migration 20261208001000) changed SF-8b/SF-8c's communication on purpose: a request
+-- opened through Support now acknowledges its requester (Codex Q-1; not F1 or Phase 7 acceptance).
 --
 -- Real database functions throughout: the queue readers, run_lifecycle_batch, expire_stale_matches,
 -- the offer and acceptance commands, vendor_propose_quote, admin_send_itemized_quote, the Stripe
@@ -401,7 +403,8 @@ select is(pg_temp.delta('sf7', 'communication'), '{}'::jsonb, 'SF-7 communicatio
 -- SF-8  Support response targets (CFG-010, T-8). (a) Fixed instants: a request at Friday 16:30 ET is
 -- due Monday 16:30 ET. (b) A ticket opened through open_support_ticket is due at that calendar from
 -- its opening, owned by project_owner, with an `opened` event and one admin row per admin
--- (write-only) and no acknowledgement to the requester. (c) Same-day priority (clock-dependent).
+-- (write-only). Phase 7 C2a: and one in-app acknowledgement to the requester (until C2a: none).
+-- (c) Same-day priority (clock-dependent).
 select is(private.support_response_deadline(timestamptz '2026-11-27 16:30 America/New_York'), timestamptz '2026-11-30 16:30 America/New_York',
   'SF-8a calendar: Friday 16:30 ET is due Monday 16:30 ET');
 select is(private.support_response_deadline(timestamptz '2026-11-27 17:00 America/New_York'), timestamptz '2026-11-30 17:00 America/New_York',
@@ -416,7 +419,11 @@ select is(((pg_temp.ticket('t.t1')).response_due_at, (pg_temp.ticket('t.t1')).pr
 select is((select array_agg(action) from public.support_ticket_events where ticket_id = current_setting('t.t1')::uuid), array['opened'], 'SF-8b audit: one opened event');
 select is(pg_temp.delta('sf8', 'alert'), jsonb_build_object('admin_in_app', (select count(*) from public.user_roles where role = 'admin')),
   'SF-8b alert: one admin in-app row per admin (write-only; NM-1 §4.1)');
-select is(pg_temp.delta('sf8', 'communication'), '{}'::jsonb, 'SF-8b communication: none (no acknowledgement to the requester, N-SUP-01)');
+-- Phase 7 C2a changed this on purpose (Codex Q-1): it was '{}' ("no acknowledgement to the requester").
+select is(pg_temp.delta('sf8', 'communication'), '{"participant_in_app": 1}'::jsonb, 'SF-8b communication (C2a): one acknowledgement to the requester');
+select is((select array_agg(concat_ws(' | ', title, body, link, coalesce(related_request_id::text, '-')) order by created_at) from public.notifications where user_id = pg_temp.u(3) and title = 'Support request received'),
+  array['Support request received | Your support request has been saved. You can view its status and any replies in Support. | /support | -'],
+  'SF-8b communication (C2a): the acknowledgement links Support and names no request');
 -- (c) A ticket on a job whose appointment is today (ET). route_support_ticket reads now(): during
 -- weekday hours 09:00–17:00 ET it is same_day, due 17:00 ET today; otherwise standard at the calendar.
 -- The expectation states CFG-010 at this transaction's clock; the branch exercised is reported.
@@ -437,7 +444,9 @@ select is(((pg_temp.ticket('t.t2')).priority, (pg_temp.ticket('t.t2')).response_
   'SF-8c queue: an appointment-today ticket follows CFG-010 at this clock (branch in the diagnostic above)');
 select is(((pg_temp.ticket('t.t3')).priority, (pg_temp.ticket('t.t3')).response_due_at)::text, ('standard', private.support_response_deadline(now()))::text,
   'SF-8c queue: an appointment-tomorrow ticket is never same_day');
-select is(pg_temp.delta('sf8', 'communication'), '{}'::jsonb, 'SF-8c communication: still none to the requester');
+-- Phase 7 C2a changed this on purpose: it was '{}' ("still none to the requester"). The mark is SF-8b's,
+-- so it counts SF-8b's acknowledgement and one for each of these two requests.
+select is(pg_temp.delta('sf8', 'communication'), '{"participant_in_app": 3}'::jsonb, 'SF-8c communication (C2a): one acknowledgement per request opened through Support');
 
 -- ================================================================================================
 -- SF-9  DF-3 (contract §5.3), repaired by 7.5D under CD-1 (migration 20261202001000). An operator

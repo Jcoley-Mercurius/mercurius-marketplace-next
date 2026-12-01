@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
 import { formatAppointment } from "@/lib/appointments";
 import {
-  describeSupportError, disputeStatusLabel, firstReplyCell, newRequestKey, ticketFollowsDecision, ticketKindLabel, ticketStatusLabel,
+  describeSupportError, disputeStatusLabel, firstReplyCell, MESSAGE_HELP, newRequestKey, replyResultText, ticketFollowsDecision, ticketKindLabel, ticketStatusLabel,
   type QueueItem, type SupportQueue, type SupportTicket, type TicketStatus,
 } from "@/lib/support";
 
@@ -151,11 +151,11 @@ function MessageForm({ ticketId, onSent }: { ticketId: string; onSent: () => Pro
     setPending(null);
     if (result.error) { toast.error("Not saved", { description: describeSupportError(result.error) }); return; }
     key.current = newRequestKey(); setBody("");
-    toast.success(kind === "reply" ? "Reply sent to the requester" : "Internal note saved");
+    toast.success(kind === "reply" ? replyResultText(result.data) : "Internal note saved");
     await onSent();
   }
   return <div className="space-y-2">
-    <FormField label="Message" help="A reply is visible to the requester. An internal note is visible to operations only.">
+    <FormField label="Message" help={MESSAGE_HELP}>
       {(control) => <Textarea {...control} rows={3} maxLength={4000} value={body} onChange={(event) => { setBody(event.target.value); key.current = newRequestKey(); }} />}
     </FormField>
     <div className="flex flex-wrap gap-2">

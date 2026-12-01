@@ -2,7 +2,9 @@
 // request, reply or evidence sent repeatedly opens or records it once and every retry returns it;
 // two operators triaging or deciding from the same read apply once, the other refused as stale; an
 // appeal raced against a decision lands on exactly one version; a repeated appeal opens one ticket.
-// Run only against a disposable local or isolated database with 20261103001000 applied. Synthetic
+// Phase 7 C2a (TRACE-162, 20261208001000): the racing opens write one acknowledgement, and the same
+// operator reply sent repeatedly records one message and one participant notice.
+// Run only against a disposable local or isolated database with 20261208001000 applied. Synthetic
 // fixtures only; they are removed at the end (history is append-only, so cleanup bypasses triggers
 // as postgres).
 import { spawn } from 'node:child_process';
@@ -73,12 +75,25 @@ try {
   assert.equal(new Set(open.map((r) => r.value)).size, 1, 'S1: one ticket id');
   assert.equal(await count(`public.support_tickets where opened_by='${homeowner}' and request_key='${key(1)}'`), '1');
   const ticket = open[0].value;
+  assert.equal(await count(`public.notifications where user_id='${homeowner}' and title='Support request received'`), '1', 'S1 (C2a): one acknowledgement');
 
   // S2. The same reply sent six times records one message.
   const reply = await Promise.allSettled(Array.from({ length: 6 }, () =>
     sql(as(homeowner, `select public.post_support_message('${ticket}', '${key(2)}', 'Synthetic reply')->>'message_id'`))));
   assert.equal(reply.filter((r) => r.status === 'fulfilled').length, 6, 'S2: every retry returns');
   assert.equal(await count(`public.support_ticket_messages where ticket_id='${ticket}'`), '1', 'S2: one message');
+
+  // S8 (C2a). The same operator reply sent six times at once records one message and one notice to
+  // the requester; exactly one result reports the notice, every other one is a replay reporting none.
+  const answer = await Promise.allSettled(Array.from({ length: 6 }, () =>
+    sql(as(operators[0], `select public.post_support_message('${ticket}', '${key(3)}', 'Synthetic answer')::text`))));
+  assert.equal(answer.filter((r) => r.status === 'fulfilled').length, 6, 'S8: every retry returns');
+  const answers = answer.map((r) => JSON.parse(r.value));
+  assert.equal(new Set(answers.map((r) => r.message_id)).size, 1, 'S8: one message id');
+  assert.deepEqual(answers.map((r) => `${r.replayed}/${r.participant_notification_created}`).sort(),
+    ['false/true', 'true/false', 'true/false', 'true/false', 'true/false', 'true/false'], 'S8: one notifying call, five replays');
+  assert.equal(await count(`public.support_ticket_messages where ticket_id='${ticket}' and author_role='operations'`), '1', 'S8: one operations message');
+  assert.equal(await count(`public.notifications where user_id='${homeowner}' and title like 'Mercurius replied on %'`), '1', 'S8: one notice');
 
   // S3. Three operators triage from the same read (version 0): one applies, two are stale.
   for (let round = 0; round < 4; round += 1) {
@@ -140,7 +155,7 @@ try {
   assert.equal(evidence.filter((r) => r.status === 'fulfilled').length, 6, 'S7: every retry returns');
   assert.equal(await count(`public.dispute_submissions where dispute_id='${d6}'`), '1', 'S7: one submission');
 
-  console.log('Support concurrency passed: S1 open x8, S2 reply x6, S3 triage x3 (4 rounds), S4 decide x3 (4 disputes), S5 appeal x6, S6 appeal vs decision x3, S7 evidence x6.');
+  console.log('Support concurrency passed: S1 open x8 (one acknowledgement), S2 reply x6, S8 operator reply x6 (one notice), S3 triage x3 (4 rounds), S4 decide x3 (4 disputes), S5 appeal x6, S6 appeal vs decision x3, S7 evidence x6.');
 } finally {
   await cleanup();
 }

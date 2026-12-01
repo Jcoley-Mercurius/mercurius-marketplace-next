@@ -15,7 +15,7 @@
 --    has no access.
 -- D. A real producer (open_support_ticket): one row per admin account, each admin's readback lists
 --    only their own copy, marking one admin's copy leaves the other's unread, a replayed request key
---    writes none, and no row goes to the requester.
+--    writes none, and the requester gets only the Phase 7 C2a acknowledgement (until C2a: no row).
 -- Synthetic data only; everything is rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -185,11 +185,15 @@ grant select on admins_now, before_ticket to authenticated;
 select is(pg_temp.call(3, $q$select to_jsonb((public.open_support_ticket('c75e7000-0000-4000-8000-000000000001', 'P75E access question', 'Synthetic description', null))->>'replayed')$q$)#>>'{}',
   'false', 'the homeowner opens a ticket');
 create temp table ticket_rows as select n.* from public.notifications n where n.id not in (select id from before_ticket);
-select is((select count(*) from ticket_rows), (select count(*) from admins_now), 'one row per admin account');
-select is((select count(distinct user_id) from ticket_rows), (select count(*) from admins_now), 'each admin gets exactly one');
-select is((select count(*) from ticket_rows where user_id not in (select user_id from admins_now)), 0::bigint, 'no row goes to the requester or anyone else');
-select is((select count(*) from ticket_rows where type = 'support' and link = '/admin/tickets' and title like 'Support request %' and body = 'P75E access question' and read_at is null),
-  (select count(*) from ticket_rows), 'every copy is the support notice, unread, linking to Support Tickets');
+-- Phase 7 C2a (TRACE-162, migration 20261208001000) added one acknowledgement to the requester, changed on
+-- purpose (it was "no row goes to the requester or anyone else"). The admin rows are unchanged.
+create temp table admin_ticket_rows as select * from ticket_rows where user_id in (select user_id from admins_now);
+select is((select count(*) from admin_ticket_rows), (select count(*) from admins_now), 'one row per admin account');
+select is((select count(distinct user_id) from admin_ticket_rows), (select count(*) from admins_now), 'each admin gets exactly one');
+select is((select array_agg(user_id::text || ' ' || title || ' ' || link) from ticket_rows where user_id not in (select user_id from admins_now)),
+  array[pg_temp.u(3)::text || ' Support request received /support'], 'C2a: the only other row is the requester''s acknowledgement, to no one else');
+select is((select count(*) from admin_ticket_rows where type = 'support' and link = '/admin/tickets' and title like 'Support request %' and body = 'P75E access question' and read_at is null),
+  (select count(*) from admin_ticket_rows), 'every admin copy is the support notice, unread, linking to Support Tickets');
 select is(pg_temp.call(1, 'select to_jsonb(count(*)) from public.notifications where user_id = auth.uid() and id in (select id from (select id from public.notifications except select id from before_ticket) s)')::text,
   '1', 'admin A''s readback lists only A''s copy');
 select is(pg_temp.call(2, 'select to_jsonb(count(*)) from public.notifications where user_id = auth.uid() and id in (select id from (select id from public.notifications except select id from before_ticket) s)')::text,

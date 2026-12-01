@@ -13,6 +13,7 @@
   - **Conflict:** #232 conflicted with `main` (HANDOFF, TRACEABILITY) after #230 merged, which is S-5 at the reviewed head.
   - **Resolution, on the owner's instruction:** `main` `ef97ed7` was merged into #232 as `8cf721a` (no force push). Migration, application code, tests and scripts are identical to `0e0ff24`; only HANDOFF, TRACEABILITY and the O2 record (equal to `main`) differ.
   - Codex reviews the resolution at the new head. The §8.2 readback and the merge stay pending their separate authorizations.
+  - **Update 2026-12-01:** #232 was merged from the owner's account as `main` `fe63602` (11:48:02 UTC). The C2a record on `main` still lists §8.2 as "prepared … not run"; whether it ran before the merge is not recorded in the repository. Production verification stays separately authorized.
 - **O3 card, revisions 2 and 3** (Codex's directions; not owner approvals):
   - prices, quotas and commercial-use terms from official vendor pages only;
   - export separated from destination costs; "under a dollar a month" withdrawn;
@@ -33,6 +34,20 @@
 - **Not done:** hosted query or write; usage read; any account, drain, monitor or service configuration; merge; deploy; O2 test alert; SLA scan; webhook check.
 - **Open:** O3-1..O3-12 (O3-5 now O3-5a and O3-5b); C2a merge path (above); E-5 purge; T-10; F1; AG-1; W-2; X-7. Phase 7 not accepted.
 - **Next:** Codex reviews #233 revision 3 and #232's conflict resolution. Josh decides O3. #232 and #233 both edit the TRACE-162 row and the top of this file; whichever merges second resolves the conflict, keeping both entries.
+
+# Phase 7 C2a implementation: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
+
+- **Authority:** owner approval of C2a Part A, A-1..A-7, as written at `9217600`, with Codex's conditions 1–4 ([DEC-2026-073](../../governance/DECISION-LOG.md)). Part B's ten groups stay open.
+- **Merged first:** #231 (plan, documentation only) at verified head `9217600` with exact-head CI 46512570586 success; `main` `3e71bbd`.
+- **Base:** `main` `3e71bbd`. Branch `claude/phase7-c2a-impl` in the worktree `/home/josh/projects/mercurius-c2a-plan` (stack script `.phase5-local/stack.sh`, `phase5-isolated` ports 5552x). The main checkout's uncommitted AN-R1 edits (TRACE-157) are untouched and not part of it. Record: [C2a](../../governance/PHASE-7-SUPPORT-NOTICES-C2A.md).
+- **Built:** migration `20261208001000` (`private.support_notice_recipient`; acknowledgement in `open_support_ticket`; reply notice only to an eligible participant and `participant_notification_created` in `post_support_message`); A-7 admin reply-result and help wording; vendor controlled copy for the acknowledgement.
+- **Evidence:** clean replay (244); SQL 138 94/94; full SQL 131 files / 9,881 PASS; support concurrency pass (S1, S8); mutations 7/7 caught; unit 1,554; typecheck; lint (changed files); secret scan; build `EXIT=0` (synthetic env); changed browser specs 43/43. Money and schema fingerprints unchanged apart from the two restated functions and the helper (record §7.1). Local `phase5-isolated` was stopped for the build; restart it before SQL work.
+- **For Codex:** record §6 D-1..D-6 (SF-8c and SQL 130 D also change; vendor copy wording; spec placement; admin + homeowner self-reply; two extra mutants).
+- **Hosted (owner: "please push any migrations"):** readback matched base; dry run listed only `20261208001000`; pushed 01:05:37 UTC; readback after equals the local replay (functions, helper owner-only, money and "not changed" fingerprints); dry run up to date. Record §8.1. Done before Codex review and before exact-head CI finished.
+- **Not done:** merge; deploy; production checks; O2 test alert, scans, webhook checks; email, reminders, scheduler, booking, payments.
+- **Prepared, not run (2026-11-30 ET):** pre-merge hosted verification, record §8.2: `scripts/support-notices-readback.sql` (read-only), the money fingerprint and a dry run, with expected values and stop conditions S-1..S-6. No push is expected; the migration is already applied.
+- **Separate:** #230's O2 evidence is untouched. O2's owner page check, HQ-6 test alert, first SLA scan and first webhook check stay pending. The O3 decision card is on its own branch (`claude/phase7-o3-decision-card`), not in this PR.
+- **Next:** Codex's final review of this PR at its exact head with green CI. Then, each under its own owner authorization: §8.2 verification, merge, Production READY.
 
 # Phase 7 C2a plan: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
 

@@ -481,3 +481,21 @@ test("bell: only homeowners see it", async ({ page }) => {
   await expect(page.locator("header a[href='/notifications']")).toHaveCount(0);
   expect(store.requests.filter((r) => r.method === "GET")).toHaveLength(0);
 });
+
+// Phase 7 C2a (TRACE-162, A-1/A-2): the acknowledgement open_support_ticket writes (SQL 138), as stored.
+const ACK_BODY = "Your support request has been saved. You can view its status and any replies in Support.";
+for (const width of [320, 1440]) {
+  test(`support acknowledgement ${width}px: its fixed text shows, and it opens Support`, async ({ page }) => {
+    const store = new Store([
+      row(1, { ...unread, type: "support", title: "Support request received", body: ACK_BODY, link: "/support", related_request_id: null }),
+      row(100, { user_id: OTHER_HOMEOWNER, ...unread, type: "support", title: "FOREIGN Support request received", body: ACK_BODY, link: "/support", related_request_id: null }),
+    ]);
+    await openPage(page, store, { width });
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rowFor(page, "Support request received")).toContainText(ACK_BODY);
+    await expect(main(page)).not.toContainText("FOREIGN");
+    await accessible(page, { timestampContrast: true });
+    await rowFor(page, "Support request received").click();
+    await expect(page).toHaveURL("/support");
+  });
+}

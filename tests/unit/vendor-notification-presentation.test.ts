@@ -32,6 +32,8 @@ const producerTitles: Array<[type: string, title: string, key: string]> = [
   ["pricing", "Your approved price is live", "price_published_approved"],
   ["pricing", "Mercurius published a price for you", "price_published"],
   ["support", "Mercurius replied on MS-000123", "support_reply"],
+  // Phase 7 C2a (TRACE-162): open_support_ticket's acknowledgement (migration 20261208001000).
+  ["support", "Support request received", "support_received"],
 ];
 
 const sensitive = [
@@ -52,6 +54,15 @@ describe("recognized producer events", () => {
       expect(presentation.key).toBe(key);
     });
   }
+
+  it("shows fixed copy for the support acknowledgement (C2a)", () => {
+    expect(presentVendorNotification({ type: "support", title: "Support request received" })).toEqual({
+      key: "support_received", category: "support", title: "Support request received",
+      description: "Your support request was saved. Open Support to see its status and any replies.", recognized: true,
+    });
+    // Only the exact title; the admin queue notice "Support request <number>" is not recognized.
+    expect(presentVendorNotification({ type: "support", title: "Support request received MS-1" })).toMatchObject({ key: "support_update", recognized: false });
+  });
 
   it("never shows the support ticket number", () => {
     expect(text(presentVendorNotification({ type: "support", title: "Mercurius replied on MS-000123" }))).not.toContain("MS-000123");

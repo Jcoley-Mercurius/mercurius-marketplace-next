@@ -450,3 +450,19 @@ test("role guard: anonymous and homeowner sessions cannot open the vendor page; 
   await page.goto("/notifications");
   await expect(page).toHaveURL(/\/vendor$/);
 });
+
+// Phase 7 C2a (TRACE-162, A-2): the acknowledgement is shown in controlled wording and opens vendor Support.
+for (const width of [320, 1440]) {
+  test(`support acknowledgement ${width}px: controlled wording, and it opens vendor Support`, async ({ page }) => {
+    const store = new Store([row(1, { ...unread, type: "support", title: "Support request received",
+      body: "Your support request has been saved. You can view its status and any replies in Support. SECRET-REASON", link: "/support", related_request_id: null })]);
+    await openPage(page, store, { width });
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rowFor(page, 1)).toContainText("Support request received");
+    await expect(rowFor(page, 1)).toContainText("Your support request was saved. Open Support to see its status and any replies.");
+    await expect(main(page)).not.toContainText("SECRET-REASON");
+    await accessible(page);
+    await rowFor(page, 1).click();
+    await expect(page).toHaveURL(/\/vendor\/support$/);
+  });
+}

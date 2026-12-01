@@ -157,3 +157,24 @@ export function describeSupportError(error: unknown): string {
   if (raw.code === "22023" && raw.message) return raw.message;
   return "That didn't go through. Check your connection and try again.";
 }
+
+// Phase 7 C2a (TRACE-162, A-7): what the admin screen says after "Send reply". It reports only what
+// this attempt saved and created, never delivery or reading. `replayed` is checked first: a replay
+// created nothing, whatever else it carries. Only a non-replayed result's
+// participant_notification_created is interpreted; when the key is absent (an older database), the
+// neutral "Reply saved." makes no claim about notifications.
+export const REPLY_RESULT = {
+  notified: "Reply saved. An in-app notification was created for the requester.",
+  notNotified: "Reply saved. No in-app notification was created, because no participant can open this request.",
+  replayed: "This reply was already saved by an earlier attempt. This attempt created no notification.",
+  neutral: "Reply saved.",
+} as const;
+export const MESSAGE_HELP = "A reply is visible to a participant who can open this request. An internal note is visible to operations only.";
+
+export function replyResultText(result: unknown): string {
+  const value = result && typeof result === "object" && !Array.isArray(result) ? result as Record<string, unknown> : {};
+  if (value.replayed === true) return REPLY_RESULT.replayed;
+  if (value.participant_notification_created === true) return REPLY_RESULT.notified;
+  if (value.participant_notification_created === false) return REPLY_RESULT.notNotified;
+  return REPLY_RESULT.neutral;
+}
