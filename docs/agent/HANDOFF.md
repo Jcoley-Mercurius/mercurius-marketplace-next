@@ -1,3 +1,29 @@
+# Phase 7 O3 decision card PR and C2a implementation review record (TRACE-162) — 2026-11-30 ET
+
+- **Base:** `main` `ef97ed7` (#230 merged). Documentation-only branch `claude/phase7-o3-decision-card`, in its own worktree. The main checkout's uncommitted AN-R1 edits (TRACE-157) are not part of it. Card: [O3](../../governance/PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md).
+- **#232 review (conversation review, relayed by the owner):** Codex reviewed `0e0ff24`.
+  - No blocking implementation finding; D-1..D-6 accepted.
+  - Exact-head CI 46555916171 and Analytics privacy 46555916286 passed (both `pull_request` runs on `0e0ff24`, confirmed read-only).
+  - Source review only: Codex ran no local tests or hosted queries.
+  - Recorded here, not on #232's branch, so #232's head stays at the reviewed `0e0ff24`.
+- **#232 gates:**
+  - The migration is already pushed (C2a record §8.1). Do not push it again.
+  - §8.2's pre-merge readback waits for Josh's authorization. A mismatched head, hash, ACL, fingerprint or migration state means stop.
+  - Merge and production verification are separately authorized.
+  - **Blocker found:** #232 is `CONFLICTING` with `main` (HANDOFF, TRACEABILITY) since #230 merged. Merging needs a resolution commit, so the head would no longer be `0e0ff24`: S-5. Codex re-checks the new head, and exact-head CI reruns on it, before §8.2.
+- **O3 card, revision 2** (Codex's publication directions; not owner approvals):
+  - prices, quotas and commercial-use terms from official vendor pages only;
+  - export separated from destination costs; "under a dollar a month" withdrawn;
+  - S3 destination with a 90-day lifecycle rule (§3.4); illustrative totals on stated volumes;
+  - the CFG-011 platform-log scope is owner decision O3-6;
+  - separate S/D/R/B/P approvals.
+  - Corrections to revision 1: Better Stack's free tier is "for personal projects"; Sentry Logs keeps 30 days, so it cannot be the log store; a direct drain exports client IP, user agent and query strings.
+- **Merge-artifact repair** (separate commit): the duplicate TRACE-162 row and the orphaned HANDOFF heading left by #230's merge.
+- **Evidence:** whitespace, link and secret checks (PR body). No tests (documentation only).
+- **Not done:** hosted query or write; usage read; any account, drain, monitor or service configuration; merge; deploy; O2 test alert; SLA scan; webhook check.
+- **Open:** O3-1..O3-12; C2a merge path (above); E-5 purge; T-10; F1; AG-1; W-2; X-7. Phase 7 not accepted.
+- **Next:** Josh decides O3-1..O3-12. For #232: resolve the conflict, then Codex re-review, then §8.2 on Josh's authorization.
+
 # Phase 7 C2a plan: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
 
 - **Base:** `main` `3c69802` (#229 merged). Documentation-only branch `claude/phase7-c2a-plan`, in a separate worktree. The main checkout's uncommitted AN-R1 edits (TRACE-157) are not part of it. Plan: [C2a](../../governance/PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md).
