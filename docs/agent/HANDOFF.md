@@ -8,7 +8,9 @@
 - **For Codex:** record §6 D-1..D-6 (SF-8c and SQL 130 D also change; vendor copy wording; spec placement; admin + homeowner self-reply; two extra mutants).
 - **Hosted (owner: "please push any migrations"):** readback matched base; dry run listed only `20261208001000`; pushed 01:05:37 UTC; readback after equals the local replay (functions, helper owner-only, money and "not changed" fingerprints); dry run up to date. Record §8.1. Done before Codex review and before exact-head CI finished.
 - **Not done:** merge; deploy; production checks; O2 test alert, scans, webhook checks; email, reminders, scheduler, booking, payments.
-- **Next:** Codex reviews the implementation PR and its exact-head CI. Then, each under its own owner authorization: merge, Production READY.
+- **Prepared, not run (2026-11-30 ET):** pre-merge hosted verification, record §8.2: `scripts/support-notices-readback.sql` (read-only), the money fingerprint and a dry run, with expected values and stop conditions S-1..S-6. No push is expected; the migration is already applied.
+- **Separate:** #230's O2 evidence is untouched. O2's owner page check, HQ-6 test alert, first SLA scan and first webhook check stay pending. The O3 decision card is on its own branch (`claude/phase7-o3-decision-card`), not in this PR.
+- **Next:** Codex's final review of this PR at its exact head with green CI. Then, each under its own owner authorization: §8.2 verification, merge, Production READY.
 
 # Phase 7 C2a plan: support acknowledgement and reply notice (TRACE-162) — 2026-11-30 ET
 

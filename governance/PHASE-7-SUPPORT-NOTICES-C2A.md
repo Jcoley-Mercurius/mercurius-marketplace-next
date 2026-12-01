@@ -158,9 +158,10 @@ Each mutant replaced the migration's functions on the isolated stack, SQL 138 ra
 ## 8. Rollout and rollback (each hosted step needs the owner's separate authorization)
 
 1. Codex reviews this PR; exact-head CI.
-2. Before merge (DEC-2026-037): read-only readback, then `supabase db push --linked --dry-run` (expect only `20261208001000`), then `supabase db push --linked`.
-3. Readback after the push: the migration is recorded; `open_support_ticket` `59edec1d…`, `post_support_message` `efc26899…`, the helper `b8efda04…` with no client execute; the money fingerprint `61 | eb3f9702…`; the "Not changed" md5s in SQL 138 Z.
-4. Merge is the release. Then Production READY and a look-only check, separately authorized.
+2. Before merge (DEC-2026-037): read-only readback, then `supabase db push --linked --dry-run` (expect only `20261208001000`), then `supabase db push --linked`. **Done 2026-11-30 ET on the owner's instruction (§8.1).**
+3. Readback after the push (done, §8.1; repeat per §8.2 before merge): the migration is recorded; `open_support_ticket` `59edec1d…`, `post_support_message` `efc26899…`, the helper `b8efda04…` with no client execute; the money fingerprint `61 | eb3f9702…`; the "Not changed" md5s in SQL 138 Z.
+4. Immediately before merge: the §8.2 verification, with its stop conditions.
+5. Merge is the release. Then Production READY and a look-only check, separately authorized.
 
 ### 8.1 Hosted push (2026-11-30 ET, owner instruction "please push any migrations")
 
@@ -175,6 +176,41 @@ Run from this branch at `c16003f`, project linked to production. The owner's ins
 | Dry run again | remote database is up to date |
 
 From this point production writes acknowledgements and the narrowed reply notices. The deployed application ignores the new result key until this PR merges. Merge, Production READY and any production check remain separately authorized.
+
+### 8.2 Before merge: verification commands (prepared 2026-11-30 ET; not run)
+
+The migration is already on hosted (§8.1), so no push is expected. These steps confirm hosted still matches this PR immediately before the owner-authorized merge. Each needs the owner's authorization when it is run. All of them are read-only unless a stop condition is reached.
+
+Run from this branch's worktree, linked to project `vugqqyemuptlvcieihww`, with the pinned CLI (`.phase5-local/tools-linux/node_modules/.bin/supabase`, 2.116.0):
+
+1. `git rev-parse HEAD` → the head Codex reviewed, and `git status --short` empty.
+2. `supabase db query --linked -f scripts/support-notices-readback.sql -o table`
+3. `supabase db query --linked -f scripts/promotion-money-fingerprint.sql -o table`
+4. `supabase db push --linked --dry-run`
+
+**Expected values**
+
+| Row (step 2) | Expected |
+|---|---|
+| `c2a_recorded` | `1` |
+| `latest` | begins `20261208001000` (or a later migration merged and pushed since, named in its own record) |
+| `migrations` | `244` (or more, by exactly the later migrations named above) |
+| `open_support_ticket` | `59edec1d6e971a6de631b9d401655d78 {postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}` |
+| `post_support_message` | `efc268990cbdc46a7e5d6b0f73a93f8d {postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}` |
+| `helper` | `b8efda041375f44dad929b0c64d80fca {postgres=X/postgres}` |
+| `helper_client_execute` | `none` |
+| `not_changed` | `d648b5ac68ba17bf3365db86b0ba3fb5` |
+| `notifications_policies` | `5` |
+| Step 3 | `61 \| eb3f9702d45f9f22e61f6a7da17349c4` |
+| Step 4 | "Remote database is up to date." |
+
+**Stop conditions** (stop, do not merge, report to the owner and Codex):
+- **S-1.** `c2a_recorded` is `0`, or the helper is `absent`. Hosted lost or never kept the migration. A push is then a new hosted write: it needs a fresh owner authorization, run as `--dry-run` first, which must list only `20261208001000`.
+- **S-2.** Any md5, ACL, `helper_client_execute`, `not_changed` or policy count differs from the table. Something changed hosted outside this PR. Investigate before any write.
+- **S-3.** Step 3 differs from `61 | eb3f9702…`. Money functions changed. Stop regardless of C2a.
+- **S-4.** Step 4 lists any migration. Hosted is behind `main` or this branch. Do not push as part of the C2a merge.
+- **S-5.** The head or tree differs from what Codex reviewed, or exact-head CI is not green.
+- **S-6.** Any command needs a credential typed into chat, or prints one. Stop; credentials go only into the CLI's own prompt or the local secret store (CFG-013).
 
 The migration is additive and compatible with the live application: the old admin screen ignores the new key, and the new screen shows the neutral "Reply saved." if the key is ever absent. **Rollback** is forward only: a reviewed migration that restores the two `20261103001000` bodies (and may leave the unused helper). Stored acknowledgements stay as ordinary notices.
 
