@@ -1,6 +1,6 @@
 # Phase 7 O3a — error reporting, uptime and health: implementation record (TRACE-162)
 
-**Status (2026-12-02 ET; closeout preparation, §10.8): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the O3a-R1 repair, PR #235, merged as `main` `0ff9d1e` from head `aa84586`. Codex's source review of `aa84586` kept F-2 open for browser frames; revision O3a-R2 (§10.6) then merged twice with the same source: PR #237 (head `7019959`) as `main` `e0b2f16`, and PR #236 (head `ac38a3a`) as `main` `d7446f1`. `main` is now `3278430` (#238: one end-to-end test and documentation; no O3a source change). Codex's targeted conversation review of O3a-R2 found that the build-output script allowlist addresses the remaining browser F-2 concern, with no new blocker in that mechanism (§10.8). The "Error reporting privacy" evidence covers `main`'s O3a source (§10.8). Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Sentry activation (§8.2) waits on Codex's confirmation of the §8 gate and on Josh's activation authorization.** Not activated and not validated in production. Not MR-5 or Phase 7 acceptance.
+**Status (2026-12-02 ET; closeout preparation and stage R readback, §10.8, §10.9): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the O3a-R1 repair, PR #235, merged as `main` `0ff9d1e` from head `aa84586`. Codex's source review of `aa84586` kept F-2 open for browser frames; revision O3a-R2 (§10.6) then merged twice with the same source: PR #237 (head `7019959`) as `main` `e0b2f16`, and PR #236 (head `ac38a3a`) as `main` `d7446f1`. `main` is now `3278430` (#238: one end-to-end test and documentation; no O3a source change). Codex's targeted conversation review of O3a-R2 found that the build-output script allowlist addresses the remaining browser F-2 concern, with no new blocker in that mechanism (§10.8). The "Error reporting privacy" evidence covers `main`'s O3a source (§10.8). Codex ruled that the combined R1/R2 source reviews close the repair-review gate and accepted that evidence for `main` `3278430`, so the §8 gate is closed (§10.9). Stage R readback (§10.9): production serves `dpl_6YVnjxBhNMAMgczrptCYYJWXcYVh` (`READY`, `3278430`); `/api/health` 200 `{"status":"ok"}`, `no-store`; no Sentry request on `/`. Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Stages U and S each wait on Josh's activation authorization.** Not activated and not validated in production. Not MR-5 or Phase 7 acceptance.
 
 - **Authority:** owner approval of the O3a card as written at `6e36453`, subject to Codex's implementation conditions ([DEC-2026-074](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)). Card: [O3](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1. ADR: [ADR-006](ADR-006-ERROR-MONITORING-AND-UPTIME.md).
 - **Base:** `main` `2a01bc1`. Implemented on #233 head `38744ef` (approval record); #233 merged as `main` `2a01bc1`, whose tree equals `38744ef`'s, and this PR (#234) was retargeted to `main` on 2026-12-01 ET without a merge commit, because `main` added no content.
@@ -154,13 +154,15 @@ Three separate stages, each needing the owner's own authorization. Merging this 
 
 **State of the gate at `main` `3278430` (§10.8):** (1) Codex's source review of `aa84586` (F-1 addressed) and targeted conversation review of O3a-R2's build-output allowlist (remaining browser F-2 concern addressed; no new blocker in that mechanism) are recorded; Codex confirms whether together they close (1). (2) Exact head `7019959` (#237) passed CI 46776230236, Error reporting privacy 46776230237 and Analytics privacy 46776230385; its O3a source is identical to `3278430`'s (§10.8). (3) Met. Closing the gate does not authorize stage S: each stage still needs Josh's activation authorization (P).
 
+**Gate closed (§10.9):** Codex ruled on 2026-12-02 ET that the combined R1/R2 source reviews close condition (1) and accepted the `e0b2f16` privacy evidence for `main` `3278430`'s unchanged O3a source, meeting condition (2). Stage S remains unauthorized until Josh authorizes it.
+
 ### 8.1 Stage R — code release (merge of this PR under DEC-2026-037)
 
 | What it does | What it does not do |
 |---|---|
 | Vercel deploys `main`: `/api/health` becomes reachable in production; the dormant reporting code and the `@sentry/browser`/`@sentry/core` dependencies ship | No Sentry or UptimeRobot account, DSN, alert rule or monitor. `NEXT_PUBLIC_SENTRY_DSN` is unset, so neither SDK module is imported, the browser never requests the SDK chunk and **no telemetry is sent** (§5, activation test). Nothing polls `/api/health` |
 
-**Status:** #234 merged as `main` `8c6d654` on 2026-12-01 ET; under DEC-2026-037 that merge is the stage R release. The repair followed in later merges; Vercel's commit status on `main` `3278430` reads "Deployment has completed" (2026-12-02 16:37:38 UTC). The release readback below has **not** been performed: it is a hosted check, not authorized in the repair or closeout slices. It should read back the deployment serving production at the time, not `8c6d654`.
+**Status:** #234 merged as `main` `8c6d654` on 2026-12-01 ET; under DEC-2026-037 that merge is the stage R release. The repair followed in later merges; Vercel's commit status on `main` `3278430` reads "Deployment has completed" (2026-12-02 16:37:38 UTC). The release readback below was not authorized in the repair or closeout slices. **Performed 2026-12-02 ET under Josh's authorization (§10.9):** production serves `dpl_6YVnjxBhNMAMgczrptCYYJWXcYVh` (`READY`, `main` `3278430`); `/api/health` answered 200 `{"status":"ok"}` with `Cache-Control: no-store`; the build-script list is served; no Sentry request on `/`.
 
 Readback after release: deployment id and commit; `GET /api/health` returns 200 `{"status":"ok"}` with `Cache-Control: no-store` (a hosted check, separately authorized); no request to a Sentry host in the browser's network panel on `/`.
 
@@ -192,7 +194,7 @@ Before A-6, also check that the frames of the A-6 event name a `/_next/static/..
 
 ## 9. Still open
 
-Codex's confirmation that the recorded reviews close §8 gate condition (1) (§10.8); the stage R readback and Josh's authorization of stages U and S (§10.8); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
+Josh's authorization of stages U and S (the §8 gate and the stage R readback are done, §10.9); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
 
 ## 10. Retrospective conversation review of #234 and repair O3a-R1
 
@@ -361,8 +363,8 @@ So the passing runs on `7019959` and `e0b2f16` tested the same O3a source and wo
 
 | # | Step | Who | Needs |
 |---|---|---|---|
-| 1 | Confirm that Codex's source review of `aa84586` and targeted review of O3a-R2 close §8 gate condition (1), and accept §10.8's source equivalence for condition (2) | Codex | Review of this record |
-| 2 | **Stage R readback** (§8.1): the deployment id and commit serving production; `GET https://<production host>/api/health` returns 200 `{"status":"ok"}` with `Cache-Control: no-store`; no Sentry request in the browser's network panel on `/` | Claude can run the HTTP reads; Josh checks the network panel | **Josh authorizes the hosted read** |
+| 1 | Confirm that Codex's source review of `aa84586` and targeted review of O3a-R2 close §8 gate condition (1), and accept §10.8's source equivalence for condition (2). **Done: Codex's rulings, §10.9** | Codex | Review of this record |
+| 2 | **Stage R readback** (§8.1). **Done under Josh's authorization: §10.9**. the deployment id and commit serving production; `GET https://<production host>/api/health` returns 200 `{"status":"ok"}` with `Cache-Control: no-store`; no Sentry request in the browser's network panel on `/` | Claude can run the HTTP reads; Josh checks the network panel | **Josh authorizes the hosted read** |
 | 3 | **Stage U** (§8.3; independent of S, after step 2): A-9, the UptimeRobot Free account and three GET monitors (`/`, `/login`, `/api/health`), 5-minute interval, success = 200, alert contact Josh's email only, test notification received. A-10, record the 99.5% objective | Josh performs | **Josh authorizes stage U activation** |
 | 4 | **Stage S** (§8.2; after steps 1 and 2): A-1 Sentry Developer organization and project, on-demand budget $0, Josh the only member; A-2 privacy settings; A-3 one alert rule (new issue → email to Josh); A-4 `NEXT_PUBLIC_SENTRY_DSN` in Vercel Production only; A-5 production redeploy (turns telemetry on); A-6 browser check, including that frames name `/_next/static/…` paths; A-7 stored-event readback; A-8 first server event readback | Josh performs A-1..A-7; A-8 waits for a real server error | **Josh authorizes stage S activation, and names how A-5 is released** |
 
@@ -372,3 +374,51 @@ Notes for steps 3 and 4:
 - **Open owner questions that are not §8 gate conditions:** whether the privacy notice should name Sentry and UptimeRobot (§7 item 5), and whether to accept the §10.4 coverage gaps (caught O1 errors, `after()` errors, React error-boundary errors, process crashes) before relying on Sentry for them. Josh decides whether either must precede A-5.
 
 O3b's decisions (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12; [O3 card](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §7.2) are separate and do not gate any O3a step.
+
+### 10.9 Codex's rulings and the stage R readback (2026-12-02 ET)
+
+**Codex's conversation rulings (2026-12-02 ET, given to this slice by the owner):**
+1. The combined R1/R2 source reviews (the source review of `aa84586` and the targeted review of O3a-R2, §10.8) close the F-1/F-2 repair-review gate. §8 gate condition (1) is met.
+2. The successful Error reporting privacy evidence on `e0b2f16` (run 46788856632) is accepted for the unchanged O3a source on `main` `3278430`. Codex independently checked that the diff since then contains only `governance/`, `docs/` and `tests/e2e/homeowner-notifications.spec.ts`. Condition (2) is met.
+3. These rulings are source and CI conclusions. They are not production validation, MR-5 acceptance or Phase 7 acceptance.
+
+With condition (3) already met, the §8 gate on stage S is closed. Stage S still needs Josh's activation authorization; closing the gate does not give it.
+
+**Authorization.** Josh authorized these read-only stage R checks: current `main` and the production deployment serving the domain; `GET /api/health`; the deployed build-script manifest; the public homepage's network traffic; and the available Supabase integration diagnostics for the existing 502, without changing settings or rerunning the check. Not authorized and not done: any account, DSN, monitor, redeploy, telemetry, rerun, setting change or production write.
+
+**Observed (2026-12-02, 18:28–18:34 UTC):**
+
+| Check | Observed |
+|---|---|
+| `main` | `origin/main` is `3278430` |
+| Deployment serving the domain | Aliases `www.mercuriusmarketplace.com` and `mercuriusmarketplace.com` both point to `dpl_6YVnjxBhNMAMgczrptCYYJWXcYVh`: state `READY`, target `production`, source `git`, branch `main`, commit `327843019b9a3a4208d5c6dfe90897ad3052fd64`, created 16:36:58 UTC, ready 16:37:37 UTC, region `iad1`, no alias error. It is also the newest production deployment in the project. The apex domain answers 308 to `www` |
+| `GET https://www.mercuriusmarketplace.com/api/health` (18:30:52 UTC) | HTTP/2 **200**; body exactly `{"status":"ok"}`; **`cache-control: no-store`**; `content-type: application/json`; `x-matched-path: /api/health`; `x-vercel-cache: MISS`. The other headers were `age`, `date`, `server: Vercel`, `strict-transport-security` and `x-vercel-id` |
+| `GET /api/error-reporting/build-scripts` (18:30:59 UTC) | HTTP/2 200; `content-type: application/json`; 8,667 bytes; `x-vercel-cache: PRERENDER`; `cache-control: public, max-age=0, must-revalidate`; `access-control-allow-origin: *`. Body keys `sha256` and `version` only; `version` 1; 129 entries, each a unique 64-hex digest; no `/_next` path text |
+| Manifest against the homepage | The homepage HTML names 18 distinct `/_next/static/…js` paths. The SHA-256 of each is in the list (18 of 18) |
+| Homepage network traffic | Headless Chromium (Playwright 1.62.1), fresh context, no consent interaction, three loads of `/` between 18:31 and 18:33 UTC, each with a 15 s wait and a scroll. **No request to a Sentry host or path in any load.** No request to `/api/error-reporting/build-scripts`, which the browser client fetches when reporting starts (§10.6). Request hosts: `www.mercuriusmarketplace.com` and the project's Supabase API host only (catalog reads, RPCs, signed storage URLs for provider logos). No cookie and no `localStorage` key after load. The HTML does not contain "sentry". The only first-party script outside `/_next/static/` was `/6ae69f932195826a/script.js`, Vercel Web Analytics (`@vercel/analytics` is a dependency) |
+
+Method: the first load aborted every request not to `www.mercuriusmarketplace.com`, including the page's own Supabase reads, so the page retried them. The second and third loads let the Supabase API host through (the anonymous reads any visitor's page makes; its three POST requests are RPCs defined as `STABLE` SQL: `pricing_server_now`, `r0_public_providers`, `get_completed_job_counts`) and aborted every other host; none was attempted. §8.1 named Josh's DevTools network panel for this check; this automated observation stands in for it, and Josh may repeat it.
+
+**Inferred from the observations:**
+- Production serves `main` `3278430`, so the deployed O3a source is the source that §10.8's CI evidence covers. This rests on the deployment's commit metadata; the deployed files were not compared with the repository.
+- Error reporting is dormant in production. No SDK or manifest request was made, which is what the code does when `NEXT_PUBLIC_SENTRY_DSN` is unset or invalid (§5). The Vercel environment was not read; A-4's readback does that.
+- The list prerendered on Vercel matches the deployed client chunks, at least for the 18 the homepage loads, so §10.6 review point 1 holds for those. The other 111 entries are digests and cannot be checked from outside without the paths.
+- `access-control-allow-origin: *` on the manifest is not set by the route; it appears to be Vercel's default for prerendered output. The list holds only digests, and the browser client fetches it from the same origin, so this exposes nothing new. Recorded for Codex.
+
+**Supabase Preview 502 (check run 143625683063 on `3278430`), read-only diagnostics:**
+
+Observed:
+- The check run (app `supabase`) failed 16:37:25–16:37:44 UTC. Its output holds only the summary `unexpected list functions status 502: error code: 502`: no further text and no annotations. Its details link opens the project's dashboard, not a run log.
+- `supabase functions list` for the production project (CLI 2.111.0, 18:3x UTC) succeeded: 11 functions, all `ACTIVE`, the same 11 names as `supabase/functions/` (excluding `_shared`), each with `updated_at` 2026-11-27 16:01:46 UTC.
+- `supabase branches list`: one branch, `main` (default, git branch `main`, not persistent), `status: FUNCTIONS_FAILED`, `preview_project_status: ACTIVE_HEALTHY`, `updated_at` 2026-10-09 14:40:27 UTC.
+
+Inferred:
+- The endpoint that returned 502 at 16:37 answers now, which fits the transient provider-side failure §10.8 inferred. Supabase has not acknowledged it.
+- No function changed after 2026-11-27, so the failed run left no partial function deployment, as far as `updated_at` shows.
+- The branch's `FUNCTIONS_FAILED` status predates the 502 by almost two months and was not cleared by later passing checks (such as `d7446f1`'s), so it is older state on the branch record, not a diagnosis of this failure. Its cause is not known here.
+
+Not available from this repository: the integration's run log (Supabase dashboard, visible to Josh). Not done: rerun; settings change; `supabase branches get`, which prints database connection details.
+
+**Stage R result.** Every authorized check ran; none is pending. Stage R is read back as released and dormant. This is a production observation of the release, not a validation of error reporting, which only stage S's A-6..A-8 can give. Not MR-5 or Phase 7 acceptance.
+
+**Next.** Josh authorizes, separately, stage U (§8.3: A-9, A-10) and stage S (§8.2: A-1..A-8, and how the A-5 redeploy is released). Stage U does not depend on stage S. The two owner questions in §10.8's notes (privacy notice naming Sentry and UptimeRobot; the §10.4 coverage gaps) remain Josh's to decide before or after A-5. O3b's decisions stay separate.

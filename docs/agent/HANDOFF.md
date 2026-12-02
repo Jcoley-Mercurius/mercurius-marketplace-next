@@ -1,3 +1,10 @@
+# Phase 7 O3a stage R readback (TRACE-162) — 2026-12-02 ET
+
+- **Base:** `main` `3278430`; same branch and PR (#239) as the closeout entry below.
+- **Recorded (O3a record §10.9):** Codex's rulings (§8 gate closed; `e0b2f16` privacy evidence accepted for `3278430`); stage R readback, observed separately from inferred: deployment `dpl_6YVnjxBhNMAMgczrptCYYJWXcYVh` `READY` on `3278430`, `/api/health` 200 `{"status":"ok"}` `no-store`, build-script list served and matching the homepage's 18 scripts, no Sentry request on `/`; Supabase 502 diagnostics (read-only).
+- **Not done:** account, DSN, monitor, redeploy, telemetry, rerun, setting change, production write; merge.
+- **Next:** Josh authorizes stage U (A-9, A-10) and stage S (A-1..A-8, with how A-5 is released). O3b separate.
+
 # Phase 7 O3a closeout preparation (TRACE-162) — 2026-12-02 ET
 
 - **Base:** `main` `3278430` (#238 merged; no open PRs). Branch `claude/phase7-o3a-closeout`, worktree `../mercurius-o3a-closeout`. The main checkout's uncommitted edits (`POSTHOG-ANALYTICS.md`, `TRACEABILITY.md`) are not part of it.
