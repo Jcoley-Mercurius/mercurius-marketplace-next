@@ -1,4 +1,5 @@
 import type { ErrorEvent, Exception, StackFrame } from "@sentry/core";
+import { NEXT_STATIC_SCRIPT } from "./buildScripts";
 import { ROUTE_TEMPLATES } from "./routeTemplates";
 
 // TRACE-162 (Phase 7 O3a, DEC-2026-074): what an error report may contain.
@@ -163,8 +164,10 @@ export function osFromUserAgent(userAgent: unknown): NameVersion {
 // path or a page URL can each carry any text the character rules allow. So a frame's file is sent
 // only when it is a recognized code location, proved by something other than its spelling:
 //
-// - Browser: a script under `/_next/static/` on the page's own origin that the page actually
-//   loaded (in `document.scripts` or the resource timing entries), sent as its path.
+// - Browser: a script under `/_next/static/` on the page's own origin whose path is one of the
+//   JavaScript files this build emitted (buildScripts.ts), sent as its path. What the page holds
+//   (`document.scripts`, resource timing entries) is not evidence: those list failed, pending and
+//   never-executed scripts, and a `//# sourceURL=` comment can claim any path.
 // - Server: a file that exists under the deployment's `.next/server/` (the build output) or
 //   `node_modules/` (installed dependencies), sent as its path relative to the deployment root.
 // - The runtime's own markers `<anonymous>` and `native`, and Node.js internals as `node:internal`.
@@ -174,32 +177,47 @@ export function osFromUserAgent(userAgent: unknown): NameVersion {
 export const UNRECOGNIZED_LOCATION = "<unrecognized>";
 export const NODE_INTERNAL = "node:internal";
 const RUNTIME_MARKERS: ReadonlySet<string> = new Set(["<anonymous>", "native"]);
-const NEXT_STATIC_SCRIPT = /^\/_next\/static\/[^\s?#]+\.js$/;
 const SERVER_CODE_DIRECTORY = /^(?:\.next\/server|node_modules)\//;
 
 /** Maps a raw stack frame file to a recognized code location or UNRECOGNIZED_LOCATION. */
 export type FrameLocator = (file: string) => string;
 
-/** The `origin + path` of an http(s) URL (no query or fragment), or undefined. */
-export function scriptKey(url: unknown): string | undefined {
-  if (typeof url !== "string") return undefined;
+/**
+ * The `/_next/static/...js` path of an http(s) URL on the given origin (query and fragment
+ * dropped), or undefined. This only selects a candidate to check against the build's scripts;
+ * it recognizes nothing by itself.
+ */
+export function staticScriptPath(file: unknown, origin: string | undefined): string | undefined {
+  if (typeof file !== "string" || !origin) return undefined;
   try {
-    const parsed = new URL(url);
-    return parsed.protocol === "https:" || parsed.protocol === "http:" ? `${parsed.origin}${parsed.pathname}` : undefined;
+    const url = new URL(file);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
+    return url.origin === origin && NEXT_STATIC_SCRIPT.test(url.pathname) ? url.pathname : undefined;
   } catch {
     return undefined;
   }
 }
 
-export type BrowserPage = Readonly<{ origin: string | undefined; loadedScripts: ReadonlySet<string> }>;
+/** The page's origin and the candidate paths already found among this build's scripts. */
+export type BrowserPage = Readonly<{ origin: string | undefined; buildScripts: ReadonlySet<string> }>;
 
-/** A browser frame's file: the `/_next/static/...` path of a script this page loaded, or a marker. */
+/** A browser frame's file: the `/_next/static/...` path of one of this build's scripts, or a marker. */
 export function browserFrameLocation(file: string, page: BrowserPage): string {
   if (RUNTIME_MARKERS.has(file)) return file;
-  const key = scriptKey(file);
-  if (!key || !page.origin || !page.loadedScripts.has(key)) return UNRECOGNIZED_LOCATION;
-  const { origin, pathname } = new URL(file);
-  return origin === page.origin && NEXT_STATIC_SCRIPT.test(pathname) ? pathname : UNRECOGNIZED_LOCATION;
+  const path = staticScriptPath(file, page.origin);
+  return path !== undefined && page.buildScripts.has(path) ? path : UNRECOGNIZED_LOCATION;
+}
+
+/** Every distinct raw frame file in an event, for checking against the build's scripts. */
+export function frameFiles(event: ErrorEvent): string[] {
+  const files = new Set<string>();
+  for (const value of event.exception?.values ?? []) {
+    for (const input of value.stacktrace?.frames ?? []) {
+      const file = input.filename ?? input.abs_path;
+      if (typeof file === "string" && file !== "") files.add(file);
+    }
+  }
+  return [...files];
 }
 
 export type ServerCode = Readonly<{ root: string; isFile: (absolutePath: string) => boolean }>;

@@ -20,7 +20,7 @@ concurrency:
 jobs:
   error-reporting-privacy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,7 +37,7 @@ jobs:
           else
             npx playwright install --with-deps chromium
           fi
-      - run: npx vitest run tests/unit/error-reporting-policy.test.ts tests/unit/error-reporting-server.test.ts tests/unit/error-reporting-browser.test.ts tests/unit/error-reporting-activation.test.ts tests/unit/health-route.test.ts
+      - run: npx vitest run tests/unit/error-reporting-policy.test.ts tests/unit/error-reporting-server.test.ts tests/unit/error-reporting-browser.test.ts tests/unit/error-reporting-activation.test.ts tests/unit/error-reporting-build-scripts.test.ts tests/unit/health-route.test.ts
       - run: npm run test:error-reporting
       - uses: actions/upload-artifact@v4
         if: failure()

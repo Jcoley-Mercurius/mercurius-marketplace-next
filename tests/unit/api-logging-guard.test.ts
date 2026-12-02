@@ -64,8 +64,9 @@ describe("API logging guard (TRACE-162)", () => {
 
   it("follows every API route and the helpers it imports", () => {
     const names = files.map((file) => relative(ROOT, file));
-    // 19 since O3a added /api/health (TRACE-162, DEC-2026-074), which logs nothing.
-    expect(names.filter((name) => name.startsWith("src/app/api/") && name.endsWith("route.ts")).length).toBe(19);
+    // 20 since O3a added /api/health and /api/error-reporting/build-scripts (TRACE-162,
+    // DEC-2026-074), which log nothing.
+    expect(names.filter((name) => name.startsWith("src/app/api/") && name.endsWith("route.ts")).length).toBe(20);
     // The two helpers MR-4 named, and the logger itself, are reached.
     expect(names).toEqual(expect.arrayContaining([
       "src/lib/earlyAccess.ts",

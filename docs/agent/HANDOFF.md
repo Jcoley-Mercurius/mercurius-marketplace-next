@@ -1,3 +1,12 @@
+# Phase 7 O3a repair O3a-R2: browser frames from the build's script list (TRACE-162) — 2026-12-01 ET
+
+- **Base:** PR #235 head `aa84586`, same branch `claude/phase7-o3a-repair`, worktree `mercurius-o3a-impl`.
+- **Why:** Codex's source review of `aa84586`: F-1 addressed; F-2 open for the browser, because `document.scripts` and resource timing entries do not show a script loaded or is application code.
+- **Changed:** new prerendered route `/api/error-reporting/build-scripts` (SHA-256 of every `.js` path under `.next/static/`), `buildScripts.ts`, `buildScriptManifest.ts`; `browser.ts` fetches and checks it, failing closed; `policy.ts` drops `loadedScripts`/`scriptKey`. Real-Chromium lane on a production build with pending, failed, inert and served-but-unbuilt token scripts; new unit file; CI job timeout 30 min. Record §10.6, status, §§3.1, 6.2, 8, 9, 10.2; ADR-006; TRACEABILITY.
+- **Evidence:** record §10.6: lane 3 passed; prerender manifest shows the route static and complete; mutation without the digest check fails 7 tests.
+- **Not done:** DSN, account, monitor, production telemetry, hosted check, merge or deploy.
+- **Next:** Codex reviews #235 at the new head; activation stays blocked until that review and exact-head CI pass.
+
 # Phase 7 O3a repair O3a-R1: DSN ids and stack strings (TRACE-162) — 2026-12-01 ET
 
 - **Base:** `main` `8c6d654` (#234 merged from `a02c97c`). Branch `claude/phase7-o3a-repair`, worktree `mercurius-o3a-impl`. The main checkout's uncommitted edits are not part of it.
