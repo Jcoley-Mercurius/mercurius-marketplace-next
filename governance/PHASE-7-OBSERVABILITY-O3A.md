@@ -1,7 +1,6 @@
 # Phase 7 O3a — error reporting, uptime and health: implementation record (TRACE-162)
 
-**Status (2026-12-01 ET): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the O3a-R1 repair, PR #235, merged as `main` `0ff9d1e` from head `aa84586`. Codex's source review of `aa84586` kept F-2 open for browser frames; revision O3a-R2 (§10.6) is in a new PR (branch `claude/phase7-o3a-r2-build-scripts`), for Codex review. Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Sentry activation (§8.2) is blocked until Codex has reviewed the repair and CI has passed on that PR's exact head.** Not activated. Not MR-5 or Phase 7 acceptance.
-**Status (2026-12-01 ET): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the repair is in PR #235 (O3a-R1, branch `claude/phase7-o3a-repair`); Codex's source review of `aa84586` kept F-2 open for browser frames, and revision O3a-R2 (§10.6) is on the same PR, for Codex review. Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Sentry activation (§8.2) is blocked until Codex has reviewed the repair and CI has passed on that PR's exact head.** Not activated. Not MR-5 or Phase 7 acceptance.
+**Status (2026-12-01 ET; reconciled after the O3a-R2 merges, §10.7): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the O3a-R1 repair, PR #235, merged as `main` `0ff9d1e` from head `aa84586`. Codex's source review of `aa84586` kept F-2 open for browser frames; revision O3a-R2 (§10.6) then merged twice with the same source: PR #237 (head `7019959`) as `main` `e0b2f16`, and PR #236 (head `ac38a3a`) as `main` `d7446f1`. Codex's implementation review of the repair as merged (R1 and R2) is not complete: R2 merged before it. Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Sentry activation (§8.2) stays blocked (§8 gate).** Not activated. Not MR-5 or Phase 7 acceptance.
 
 - **Authority:** owner approval of the O3a card as written at `6e36453`, subject to Codex's implementation conditions ([DEC-2026-074](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)). Card: [O3](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1. ADR: [ADR-006](ADR-006-ERROR-MONITORING-AND-UPTIME.md).
 - **Base:** `main` `2a01bc1`. Implemented on #233 head `38744ef` (approval record); #233 merged as `main` `2a01bc1`, whose tree equals `38744ef`'s, and this PR (#234) was retargeted to `main` on 2026-12-01 ET without a merge commit, because `main` added no content.
@@ -151,8 +150,7 @@ Reporting turns on only when both the DSN and Production hold. Without them neit
 
 Three separate stages, each needing the owner's own authorization. Merging this PR is only stage R. Record each readback in this file. Step ids A-1..A-10 are unchanged and referenced from §3.2 and §4.
 
-**Gate added by the retrospective review (§10):** stage S (A-1..A-8) is **blocked** until (1) Codex has reviewed the repair, including revision O3a-R2 (§10.6) in its own PR, (2) CI, including the "Error reporting privacy" workflow, has passed on that PR's exact head, and (3) the repair is on `main`. The merged `8c6d654` code must not be activated: its DSN check refuses current Sentry DSNs (F-1) and its frame filter can send credential-shaped file and function names (F-2). Stage U is unaffected.
-**Gate added by the retrospective review (§10):** stage S (A-1..A-8) is **blocked** until (1) Codex has reviewed the repair PR #235, including revision O3a-R2 (§10.6), (2) CI, including the "Error reporting privacy" workflow, has passed on that PR's exact head, and (3) the repair is on `main`. The merged `8c6d654` code must not be activated: its DSN check refuses current Sentry DSNs (F-1) and its frame filter can send credential-shaped file and function names (F-2). Stage U is unaffected.
+**Gate added by the retrospective review (§10), restated after the merges (§10.7):** stage S (A-1..A-8) is **blocked** until (1) Codex has reviewed the repair as merged: O3a-R1 (#235) and O3a-R2 (§10.6; #237 and #236), (2) CI, including the "Error reporting privacy" workflow, has passed on an exact head carrying that source, and (3) the repair is on `main` (it is, at `d7446f1`). Which run satisfies (2) is for Codex to confirm: #236's final head `ac38a3a` failed CI on one unrelated test and did not trigger the error-reporting workflow, while earlier heads with the same source passed every workflow (§10.7). The `8c6d654` code must not be activated: its DSN check refuses current Sentry DSNs (F-1) and its frame filter can send credential-shaped file and function names (F-2). Stage U is unaffected.
 
 ### 8.1 Stage R — code release (merge of this PR under DEC-2026-037)
 
@@ -192,8 +190,7 @@ Before A-6, also check that the frames of the A-6 event name a `/_next/static/..
 
 ## 9. Still open
 
-Sentry activation, blocked on Codex's review of the O3a-R2 PR and exact-head CI (§8, §10, §10.6); `main` at `0ff9d1e` still has the page-held browser rule F-2 objected to, dormant; O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
-Sentry activation, blocked on Codex's review of #235 (O3a-R1 and R2) and exact-head CI (§8, §10, §10.6); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
+Sentry activation, blocked on Codex's review of the merged repair (#235; #237 and #236) and exact-head CI (§8, §10, §10.6, §10.7); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
 
 ## 10. Retrospective conversation review of #234 and repair O3a-R1
 
@@ -252,12 +249,9 @@ The repair does not change what is captured. Still **not reported**, as in §7.3
 3. The server proof assumes the working directory is the deployment root. Not observed on Vercel (no hosted check authorized); A-8 records it.
 4. `node:` frames collapse to `node:internal`.
 
-### 10.6 Revision O3a-R2: browser frames recognized from the build output (follow-up to #235)
+### 10.6 Revision O3a-R2: browser frames recognized from the build output (follow-up to #235; merged in #237 and #236, §10.7)
 
 **Codex's source review of #235 at `aa84586` (2026-12-01 ET; #235 merged as `main` `0ff9d1e` the same day, before this revision could be pushed to it):** F-1 is addressed (keep the validation and SDK initialization tests). F-2 stays open for the browser: `document.scripts` holds failed, pending and never-run scripts, and a resource timing entry shows only that a request was made, so neither establishes that a file is trusted application code. A token-shaped `/_next/static/…js` name held by the page and reused in a `//# sourceURL=` would have been sent.
-### 10.6 Revision O3a-R2: browser frames recognized from the build output (PR #235)
-
-**Codex's source review of #235 at `aa84586` (2026-12-01 ET):** F-1 is addressed (keep the validation and SDK initialization tests). F-2 stays open for the browser: `document.scripts` holds failed, pending and never-run scripts, and a resource timing entry shows only that a request was made, so neither establishes that a file is trusted application code. A token-shaped `/_next/static/…js` name held by the page and reused in a `//# sourceURL=` would have been sent.
 
 **Repair.** The page's collections are no longer consulted. A browser frame's file is recognized only when its path's SHA-256 digest is in this build's script list:
 
@@ -288,3 +282,38 @@ Digests, not paths, so the public route does not publish an index of every clien
 3. A tab still open across a deploy fetches the new deployment's list and may report its old chunks as `<unrecognized>`.
 4. The lane now builds for production (about 12 minutes locally on one worker); CI's job timeout is 30 minutes.
 5. The real-browser negative cases were not mutation-tested in the browser (a rebuild per mutant); the unit mutation above covers the recognition logic, and the lane asserts each planted name was held by the page, so the former rule would have sent it.
+
+### 10.7 Merge reconciliation (2026-12-01 ET)
+
+Recorded after `main` reached `d7446f1`. No O3a source changed in this reconciliation; the §10.6 evidence is unchanged. Earlier status lines said R2 was "on the same PR" (#235) and then "in a new PR"; both were overtaken by the merges below.
+
+| PR | Head | Merged as | Merged (ET) | Content |
+|---|---|---|---|---|
+| #235 | `aa84586` | `0ff9d1e` | 2026-12-01 18:01 | O3a-R1 (`f98a944`, `aa84586`) |
+| #237 | `7019959` | `e0b2f16` | 2026-12-01 20:38 | O3a-R2 as first pushed by mistake to the merged #235 branch (`fcbd457`, `7019959`) |
+| #236 | `ac38a3a` | `d7446f1` | 2026-12-01 20:50 | O3a-R2 cherry-picked (`5cb13d6`, `78f68bd`), record follow-up `0468a3c`, then a merge of `main` (`ac38a3a`) |
+
+- **Same source.** `git diff 7019959 0468a3c`, outside `governance/` and `docs/`, is empty; `d7446f1`'s tree equals `ac38a3a`'s.
+- **Doubled text.** The `main` merge in `ac38a3a` kept both branches' wording of the status line, the §8 gate, §9, the §10.6 heading and lead paragraph, the TRACE-162 row and the handoff entry. Each is now one entry, restated for the merges.
+- **Review.** Codex's implementation review of the merged repair is not complete. R2 had no Codex review before either merge.
+
+CI by head (run id, conclusion):
+
+| Head | CI | Error reporting privacy | Analytics privacy |
+|---|---|---|---|
+| `aa84586` (#235) | 46729043056 success | 46729042942 success | 46729043181 success |
+| `0ff9d1e` (`main` push) | 46765763309 success | 46765763067 success | 46765763083 success |
+| `0468a3c` (#236, earlier head) | 46768229962 success | 46768230024 success | 46768229607 success |
+| `7019959` (#237) | 46776230236 success | 46776230237 success | 46776230385 success |
+| `e0b2f16` (`main` push) | 46788856711 cancelled (superseded by the `d7446f1` push) | 46788856632 success | 46788856649 success |
+| `ac38a3a` (#236 final head) | 46790311739 **failure** | not triggered | not triggered |
+| `d7446f1` (`main` push) | 46790351759 **failure** | not triggered | not triggered |
+
+- Both failures are the same single test, `tests/e2e/homeowner-notifications.spec.ts:294` (1 failed, 1062 passed), which is not O3a code: the test raced the dashboard's removal of `?job=` ([C1 record](PHASE-7-NOTIFICATION-EVIDENCE-C1.md) §8). #236 merged 14 seconds after its exact-head run started (01:49:51Z) and 37 minutes before that run failed.
+- "Not triggered": the workflows' path filters. Once #237 had merged, #236's diff against `main` and the `d7446f1` push touched only `governance/` and `docs/`.
+
+**Source changes for Codex's implementation review** (outside `governance/` and `docs/`):
+
+- O3a-R1, `git diff 8c6d654 0ff9d1e`: `src/lib/observability/errorReporting/{browser,policy,server}.ts`; `tests/error-reporting/sentry-browser.pw.ts`; `tests/fixtures/sentry-envelope.ts`; `tests/unit/error-reporting-{activation,browser,policy,server}.test.ts` (9 files, +586/−79).
+- O3a-R2, `git diff 0ff9d1e d7446f1`: `src/app/api/error-reporting/build-scripts/route.ts` (new); `src/lib/observability/errorReporting/{buildScriptManifest,buildScripts}.ts` (new); `src/lib/observability/errorReporting/{browser,policy,routeTemplates}.ts`; `tests/error-reporting/sentry-browser.pw.ts`; `tests/unit/error-reporting-build-scripts.test.ts` (new); `tests/unit/error-reporting-{browser,policy}.test.ts`; `tests/unit/api-logging-guard.test.ts`; `playwright.error-reporting.config.ts`; `.github/workflows/error-reporting.yml` (13 files, +637/−108).
+- Combined, `git diff 8c6d654 d7446f1`: 17 files, +1155/−119. Review points: §10.5 and the O3a-R2 list in §10.6.

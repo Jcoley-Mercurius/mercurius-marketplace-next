@@ -129,3 +129,41 @@ None is repaired, because C1 is tests only. Each is pinned by a test, so a repai
 ## 7. Next
 
 Codex reviews SQL 135, the spec and D-1..D-7 / O-1..O-5. The owner decides whether any defect gets an application slice and when the PR merges.
+
+## 8. CI repair: the `?job=` destination race (2026-12-01/02 ET)
+
+**Failure.** `main` CI run 46790351759 (`d7446f1`), and #236's exact-head run 46790311739 (same tree), failed one test: `mark read failure: the error is reported, the list is read again, and the row still opens` (line 294 then). Expected `/dashboard?job=00000000-0000-4000-8000-000000000010`; received `/dashboard`. Every other test passed (1062).
+
+**Root cause: a race in the test, not an application defect and not an unexplained flake.** The saved trace (run 46790351759) shows, in order:
+
+| Trace time (ms) | Event |
+|---|---|
+| 470898 | PATCH `notifications` → 500 (synthetic outage) |
+| 470912 | re-read GET `notifications` → 200 (the page's unknown-outcome handling) |
+| 470969 | frame URL `/dashboard?job=…0010`: the intended destination was reached |
+| 470974 | the dashboard reads `service_requests` from the synthetic portal (`tests/fixtures/portal-server.mjs` serves job `…0010`, "Synthetic Lawn Service") |
+| 471005 | the late `toHaveURL` starts; its snapshot still shows `?job=` |
+| 471070–471095 | `job_schedule`, `job_cancellation_preview`, `disputes?job_id=eq.…0010`: the requested job's dialog is opening |
+| 476009 | `toHaveURL` gives up after 14 polls, each seeing `/dashboard`; the page snapshot shows the "Synthetic Lawn Service" dialog open |
+
+`/dashboard?job=` is transient by design: once its live data loads, `src/app/(homeowner)/dashboard/page.tsx` selects that job (or reports it unavailable) and removes `job` with `history.replaceState`. The test asserted the address after two toast checks and a read poll, so it passed only while that assertion polled before the dashboard's data arrived. The neighbouring keyboard test (`mark read: opening an unread row …`) had the same latent race, but it asserted immediately after Enter, so it usually won.
+
+**Change (test only).** A `jobDestination(page)` waiter, `page.waitForURL` with an exact path-and-query predicate (`/dashboard` and `?job=<request>`), is armed before the click or Enter in both tests and awaited where the `toHaveURL` was. Playwright's waiter observes every main-frame navigation, same-document ones included (checked in the installed 1.62.1 client), so it records the destination however soon the dashboard consumes it. Nothing else changed: the toast, re-read, PATCH-scope and `read_at` assertions, the privacy assertions, timeouts and retries (0) are as before. No application change.
+
+**Evidence (local, production build with CI's synthetic `NEXT_PUBLIC_*`, hosted project host in 0 build files).** The shared dev host was heavily loaded by processes outside this slice (load 7–30 for hours). Some runs therefore used a local harness that only lengthened time windows (expect 20 s, test 90 s, web-server start 240 s; same spec code; not committed). Each row says which.
+
+| Check | Config | Result |
+|---|---|---|
+| Repro: the original test, but waiting for the job dialog before its `toHaveURL` | harness | 5/5 fail with the CI signature (expected `?job=…0010`, received `/dashboard`), even with a 20 s window: once the dashboard has loaded, the address never returns |
+| Sensitivity: the fixed tests with row 1's `related_request_id` null, so the app's own mapping sends it to bare `/dashboard` | harness | 2/2 fail at the new waiter; its log shows `navigated to "…/dashboard"`. The exact destination is still required |
+| Fixed tests, `--repeat-each=15` | harness, load ~3 | 30/30 pass |
+| Fixed tests, `--repeat-each=15` | harness, load 7–17 | 28 pass, 2 fail, both in the failure test: one at the unchanged `"Synthetic update outage"` toast check (line 310), one a 90 s test timeout. Their traces were overwritten by the next run and are not analysed; sonner's 4 s toast lifetime can expire between the toast's title and description checks on a starved host (a hypothesis, not observed) |
+| Full spec | harness | 21/21 |
+| Fixed tests, `--repeat-each=15` | **default (CI config)**, load ~5 | **30/30 pass** |
+| Neighbours: this spec, `homeowner.spec.ts` (the dashboard), `vendor-notifications.spec.ts`, `admin-notifications.spec.ts` | default, load 5–8 | 52 pass, 2 fail in unchanged specs: `admin-notifications` "failed updates are reported truthfully and recover" (rechecked 2/2 pass) and `homeowner` "dark 1440px" (first heading past 5 s; on recheck 1 of 2 hit the 30 s test timeout inside an axe pass). Both passed in CI run 46790351759; neither file is touched here |
+| Full spec, earlier | default | 21/21 |
+| Original spec, unchanged, `--repeat-each=5` (in the repro run) | default, load 12–18 | the original failure test passed 5/5 locally. 12 other failures were all in unchanged setup steps (first page load past 5 s) |
+| `eslint` on the spec; `npm run scan:secrets` | — | pass |
+| `npm run typecheck` | — | stopped by me after ~45 min of CPU starvation (exit 143). Its `tsconfig.json` covers only `src/**` and `.next` types, not `tests/e2e`; CI runs it on the PR |
+
+**Not done:** a merge, any hosted query or action, or an application change. The dashboard's `?job=` handling and the notification destination mapping (`src/lib/notificationDestination.ts`) are unchanged. Exact-head CI is in the PR body.
