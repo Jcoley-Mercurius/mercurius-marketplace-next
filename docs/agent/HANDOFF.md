@@ -1,13 +1,22 @@
+# Phase 7 CI repair: notification destination race; O3a merge reconciliation (TRACE-162) — 2026-12-01 ET
+
+- **Base:** `main` `d7446f1` (#236 merged; #235, #237 merged; no open PRs). Branch `claude/phase7-ci-notification-destination-race`, worktree `.phase5-local/ci-repair`. The main checkout's uncommitted AN-R1 edits are not part of it.
+- **Why:** `main` CI run 46790351759 (and #236's head run 46790311739) failed `homeowner-notifications.spec.ts:294`: expected `/dashboard?job=<request>`, received `/dashboard`.
+- **Root cause:** the trace shows the page reached `/dashboard?job=…0010`; the dashboard then opened that job and removed `?job=` with `history.replaceState`, as designed, before the late `toHaveURL` polled. A race in the test, not an application defect.
+- **Changed:** the spec arms `waitForURL` (exact path and query) before the click/Enter in both `?job=` tests; the exact destination is still required. O3a record status, §8 gate, §9, §10.6 de-duplicated; new §10.7; TRACE-162 row de-duplicated; C1 record §8.
+- **Evidence:** C1 record §8.
+- **Not done:** O3a implementation review (Codex); merge; any hosted action, DSN, monitor or telemetry.
+- **Next:** Codex reviews this PR and the merged O3a repair (record §10.7 lists the source).
+
 # Phase 7 O3a repair O3a-R2: browser frames from the build's script list (TRACE-162) — 2026-12-01 ET
 
 - **Base:** `main` `0ff9d1e` (#235 merged from `aa84586` while R2 was being verified). Branch `claude/phase7-o3a-r2-build-scripts`, worktree `mercurius-o3a-impl`. R2 was first pushed by mistake to the merged #235 branch (`fcbd457`, `7019959`) and cherry-picked here with an identical tree.
-- **Base:** PR #235 head `aa84586`, same branch `claude/phase7-o3a-repair`, worktree `mercurius-o3a-impl`.
 - **Why:** Codex's source review of `aa84586`: F-1 addressed; F-2 open for the browser, because `document.scripts` and resource timing entries do not show a script loaded or is application code.
 - **Changed:** new prerendered route `/api/error-reporting/build-scripts` (SHA-256 of every `.js` path under `.next/static/`), `buildScripts.ts`, `buildScriptManifest.ts`; `browser.ts` fetches and checks it, failing closed; `policy.ts` drops `loadedScripts`/`scriptKey`. Real-Chromium lane on a production build with pending, failed, inert and served-but-unbuilt token scripts; new unit file; CI job timeout 30 min. Record §10.6, status, §§3.1, 6.2, 8, 9, 10.2; ADR-006; TRACEABILITY.
 - **Evidence:** record §10.6: lane 3 passed; prerender manifest shows the route static and complete; mutation without the digest check fails 7 tests.
 - **Not done:** DSN, account, monitor, production telemetry, hosted check, merge or deploy.
-- **Next:** Codex reviews the O3a-R2 PR; activation stays blocked until that review and exact-head CI pass.
-- **Next:** Codex reviews #235 at the new head; activation stays blocked until that review and exact-head CI pass.
+- **Merged (reconciled later, record §10.7):** #237 (head `7019959`) as `main` `e0b2f16` and #236 (head `ac38a3a`) as `main` `d7446f1`, same source, before Codex's review.
+- **Next:** Codex reviews the merged repair (R1 and R2); activation stays blocked until that review and exact-head CI pass.
 
 # Phase 7 O3a repair O3a-R1: DSN ids and stack strings (TRACE-162) — 2026-12-01 ET
 

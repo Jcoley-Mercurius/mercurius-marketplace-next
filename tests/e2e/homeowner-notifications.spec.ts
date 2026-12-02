@@ -135,6 +135,12 @@ const rowFor = (page: Page, title: string) => rows(page).filter({ hasText: title
 const unreadDots = (page: Page) => rows(page).locator("span.rounded-full.bg-accent");
 const summary = (page: Page) => heading(page).locator("xpath=following-sibling::p[1]");
 const markAll = (page: Page) => page.getByRole("button", { name: "Mark all as read" });
+// A row's request destination, /dashboard?job=<request>, is transient: once its live data loads, the
+// dashboard opens that job and removes ?job= with history.replaceState (dashboard/page.tsx). Arm this
+// before the click so the navigation is recorded however soon the dashboard consumes it; asserting the
+// address afterwards races that load (CI run 46790351759).
+const jobDestination = (page: Page) =>
+  page.waitForURL((url) => url.pathname === "/dashboard" && url.search === `?job=${REQUEST}`);
 // The bell that is displayed at this width (the header renders a desktop and a mobile copy).
 const bell = (page: Page) => page.locator("header a[href='/notifications']").locator("visible=true");
 
@@ -267,8 +273,9 @@ test("mark read: opening an unread row by keyboard marks only that row, once, an
   await expect(rows(page)).toHaveCount(6);
 
   await rowFor(page, "Dispute updated").focus();
+  const destination = jobDestination(page);
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(`/dashboard?job=${REQUEST}`);
+  await destination;
   expect(store.patches()).toHaveLength(1);
   const [patch] = store.patches();
   expect(patch.url.searchParams.get("id")).toBe(`eq.${rowId(1)}`);
@@ -297,12 +304,13 @@ test("mark read failure: the error is reported, the list is read again, and the 
   await openPage(page, store, { width: 1440 });
   await expect(rows(page)).toHaveCount(6);
   const readsBefore = store.gets;
+  const destination = jobDestination(page);
   await rowFor(page, "Dispute updated").click();
   await expect(page.getByText("Notification could not be marked as read")).toBeVisible();
   await expect(page.getByText("Synthetic update outage")).toBeVisible();
   // Characterization: the page re-reads, then navigates to the row's destination anyway.
   await expect.poll(() => store.gets).toBeGreaterThan(readsBefore);
-  await expect(page).toHaveURL(`/dashboard?job=${REQUEST}`);
+  await destination;
   expect(store.rows.find((r) => r.id === rowId(1))!.read_at).toBeNull();
 });
 
