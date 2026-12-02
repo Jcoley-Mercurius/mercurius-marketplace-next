@@ -1,6 +1,6 @@
 # Phase 7 O3a — error reporting, uptime and health: implementation record (TRACE-162)
 
-**Status (2026-12-01 ET; reconciled after the O3a-R2 merges, §10.7): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the O3a-R1 repair, PR #235, merged as `main` `0ff9d1e` from head `aa84586`. Codex's source review of `aa84586` kept F-2 open for browser frames; revision O3a-R2 (§10.6) then merged twice with the same source: PR #237 (head `7019959`) as `main` `e0b2f16`, and PR #236 (head `ac38a3a`) as `main` `d7446f1`. Codex's implementation review of the repair as merged (R1 and R2) is not complete: R2 merged before it. Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Sentry activation (§8.2) stays blocked (§8 gate).** Not activated. Not MR-5 or Phase 7 acceptance.
+**Status (2026-12-02 ET; closeout preparation, §10.8): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the O3a-R1 repair, PR #235, merged as `main` `0ff9d1e` from head `aa84586`. Codex's source review of `aa84586` kept F-2 open for browser frames; revision O3a-R2 (§10.6) then merged twice with the same source: PR #237 (head `7019959`) as `main` `e0b2f16`, and PR #236 (head `ac38a3a`) as `main` `d7446f1`. `main` is now `3278430` (#238: one end-to-end test and documentation; no O3a source change). Codex's targeted conversation review of O3a-R2 found that the build-output script allowlist addresses the remaining browser F-2 concern, with no new blocker in that mechanism (§10.8). The "Error reporting privacy" evidence covers `main`'s O3a source (§10.8). Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Sentry activation (§8.2) waits on Codex's confirmation of the §8 gate and on Josh's activation authorization.** Not activated and not validated in production. Not MR-5 or Phase 7 acceptance.
 
 - **Authority:** owner approval of the O3a card as written at `6e36453`, subject to Codex's implementation conditions ([DEC-2026-074](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)). Card: [O3](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1. ADR: [ADR-006](ADR-006-ERROR-MONITORING-AND-UPTIME.md).
 - **Base:** `main` `2a01bc1`. Implemented on #233 head `38744ef` (approval record); #233 merged as `main` `2a01bc1`, whose tree equals `38744ef`'s, and this PR (#234) was retargeted to `main` on 2026-12-01 ET without a merge commit, because `main` added no content.
@@ -150,7 +150,9 @@ Reporting turns on only when both the DSN and Production hold. Without them neit
 
 Three separate stages, each needing the owner's own authorization. Merging this PR is only stage R. Record each readback in this file. Step ids A-1..A-10 are unchanged and referenced from §3.2 and §4.
 
-**Gate added by the retrospective review (§10), restated after the merges (§10.7):** stage S (A-1..A-8) is **blocked** until (1) Codex has reviewed the repair as merged: O3a-R1 (#235) and O3a-R2 (§10.6; #237 and #236), (2) CI, including the "Error reporting privacy" workflow, has passed on an exact head carrying that source, and (3) the repair is on `main` (it is, at `d7446f1`). Which run satisfies (2) is for Codex to confirm: #236's final head `ac38a3a` failed CI on one unrelated test and did not trigger the error-reporting workflow, while earlier heads with the same source passed every workflow (§10.7). The `8c6d654` code must not be activated: its DSN check refuses current Sentry DSNs (F-1) and its frame filter can send credential-shaped file and function names (F-2). Stage U is unaffected.
+**Gate added by the retrospective review (§10), restated after the merges (§10.7):** stage S (A-1..A-8) is **blocked** until (1) Codex has reviewed the repair as merged: O3a-R1 (#235) and O3a-R2 (§10.6; #237 and #236), (2) CI, including the "Error reporting privacy" workflow, has passed on an exact head carrying that source, and (3) the repair is on `main` (it is, at `d7446f1` and now `3278430`). The `8c6d654` code must not be activated: its DSN check refuses current Sentry DSNs (F-1) and its frame filter can send credential-shaped file and function names (F-2). Stage U is unaffected.
+
+**State of the gate at `main` `3278430` (§10.8):** (1) Codex's source review of `aa84586` (F-1 addressed) and targeted conversation review of O3a-R2's build-output allowlist (remaining browser F-2 concern addressed; no new blocker in that mechanism) are recorded; Codex confirms whether together they close (1). (2) Exact head `7019959` (#237) passed CI 46776230236, Error reporting privacy 46776230237 and Analytics privacy 46776230385; its O3a source is identical to `3278430`'s (§10.8). (3) Met. Closing the gate does not authorize stage S: each stage still needs Josh's activation authorization (P).
 
 ### 8.1 Stage R — code release (merge of this PR under DEC-2026-037)
 
@@ -158,7 +160,7 @@ Three separate stages, each needing the owner's own authorization. Merging this 
 |---|---|
 | Vercel deploys `main`: `/api/health` becomes reachable in production; the dormant reporting code and the `@sentry/browser`/`@sentry/core` dependencies ship | No Sentry or UptimeRobot account, DSN, alert rule or monitor. `NEXT_PUBLIC_SENTRY_DSN` is unset, so neither SDK module is imported, the browser never requests the SDK chunk and **no telemetry is sent** (§5, activation test). Nothing polls `/api/health` |
 
-**Status:** #234 merged as `main` `8c6d654` on 2026-12-01 ET; under DEC-2026-037 that merge is the stage R release. The release readback below has **not** been performed: it is a hosted check, not authorized in the repair slice.
+**Status:** #234 merged as `main` `8c6d654` on 2026-12-01 ET; under DEC-2026-037 that merge is the stage R release. The repair followed in later merges; Vercel's commit status on `main` `3278430` reads "Deployment has completed" (2026-12-02 16:37:38 UTC). The release readback below has **not** been performed: it is a hosted check, not authorized in the repair or closeout slices. It should read back the deployment serving production at the time, not `8c6d654`.
 
 Readback after release: deployment id and commit; `GET /api/health` returns 200 `{"status":"ok"}` with `Cache-Control: no-store` (a hosted check, separately authorized); no request to a Sentry host in the browser's network panel on `/`.
 
@@ -190,7 +192,7 @@ Before A-6, also check that the frames of the A-6 event name a `/_next/static/..
 
 ## 9. Still open
 
-Sentry activation, blocked on Codex's review of the merged repair (#235; #237 and #236) and exact-head CI (§8, §10, §10.6, §10.7); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
+Codex's confirmation that the recorded reviews close §8 gate condition (1) (§10.8); the stage R readback and Josh's authorization of stages U and S (§10.8); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
 
 ## 10. Retrospective conversation review of #234 and repair O3a-R1
 
@@ -317,3 +319,56 @@ CI by head (run id, conclusion):
 - O3a-R1, `git diff 8c6d654 0ff9d1e`: `src/lib/observability/errorReporting/{browser,policy,server}.ts`; `tests/error-reporting/sentry-browser.pw.ts`; `tests/fixtures/sentry-envelope.ts`; `tests/unit/error-reporting-{activation,browser,policy,server}.test.ts` (9 files, +586/−79).
 - O3a-R2, `git diff 0ff9d1e d7446f1`: `src/app/api/error-reporting/build-scripts/route.ts` (new); `src/lib/observability/errorReporting/{buildScriptManifest,buildScripts}.ts` (new); `src/lib/observability/errorReporting/{browser,policy,routeTemplates}.ts`; `tests/error-reporting/sentry-browser.pw.ts`; `tests/unit/error-reporting-build-scripts.test.ts` (new); `tests/unit/error-reporting-{browser,policy}.test.ts`; `tests/unit/api-logging-guard.test.ts`; `playwright.error-reporting.config.ts`; `.github/workflows/error-reporting.yml` (13 files, +637/−108).
 - Combined, `git diff 8c6d654 d7446f1`: 17 files, +1155/−119. Review points: §10.5 and the O3a-R2 list in §10.6.
+
+### 10.8 Closeout preparation (2026-12-02 ET)
+
+Documentation only. No O3a source, test or workflow changed. Nothing was configured, rerun or checked in production.
+
+**State verified (2026-12-02 16:42 UTC).** `main` is `3278430`, the merge of #238 (head `064c509`, merged 16:36:55 UTC). No pull request is open. #238's exact-head CI passed: run 46903181410 (`pull_request`) and push run 46903118781 on `064c509`. #238 changed only `tests/e2e/homeowner-notifications.spec.ts` outside `governance/` and `docs/`, so neither privacy workflow ran for it (path filters).
+
+**Codex's targeted conversation review of O3a-R2 (2026-12-02 ET).** Codex reviewed, in conversation with the owner, the build-output script allowlist that O3a-R2 introduced (§10.6). Finding: the allowlist addresses the remaining browser F-2 concern from Codex's source review of `aa84586`, and Codex found no new blocker in that mechanism. This is the first Codex review of O3a-R2. It was a targeted conversation review, not a GitHub PR review. It covered that mechanism; it was not a production validation, and it is not MR-5 or Phase 7 acceptance. With the earlier source review of `aa84586` (F-1 addressed), both findings from the retrospective review now have a Codex review. Whether these two reviews together satisfy §8 gate condition (1) is for Codex to confirm.
+
+**Error reporting privacy evidence covers the O3a source on `main`.** The workflow last ran on heads carrying O3a-R1 and O3a-R2, both before `main` reached `3278430`:
+
+| Head | Run | Event | Result |
+|---|---|---|---|
+| `7019959` (#237 exact head) | 46776230237 | `pull_request` | success: 6 unit files, 74 tests; real-Chromium lane on `next build` + `next start`, 3 passed |
+| `e0b2f16` (`main` push, merge of #237) | 46788856632 | `push` | success: 6 unit files, 74 tests; lane 3 passed (build-scripts list, approved fields, build-only frames) |
+
+It did not run on `ac38a3a`, `d7446f1`, `064c509` or `3278430`: none changed a path in its filter. The source those heads test is identical to the green heads':
+- `git diff --name-only e0b2f16 3278430` over the workflow's full path filter (`src/**`, `tests/error-reporting/**`, `tests/unit/error-reporting*`, `tests/unit/health-route*`, `tests/fixtures/sentry-envelope.ts`, `package*.json`, `playwright.error-reporting.config.ts`, `.github/workflows/error-reporting.yml`) is empty.
+- Outside `governance/` and `docs/`, `git diff 7019959 3278430`, `e0b2f16 3278430` and `d7446f1 3278430` each change one file, `tests/e2e/homeowner-notifications.spec.ts` (+10/−2). The workflow neither runs nor imports it.
+- Git tree ids are the same at `7019959`, `e0b2f16` and `3278430`: `src` `896d3df47067`, `tests/error-reporting` `636edf9d2c48`, `tests/unit` `871090333308`, `tests/fixtures` `1f7708f356e5`, `package.json` `ab03272926e6`, `package-lock.json` `59af17160431`, `playwright.error-reporting.config.ts` `00fb61268c98`, `.github/workflows/error-reporting.yml` `08be7cf4c71b`, `next.config.ts` `c88e580247a1`, `.nvmrc` `a45fd52cc589`.
+
+So the passing runs on `7019959` and `e0b2f16` tested the same O3a source and workflow that `main` `3278430` carries. This is CI evidence on synthetic transports. It is not a production observation.
+
+**Checks on `main` `3278430`:**
+
+| Check | Result |
+|---|---|
+| CI run 46927193847 (`push`) | **success**, completed 17:13:23 UTC: `backend` (16:37–16:45), `lifecycle` (16:45–16:49), `application` (16:49–17:13). It includes the repaired `homeowner-notifications.spec.ts` |
+| Vercel commit status | "Deployment has completed", 16:37:38 UTC |
+| "Supabase Preview" (Supabase GitHub integration, check run 143625683063) | **failure** 16:37:25–16:37:44 UTC: `unexpected list functions status 502: error code: 502`. See below |
+
+*Supabase Preview failure: a failure of the integration's call to the provider, not a repository defect (inferred; Supabase has not confirmed it).*
+- **Same input as a passing run.** The `supabase/` tree is identical at `d7446f1` and `3278430` (`fb7451443600`), and #238 changed no file under it. On `d7446f1` the same check succeeded in 10 s with no output, as it did on every `main` merge from #224 to #236 except one.
+- **Kind of error.** The message reports an HTTP 502 gateway response to the integration's request to list Edge Functions. The body is a bare `error code: 502`, with no validation message about the repository. The one earlier `main` failure, on `ef97ed7` (#230), was different in kind: "Remote migration versions not found in local migrations directory" described hosted state against the repository.
+- **Provider status.** Supabase's public status history (read 2026-12-02) lists one incident that day, "Image Transformation errors in us-east-1" (Storage, earlier in the day). Nothing covers 16:30–16:45 UTC or the Management API. So the provider failure is inferred from the evidence above; Supabase has not acknowledged it.
+- **Not done.** The check was not rerun: the owner handles reruns. No hosted readback was run (not authorized). The failing step suggests the integration's `main` run includes an Edge Functions step. That does not establish what the integration deploys on `main` (see the O2 record on `d16b953`). No function source changed in #238, so there was nothing for it to deploy.
+- **Follow-up.** If the next `main` merge's check fails the same way, investigate further: the integration's run log in the Supabase dashboard is visible to Josh, not from this repository.
+
+**Next executable O3a steps (from §8).** These reuse DEC-2026-074 as approved: services, data categories, Josh-only email alerts, $0 budget, monitoring scope and objective. None of them reopens those choices. What each still needs is production activation (P), which DEC-2026-074 left unapproved.
+
+| # | Step | Who | Needs |
+|---|---|---|---|
+| 1 | Confirm that Codex's source review of `aa84586` and targeted review of O3a-R2 close §8 gate condition (1), and accept §10.8's source equivalence for condition (2) | Codex | Review of this record |
+| 2 | **Stage R readback** (§8.1): the deployment id and commit serving production; `GET https://<production host>/api/health` returns 200 `{"status":"ok"}` with `Cache-Control: no-store`; no Sentry request in the browser's network panel on `/` | Claude can run the HTTP reads; Josh checks the network panel | **Josh authorizes the hosted read** |
+| 3 | **Stage U** (§8.3; independent of S, after step 2): A-9, the UptimeRobot Free account and three GET monitors (`/`, `/login`, `/api/health`), 5-minute interval, success = 200, alert contact Josh's email only, test notification received. A-10, record the 99.5% objective | Josh performs | **Josh authorizes stage U activation** |
+| 4 | **Stage S** (§8.2; after steps 1 and 2): A-1 Sentry Developer organization and project, on-demand budget $0, Josh the only member; A-2 privacy settings; A-3 one alert rule (new issue → email to Josh); A-4 `NEXT_PUBLIC_SENTRY_DSN` in Vercel Production only; A-5 production redeploy (turns telemetry on); A-6 browser check, including that frames name `/_next/static/…` paths; A-7 stored-event readback; A-8 first server event readback | Josh performs A-1..A-7; A-8 waits for a real server error | **Josh authorizes stage S activation, and names how A-5 is released** |
+
+Notes for steps 3 and 4:
+- **A-4 arms the next production build.** The DSN is inlined at build, so once it is set, any production build turns telemetry on, including the next merge to `main`. Do A-4 and A-5 together. Under DEC-2026-037, a deliberate production redeploy is an exceptional release on Josh's instruction.
+- **Rollback is defined for both stages** (§8.2, §8.3): remove the DSN and redeploy; pause or delete the monitors.
+- **Open owner questions that are not §8 gate conditions:** whether the privacy notice should name Sentry and UptimeRobot (§7 item 5), and whether to accept the §10.4 coverage gaps (caught O1 errors, `after()` errors, React error-boundary errors, process crashes) before relying on Sentry for them. Josh decides whether either must precede A-5.
+
+O3b's decisions (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12; [O3 card](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §7.2) are separate and do not gate any O3a step.
