@@ -1,3 +1,18 @@
+# Phase 7 O3a stage R readback (TRACE-162) — 2026-12-02 ET
+
+- **Base:** `main` `3278430`; same branch and PR (#239) as the closeout entry below.
+- **Recorded (O3a record §10.9):** Codex's rulings (§8 gate closed; `e0b2f16` privacy evidence accepted for `3278430`); stage R readback, observed separately from inferred: deployment `dpl_6YVnjxBhNMAMgczrptCYYJWXcYVh` `READY` on `3278430`, `/api/health` 200 `{"status":"ok"}` `no-store`, build-script list served and matching the homepage's 18 scripts, no Sentry request on `/`; Supabase 502 diagnostics (read-only).
+- **Not done:** account, DSN, monitor, redeploy, telemetry, rerun, setting change, production write; merge.
+- **Next:** Josh authorizes stage U (A-9, A-10) and stage S (A-1..A-8, with how A-5 is released). O3b separate.
+
+# Phase 7 O3a closeout preparation (TRACE-162) — 2026-12-02 ET
+
+- **Base:** `main` `3278430` (#238 merged; no open PRs). Branch `claude/phase7-o3a-closeout`, worktree `../mercurius-o3a-closeout`. The main checkout's uncommitted edits (`POSTHOG-ANALYTICS.md`, `TRACEABILITY.md`) are not part of it.
+- **Changed (documentation only):** O3a record status, §8 gate state, §8.1 status, §9, new §10.8; TRACE-162 entry.
+- **Evidence (§10.8):** Codex's targeted conversation review of the O3a-R2 build-output allowlist recorded; Error reporting privacy runs on `7019959`/`e0b2f16` shown to cover `main`'s O3a source (empty path-filter diff, identical trees); main CI 46927193847 on `3278430` success; "Supabase Preview" `list functions status 502` classified as an inferred provider-side failure (identical `supabase/` input to the passing `d7446f1`; not rerun).
+- **Not done:** any hosted read, account, DSN, monitor or telemetry; rerun; merge.
+- **Next:** Codex confirms §8 gate condition (1). Josh authorizes the stage R readback, then stages U and S (§10.8 table). O3b's decisions (O3 card §7.2) can proceed in parallel.
+
 # Phase 7 CI repair: notification destination race; O3a merge reconciliation (TRACE-162) — 2026-12-01 ET
 
 - **Base:** `main` `d7446f1` (#236 merged; #235, #237 merged; no open PRs). Branch `claude/phase7-ci-notification-destination-race`, worktree `.phase5-local/ci-repair`. The main checkout's uncommitted AN-R1 edits are not part of it.
