@@ -499,6 +499,28 @@ export function quoteHeadline() {
   return walkthroughLabel("custom_quote");
 }
 
+export type QuoteStep = { title: string; detail: string };
+
+/**
+ * What a quote request leads to, in order (TRACE-156). A quote offer shows no bookable price, so
+ * the profile says what happens instead. Each line restates wording the product already uses:
+ * nothing is charged with the initial request; the provider confirms scope after the walkthrough;
+ * a quote is priced only when the homeowner accepts it, and any deposit is set then (MPS §6.3,
+ * DEC-2026-045). It promises no timing, and no charge beyond the accepted quote.
+ */
+export function quoteSteps(offer: Pick<ProfileOffer, "depositCents">): QuoteStep[] {
+  return [
+    { title: "Send a request", detail: "Describe the job and your home. Nothing is charged with the request." },
+    { title: "Walkthrough", detail: "The provider looks at the job and confirms the scope with you." },
+    {
+      title: "Review your quote",
+      detail: offer.depositCents != null
+        ? "You see the itemized price and any deposit before anything is booked. It applies only if you accept."
+        : "You see the itemized price before anything is booked. It applies only if you accept.",
+    },
+  ];
+}
+
 /** The short offer line a directory card or service row shows. */
 export function offerPriceLine(offer: ProfileOffer): { amount: string; detail: string | null; kind: "fixed" | "quote" } {
   if (offer.kind === "quote") return { amount: quoteHeadline(), detail: offer.estimateLabel, kind: "quote" };

@@ -1,5 +1,12 @@
 # Dynamic profiles — local review gallery (checkpoint)
 
+## Quote steps — 2026-12-03 ET
+
+Real-content review of the live profiles and one bounded refinement ("How a quote works" on
+quote offers) are on `claude/ecstatic-babbage-faxllf` from main `1e72e6c`. See
+[PROFILE-QUOTE-STEPS.md](PROFILE-QUOTE-STEPS.md) for the ranked gaps, evidence and the vendor
+content still to collect. No Phase 7, schema, or production-provider changes are included.
+
 ## Gallery management — 2026-11-19 ET
 
 #178 was merged into the already-merged cleanup branch, leaving its service editor off main.

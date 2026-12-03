@@ -16,6 +16,7 @@ import {
   offerPriceLine,
   pricePreview,
   quoteHeadline,
+  quoteSteps,
   selectedOffer,
   stepAddonQuantity,
   type OfferSelection,
@@ -107,6 +108,25 @@ function AddonRow({ addon }: { addon: ProfileAddon }) {
     <span className={cn("min-w-0 font-medium text-foreground", anywhere)}>{addon.name}</span>
     <span className="shrink-0 font-semibold tabular-nums text-foreground">{addonUnitLabel(addon)}</span>
   </li>;
+}
+
+/**
+ * TRACE-156: a quote offer has no bookable price, so the profile says what a request leads to.
+ * The view places it: under the summary on phones and tablets, and under the action on desktop,
+ * so the steps never push the action out of the sticky panel's first screen.
+ */
+export function QuoteSteps({ offer, headingId }: { offer: ProfileOffer; headingId: string }) {
+  return <div data-quote-steps className="mt-4 rounded-xl border border-border p-3">
+    <h3 id={headingId} className="text-sm font-semibold text-foreground">How a quote works</h3>
+    <ol aria-labelledby={headingId} className="mt-2 space-y-2">
+      {quoteSteps(offer).map((step, index) => <li key={step.title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
+        <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-full bg-sage-light text-xs font-semibold tabular-nums text-sage-dark">{index + 1}</span>
+        <p className={cn("text-sm leading-5 text-muted-foreground", anywhere)}>
+          <span className="font-semibold text-foreground">{step.title}.</span> {step.detail}
+        </p>
+      </li>)}
+    </ol>
+  </div>;
 }
 
 /** The All services summary: no single price stands in for the business. */
