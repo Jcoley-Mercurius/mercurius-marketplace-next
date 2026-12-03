@@ -1,3 +1,15 @@
+# Reviewed recipient correction (TRACE-163, DEC-2026-075) — 2026-12-03 ET
+
+- **Base:** `main` `1e72e6c`, in worktree `/home/josh/projects/mercurius-recipient-correction`, branch `claude/admin-recipient-correction`. Committed and opened as a PR for Codex review on the owner's instruction; no hosted action, merge or deploy. Record: [recipient correction](../../governance/PHASE-5-RECIPIENT-CORRECTION.md).
+- **Built:**
+  - migration `20261209001000` (correction record, recipient resolver, `vendor_correct_recipient`, five readers re-pointed);
+  - "Edit recipient" in the Provider invitation panel;
+  - per-attempt "Email link" validity and new expiry help;
+  - SQL 139, unit test and browser tests.
+- **Evidence:** in the record §4.
+- **Main checkout:** its uncommitted AN-R1 edits (`POSTHOG-ANALYTICS.md`, `TRACEABILITY.md`) were left untouched.
+- **Open:** Codex review; owner confirms TRACE-107's template paste; hosted dry run and push, then merge (owner-authorized).
+
 # Phase 7 O3a stage S: geo-rule verification (TRACE-162) — 2026-12-03 UTC / 2026-12-02 ET night
 
 - **Base:** #241 head `9886195`; `main` `8da21c9`. Same branch and worktree as below.
