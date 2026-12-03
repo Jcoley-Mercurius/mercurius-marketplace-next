@@ -73,6 +73,7 @@ export const ROUTE_TEMPLATES = [
   "/login/vendor",
   "/mds",
   "/mds/brand",
+  "/mds/profile-attention",
   "/mds/profiles",
   "/mds/profiles/[scenario]",
   "/messages",
