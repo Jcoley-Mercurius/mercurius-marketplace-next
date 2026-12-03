@@ -1,3 +1,13 @@
+# Phase 7 O3a stage U: uptime monitors (TRACE-162) — 2026-12-02 ET
+
+- **Base:** `main` `8da21c9` (#239 merged). Branch `claude/phase7-o3a-stage-u`, worktree `../mercurius-o3a-stage-u`. The main checkout's uncommitted edits are not part of it.
+- **Authority:** Josh's stage U authorization under DEC-2026-074 (UptimeRobot Free; GET `/`, `/login`, `/api/health`; 5 min; 200; Josh's email only; one test notification; 99.5% objective).
+- **Done (O3a record §10.10):** the existing account (Free; 5 monitors Josh created earlier that day) inventoried first; two approved monitors edited to `www`, GET, 200 only; `/api/health` added (804890545); `/pricing`, `/contact`, `/register` deleted at Josh's choice. Configuration read back separately: 3 monitors, GET, 300 s, `["200"]`, Josh's email only. Checks after the change UP (23:29, 23:34 UTC). A-10 recorded.
+- **Confirmed by Josh:** both test emails (DOWN, UP) arrived from UptimeRobot. Main API key deleted by Josh; the API refused it at 00:36 UTC; local key file deleted. Stage U complete.
+- **Open:** `main` CI 46976073932 on `8da21c9`: `application` cancelled at its 30-minute limit after "1063 passed"; not rerun.
+- **Not done:** stage S (no Sentry account, DSN, redeploy or telemetry); email evidence, schedulers, booking, payments; merge.
+- **Next:** Codex reviews this record; Josh decides its release and stage S.
+
 # Phase 7 O3a stage R readback (TRACE-162) — 2026-12-02 ET
 
 - **Base:** `main` `3278430`; same branch and PR (#239) as the closeout entry below.
