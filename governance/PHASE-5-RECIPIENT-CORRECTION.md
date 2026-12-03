@@ -109,7 +109,8 @@ Owner instruction 2026-12-03 ET (verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.m
    match the expiry is TRACE-107. This slice states, from database facts, which link each
    sent email carried. "Valid until the invitation expires" assumes TRACE-107's hosted
    template is in place, the same assumption `r0_invitation_attention` already makes.
-   **Owner to confirm** that the template paste (TRACE-107's last hosted step) is done.
+   **Owner confirmed** on 2026-12-03 ET that the template was pasted ("Yes, the template was
+   pasted"), so that wording holds for every attempt with a stored key.
    `ExistingProviderAccess` still shows the 24-hour text and is left as it was.
 
 ## 4. Evidence

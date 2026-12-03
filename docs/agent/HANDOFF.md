@@ -8,7 +8,8 @@
   - SQL 139, unit test and browser tests.
 - **Evidence:** in the record §4.
 - **Main checkout:** its uncommitted AN-R1 edits (`POSTHOG-ANALYTICS.md`, `TRACEABILITY.md`) were left untouched.
-- **Open:** Codex review; owner confirms TRACE-107's template paste; hosted dry run and push, then merge (owner-authorized).
+- **Owner confirmed** TRACE-107's template paste (2026-12-03).
+- **Open:** Codex review; hosted dry run and push, then merge (owner-authorized).
 
 # Phase 7 O3a stage S: geo-rule verification (TRACE-162) — 2026-12-03 UTC / 2026-12-02 ET night
 
