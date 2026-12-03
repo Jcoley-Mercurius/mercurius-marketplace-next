@@ -1,3 +1,12 @@
+# Phase 7 O3a stage S: Sentry activation stopped at A-7, rolled back (TRACE-162) — 2026-12-02 ET / 2026-12-03 UTC
+
+- **Base:** #240 head `c4cc404` (stage U record, open); `main` `8da21c9`. Branch `claude/phase7-o3a-stage-s`, worktree `../mercurius-o3a-stage-s`; merge after #240. The main checkout's uncommitted edits are not part of it.
+- **Authority:** Josh's stage S authorization (A-1..A-7) under DEC-2026-074; personal data stored → remove the DSN, redeploy, stop.
+- **Done (O3a record §10.11):** Sentry org `mercurius-solutions` + project `mercurius-marketplace` (CLI sign-in via Sentry's handoff); A-2 project settings; A-3 workflow 6446086 (new issue → email Josh); Seer off (Josh); DSN in Production only; redeploy `dpl_J6pC6esdVkMG1PUavVGsTP75LHq9`; one synthetic browser error, envelope = §3.1–§3.2; Josh confirmed the alert email.
+- **Stopped:** stored event had `user.geo` country (IP-derived). Josh ruled personal data → DSN removed, redeploy `dpl_43x9foNFiKRP82xTTT4gtEjvZjdv`, dormant (read back). CLI logged out locally.
+- **Open:** `user.geo` scrubbing fix + verifying event + new authorization; A-8; frame recognition on Vercel unverified; default Seer workflow 6446065 still enabled; revoke CLI authorization on Sentry's side; `main` CI 46976073932 timeout (separate).
+- **Next:** Codex reviews §10.11; Josh decides the fix and reactivation.
+
 # Phase 7 O3a stage U: uptime monitors (TRACE-162) — 2026-12-02 ET
 
 - **Base:** `main` `8da21c9` (#239 merged). Branch `claude/phase7-o3a-stage-u`, worktree `../mercurius-o3a-stage-u`. The main checkout's uncommitted edits are not part of it.
