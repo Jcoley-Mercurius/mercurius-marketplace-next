@@ -198,7 +198,7 @@ Before A-6, also check that the frames of the A-6 event name a `/_next/static/..
 
 ## 9. Still open
 
-Stage S reactivation: a reviewed fix for the IP-derived `user.geo` field, its verification by a new synthetic event, and Josh's new authorization; then A-8 (§10.11). Revoking the Sentry CLI sign-in on Sentry's side and the stored synthetic event (§10.11, owner items); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
+Stage S reactivation: a reviewed fix for the IP-derived `user.geo` field, its verification by a new synthetic event, and Josh's new authorization; then A-8 (§10.11). The stored synthetic event and the default Seer workflow (§10.11, owner items); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
 
 ## 10. Retrospective conversation review of #234 and repair O3a-R1
 
@@ -571,7 +571,7 @@ The processed API view agrees: `user.id`, `email`, `username`, `ip_address` and 
 - **Dormancy readback (01:43:52 UTC):** a fresh headless load of `/` with no error trigger made **no request to a Sentry host and no build-scripts request**; none of the 22 first-party scripts it loaded names a Sentry ingest host; the homepage HTML does not contain "sentry"; hosts contacted: the site and the Supabase API host only. `GET /api/health`: 200 `{"status":"ok"}`, `no-store`. Sentry still held one event at 01:44 UTC.
 - Reporting was live from about 01:36:57 to 01:43:27 UTC (between the two alias changes). Sentry stored only the synthetic event; whether any other report was sent and filtered by Sentry was not observable.
 
-**Credential and local state.** The Sentry CLI was logged out at 01:44:37 UTC; `sentry auth status` then answered "Not authenticated". The CLI states that logout removes stored credentials from the local database; revocation on Sentry's side was not observed (owner item below). The CLI binary remains at `~/.local/share/sentry-cli/bin/sentry`, outside `PATH`, with no shell, completion or skill change. The envelope and stored-event JSON are kept in the git-ignored `.phase5-local/` (mode 600), not in the repository.
+**Credential and local state.** The Sentry CLI was logged out at 01:44:37 UTC; `sentry auth status` then answered "Not authenticated". The CLI states that logout removes stored credentials from the local database. **Human confirmation (Josh, 2026-12-02 ET evening):** he revoked the CLI's authorization in Sentry. With the local credential already removed, the revocation could not be checked from here, so it rests on Josh's confirmation. The CLI binary remains at `~/.local/share/sentry-cli/bin/sentry`, outside `PATH`, with no shell, completion or skill change. The envelope and stored-event JSON are kept in the git-ignored `.phase5-local/` (mode 600), not in the repository.
 
 **Inferred, not observed:**
 - The release reported (`8da21c9…`) and the deployment metadata both name the reviewed commit; the deployed files were not compared with the repository.
@@ -588,7 +588,6 @@ The processed API view agrees: `user.id`, `email`, `username`, `ip_address` and 
 7. **Method deviations:** the project was created through the CLI, not by Josh in the dashboard; A-6 ran in automated Chromium with a standard Chrome user agent instead of Josh's DevTools.
 
 **Owner items:**
-- Revoke the Sentry CLI's authorization in Sentry's account settings (authorized applications or tokens), since logout was local.
 - Retry disabling workflow 6446065, or leave it recorded as dormant.
 - The stored synthetic event (issue 7879600233, country "US") remains in Sentry; deleting the issue is Josh's choice, and Sentry deletes it at the end of retention otherwise.
 
