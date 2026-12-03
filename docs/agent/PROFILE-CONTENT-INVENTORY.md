@@ -1,8 +1,23 @@
 # TRACE-156 — vendor content inventory, 2026-12-03 ET
 
-Read-only. Source: the eight public provider profiles as any signed-out visitor sees them
-(all-services view, plus the service views the pages link to), read on 2026-12-03. Nothing was
-changed, no vendor was contacted and no editor or database was opened. Captures are not committed.
+Read-only. Source: the eight provider profiles the public directory lists (it reads
+"8 active providers"), as any signed-out visitor sees them (all-services view, plus the service
+views the pages link to), read on 2026-12-03 and re-checked against the directory the same day.
+Nothing was changed, no vendor was contacted and no editor or database was opened. Captures are
+not committed.
+
+## Coverage: 8 of about 14
+
+The owner reports about 14 active providers. **This inventory covers only the eight that are
+publicly listed.** The other six or so do not appear in the directory, so their content cannot be
+read from public pages and is **not inventoried here**. The public listing shows a provider only
+when it is listable and has a live, reviewed, priced offer for an active service; which of those
+conditions each unlisted provider is missing was not determined (that needs the operator
+screens, which this read-only task did not open). Two follow-ups:
+
+- An operator reads the unlisted providers' profiles and offers and adds them to this table.
+- The directory's "8 active providers" label counts listed providers, not active ones; whether
+  that wording is right while others are active but unlisted is a copy decision.
 
 ## How to read this
 
@@ -41,7 +56,7 @@ changed, no vendor was contacted and no editor or database was opened. Captures 
 
 1. **Work photos to request:** Flash Handyman Service, Luxglow Cleaning LLC; more from The Bug Blasters Pest Control.
 2. **Service assignment and captions to confirm with the vendor:** All Surface, P & P, Molina Masters Air, Freedom Contracting, Tamiami Insulation.
-3. **Before/after pairs to request:** all eight (none seen). Only genuine pairs of the same job.
+3. **Before/after pairs to request:** all eight listed providers (none seen). Only genuine pairs of the same job.
 4. **Quote scope descriptions to request:** Flash Handyman Service (5), Freedom Contracting (6); confirm the rest.
 5. **Facts to confirm:** Flash Handyman years of experience; Luxglow public location; P & P base city.
 6. **Operator verification of claims:** All Surface, Molina Masters Air, Freedom Contracting, Tamiami Insulation.
