@@ -119,6 +119,16 @@ export type ProfileBusiness = {
   completedJobs: number | null;
 };
 
+/**
+ * Years of experience a public page may state, or null. Zero is how "not provided" is stored
+ * (the application form saves a blank as 0, and the vendor editor and matching both count only
+ * a figure above zero), so a public page says nothing rather than "0 years". The stored value
+ * and the operator screens are unchanged.
+ */
+export function statedYearsExperience(years: number | null | undefined): number | null {
+  return typeof years === "number" && Number.isFinite(years) && years > 0 ? years : null;
+}
+
 /** The bedroom size guide (TRACE-122) for one offer, when its price levels depend on bedrooms. */
 export type ProfileSizeGuide = { summary: string; note: string | null };
 

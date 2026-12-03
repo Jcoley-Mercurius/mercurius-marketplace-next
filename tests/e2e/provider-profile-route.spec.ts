@@ -259,6 +259,16 @@ for (const width of widths) {
 // Supported content, offers and extras
 // ---------------------------------------------------------------------------------------------
 
+test("a zero experience figure is left out; the other business facts stay", async ({ page }) => {
+  // Zero is how "not provided" is stored, so the profile says nothing rather than "0 years".
+  await serve(page, [palmettoLive({ business: { years_experience: 0, our_promise: null, verified_specialty: "Exterior cleaning", video_url: null } })]);
+  await open(page, `/providers/${PALMETTO}`);
+  const about = page.getByRole("region", { name: "About Palmetto Exterior Care" });
+  await expect(about.locator('[data-business-fact="specialty"]')).toContainText("Exterior cleaning");
+  await expect(about.locator('[data-business-fact="experience"]')).toHaveCount(0);
+  await expect(about.getByText("0 years")).toHaveCount(0);
+});
+
 test("keeps the provider's supported business information and labels photos as general business media", async ({ page }) => {
   await serve(page, [palmettoLive({ business: { years_experience: 9, our_promise: "Synthetic promise: we leave the property as we found it.", verified_specialty: "Exterior cleaning", video_url: "https://www.youtube.com/watch?v=synthetic01" } })]);
   await open(page, `/providers/${PALMETTO}`);
