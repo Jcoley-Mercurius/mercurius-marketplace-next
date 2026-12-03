@@ -4,7 +4,8 @@
 - **Authority:** Josh's stage S authorization (A-1..A-7) under DEC-2026-074; personal data stored → remove the DSN, redeploy, stop.
 - **Done (O3a record §10.11):** Sentry org `mercurius-solutions` + project `mercurius-marketplace` (CLI sign-in via Sentry's handoff); A-2 project settings; A-3 workflow 6446086 (new issue → email Josh); Seer off (Josh); DSN in Production only; redeploy `dpl_J6pC6esdVkMG1PUavVGsTP75LHq9`; one synthetic browser error, envelope = §3.1–§3.2; Josh confirmed the alert email.
 - **Stopped:** stored event had `user.geo` country (IP-derived). Josh ruled personal data → DSN removed, redeploy `dpl_43x9foNFiKRP82xTTT4gtEjvZjdv`, dormant (read back). CLI logged out locally; Josh confirmed he revoked its authorization in Sentry.
-- **Open:** `user.geo` scrubbing fix + verifying event + new authorization; A-8; frame recognition on Vercel unverified; default Seer workflow 6446065 still enabled; `main` CI 46976073932 timeout (separate).
+- **Fix set (02:12 UTC, Josh's instruction):** project Advanced Data Scrubbing rule removing `$user.geo.**`, read back; CLI signed in by device code (project read/write, org read) and logged out again.
+- **Open:** Codex review of the geo rule + verifying event + new authorization; Josh to revoke the second CLI sign-in; A-8; frame recognition on Vercel unverified; default Seer workflow 6446065 still enabled; `main` CI 46976073932 timeout (separate).
 - **Next:** Codex reviews §10.11; Josh decides the fix and reactivation.
 
 # Phase 7 O3a stage U: uptime monitors (TRACE-162) — 2026-12-02 ET
