@@ -11,6 +11,14 @@
 - **Owner confirmed** TRACE-107's template paste (2026-12-03).
 - **Hosted:** `20261209001000` pushed 2026-12-03 15:48 UTC on the owner's instruction, with readback and dry run before and after (record §5.1).
 - **Open:** Codex review (SQL changes now need a forward fix); merge (owner-authorized).
+# Phase 7 O3b prerequisites: O3-11/O3-12 readback (TRACE-162) — 2026-12-03 UTC
+
+- **Base:** `main` `1e72e6c` (#240, #241 merged; no open PRs). Branch `claude/phase7-o3b-prereq-evidence`, worktree `../mercurius-o3b-prereq`. `main` CI run 47094655634 was still in progress when read (11:29 UTC). The main checkout's uncommitted edits are not part of it.
+- **Authority:** Josh's read-only O3-11/O3-12 authorization; no account, drain, bucket, IAM role, credential, configuration, code, migration, merge or telemetry change.
+- **Done (decision card §5.8, §7.3):** Vercel team **Hobby** (runtime logs 1 hour), Observability Plus off and not purchasable on Hobby, no drains; Supabase org **Pro**. Team-wide 30-day usage recorded (period, units, 19-project coverage); historical log volume **not measurable**. Prices rechecked (Vercel docs, AWS Price List API, Supabase); scenarios split into exporter, receiver, storage and optional query.
+- **Owner statement:** Josh, 2026-12-03: no funds for Vercel Pro now; O3b may be revisited later. Not a DEC entry; O3b unapproved; MR-7 and the CFG-011 gap open.
+- **Open:** O3-14 (Vercel plan vs the Hobby terms' "personal or non-commercial use"); O3-5..O3-7, O3-8b, O3-10b unapproved; Sentry stays dormant with its retention decision (trial to 2026-12-17), frame recognition and A-8 pending.
+- **Next:** Codex reviews §5.8/§7.3; Josh decides O3-14 and its timing.
 
 # Phase 7 O3a stage S: geo-rule verification (TRACE-162) — 2026-12-03 UTC / 2026-12-02 ET night
 
