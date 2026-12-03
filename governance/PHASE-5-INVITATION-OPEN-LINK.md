@@ -1,8 +1,9 @@
 # Provider invitation link valid for the whole invitation (TRACE-107, DEC-2026-029)
 
-**Status:** IMPLEMENTED on branch `claude/invitation-open-link` (stacked on
-`claude/invitation-link-7-days`). Owner is the reviewer; Codex review optional. Nothing is
-deployed. Owner instruction 2026-10-13: the link in the provider invitation email must work
+**Status:** COMPLETE. Hosted rollout finished and accepted with an owner mailbox on
+2026-12-03 (see "Hosted rollout and acceptance" below). Implemented on branch
+`claude/invitation-open-link` (stacked on `claude/invitation-link-7-days`); owner was the
+reviewer. Owner instruction 2026-10-13: the link in the provider invitation email must work
 for the whole invitation (7 days by default) through a Mercurius-owned link ("option 1").
 Hosted Auth caps its own email link at 24 hours (DEC-2026-029).
 
@@ -122,3 +123,81 @@ deploy order cannot produce a broken email.
 5. Acceptance with an owner-controlled mailbox: the email links to `/invitation/open`;
    Continue reaches the password step; acceptance works; the link then shows "no longer
    valid".
+
+## Hosted rollout and acceptance (2026-12-03 UTC)
+
+Owner instructions 2026-12-03 ET: "yes, close TRACE-107 separately and push the
+migration" (the migration is TRACE-163's; this instruction is recorded verbatim in
+OWNER-APPROVALS by PR #245, DEC-2026-075), then "yes, send the test invitation to my
+mailbox". The owner submitted the
+public application form, prepared and sent each invitation in the admin panel, and used
+the emails. Every check below is a read-only readback; no record was changed by this
+closeout.
+
+**Steps 1–4, read back**
+
+1. **Migration.** `20261014001000` is applied on hosted. The deployed
+   `public.provider_invitation_open` still requires a `submitted` attempt with a
+   `provider_accepted` dispatch.
+2. **`vendor-invite`.** Version 102, `verify_jwt = true`. Its source was downloaded on
+   2026-12-03 and is identical to `main`. Keys have been stored since 2026-10-22
+   (12 keys, all on the application path).
+3. **Site.** `GET /invitation/open` returns 200 (noindex, no-referrer). An empty
+   `POST /api/invitations/open` returns 410.
+4. **Template.** The owner pasted the template earlier, but the hosted Auth template was not
+   the TRACE-107 one before 2026-12-03 16:07 UTC (see the finding below). The owner
+   pasted it again between 16:14 and 17:14 UTC.
+
+**Finding: keyed emails sent before the re-paste carried the 24-hour Auth link.**
+
+- Test 2 was dispatched 16:07:29 UTC with a key stored, and accepted 16:14:25 UTC with
+  **0 opens**. The open is required before the magic link, so that email used the Auth link.
+- Before test 3 there were 11 keys and 0 opens in production. Every keyed email dispatched
+  before the re-paste should be treated as having carried the 24-hour Auth link.
+- **No current impact.** At readback, no live (submitted and unexpired) keyed attempt was
+  dispatched before the re-paste.
+- **Panel labels.** `r0_invitation_attention` and `r0_provider_access_queue` skip
+  `link_lapsed` for any keyed attempt. So they would not flag such an attempt's lapsed
+  24-hour link. TRACE-163's per-attempt "Email link" label has the same assumption.
+  Correcting both to a verified cutoff is a forward fix for owner and Codex decision.
+
+**Step 5: acceptance, owner mailbox (plus-address), "TRACE-107 link test 3 (synthetic)"**
+
+| Event | Source | Time (UTC) |
+| --- | --- | --- |
+| Dispatch, provider accepted, key stored | database | 17:14:32 |
+| Email link starts `https://www.mercuriusmarketplace.com/invitation/open?invitation=…&key=…` | owner's report | — |
+| Landing page first loaded | owner's report | 21:27 |
+| Continue: `POST /api/invitations/open` returned 200 | owner's report | about 21:43 |
+| Open recorded; the first open ever in production | `provider_invitation_opens`, 1 row | 21:43:04.8 |
+| Address confirmed by the magic link | `email_confirmed_at` | 21:43:06 |
+| Password set | owner's report | about 21:43:52 |
+| Accepted by the invited user ("Invitation accepted") | `vendor_invitation_acceptances` | 21:44:00 |
+
+**After acceptance**
+
+- `invitation_key` is removed from the account's metadata, and the provider is bound to
+  the account.
+- Onboarding stays `review`, inactive. Marketing is off. No vendor role.
+- `recovery_sent_at` stays null: `generateLink("magiclink")` does not set it, so it is not
+  evidence of a magic link.
+
+**Reuse**
+
+- Reloading the link still shows the landing page and its "works until your invitation
+  expires" copy. This is by design: a GET reads nothing and spends nothing, so mail
+  scanners cannot use the link up.
+- The refusal happens on Continue. The attempt is now `accepted`. The deployed
+  `provider_invitation_open` requires `submitted`, so the POST returns 410 and the page
+  shows "no longer valid" (SQL 077; local end-to-end 37/37).
+- At closeout this was verified from the deployed definition and the attempt's state, not
+  by a click. If the owner presses Continue once, that observation can be added here.
+
+**Synthetic records left in place (owner: "The synthetic records stay put until you say
+otherwise")**
+
+- Providers "TRACE-107 link test 2 (synthetic)" and "TRACE-107 link test 3 (synthetic)".
+  Each is bound to its Auth account, in `review` and inactive.
+- The refused first application and its provider in review.
+- Both plus-address Auth accounts. The test password is in the owner's vault.
+
