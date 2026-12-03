@@ -1,6 +1,6 @@
 # Phase 7 O3a — error reporting, uptime and health: implementation record (TRACE-162)
 
-**Status (2026-12-02 ET; closeout preparation and stage R readback, §10.8, §10.9): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the O3a-R1 repair, PR #235, merged as `main` `0ff9d1e` from head `aa84586`. Codex's source review of `aa84586` kept F-2 open for browser frames; revision O3a-R2 (§10.6) then merged twice with the same source: PR #237 (head `7019959`) as `main` `e0b2f16`, and PR #236 (head `ac38a3a`) as `main` `d7446f1`. `main` is now `3278430` (#238: one end-to-end test and documentation; no O3a source change). Codex's targeted conversation review of O3a-R2 found that the build-output script allowlist addresses the remaining browser F-2 concern, with no new blocker in that mechanism (§10.8). The "Error reporting privacy" evidence covers `main`'s O3a source (§10.8). Codex ruled that the combined R1/R2 source reviews close the repair-review gate and accepted that evidence for `main` `3278430`, so the §8 gate is closed (§10.9). Stage R readback (§10.9): production serves `dpl_6YVnjxBhNMAMgczrptCYYJWXcYVh` (`READY`, `3278430`); `/api/health` 200 `{"status":"ok"}`, `no-store`; no Sentry request on `/`. Dormant: no account, DSN, monitor, alert rule or production telemetry exists. Stages U and S each wait on Josh's activation authorization.** Not activated and not validated in production. Not MR-5 or Phase 7 acceptance.
+**Status (2026-12-02 ET; closeout preparation and stage R readback, §10.8, §10.9): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the O3a-R1 repair, PR #235, merged as `main` `0ff9d1e` from head `aa84586`. Codex's source review of `aa84586` kept F-2 open for browser frames; revision O3a-R2 (§10.6) then merged twice with the same source: PR #237 (head `7019959`) as `main` `e0b2f16`, and PR #236 (head `ac38a3a`) as `main` `d7446f1`. `main` is now `3278430` (#238: one end-to-end test and documentation; no O3a source change). Codex's targeted conversation review of O3a-R2 found that the build-output script allowlist addresses the remaining browser F-2 concern, with no new blocker in that mechanism (§10.8). The "Error reporting privacy" evidence covers `main`'s O3a source (§10.8). Codex ruled that the combined R1/R2 source reviews close the repair-review gate and accepted that evidence for `main` `3278430`, so the §8 gate is closed (§10.9). Stage R readback (§10.9): production serves `dpl_6YVnjxBhNMAMgczrptCYYJWXcYVh` (`READY`, `3278430`); `/api/health` 200 `{"status":"ok"}`, `no-store`; no Sentry request on `/`. #239 merged as `main` `8da21c9`. **Stage U (§10.10), under Josh's authorization of 2026-12-02 ET:** three UptimeRobot Free GET monitors (`/`, `/login`, `/api/health` on `www.mercuriusmarketplace.com`; 5 minutes; 200 only; Josh's email only) configured and read back, and their first checks after the change are UP; Josh confirmed that both vendor test emails arrived; the API key used was revoked; the 99.5% objective recorded (A-10). Stage U is complete. Error reporting stays dormant: no Sentry account, DSN or production telemetry exists. Stage S waits on Josh's activation authorization.** Not activated and not validated in production. Not MR-5 or Phase 7 acceptance.
 
 - **Authority:** owner approval of the O3a card as written at `6e36453`, subject to Codex's implementation conditions ([DEC-2026-074](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)). Card: [O3](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1. ADR: [ADR-006](ADR-006-ERROR-MONITORING-AND-UPTIME.md).
 - **Base:** `main` `2a01bc1`. Implemented on #233 head `38744ef` (approval record); #233 merged as `main` `2a01bc1`, whose tree equals `38744ef`'s, and this PR (#234) was retargeted to `main` on 2026-12-01 ET without a merge commit, because `main` added no content.
@@ -192,9 +192,11 @@ Before A-6, also check that the frames of the A-6 event name a `/_next/static/..
 
 **Rollback (U):** pause or delete the monitors. No application change.
 
+**Status (§10.10, 2026-12-02 ET):** A-9 configured under Josh's authorization: monitors 804889984 (`/`), 804890019 (`/login`) and 804890545 (`/api/health`) on `https://www.mercuriusmarketplace.com`, GET, 300 s, success codes `["200"]`, the single alert contact Josh's email; read back separately; checks after the change UP. A-9's "test notification received by email": Josh confirmed that the test DOWN and UP emails from UptimeRobot arrived. A-10 recorded. Stage U complete.
+
 ## 9. Still open
 
-Josh's authorization of stages U and S (the §8 gate and the stage R readback are done, §10.9); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
+Josh's authorization of stage S (the §8 gate and the stage R readback are done, §10.9); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
 
 ## 10. Retrospective conversation review of #234 and repair O3a-R1
 
@@ -422,3 +424,61 @@ Not available from this repository: the integration's run log (Supabase dashboar
 **Stage R result.** Every authorized check ran; none is pending. Stage R is read back as released and dormant. This is a production observation of the release, not a validation of error reporting, which only stage S's A-6..A-8 can give. Not MR-5 or Phase 7 acceptance.
 
 **Next.** Josh authorizes, separately, stage U (§8.3: A-9, A-10) and stage S (§8.2: A-1..A-8, and how the A-5 redeploy is released). Stage U does not depend on stage S. The two owner questions in §10.8's notes (privacy notice naming Sentry and UptimeRobot; the §10.4 coverage gaps) remain Josh's to decide before or after A-5. O3b's decisions stay separate.
+
+### 10.10 Stage U: external uptime monitors (2026-12-02 ET)
+
+**Authorization.** Josh authorized stage U (A-9, A-10) under DEC-2026-074 as approved: UptimeRobot Free with no paid upgrade; three GET monitors on the canonical production domain (`/`, `/login`, `/api/health`); 5-minute interval; expected status 200; Josh as the only email alert recipient; one vendor test notification, with receipt confirmed by Josh; the 99.5% beta objective recorded. Check for existing monitors first and avoid duplicates. Not authorized and not done: anything in stage S (Sentry account, DSN, redeploy, error telemetry); email evidence, schedulers, booking or payments; merge of this record.
+
+**State verified (2026-12-02 ET).** `main` is `8da21c9`, the merge of #239 (head `6209b07`, merged 21:36:00 UTC). #239's final head passed CI run 46942309025 (`pull_request`); its push run 46942299576 was cancelled by the workflow's concurrency group. No pull request is open. `main` CI run 46976073932 (`push`, `8da21c9`): `backend` and `lifecycle` succeeded; `application` was **cancelled** at its 30-minute job limit (started 21:51:58, cancelled 22:22:09 UTC), one second after its test step logged "1063 passed (27.3m)" with no failure. The following cleanup steps did not run, so the run is not a green result. Not rerun (the owner handles reruns). On `3278430` the same job took 24 minutes; the job's time budget is now an open CI item, not an O3a one. #239 changed documentation only.
+
+**Vendor facts read for this stage (2026-12-02):**
+- [Pricing](https://uptimerobot.com/pricing/): Free is $0, "Good for personal and commercial projects", 50 monitors, 5-minute interval. The machine-readable [pricing.md](https://uptimerobot.com/pricing.md) lists Free without "custom headers/statuses" and states that Platform API access is included on Free.
+- v3 API [OpenAPI document](https://cdn.uptimerobot.com/api/openapi.yaml): `httpMethodType` "defaults to HEAD if omitted" for HTTP monitors; `successHttpResponseCodes` "Default is [2xx, 3xx]"; alert-contact threshold and recurrence "are always 0 in the Free Plan".
+- [Help: testing notifications](https://help.uptimerobot.com/en/articles/11602913-how-to-test-notifications-in-uptimerobot-quick-guide): the monitor page's "Test Notification" button sends test DOWN and UP alerts; its "Test notification sent" confirmation means only that the request was submitted. No API endpoint for it was found.
+
+**Canonical host (observed 21:42 UTC).** `GET` on `www.mercuriusmarketplace.com` `/`, `/login` and `/api/health` each answered 200 directly; the apex answered 308 to the same `www` path. The monitors use the `www` host.
+
+**Credential.** Josh created the account's main API key and, by his choice, pasted it into the implementation conversation. It was stored in an owner-only file outside the repository (`~/.config/mercurius/uptimerobot.key`, mode 600) and sent to the API in a header read from that file; it is not in the repository, a log or this record. After the stage Josh deleted the key. At 00:36:22 UTC on 2026-12-03 the API refused it (`401`, code `003-005`, "Invalid token."), and the local file was deleted.
+
+**Inventory before any write (23:22 UTC, API reads only).** Account plan `FREE`, 5 of 50 monitors, 0 SMS credits. One alert contact: type Email, Josh's Mercurius address, `Active`, notifications for up and down. No integrations. Five HTTP monitors, which Josh confirmed he created earlier that day (22:20–22:24 UTC), all 300 s, 30 s timeout, success codes `[2xx, 3xx]`, redirects followed, region EU, Josh's contact only, status UP:
+
+| Id | URL | Method |
+|---|---|---|
+| 804889984 | `https://mercuriusmarketplace.com` | not set (HEAD by default) |
+| 804890019 | `https://mercuriusmarketplace.com/login` | HEAD |
+| 804890018 | `https://mercuriusmarketplace.com/pricing` | HEAD |
+| 804890020 | `https://mercuriusmarketplace.com/contact` | HEAD |
+| 804890021 | `https://mercuriusmarketplace.com/register` | HEAD |
+
+None monitored `/api/health`. Three URLs were outside DEC-2026-074's scope (UptimeRobot holds only the three approved URLs, O3-8a).
+
+**Changes (23:23–23:24 UTC), as Josh chose (edit the two approved monitors so their history is kept, add one, delete three):**
+- `PATCH` 804889984: name "Mercurius / (homepage)", URL `https://www.mercuriusmarketplace.com/`, method `GET`, success codes `["200"]` → 200.
+- `PATCH` 804890019: name "Mercurius /login", URL `https://www.mercuriusmarketplace.com/login`, `GET`, `["200"]` → 200.
+- `POST` new monitor 804890545: "Mercurius /api/health", `https://www.mercuriusmarketplace.com/api/health`, `HTTP`, 300 s, timeout 30 s, `GET`, `["200"]`, redirects followed, alert contact Josh only → 201.
+- `DELETE` 804890018, 804890020, 804890021 → 200 each.
+
+**Configuration readback (separate `GET /monitors`, 23:24:38 UTC):**
+
+| Id | Name | URL | Method | Interval | Timeout | Success codes | Redirects | Alert contacts |
+|---|---|---|---|---|---|---|---|---|
+| 804889984 | Mercurius / (homepage) | `https://www.mercuriusmarketplace.com/` | GET | 300 s | 30 s | `["200"]` | followed | Josh's email only (threshold 0, recurrence 0) |
+| 804890019 | Mercurius /login | `https://www.mercuriusmarketplace.com/login` | GET | 300 s | 30 s | `["200"]` | followed | same |
+| 804890545 | Mercurius /api/health | `https://www.mercuriusmarketplace.com/api/health` | GET | 300 s | 30 s | `["200"]` | followed | same |
+
+Exactly 3 monitors (no further page); plan `FREE`, 3/50 monitors, 0 SMS credits; the single alert contact unchanged. Region EU on all three (assigned automatically; multi-location checks are a paid feature).
+
+**Monitoring checks after the change (observed, UptimeRobot API, read 23:36–23:37 UTC).** Each monitor reports status `UP`, no incident (`lastIncidentId` null), and three checks in the response-time series from 23:24 UTC, at the 23:24, 23:29 and 23:34 buckets; the 23:29 and 23:34 checks are after the edits and after the health monitor's creation. Response times: homepage 64, 46, 51 ms; `/login` 40, 166, 69 ms; `/api/health` 819, 177, 146 ms. The health monitor had been `UP` for 704 s at 23:36:02, i.e. since its first check.
+
+**Inferred, not observed:**
+- The monitors request with GET: this rests on UptimeRobot's configuration readback. No server-side log was read to see the method or user agent.
+- The 200-only rule is stored and accepted on Free, although the pricing page lists custom statuses as a paid feature. Whether a non-200 answer is actually marked down was not tested; forcing one would need a production change. Rechecking at a future plan change is advised, since the vendor could reset it to the default.
+- An outage shorter than the 5-minute interval may not be seen; a 200 from `/api/health` means only that the deployment answered (§4).
+
+**Test notification (A-9).** Josh sent it from the dashboard ("Test Notification" on monitor 804890545); the API has no endpoint for it. **Human confirmation (Josh, 2026-12-02 ET evening):** both test emails, DOWN and UP, arrived from UptimeRobot at his Mercurius address. He did not give their times, exact sender address or subjects, so none is recorded. UptimeRobot's own "sent" confirmation was not relied on.
+
+**A-10: objective.** 99.5% monthly availability for the critical routes `/`, `/login` and `/api/health`, as the beta baseline (DEC-2026-074, O3-4; MTS §14). That allows about 3.6 hours of downtime in a 30-day month. UptimeRobot measures it from these three monitors at a 5-minute resolution. Free keeps 3 months of data, and its monthly email report stops after the first 3 months, so a monthly figure must be read and recorded by someone before it ages out. The objective is not yet reported anywhere; nothing in this stage measures it against a month.
+
+**Rollback (U).** Pause or delete the three monitors (§8.3). No application change was made.
+
+**Result.** Stage U complete: A-9 configured and read back, first checks after the change succeeded, test-email receipt confirmed by Josh; A-10 recorded; the API key revoked and verified refused. This is not error reporting (stage S), MR-5 or Phase 7 acceptance.
