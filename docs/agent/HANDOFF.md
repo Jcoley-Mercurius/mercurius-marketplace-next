@@ -1,3 +1,11 @@
+# Phase 7 O3a stage S: geo-rule verification (TRACE-162) — 2026-12-03 UTC / 2026-12-02 ET night
+
+- **Base:** #241 head `9886195`; `main` `8da21c9`. Same branch and worktree as below.
+- **Authority:** Josh's authorization of one verification after Codex accepted the `$user.geo.**` rule at `9886195`.
+- **Done (O3a record §10.12):** read-only Sentry sign-in; readback (rule, A-2, Seer as before; workflow 6446065 still enabled); DSN in Production only; redeploy `dpl_6eew4fy6GNxur8sUFHthML898a7a`; synthetic error once, event `b18f1a6e52ce45d6841a09b958cca10d`; envelope within the allowlist; stored `user.geo` values all removed (null keys, `_meta` remarks). DSN removed, redeploy `dpl_AfZEpCseKMiYZ6KbrHvWZDHngYVk`, dormant (read back). CLI logged out.
+- **Retention:** trial-period error events are kept 90 days by Sentry's documentation; no setting enforces 30; `planDetails.retentionDays` meaning not established.
+- **Open:** Codex review of §10.12; retention decision before any reactivation; frame recognition; A-8; Josh to revoke the 02:12 and 02:34 UTC CLI sign-ins; workflow 6446065.
+
 # Phase 7 O3a stage S: Sentry activation stopped at A-7, rolled back (TRACE-162) — 2026-12-02 ET / 2026-12-03 UTC
 
 - **Base:** #240 head `c4cc404` (stage U record, open); `main` `8da21c9`. Branch `claude/phase7-o3a-stage-s`, worktree `../mercurius-o3a-stage-s`; merge after #240. The main checkout's uncommitted edits are not part of it.
