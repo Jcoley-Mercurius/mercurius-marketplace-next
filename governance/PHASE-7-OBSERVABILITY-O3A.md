@@ -1,6 +1,6 @@
 # Phase 7 O3a — error reporting, uptime and health: implementation record (TRACE-162)
 
-**Status (2026-12-02 ET; closeout preparation and stage R readback, §10.8, §10.9): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the O3a-R1 repair, PR #235, merged as `main` `0ff9d1e` from head `aa84586`. Codex's source review of `aa84586` kept F-2 open for browser frames; revision O3a-R2 (§10.6) then merged twice with the same source: PR #237 (head `7019959`) as `main` `e0b2f16`, and PR #236 (head `ac38a3a`) as `main` `d7446f1`. `main` is now `3278430` (#238: one end-to-end test and documentation; no O3a source change). Codex's targeted conversation review of O3a-R2 found that the build-output script allowlist addresses the remaining browser F-2 concern, with no new blocker in that mechanism (§10.8). The "Error reporting privacy" evidence covers `main`'s O3a source (§10.8). Codex ruled that the combined R1/R2 source reviews close the repair-review gate and accepted that evidence for `main` `3278430`, so the §8 gate is closed (§10.9). Stage R readback (§10.9): production serves `dpl_6YVnjxBhNMAMgczrptCYYJWXcYVh` (`READY`, `3278430`); `/api/health` 200 `{"status":"ok"}`, `no-store`; no Sentry request on `/`. #239 merged as `main` `8da21c9`. **Stage U (§10.10), under Josh's authorization of 2026-12-02 ET:** three UptimeRobot Free GET monitors (`/`, `/login`, `/api/health` on `www.mercuriusmarketplace.com`; 5 minutes; 200 only; Josh's email only) configured and read back, and their first checks after the change are UP; Josh confirmed that both vendor test emails arrived; the API key used was revoked; the 99.5% objective recorded (A-10). Stage U is complete. Error reporting stays dormant: no Sentry account, DSN or production telemetry exists. Stage S waits on Josh's activation authorization.** Not activated and not validated in production. Not MR-5 or Phase 7 acceptance.
+**Status (2026-12-02 ET; closeout preparation and stage R readback, §10.8, §10.9): #234 merged as `main` `8c6d654` (from head `a02c97c`). Codex's retrospective review of `a02c97c` found two defects (F-1, F-2; §10); the O3a-R1 repair, PR #235, merged as `main` `0ff9d1e` from head `aa84586`. Codex's source review of `aa84586` kept F-2 open for browser frames; revision O3a-R2 (§10.6) then merged twice with the same source: PR #237 (head `7019959`) as `main` `e0b2f16`, and PR #236 (head `ac38a3a`) as `main` `d7446f1`. `main` is now `3278430` (#238: one end-to-end test and documentation; no O3a source change). Codex's targeted conversation review of O3a-R2 found that the build-output script allowlist addresses the remaining browser F-2 concern, with no new blocker in that mechanism (§10.8). The "Error reporting privacy" evidence covers `main`'s O3a source (§10.8). Codex ruled that the combined R1/R2 source reviews close the repair-review gate and accepted that evidence for `main` `3278430`, so the §8 gate is closed (§10.9). Stage R readback (§10.9): production serves `dpl_6YVnjxBhNMAMgczrptCYYJWXcYVh` (`READY`, `3278430`); `/api/health` 200 `{"status":"ok"}`, `no-store`; no Sentry request on `/`. #239 merged as `main` `8da21c9`. **Stage U (§10.10), under Josh's authorization of 2026-12-02 ET:** three UptimeRobot Free GET monitors (`/`, `/login`, `/api/health` on `www.mercuriusmarketplace.com`; 5 minutes; 200 only; Josh's email only) configured and read back, and their first checks after the change are UP; Josh confirmed that both vendor test emails arrived; the API key used was revoked; the 99.5% objective recorded (A-10). Stage U is complete. **Stage S (§10.11), under Josh's authorization of 2026-12-02 ET:** Sentry organization `mercurius-solutions` (US region; Josh the only member; Developer plan details at $0, on Sentry's no-cost new-account trial until 2026-12-17, pay-as-you-go not allowed) and one Browser JavaScript project; project scrubbing on, IP storage prevented, JavaScript source fetching off; one new-issue email alert to Josh; Seer automation off at Josh's direction. The DSN was set in Vercel Production only and `8da21c9` redeployed once (`dpl_J6pC6esdVkMG1PUavVGsTP75LHq9`). The approved synthetic browser error was sent once; its outbound envelope matched §3.1–§3.2, and Josh confirmed the alert email arrived. **The stored event held `user.geo` (country "US"), which Sentry derived from the connection's IP address despite `infer_ip: "never"` and IP storage prevention.** Josh ruled this personal data, so the DSN was removed and `8da21c9` redeployed (`dpl_43x9foNFiKRP82xTTT4gtEjvZjdv`); error reporting is dormant again (read back). Stage S stopped at A-7; A-8 pending. At Josh's instruction a `user.geo` removal rule was then set in Sentry and read back. **Verification (§10.12, 2026-12-03 UTC), under Josh's authorization after Codex accepted the rule:** DSN restored in Production only, `8da21c9` redeployed (`dpl_6eew4fy6GNxur8sUFHthML898a7a`), the synthetic error sent once (event `b18f1a6e52ce45d6841a09b958cca10d`); envelope within the allowlist; the stored event holds no location value (four `user.geo` keys null, removed by the rule). DSN removed and `8da21c9` redeployed (`dpl_AfZEpCseKMiYZ6KbrHvWZDHngYVk`); dormancy read back. Retention: events ingested during Sentry's trial (to 2026-12-17) are kept 90 days by Sentry's documentation; no setting enforces 30. Codex's conversation review of `bfa7425` (§10.13) accepted the verification for the single tested event and the null `user.geo` keys; the rule is now in A-2. Reporting remains dormant; reactivation needs a retention decision and Josh's new authorization; stage S, frame recognition and A-8 remain open.** Not activated and not validated in production. Not MR-5 or Phase 7 acceptance.
 
 - **Authority:** owner approval of the O3a card as written at `6e36453`, subject to Codex's implementation conditions ([DEC-2026-074](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)). Card: [O3](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1. ADR: [ADR-006](ADR-006-ERROR-MONITORING-AND-UPTIME.md).
 - **Base:** `main` `2a01bc1`. Implemented on #233 head `38744ef` (approval record); #233 merged as `main` `2a01bc1`, whose tree equals `38744ef`'s, and this PR (#234) was retargeted to `main` on 2026-12-01 ET without a merge commit, because `main` added no content.
@@ -171,7 +171,7 @@ Readback after release: deployment id and commit; `GET /api/health` returns 200 
 | Step | Action | Readback |
 |---|---|---|
 | A-1 | Josh creates the Sentry organization and one JavaScript project on the **Developer** plan. | Plan Developer, $0. On-demand/pay-as-you-go budget **$0**. One member (Josh) |
-| A-2 | Project Security & Privacy: turn on IP-address storage prevention and the default server-side data scrubbing; turn off JavaScript source fetching (Sentry would otherwise fetch scripts from the site). Exact setting names are confirmed in the dashboard at that time; they were not verified here. | Screenshot or written readback of each setting |
+| A-2 | Project Security & Privacy: turn on IP-address storage prevention and the default server-side data scrubbing; turn off JavaScript source fetching (Sentry would otherwise fetch scripts from the site); add the project Advanced Data Scrubbing rule **Remove · Anything · from `$user.geo.**`** (`relayPiiConfig` `{"rules": {"0": {"type": "anything", "redaction": {"method": "remove"}}}, "applications": {"$user.geo.**": ["0"]}}`), because Sentry derives `user.geo` from the connection's IP address even with IP storage prevented (§10.11; rule added to this checklist after Codex accepted its verification, §10.12, §10.13). Exact setting names are confirmed in the dashboard at that time; they were not verified here. | Screenshot or written readback of each setting, including the rule. The first stored event after any activation holds no `user.geo` value (null keys with `_meta` removal remarks are acceptable, §10.13) |
 | A-3 | One alert rule: new issue → email to Josh. No other integration. | Rule readback |
 | A-4 | In Vercel, set `NEXT_PUBLIC_SENTRY_DSN` for **Production only** (not Preview or Development). Confirm Vercel exposes the system variables, so `NEXT_PUBLIC_VERCEL_ENV` and `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA` exist at build. | `vercel env ls` shows the name in Production only; no value printed |
 | A-5 | Redeploy production after A-4 (the DSN is inlined at build). This is the step that turns telemetry on. | Deployment id and commit |
@@ -182,6 +182,8 @@ Readback after release: deployment id and commit; `GET /api/health` returns 200 
 Before A-6, also check that the frames of the A-6 event name a `/_next/static/...` path rather than only `<unrecognized>`: the recognized-location rules (§3.1) were tested locally and in CI, not against a Vercel deployment.
 
 **Rollback (S):** remove `NEXT_PUBLIC_SENTRY_DSN` from Vercel and redeploy; the code goes dormant. Nothing in the database or application data changes.
+
+**Status (§10.11, 2026-12-03 UTC):** A-1..A-7 performed under Josh's authorization. A-7 found `user.geo.country_code` and `user.geo.region` stored, derived by Sentry from the connection's IP address; Josh ruled it personal data, and the rollback above was carried out and read back (dormant). A `user.geo` removal rule was then set in Sentry at Josh's instruction (§10.11) and verified by one synthetic event on 2026-12-03 UTC (§10.12): no location value stored; reporting dormant again. Error events ingested during Sentry's trial (to 2026-12-17) are kept 90 days by Sentry's documentation (§10.12). Codex accepted the verification for the single tested event (§10.13), and the rule is now part of A-2. A-8 pending: reporting is off, so no server event can arrive until a reactivation is authorized. Stage S is **not** complete.
 
 ### 8.3 Stage U — external uptime monitors (independent of S; needs R for `/api/health`)
 
@@ -196,7 +198,7 @@ Before A-6, also check that the frames of the A-6 event name a `/_next/static/..
 
 ## 9. Still open
 
-Josh's authorization of stage S (the §8 gate and the stage R readback are done, §10.9); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
+Stage S reactivation: Codex's review of the `user.geo` removal rule (set, not verified), its verification by a new synthetic event, and Josh's new authorization; then A-8 (§10.11). The stored synthetic event and the default Seer workflow (§10.11, owner items); O3b (O3-5..O3-7, O3-8b, O3-10b, O3-11, O3-12); webhook health and its objective (with W-2); production activation (§8); C2a production verification; O2's page check, HQ-6 test alert, first SLA scan and first webhook check; Phase 7 acceptance.
 
 ## 10. Retrospective conversation review of #234 and repair O3a-R1
 
@@ -482,3 +484,218 @@ Exactly 3 monitors (no further page); plan `FREE`, 3/50 monitors, 0 SMS credits;
 **Rollback (U).** Pause or delete the three monitors (§8.3). No application change was made.
 
 **Result.** Stage U complete: A-9 configured and read back, first checks after the change succeeded, test-email receipt confirmed by Josh; A-10 recorded; the API key revoked and verified refused. This is not error reporting (stage S), MR-5 or Phase 7 acceptance.
+
+### 10.11 Stage S: Sentry production telemetry, stopped at A-7 and rolled back (2026-12-03 UTC; 2026-12-02 ET evening)
+
+**Authorization.** Josh authorized stage S A-1..A-7 (§8.2) under DEC-2026-074 as approved: Sentry Developer, Josh only, $0 budget, no paid upgrade; the prescribed privacy settings and a Josh-only new-issue email alert, configured and verified; `NEXT_PUBLIC_SENTRY_DSN` in Vercel Production only; one deliberate production redeploy of the reviewed current `main` commit; the approved synthetic browser error once; inspection of the outbound envelope and the stored event against the approved allowlist; if personal data is stored, remove the DSN, redeploy to restore dormancy, stop and report. A-8 stays pending until a real server event can be inspected; no production test hook and no deliberately broken server route. Not authorized and not done: workflow reruns, weakened tests, merges, email evidence, automation, booking, payments.
+
+**State verified first (00:38–00:51 UTC).**
+- `origin/main` is `8da21c9`. Production (`www` and apex) served `dpl_3KRp2qr4B1KEeZGt2B3j2VocG94c`: `READY`, target production, source `git`, commit `8da21c9d216711b7f478fbe4557dc9a04d4a563c`, created 21:36:03 UTC on 2026-12-02.
+- #240 (stage U record, head `c4cc404`) open, not merged; Codex reviewed its record at `c4cc404` and found no blocking documentation issue (owner's report). Push run 47004845765 was cancelled by the workflow's concurrency group; pull-request run 47004876211 **succeeded**: `backend` 00:38:24–00:48:15, `lifecycle` 00:48:18–00:51:55, `application` 00:51:58–01:13:51 UTC.
+- The `main` CI timeout on `8da21c9` (run 46976073932, §10.10) is a separate CI item; nothing in this stage depends on it, and it was not rerun.
+- Vercel: no variable containing `SENTRY` in any environment (28 variables); `autoExposeSystemEnvs: true`, so `NEXT_PUBLIC_VERCEL_ENV` and `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA` exist at build (A-4's second readback).
+
+**Sign-in route.** Josh started the Sentry signup, and Sentry's onboarding offered an "agent handoff" prompt that he relayed: read `https://sentry.io/agent-handoff.md`, then pipe `https://cli.sentry.dev/install` into bash with a one-time handoff code, and follow the setup the CLI prints. Both were read before anything ran. The installer (684 lines, SHA-256 `383ddcd53c34ff9bd435aed029080b1a1c697bf8d2972068a1947745e5172ace`) downloads the Sentry CLI binary and runs `sentry cli setup`, which by default edits shell PATH files and installs completions and "agent skills". It was run from the inspected copy with `--no-modify-path --no-completions --no-agent-skills`, `SENTRY_INSTALL_DIR=~/.local/share/sentry-cli/bin` and `SENTRY_CLI_NO_TELEMETRY=1`: Sentry CLI 0.51.0, signed in by OAuth as Josh for organization `mercurius-solutions`. The CLI then asked the agent to follow Sentry's agent setup guide (installing an SDK in the project) and report onboarding progress with a run code. **Not done:** the reviewed O3a code already carries the SDK, and that guide is outside this stage. The Sentry API was called through `sentry api`, which holds the credential; no token was printed or stored by this work.
+
+**A-1: account (readback 01:00–01:33 UTC, API).**
+
+| Item | Observed |
+|---|---|
+| Organization | `mercurius-solutions`, created 00:58:50 UTC; region URL `https://us.sentry.io` |
+| Members | 1: owner, Josh's Mercurius address, not pending. One team |
+| Integrations | None (empty list) |
+| Plan | `planDetails.name` "Developer", `price` 0, `basePrice` 0, `allowOnDemand` false; `isFree` true. **`onTrialPlan` true, `trialEnd` 2026-12-17**, `canTrial` false: Sentry puts every new organization on a no-cost trial plan, which falls back to Developer at its end. No payment detail was read |
+| Budget | `onDemandMaxSpend` null, `onDemandSpendUsed` 0; pay-as-you-go not allowed on the plan |
+| Other | `addOns.seer` listed `enabled`; `planDetails.retentionDays` 90 (the card's accepted limit is 30 days for Developer; the field's meaning was not established) |
+| Project | `mercurius-marketplace` (id 4512535011459072), platform `javascript`, created 01:05:41 UTC through the API with `default_rules: false`, after a read showed no project existed. Sentry created two detectors for it: "Error Monitor" (11141176) and "Issue Stream" (11141177) |
+
+§8.2 has Josh create the project; it was created through the signed-in CLI as part of the handoff Josh started, which avoided the onboarding wizard's default alert.
+
+**A-2: privacy settings.** Set with one project `PUT`, then read back with separate `GET`s (01:1x and 01:33 UTC):
+
+| Setting (API name) | Value |
+|---|---|
+| Data scrubber (`dataScrubber`) | `true` |
+| Default scrubbers (`dataScrubberDefaults`) | `true` |
+| Prevent storing IP addresses (`scrubIPAddresses`) | `true` |
+| JavaScript source fetching (`scrapeJavaScript`) | `false` |
+| Additional sensitive / safe fields; advanced rules (`relayPiiConfig`) | `[]`, `[]`; `null` |
+| Allowed domains | `["*"]` (default; not prescribed) |
+| Inbound filters | browser extensions on; web crawlers on; legacy browsers on; localhost off |
+| DSN key | one key, "Default", active, no rate limit; DSN in the shape the application accepts (§5), ingest region `.us`. Its value was not printed |
+
+The organization-level scrubbing settings remain Sentry's defaults (`dataScrubber` false, `scrubIPAddresses` false, `scrapeJavaScript` true); §8.2 prescribes the project level, and the project values above are what Sentry reports for the project.
+
+**A-3: alert.** Sentry's legacy issue-alert endpoint (`projects/…/rules/`) answers 404 for this organization; alerts are "workflows" attached to detectors. Created workflow **6446086**, read back separately: name "New issue: email Josh", enabled, all environments, detector 11141176 (Error Monitor), trigger `first_seen_event`, no filters, one action `email` to `user` 5241139 (Josh), frequency 30 minutes.
+
+**Vendor defaults found, and Josh's decisions (not in §8.2).**
+- **Seer (AI).** The new project had `seerScannerAutomation` true and `autofixAutomationTuning` "medium" (automatic AI scans and root-cause runs on new issues); the organization showed AI features (`hideAiFeatures` false, `genAIConsent` false). DEC-2026-074 does not cover AI processing of event data, and no event existed yet. **Josh chose to turn it off:** project `seerScannerAutomation` false and `autofixAutomationTuning` "off" (set and read back); organization "Show Generative AI Features" turned off by Josh in the dashboard (the CLI's sign-in was refused that change), read back `hideAiFeatures` true at 01:33 UTC.
+- **Default workflow 6446065**, "Send a notification when pull requests are ready": trigger `seer_activity_trigger` (`pr_ready_for_review`), action email to issue owners falling back to active members (Josh is the only member), on an organization-level Seer detector (11141119). Josh chose to disable it. The CLI was refused (no permission), and Josh's dashboard change did not take effect: at 01:33 UTC it read `enabled` true, `dateUpdated` 00:58:51 UTC (its creation), `lastTriggered` null. **It is still enabled.** It needs Seer pull-request activity, which needs a code integration (none exists), so it is dormant; it remains open.
+
+**A-4: Vercel variable (01:34:43 UTC).** A request body was written from Sentry's key API into an owner-only file (mode 600), sent with `vercel api POST /v10/projects/…/env`, and deleted; the DSN was not printed. The API's answer was not JSON, so the result was read back rather than assumed: exactly one `NEXT_PUBLIC_SENTRY_DSN` (id `L6TnQSMlBIoVi5IB`), type `encrypted`, target `["production"]` only, no branch; `vercel env ls` listed it for Production only. The existing `NEXT_PUBLIC_POSTHOG_*` variables use the same type and target.
+
+**A-5: redeploy.** `origin/main` still `8da21c9` and production still `dpl_3KRp2…` immediately before. `vercel redeploy dpl_3KRp2qr4B1KEeZGt2B3j2VocG94c --environment production` (01:35:12 UTC) → **`dpl_J6pC6esdVkMG1PUavVGsTP75LHq9`**: `READY`, target production, commit `8da21c9` (git metadata carried over; source `cli`), created 01:35:17, ready 01:36:57 UTC, region `iad1`, aliases `www.mercuriusmarketplace.com` and `mercuriusmarketplace.com`, no alias error. `GET /api/health` (01:37:19): 200 `{"status":"ok"}`, `cache-control: no-store`.
+
+**A-6: synthetic browser error (01:37:44 UTC, once).**
+
+Method. Headless Chromium 151.0.7922.34 (Playwright 1.62.1), fresh context, from this machine. The user agent was set to the standard desktop `Chrome/151.0.0.0` (Linux) string, because the headless agent (`HeadlessChrome`) is reduced to browser "Other" by `policy.ts` and Sentry's web-crawler filter is on. The homepage loaded and waited 15 s; then the approved snippet `setTimeout(() => { throw new Error("Unexpected intake limit result") })` was evaluated once through CDP `Runtime.evaluate`, the call DevTools' console makes, and the browser waited 20 s. A lock file prevented a second run. §8.2 names Josh's DevTools for this check; this automated run stands in for it, as in §10.9.
+
+Observed:
+- Before the trigger: **no Sentry request**; the build-scripts list was fetched at 01:37:29 UTC, so the browser client had started.
+- After: **one** `POST` to `o<org>.ingest.us.sentry.io/api/<project>/envelope/` at 01:37:44.810 UTC; response 200 `{"id":"29965be3850644bfb2a484074a7bd1d1"}`. Query string: `sentry_version=7`, `sentry_key` (the public DSN key), `sentry_client=sentry.javascript.browser/11.21.0`.
+- Envelope header: `event_id`, `sent_at`, `sdk.name`, `sdk.version`. Item header: `{"type":"event"}`.
+- Event, complete: `platform` "javascript"; `level` "error"; `exception.values[0]`: `type` "Error", `value` "Unexpected intake limit result", `stacktrace.frames` `[{"filename":"<anonymous>","lineno":1}]`; `tags` `runtime` "browser", `route` "/"; `event_id`; `timestamp`; `environment` "production"; `release` `8da21c9d216711b7f478fbe4557dc9a04d4a563c`; `contexts.browser` Chrome 151, `contexts.os` Linux; `sdk` name, version, `integrations` `[]`, `packages` `[npm:@sentry/browser 11.21.0]`, `settings.infer_ip` "never". **This matches §3.1–§3.2; nothing else was sent.**
+- Request headers: `accept`, `accept-encoding`, `content-length` 803, `content-type` `text/plain;charset=UTF-8`, `origin` (the site), `priority`, `referer` `https://www.mercuriusmarketplace.com/` (origin only), `sec-fetch-*`, `user-agent`, and the client hints `sec-ch-ua` (brands including "HeadlessChrome" 151), `sec-ch-ua-mobile` `?0`, `sec-ch-ua-platform` "Linux". No cookie. The client hints are Chromium's default low-entropy hints and are not listed in §3.2's network metadata (Codex item 6 below).
+- Afterwards: no cookie and no `localStorage` key. The one page error was the thrown error. Hosts contacted: the site (47 requests), the project's Supabase API host (14), the Sentry ingest host (1).
+- **Recognized application frames: none.** The approved trigger runs from console code, so its only frame is `<anonymous>`. §8.2's check that frames name a `/_next/static/...` path on a Vercel deployment could not be exercised by it and **remains unverified**.
+
+**A-7: stored event (read 01:38:23 UTC, Sentry API; one event).** Every stored field of the raw event JSON:
+
+| Group | Stored |
+|---|---|
+| From the approved event (§3.1) | `event_id`; `release`; `platform`; `environment`; `level`; `timestamp`/`datetime`; `exception.values[0]` `type`, `value`, frame `filename` "<anonymous>", `lineno` 1; `contexts.browser` name "Chrome", version "151"; `contexts.os` name "Linux"; tags `route` "/", `runtime` "browser"; `sdk` name, version, packages, `settings.infer_ip` "never" |
+| Sentry's restatement of those | tags `browser` "Chrome 151", `browser.name`, `os`, `os.name`, `environment`, `level`, `release`, `interface_type` "exception"; `contexts.browser.browser`, `contexts.*.type`; frame `abs_path` "<anonymous>", `in_app` false, symbolication flags; `raw_stacktrace` (a copy); `metadata` (type, value, `in_app_frame_mix` "system-only", `synthetic` false); `title`; `culprit` "?(<anonymous>)"; `type`; `message` ""; `logger` "" |
+| Sentry bookkeeping | `project`; `key_id`; `version` "7"; `received`; `nodestore_insert`; `save_event_start`; `_metrics` bytes; `fingerprint` `{{ default }}`; `grouping_config`; `hashes`; `ingest_path` (Sentry's relay version and the relay's own public key, not the DSN); `errors` `js_no_source` for `<anonymous>` (source fetching is off); `contexts.trace` with `trace_id` equal to the event id, `span_id`, status "unknown" (synthesized by Sentry; no tracing was sent) |
+| **Derived from the connection** | **`user.geo.country_code` "US", `user.geo.region` "United States"** |
+
+The processed API view agrees: `user.id`, `email`, `username`, `ip_address` and `name` are null; no request entry; `context` empty. **Not stored:** IP address, request URL, headers, `User-Agent` string, client hints, cookies, city.
+
+**Finding.** Sentry derived the reporter's location from the connection's IP address and stored it as `user.geo`, although the SDK sent `infer_ip: "never"` and the project prevents IP storage. Sentry's documentation states this behavior: "Geographic information is extracted from the user's IP address. This occurs even if the setting to stop storing IP addresses is turned on", and names an Advanced Data Scrubbing rule, `[Remove] [Anything] from [$user.geo.**]`, to remove it ([server-side scrubbing](https://docs.sentry.io/security-legal-pii/scrubbing/server-side-scrubbing/), read 2026-12-03). DEC-2026-074 permits no location and excludes IP addresses. **Josh ruled it personal data under the stage's stop rule.**
+
+**Alert email (A-3).** The event opened a new issue (group 7879600233) at 01:37:46 UTC. **Human confirmation (Josh, 2026-12-02 ET evening):** the Sentry new-issue email arrived at his Mercurius address. He did not give its time, sender or subject, so none is recorded.
+
+**Rollback (§8.2), carried out and read back.**
+- 01:41:00 UTC: Sentry held one event (the synthetic one).
+- 01:41:22 UTC: `NEXT_PUBLIC_SENTRY_DSN` removed from Production. The Vercel CLI requires a human-approved confirmation for this removal; Josh had approved the rollback, and its `--confirm-name` command was run. (An earlier attempt through `vercel api … DELETE --dangerously-skip-permissions` was refused by this session's local permission check and did not run.) Readback: no variable containing `SENTRY`; 28 variables.
+- `vercel redeploy dpl_3KRp2qr4B1KEeZGt2B3j2VocG94c --environment production` (01:41:37 UTC) → **`dpl_43x9foNFiKRP82xTTT4gtEjvZjdv`**: `READY`, target production, commit `8da21c9`, created 01:41:42, ready 01:43:27 UTC, holding the `www` and apex aliases, no alias error.
+- **Dormancy readback (01:43:52 UTC):** a fresh headless load of `/` with no error trigger made **no request to a Sentry host and no build-scripts request**; none of the 22 first-party scripts it loaded names a Sentry ingest host; the homepage HTML does not contain "sentry"; hosts contacted: the site and the Supabase API host only. `GET /api/health`: 200 `{"status":"ok"}`, `no-store`. Sentry still held one event at 01:44 UTC.
+- Reporting was live from about 01:36:57 to 01:43:27 UTC (between the two alias changes). Sentry stored only the synthetic event; whether any other report was sent and filtered by Sentry was not observable.
+
+**Credential and local state.** The Sentry CLI was logged out at 01:44:37 UTC; `sentry auth status` then answered "Not authenticated". The CLI states that logout removes stored credentials from the local database. **Human confirmation (Josh, 2026-12-02 ET evening):** he revoked the CLI's authorization in Sentry. With the local credential already removed, the revocation could not be checked from here, so it rests on Josh's confirmation. The CLI binary remains at `~/.local/share/sentry-cli/bin/sentry`, outside `PATH`, with no shell, completion or skill change. The envelope and stored-event JSON are kept in the git-ignored `.phase5-local/` (mode 600), not in the repository.
+
+**Geo scrubbing rule added (2026-12-03 02:12 UTC), at Josh's instruction after the rollback.** Josh asked for the `user.geo` rule to be added. The CLI was signed in again by device code, approved by Josh in his browser, with only `project:read`, `project:write` and `org:read`. One project `PUT` set `relayPiiConfig` to Sentry's documented rule, Remove · Anything · from `$user.geo.**`:
+
+```json
+{"rules": {"0": {"type": "anything", "redaction": {"method": "remove"}}}, "applications": {"$user.geo.**": ["0"]}}
+```
+
+Separate readback (02:12:15 UTC): `relayPiiConfig` holds exactly that; `dataScrubber`, `dataScrubberDefaults`, `scrubIPAddresses` true; `scrapeJavaScript` false; sensitive and safe fields empty; `seerScannerAutomation` false; `autofixAutomationTuning` "off" (unchanged from before the change, read 02:12:06). At 02:12 UTC Sentry still held one event and Vercel no `SENTRY` variable: reporting stays dormant. The CLI was logged out at 02:12:37 UTC. **Not verified:** that the rule removes `user.geo` from a stored event. That needs the DSN restored, a redeploy and one new synthetic event, none of which is authorized. The stored synthetic event from A-6 is unaffected (rules apply at ingestion).
+
+**Inferred, not observed:**
+- The release reported (`8da21c9…`) and the deployment metadata both name the reviewed commit; the deployed files were not compared with the repository.
+- An event from a real visitor's browser would carry the same allowlisted fields plus that visitor's country through `user.geo`; that is why the rollback applies to real traffic, not just to this test.
+- The Advanced Data Scrubbing rule above would remove `user.geo` before storage; that is Sentry's statement, not verified here.
+
+**For Codex review:**
+1. **The `user.geo` finding and fix.** The project-level Advanced Data Scrubbing rule `[Remove] [Anything] from [$user.geo.**]` is now set (02:12 UTC, read back), at Josh's instruction ahead of Codex's review. Proposal: add it to §8.2's A-2 and verify it with one new synthetic event before reactivation. Whether another stored field derived from the connection could appear for other browsers or regions is not known from one event.
+2. **Plan state.** The organization is on Sentry's no-cost trial plan until 2026-12-17, not plainly on Developer; no payment detail, no paid upgrade, pay-as-you-go not allowed. `planDetails.retentionDays` reads 90, against the card's 30 days.
+3. **Seer settings turned off** at Josh's direction (beyond §8.2's prescription; reduces processing). The default Seer workflow 6446065 is still enabled (dormant).
+4. **Alerts API.** Sentry's legacy issue-alert API is retired for this organization; §8.2's A-3 readback is now a workflow readback.
+5. **The approved A-6 trigger cannot test frame recognition.** Recognizing `/_next/static/...` frames on Vercel remains unverified; a trigger whose stack passes through a build script would be a separate, reviewed decision.
+6. **Client hints.** Chromium sends `sec-ch-ua`, `sec-ch-ua-mobile` and `sec-ch-ua-platform` with the envelope request; §3.2 does not list them. Nothing derived from them was stored in this event.
+7. **Method deviations:** the project was created through the CLI, not by Josh in the dashboard; A-6 ran in automated Chromium with a standard Chrome user agent instead of Josh's DevTools.
+
+**Owner items:**
+- Revoke the second CLI sign-in (device code, 02:12 UTC) in Sentry, as for the first; logout was local.
+- Retry disabling workflow 6446065, or leave it recorded as dormant.
+- The stored synthetic event (issue 7879600233, country "US") remains in Sentry; deleting the issue is Josh's choice, and Sentry deletes it at the end of retention otherwise.
+
+**Result.** A-1..A-7 performed; A-7 found IP-derived location stored; by Josh's ruling the DSN was removed and `8da21c9` redeployed, and dormancy is read back. **Stage S is not complete**: the fix (item 1) is set but not reviewed or verified; reactivation needs Codex's review, its verification by a new synthetic event and Josh's new authorization; A-8 waits on reactivation. Stage U is unaffected. Not MR-5 or Phase 7 acceptance.
+
+### 10.12 Stage S: geo-rule verification event, and the retention reading (2026-12-03 UTC; 2026-12-02 ET night)
+
+**Authorization.** Codex reviewed #241 at `9886195` and accepted the documented `$user.geo.**` removal rule as technically appropriate, its effectiveness unverified. Josh then authorized one verification: read back the rule and the privacy and Seer settings; restore the DSN in Vercel Production only and redeploy the reviewed commit serving production; send the approved synthetic browser error exactly once; inspect the outbound envelope and the newly stored event against the complete approved allowlist; then remove the DSN, redeploy and verify dormancy whatever the result. A missing event would be inconclusive, not a pass; no automatic repeat. Separately, a read-only investigation of `planDetails.retentionDays` 90. Not authorized and not done: plan changes, accepting longer retention, leaving reporting live, test hooks, broken routes, deleting stored issues, alert-workflow changes, merges. §10.11's A-6/A-7 failure and rollback evidence is unchanged.
+
+**Sentry sign-in.** The Sentry CLI was signed in by device code with read-only scopes only (`org:read`, `project:read`, `event:read`), approved by Josh (02:34:59 UTC; a first code expired unapproved at 02:34). Nothing in Sentry was changed by this work. Logged out at 02:56:40 UTC (`sentry auth status`: not authenticated).
+
+**Readback before the change (02:35 UTC, API).**
+
+| Setting | Value |
+|---|---|
+| Project `relayPiiConfig` | exactly the §10.11 rule: `{"rules": {"0": {"type": "anything", "redaction": {"method": "remove"}}}, "applications": {"$user.geo.**": ["0"]}}` |
+| Project `dataScrubber`, `dataScrubberDefaults`, `scrubIPAddresses` | `true`, `true`, `true` |
+| Project `scrapeJavaScript`; sensitive / safe fields; allowed domains | `false`; `[]` / `[]`; `["*"]` |
+| Project `seerScannerAutomation`, `autofixAutomationTuning` | `false`, `"off"` |
+| Organization `hideAiFeatures`, `genAIConsent` | `true`, `false` |
+| Organization defaults for new projects | `defaultSeerScannerAutomation` true, `defaultAutofixAutomationTuning` "medium", `enableSeerCoding` true (unchanged; they apply to projects created later; there is one project) |
+| DSN key | one, "Default", active, no rate limit, DSN shape valid (§5); value not printed |
+| Workflow 6446086 "New issue: email Josh" | enabled, trigger `first_seen_event`, action email; last triggered 01:38:04 UTC (A-6) |
+| Workflow 6446065 (default Seer pull-request notice) | **still enabled**, unchanged since creation, never triggered |
+| Events stored | 1 (A-6's `29965be3…`) |
+
+The member list was refused (the sign-in had no member scope); the organization member count is 1 in the subscription readback.
+
+**DSN restored (02:37:18 UTC).** The Vercel request body was built from Sentry's key API into an owner-only file, sent with `vercel api POST /v10/projects/…/env` and deleted; the DSN was not printed. API readback: exactly one `NEXT_PUBLIC_SENTRY_DSN` (id `N9F4gk2KSkx2cQ8M`), `encrypted`, target `["production"]`, no branch; 29 variables (28 before, §10.11). `vercel env ls --project mercurius-marketplace-next`: Production only. (A pre-check with `vercel env ls` in the unlinked main checkout exited with a "not linked" error, so its count of 0 was not evidence; the API readback above is.)
+
+**Redeploy (02:39:14 UTC).** Before it: `origin/main` `8da21c9`; production `dpl_43x9foNFiKRP82xTTT4gtEjvZjdv` (`READY`, commit `8da21c9d216711b7f478fbe4557dc9a04d4a563c`, ref `main`). `vercel redeploy dpl_43x9foNFiKRP82xTTT4gtEjvZjdv --environment production` → **`dpl_6eew4fy6GNxur8sUFHthML898a7a`**: `READY`, target production, commit `8da21c9d216711b7f478fbe4557dc9a04d4a563c`, source `cli`, created 02:39:24, ready 02:41:04 UTC, region `iad1`, no alias error; `www` and apex both served it. `GET /api/health`: 200 `{"status":"ok"}`, `no-store`.
+
+**Synthetic error (02:42:15 UTC, once).** Same method as A-6 (§10.11): headless Chromium 151.0.7922.34, fresh context, standard desktop `Chrome/151.0.0.0` (Linux) user agent; homepage loaded, 15 s; the approved snippet `setTimeout(() => { throw new Error("Unexpected intake limit result") })` evaluated once through CDP `Runtime.evaluate`; 20 s. A separate lock file prevented a second run.
+
+**Outbound envelope**, checked field by field against §3.1–§3.2 by script:
+- Before the trigger: no Sentry request; the build-scripts list was fetched (client started). After: **one** `POST` to `o<org>.ingest.us.sentry.io/api/<project>/envelope/`, response 200 `{"id":"b18f1a6e52ce45d6841a09b958cca10d"}`. Query: `sentry_version=7`, `sentry_key` (32 hex), `sentry_client=sentry.javascript.browser/11.21.0`; no other parameter.
+- Envelope header `event_id`, `sent_at`, `sdk.name`, `sdk.version`; item header `{"type":"event"}`.
+- Event, complete: `{"contexts": {"browser": {"name": "Chrome", "version": "151"}, "os": {"name": "Linux"}}, "environment": "production", "event_id": "b18f1a6e52ce45d6841a09b958cca10d", "exception": {"values": [{"stacktrace": {"frames": [{"filename": "<anonymous>", "lineno": 1}]}, "type": "Error", "value": "Unexpected intake limit result"}]}, "level": "error", "platform": "javascript", "release": "8da21c9d216711b7f478fbe4557dc9a04d4a563c", "sdk": {"integrations": [], "name": "sentry.javascript.browser", "packages": [{"name": "npm:@sentry/browser", "version": "11.21.0"}], "settings": {"infer_ip": "never"}, "version": "11.21.0"}, "tags": {"route": "/", "runtime": "browser"}, "timestamp": 1796265735.506}`. **No key path outside the approved list; none missing; no `user`, `request`, IP or geo key.**
+- Request headers: as A-6 — `origin` (the site), origin-only `referer`, the set `user-agent`, `content-type` `text/plain;charset=UTF-8`, `sec-fetch-*`, `priority`, `accept*`, and the client hints `sec-ch-ua` (including "HeadlessChrome" 151), `sec-ch-ua-mobile` `?0`, `sec-ch-ua-platform` "Linux" (§10.11 item 6). No cookie.
+- Afterwards no cookie and no `localStorage` key; the one page error was the thrown error; hosts: the site (47), the Supabase API host (14), the Sentry ingest host (1).
+
+**Stored event `b18f1a6e52ce45d6841a09b958cca10d` (read 02:53:33 UTC, API; raw JSON and processed view).** Received 02:42:17 UTC; grouped into the existing issue 7879600233 (same fingerprint as A-6), so it was not a new issue and the first-seen workflow had nothing to send. Every stored key path, against A-6's baseline (§10.11 A-7):
+
+| Group | Stored |
+|---|---|
+| From the approved event (§3.1) | identical to A-6: `event_id`, `release`, `platform`, `environment`, `level`, `timestamp`/`datetime`, exception type, value, frame `filename` "<anonymous>" and `lineno` 1, `contexts.browser` Chrome 151, `contexts.os` Linux, tags `route` "/" and `runtime` "browser", `sdk` name, version, packages, `settings.infer_ip` "never" |
+| Sentry's restatement and bookkeeping | identical key set to A-6 (tags such as `browser`, `os`, `interface_type`; frame `abs_path`, `in_app`, symbolication flags; `raw_stacktrace`; `metadata`; `title`; `culprit`; `fingerprint`; `grouping_config`; `hashes`; `ingest_path`; `key_id`; `project`; `received`; `_metrics`; `errors` `js_no_source`; synthesized `contexts.trace`) |
+| **`user`** | **`{"geo": {"country_code": null, "city": null, "subdivision": null, "region": null}}`** — no value |
+| **`_meta`** (new) | `user.geo.city`, `user.geo.country_code`, `user.geo.region`, `user.geo.subdivision`, each `{"": {"rem": [["project:0", "x"]]}}`: removed by project rule 0 |
+
+Processed view: `user` has `id`, `email`, `username`, `ip_address`, `name` null and `geo` `{}`; no request entry; `context` empty; tags as A-6. The stored JSON contains no IPv4-shaped string and not the region name. Compared with A-6's key set, only the four null `user.geo` keys and their `_meta` remarks were added; nothing was removed.
+
+**Result: pass for this event.** The `$user.geo.**` rule removed every IP-derived location value before storage, and every other stored field is one already reviewed at A-7. This time Sentry derived `city` and `subdivision` as well as country and region; the `_meta` remarks show those field names were derived and removed, not their values. Limits: one event, one browser, one connection from the US; whether other clients or regions produce other connection-derived fields is not known; Sentry's own derivation is not under the application's control.
+
+**Rollback, carried out and read back (whatever the result).**
+- 02:43:38 UTC: `vercel env rm NEXT_PUBLIC_SENTRY_DSN --environment production --confirm-name NEXT_PUBLIC_SENTRY_DSN --project mercurius-marketplace-next` → "Removed". Readback (`vercel env ls --project …`): no `SENTRY` variable, 28 variables.
+- `vercel redeploy dpl_6eew4fy6GNxur8sUFHthML898a7a --environment production` (02:46:44 UTC) → **`dpl_AfZEpCseKMiYZ6KbrHvWZDHngYVk`**: `READY`, target production, commit `8da21c9d216711b7f478fbe4557dc9a04d4a563c`, source `cli`, created 02:47:03, ready 02:48:42 UTC, holding `www.mercuriusmarketplace.com` and `mercuriusmarketplace.com`, no alias error; `vercel inspect` of both hosts names it.
+- **Dormancy readback (02:51:54 UTC):** a fresh headless load of `/` made no Sentry request and no build-scripts request; none of the 22 first-party scripts names a Sentry ingest host; the homepage HTML does not contain "sentry"; hosts: the site and the Supabase API host only. `GET /api/health` 200 `{"status":"ok"}`, `no-store`.
+- Reporting was live from about 02:41:04 to 02:48:42 UTC. At 02:53:33 UTC Sentry held exactly two events (A-6's and this one); whether any other report was sent and filtered was not observable.
+- The envelope, stored-event JSON and scripts are kept in the git-ignored `.phase5-local/o3a-stage-s/` (event and envelope files mode 600), not in the repository.
+
+**Retention (read-only investigation).**
+
+Observed (subscription and organization API, 02:35 UTC):
+
+| Field | Value |
+|---|---|
+| `plan` / `planDetails.id` | `0e0c2621-…-1`; `planDetails.name` "Developer", `price` 0 |
+| `planDetails.retentionDays` | **90** |
+| `onTrialPlan`; `trialPlan`; `trialEnd`; `canTrial` | `true`; `6a8b2931-…` (a different plan id); 2026-12-17; `false` |
+| `orgRetention` | `standard` null, `downsampled` null (no organization override) |
+| `effectiveRetentions` | spans, logs, trace metrics 30/30 days; **no entry for errors** |
+| `planDetails` per-category `retention` (errors included) | `null` |
+| Pay-as-you-go | `onDemandMaxSpend` null, spend 0; plan `allowOnDemand` false |
+
+Sentry's documentation (read 2026-12-03): errors are kept 30 days on Developer and 90 days on Team and Business; **"By default, new account trials have Team plan retention"**; **"Retention periods are set at the time data is ingested, based on the then-current plan … existing data retains its original retention period"** ([data retention periods](https://docs.sentry.io/security-legal-pii/security/data-retention-periods/)). New accounts get a 14-day Business trial and are "automatically assigned a free Developer plan at the end of your trial" without a paid plan ([pricing](https://docs.sentry.io/pricing/)). SaaS retention is capped at 90 days; no documented self-serve setting shortens it.
+
+What this means for Mercurius's error events:
+- **Events ingested during the trial (before 2026-12-17) are, by Sentry's documentation, kept 90 days, and keep that period after the trial ends.** Both stored synthetic events (01:37 and 02:42 UTC on 2026-12-03) were ingested on the trial; by the documentation they expire around 2027-03-03, not 30 days after receipt. This verification event was sent knowing that, under Josh's authorization of the test.
+- `planDetails.retentionDays` 90 is reported on the plan named "Developer", which contradicts the documented 30-day Developer error retention. Its exact meaning (the trial's value, or a plan-definition default not specific to errors) is **not established** by the API; no field reports error retention directly (`effectiveRetentions` omits errors; per-category retention is null).
+- **Whether the approved 30-day retention can be enforced: not by a setting this organization exposes.** No organization override exists (`orgRetention` null) and none is documented for self-serve plans. Options for the retention of **future** events (each an owner decision; none taken): (a) keep reporting dormant until the trial ends on 2026-12-17, then read retention again before any reactivation (the documentation says data ingested on Developer gets 30 days); (b) ask Sentry support to end the trial early or to confirm error retention in writing. Reactivating during the trial would keep real visitors' error events 90 days, against the card's 30. **Cleanup of what is already stored is a separate matter** (corrected after Codex's review, §10.13): deleting the stored synthetic issue 7879600233 (Josh's choice; not done) would remove the two test events before their retention ends, but it does nothing for the retention of future events and is not a solution to it.
+- Not verified: the actual deletion date of either stored event, and the error retention after the trial ends.
+
+**Still pending, explicitly:**
+- **Application-frame recognition** (`/_next/static/...` on Vercel): the approved trigger again produced only an `<anonymous>` frame, so this stays unverified (§10.11 item 5).
+- **A-8 server verification:** no server event; reporting is dormant.
+- Workflow 6446065 is still enabled (not changed here); the second and third CLI sign-ins (02:12 and 02:34 UTC device codes) were logged out locally; revoking them in Sentry is Josh's.
+
+**For Codex review:** (1) the verification result and its limits above; (2) whether the four null `user.geo` keys and their `_meta` remarks are acceptable as stored (they show which location fields Sentry derived, not their values); (3) the retention finding: reactivation before 2026-12-17 would store errors under 90-day retention; (4) the organization's Seer defaults for new projects remain on (one project exists, with Seer off).
+
+**Result.** The geo rule is verified by one synthetic event: no location value is stored, and the outbound envelope and stored fields match the approved allowlist and A-7's reviewed set. Reporting is dormant again (`dpl_AfZEpCseKMiYZ6KbrHvWZDHngYVk`, read back). Stage S is **not** complete: reactivation needs Codex's review of this result, a decision on retention during the trial, and Josh's new authorization; frame recognition and A-8 remain pending. Not MR-5 or Phase 7 acceptance.
+
+### 10.13 Codex's conversation review of #241 at `bfa7425` (2026-12-03 UTC)
+
+Codex reviewed the verification record (§10.12) at `bfa7425`. As relayed by Josh:
+
+1. **The geo verification is accepted for the single tested event.** It does not extend to other clients, regions or connection types (§10.12's limits stand).
+2. **The null `user.geo` fields and their `_meta` removal remarks are acceptable**, because they contain no location values.
+3. **Reporting remains dormant.** Stage S, application-frame recognition, A-8, MR-5 and Phase 7 acceptance remain open.
+4. **Deleting the test issue is cleanup, not a solution to future-event retention.** §10.12's retention options were corrected to keep the two apart: (a) and (b) concern future events; deleting issue 7879600233 only shortens the life of the two stored test events.
+
+Changes made at the same instruction: the verified rule was added to the permanent A-2 step (§8.2) with its readback, and the status lines were updated. §10.11 (the original A-7 failure and its rollback) and §10.12 (the verification and its rollback) are otherwise unchanged. No Sentry reactivation, test event, support message, issue deletion, workflow change or production action was made. Not MR-5 or Phase 7 acceptance.
