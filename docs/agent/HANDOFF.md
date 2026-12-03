@@ -9,7 +9,8 @@
 - **Evidence:** in the record §4.
 - **Main checkout:** its uncommitted AN-R1 edits (`POSTHOG-ANALYTICS.md`, `TRACEABILITY.md`) were left untouched.
 - **Owner confirmed** TRACE-107's template paste (2026-12-03).
-- **Open:** Codex review; hosted dry run and push, then merge (owner-authorized).
+- **Hosted:** `20261209001000` pushed 2026-12-03 15:48 UTC on the owner's instruction, with readback and dry run before and after (record §5.1).
+- **Open:** Codex review (SQL changes now need a forward fix); merge (owner-authorized).
 
 # Phase 7 O3a stage S: geo-rule verification (TRACE-162) — 2026-12-03 UTC / 2026-12-02 ET night
 

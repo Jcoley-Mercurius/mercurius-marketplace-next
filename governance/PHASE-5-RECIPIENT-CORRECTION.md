@@ -2,7 +2,7 @@
 
 **Status:** IMPLEMENTED on branch `claude/admin-recipient-correction` (from `main` `1e72e6c`).
 Committed and opened as a PR for Codex review (owner instruction 2026-12-03). Not reviewed,
-merged or deployed. Migration `20261209001000` is not on hosted.
+merged or deployed. Migration `20261209001000` is on hosted (pushed 2026-12-03, §5.1).
 Owner instruction 2026-12-03 ET (verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)).
 
 ## 1. Problem, characterized before change (`main` `1e72e6c`)
@@ -170,3 +170,30 @@ Per DEC-2026-037, in this order:
 
 The migration is additive and needs no `vendor-invite` change. The panels read the new
 fields as optional, so the current site keeps working on the newer schema.
+
+### 5.1 Hosted push (owner: "push the migration", 2026-12-03 ET)
+
+Pushed before Codex review, on the owner's instruction. Any change Codex asks for in the
+SQL is therefore a forward-fix migration, not an edit to `20261209001000`.
+
+- **Readback before the push:**
+  - 244 migrations applied, latest `20261208001000`; `20261209001000` absent.
+  - No correction table or new functions.
+  - Replaced-function definitions md5 `b4c7026d…`.
+  - 20 onboarding rows, 1 live invitation attempt.
+- **Dry run:** would push only `20261209001000_vendor_recipient_correction.sql`; no seeds or
+  roles. The file was identical to commit `9ac033a` (blob `615a397b…`).
+- **Push:** applied 15:48:09 UTC.
+- **Readback after the push:**
+  - 245 applied, latest `20261209001000`.
+  - The table exists, with row level security on and the immutability trigger present.
+  - 0 corrections. No privilege on the table for `anon`, `authenticated` or
+    `service_role`.
+  - `vendor_correct_recipient` executable by `authenticated` only.
+  - The four readers still granted to `authenticated`; all five readers use the resolver;
+    `dispatched_at` reads `started_at`.
+  - 20 onboarding rows and 1 live attempt, unchanged.
+- **Dry run after:** "Remote database is up to date".
+- **Live site before merge:** it runs the pre-change panels against the new schema.
+  Function signatures are unchanged and the readbacks only gain fields, so nothing
+  changes for operators until the merge deploys the new panels.

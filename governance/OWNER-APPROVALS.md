@@ -194,7 +194,7 @@ Josh instructed this change on 2026-12-03 (America/New_York), recorded as [DEC-2
 >
 > Show me the files changed and any migration needed.
 
-The instruction did not authorize commits, pushes, a PR, hosted queries, a hosted migration push, merge or deployment. A later instruction the same day, verbatim: "Please go ahead and commit and open a PR so codex can review". It authorized the commit, push and PR for Codex review only; hosted queries, the migration push, merge and deployment remain unauthorized. The owner also confirmed, verbatim: "Yes, the template was pasted" (the TRACE-107 hosted invitation template).
+The instruction did not authorize commits, pushes, a PR, hosted queries, a hosted migration push, merge or deployment. A later instruction the same day, verbatim: "Please go ahead and commit and open a PR so codex can review". It authorized the commit, push and PR for Codex review only; hosted queries, the migration push, merge and deployment remain unauthorized. The owner also confirmed, verbatim: "Yes, the template was pasted" (the TRACE-107 hosted invitation template). It then instructed, verbatim: "yes, close TRACE-107 separately and push the migration", authorizing the hosted readback, dry run and `supabase db push --linked` of `20261209001000`, and closing TRACE-107 in a separate change. Merge and deployment were not authorized.
 
 ## Phase 7 O3a errors, uptime and health — 2026-12-01
 
