@@ -1,0 +1,76 @@
+# Phase 7 follow-up register
+
+**Status:** living inventory for review; not Phase 7 acceptance or booking authorization.  
+**Baseline checked:** `main` `1e72e6cd87b024f6d53137657e85832ee8fc1aa8`, 2026-12-03 ET. PR #242 (O3b prerequisites) is open at `01385ff`; its findings are branch evidence until merged.  
+**Traceability:** TRACE-162, Phase 7 closeout. Owner: Josh. Maintainers: Codex review and Claude implementation.
+
+## Purpose and owner direction
+
+Josh asked on 2026-12-03 ET: “Please keep a running list of what we didnt complete for Phase 7 and we can circle back around and compelete at a later date once we get bookings live.”
+
+This authorizes maintaining the inventory. It does not defer every listed requirement until after bookings. Required Phase 7, Phase 8 and R1 checks retain their existing gates until specifically decided.
+
+Josh separately directed postponing O3b spending until income after launch and continuing on the current Hobby plan. Record that as an approved postponement of spending with the known log-retention gap, not implementation of CFG-011, provider permission, a paid upgrade, or an approved O3b architecture/budget.
+
+## Maintenance rules
+
+- Update this file during Phase 7 reviews, closeout, and relevant later slices. It is not an unattended watcher or a scheduled task.
+- Preserve original requirement IDs. These rows group work; they are not a count of implementation slices.
+- Keep completed evidence in the linked slice record. When closing a row, add the PR/commit, verification and date here.
+- Record owner approval of any deferral or exception, its scope, risk, and revisit trigger. Do not infer approval from “later,” a proposal, or this inventory.
+- Before booking activation, reconcile every “gate unresolved” row into completed evidence or an explicit, scoped owner disposition. Items designated pre-R1 remain pre-R1.
+- Josh is the decision owner, not an assumed operator or implementer for every item. Assign the implementation/operator when its slice is authorized.
+- New findings stay visible without silently enlarging the accepted phase scope; classify them against the existing authority first.
+
+## Approved postponement
+
+| ID | Unfinished work | Current disposition and risk | Revisit trigger | Closure evidence |
+|---|---|---|---|---|
+| O3b / CFG-011 | Allowlisted operational-log export, storage and 90-day retention | Owner postponed spending; archive not built. Current provider retention applies. Historical runtime evidence can expire before an incident is reported, and cannot be backfilled later. This is a requirement gap, not completed retention. O3b service/data/budget choices remain open. | Owner's stated trigger: income after launch. Exact funding threshold/date remains unspecified; review again at booking go/no-go. | Approved choices; reviewed implementation; authorized activation; redaction, ingestion and retention readbacks. Sources: [O3 card](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md), open PR #242. |
+
+## Unfinished verification and decisions — not approved post-booking deferrals
+
+These rows are not claims that every linked record is current. Reconcile against new commits and approvals as work proceeds.
+
+| ID | Remaining work | Current state / dependency | Revisit or resolve by | Evidence needed |
+|---|---|---|---|---|
+| O3a Stage S / O3-13 | Sentry retention and continuous reactivation | Reporting dormant. Geo-removal test accepted for one event; null fields/removal notes accepted. Trial retention conflicts with approved 30-day error copies. | Written provider clarification or trial end, then readback; disposition at Phase 7 closeout. | Effective error retention; owner activation instruction; reviewed deployment and stored-event checks. [O3a §§10.11–10.13](PHASE-7-OBSERVABILITY-O3A.md). |
+| O3a frame / A-8 | Production application-frame recognition and server error readback | Console tests produced only anonymous frames; no server event verified. | Before claiming these capabilities verified. | Real build-frame and server stored-event evidence, with separately reviewed/authorized test method if needed. |
+| O3a account cleanup | Revoke later CLI authorizations; default workflow 6446065; new-project Seer defaults; original test issue | Local logout is recorded; later server-side revocations and owner decisions remain open in the record. Deleting the issue is cleanup, not future-event retention. | Next owner account review; before any new project/AI use. | Owner confirmations or scoped readbacks; explicit instructions for deletes/configuration changes. |
+| O3-14 | Hosting-plan/provider-terms disposition | Owner chose to remain on Hobby until flagged. No upgrade authorized. This does not establish provider approval. | Booking go/no-go and any provider notice. | Accurate owner decision and provider/plan evidence; no assumption that revenue timing settles eligibility. |
+| CI time budget | Application job timeout | Historical main run cancelled after 1,063 browser tests passed; not a green run. Repair was requested; verify current state before acting. | Next CI repair review. | Root cause, justified correction, full job including cleanup completed on final head. |
+| O2 / HQ-6 / V5 | Recipient page checks, test alert, first production SLA scan, first webhook check | Existing record lists these pending; each production write needs its applicable authorization. | Phase 7 operational acceptance unless explicitly dispositioned. | Operator evidence and corresponding database readbacks. [O2 record](PHASE-7-OPERATOR-ALERTS-O2.md). |
+| O2 E-5 | Physical deletion of expired alert records | Logical expiry exists; physical purge not built. Future purge must preserve episode-lock/concurrency requirements. | Before first records require physical deletion; settle delivery obligation at closeout. | Reviewed purge and permissions, bounded accounting, concurrency and authorized deletion evidence. |
+| V4 / EO-1..EO-8 | Email delivery-evidence activation, provider/domain checks, automatic retry re-signing, rotation and retention evidence | Receiver built but activation/checklist incomplete. Individual approvals remain distinct. T-6 separately below. | Phase 7 email acceptance unless explicitly dispositioned. | Mandatory checklist evidence and truthful inbox/provider distinctions. [Activation checklist](PHASE-7-EMAIL-DELIVERY-EVIDENCE-7-3D-ACTIVATION-CHECKLIST.md). |
+| C2 / FD-C | Remaining notification channels/fallback and required producers; homeowner free-text/privacy fixes | Support acknowledgement and inaccessible-ticket reply repair implemented (C2a); this does not decide the remaining groups or resolve every notice defect. | Phase 7 communications/gate acceptance; money/matcher changes isolated. | Owner matrix decisions, required code and behavior/privacy tests. [Notification contract](PHASE-7-NOTIFICATION-CONTRACT.md), [C2a](PHASE-7-SUPPORT-NOTICES-C2A.md). |
+| M2 / MR-8 / MR-9 / OD-3 | Exhaustion audit event, eligible-pool definition, matching-version disposition | Characterization identifies missing evidence; required decisions/implementation not shown complete. | Phase 7 measurement disposition; any pre-R1 items before cohort activation. | Defined semantics, isolated matcher review, tests and fingerprints. [Scope proposal](PHASE-7-SCOPE-FREEZE-PROPOSAL.md). |
+| M1 / TV-4 | Audit completeness findings | Inventory exists; each required audit gap still needs repair or explicit disposition. | Phase 7 closeout / pre-booking where relevant. | Requirement-by-requirement dispositions and regression evidence. [M1](PHASE-7-AUDIT-COMPLETENESS-M1.md). |
+| V1 / V3 / C2a | Review backlog and current-release verification | Historical reviews/readbacks are not substitutes for final-code dispositions and current serving-state evidence. | Phase 7 acceptance. | Reviewed-code dispositions, current deployment/schema/grants/fingerprints, queue parity, surviving rollout-window reconciliation and manual checks. |
+| V2 / X-7 / AG-1 | Runbook adoption and second-admin disposition | Runbooks implemented; adoption and account/role questions remain unresolved in records. Do not remove any account by inference. | Operational acceptance / booking staffing review. | Owner adoption, identified accountable roles and authorized access disposition. [Runbooks](runbooks/README.md). |
+| F1 / F2 / A2 | Staged-failure acceptance, human checks, evidence index and owner acceptance | Characterization of a missing outcome is not gate acceptance. Phase 7 remains unaccepted. | Before Phase 7 closure. | Passing approved outcomes, honest exceptions, required human checks and dated owner acceptance. |
+
+## Proposed carryovers requiring individual disposition
+
+The [scope-freeze proposal §9.2](PHASE-7-SCOPE-FREEZE-PROPOSAL.md) contains the governing details and risks. These are candidates, not approved deferrals merely because they appear here. Recheck actual owner decisions before changing any status.
+
+| Original ID | Work / proposed destination | Current register disposition |
+|---|---|---|
+| PD-1 | Lifecycle scheduler and scheduled reconciliation → booking-activation readiness | Approval not established by this register; no activation authorized. |
+| PD-2 | Production-writing staged business failures → controlled Phase 9 beta | Approval not established; local/CI evidence remains separate. |
+| PD-3 | Payment/refund/payout notification producers → R1 readiness | Preserve the pre-R1 dependency; channels still require decisions. |
+| PD-4 | Money-fingerprinted/unreachable notice fixes → independent R1-readiness package | Preserve money review and pre-R1 disposition. |
+| PD-5 | Eligible-pool record and matching version → before the Phase 9 cohort | OD-3 still needs a definition; no silent deferral. |
+| PD-6 | Additional operator measurement dashboards → Phase 9 setup | Proposed enhancement/carryover; existing overview is distinct. |
+| PD-7 | Superseded deployment checks → explicit not-performed history plus current-release verification | No retrospective claim of checks never performed. |
+| PD-8 | T-6 renewal inbox check → when its existing preconditions hold | Do not modify the synthetic provider simply to pass the check. |
+| PD-9 | Notification retention purge → before earliest applicable expiry | Notification retention classification and early-deletion policy remain separate choices. |
+| PD-10 | Notification-table hardening and legacy Edge decommission → Phase 8 security | Reconcile in Phase 8 inventory; verify approved transfer. |
+| PD-11 | New thresholds, sourcing deadline and queue priorities → pilot baseline | No invented threshold or alert policy. |
+
+## Booking-readiness boundary
+
+This register does not transfer security, restoration, payment correctness, refunds/payouts, cross-account access, rollback, support coverage or critical transaction tests to post-launch maintenance. Phase 8 and R1 readiness must still prove the complete supervised booking loop. See the [rebuild roadmap](../roadmap/MERCURIUS-REBUILD-ROADMAP.md).
+
+## Change log
+
+- **2026-12-03 ET — initial inventory:** created on Josh's instruction. Seeded from current-main Phase 7 scope/records, merged O3a evidence, open #242 and the owner's current conversation directions. This is a documentation-only inventory, with no hosted action, new policy, accepted phase, or activation. Later verification belongs in the evidence column and change log; unresolved rows must not be discarded.

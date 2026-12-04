@@ -23,6 +23,9 @@ type Attempt = {
   live: boolean;
   dispatch_state: string | null;
   auth_user_id: string | null;
+  dispatch_recipient?: string | null;
+  dispatched_at?: string | null;
+  open_link?: boolean;
   refusal_code: string | null;
   refused_account_id: string | null;
   accepted: boolean;
@@ -106,7 +109,7 @@ test("expiry defaults to 7 days and gates preparation", async ({ page }) => {
   const days = (Date.parse(await field.inputValue()) - Date.now()) / 86_400_000;
   expect(days).toBeGreaterThan(6.99);
   expect(days).toBeLessThanOrEqual(7);
-  await expect(dialog.getByText("The emailed link itself lasts 24 hours.", { exact: false })).toBeVisible();
+  await expect(dialog.getByText("The invitation email's link works until this expiry", { exact: false })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Prepare invitation" })).toBeEnabled();
   await field.fill("");
   await expect(dialog.getByRole("button", { name: "Prepare invitation" })).toBeDisabled();
@@ -349,4 +352,127 @@ test("a send refused by Auth reports the refusal and reads back the failed attem
   await expect(dialog.getByRole("button", { name: "Send invitation" })).toHaveCount(0);
   await expect(dialog.getByText("already holds a confirmed account", { exact: false })).toBeVisible();
   await expect(dialog.getByText("Existing account", { exact: true })).toHaveCount(0);
+});
+
+// TRACE-163 / DEC-2026-075: an operator correction of a misspelled reviewed recipient.
+// Synthetic only; the database decides and these fixtures stand in for its readback.
+// Distinct from the fixture applicant's own address, which the queue also shows.
+const typo = "correction-applicant@exmaple.invalid";
+const fixed = "correction-applicant@example.invalid";
+
+test("a recipient correction needs a valid new address and a reason, and reads back the result", async ({ page }) => {
+  let correctedBody: Record<string, unknown> | null = null;
+  await page.route("**/rpc/vendor_correct_recipient", route => {
+    correctedBody = route.request().postDataJSON();
+    return route.fulfill({ json: { contractor_id: contractor, previous_email: typo, corrected_email: fixed,
+      superseded_attempt_id: attemptId, recorded: true } });
+  });
+  await page.route("**/rpc/vendor_invitation_overview", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    await route.fulfill({ response, json: { ...data, account_linked: false, version_current: true,
+      onboarding_status: "review", recipient_valid: true, submitted_email: typo,
+      ...(correctedBody
+        ? { recipient_email: fixed, attempt: attempt({ status: "revoked", live: false }),
+            recipient_corrections: [{ previous_email: typo, corrected_email: fixed, reason: "Applicant confirmed by phone",
+              actor_email: "operator@example.invalid", superseded_attempt_id: attemptId, created_at: new Date().toISOString() }] }
+        : { recipient_email: typo, attempt: attempt(), recipient_corrections: [] }) } });
+  });
+  const dialog = await openInvitation(page);
+  await dialog.getByRole("button", { name: "Edit recipient" }).click();
+  const field = dialog.getByLabel("Corrected email (required)", { exact: true });
+  const save = dialog.getByRole("button", { name: "Save recipient" });
+  await expect(save).toBeDisabled();
+  await field.fill("not-an-address");
+  await expect(dialog.getByText("Enter a valid email address, such as name@example.com.")).toBeVisible();
+  await expect(save).toBeDisabled();
+  await field.fill(" CORRECTION-Applicant@exmaple.invalid ");
+  await expect(dialog.getByText("This is already the recipient. Enter the corrected address.")).toBeVisible();
+  await expect(save).toBeDisabled();
+  await field.fill(" Correction-Applicant@Example.invalid ");
+  await expect(save).toBeEnabled();
+  await save.click();
+  const confirm = page.getByRole("alertdialog", { name: "Correct the invitation recipient?" });
+  await expect(confirm.getByText(`${typo} → ${fixed}`)).toBeVisible();
+  await expect(confirm.getByText("Revokes the live invitation", { exact: false })).toBeVisible();
+  await expect(confirm.getByText("No email is sent", { exact: false })).toBeVisible();
+  await expect(confirm.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+  const confirmSave = confirm.getByRole("button", { name: "Save recipient", exact: true });
+  await expect(confirmSave).toBeDisabled();
+  await confirm.getByLabel("Reason for change (required)", { exact: true }).fill("Applicant confirmed by phone");
+  const request = page.waitForRequest("**/rpc/vendor_correct_recipient");
+  await confirmSave.click();
+  const sent = (await request).postDataJSON();
+  expect(sent).toMatchObject({ p_contractor: contractor, p_expected_recipient: typo, p_recipient: fixed,
+    p_reason: "Applicant confirmed by phone" });
+  expect(sent.p_key).toMatch(new RegExp(`^recipient-correction:[0-9a-f-]{36}:${fixed}$`));
+  await expect(confirm).not.toBeVisible();
+  await expect(page.getByText("Recipient corrected")).toBeVisible();
+  await expect(dialog.getByText("Submitted by applicant")).toBeVisible();
+  await expect(dialog.getByText(fixed, { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Revoked")).toBeVisible();
+  await dialog.getByText("Recipient corrections (1)").click();
+  await expect(dialog.getByText("Reason: Applicant confirmed by phone")).toBeVisible();
+  // Preparing a new invitation is the operator's next, separate step.
+  await expect(dialog.getByRole("button", { name: "Prepare invitation" })).toBeVisible();
+  expect((await new AxeBuilder({ page }).include('[role="dialog"]').withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+});
+
+test("a refused recipient correction keeps the confirmation open with the server's reason", async ({ page }) => {
+  await overview(page, { recipient_email: typo, submitted_email: typo, recipient_corrections: [],
+    account_linked: false, version_current: true, onboarding_status: "review", attempt: null });
+  await page.route("**/rpc/vendor_correct_recipient", route =>
+    route.fulfill({ status: 400, json: { code: "P0001", message: "Recipient changed; reload before correcting" } }));
+  const dialog = await openInvitation(page);
+  await dialog.getByRole("button", { name: "Edit recipient" }).click();
+  await dialog.getByLabel("Corrected email (required)", { exact: true }).fill(fixed);
+  await dialog.getByRole("button", { name: "Save recipient" }).click();
+  const confirm = page.getByRole("alertdialog", { name: "Correct the invitation recipient?" });
+  await expect(confirm.getByText("Revokes the live invitation", { exact: false })).toHaveCount(0);
+  await confirm.getByLabel("Reason for change (required)", { exact: true }).fill("Typo in domain");
+  await confirm.getByRole("button", { name: "Save recipient", exact: true }).click();
+  await expect(confirm.getByRole("alert")).toBeFocused();
+  await expect(confirm.getByText("Recipient changed; reload before correcting")).toBeVisible();
+});
+
+test("a recipient correction waits for an unreconciled dispatch and is not offered once an account is linked", async ({ page }) => {
+  let linked = false;
+  await page.route("**/rpc/vendor_invitation_overview", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    await route.fulfill({ response, json: { ...data, recipient_email: typo, submitted_email: typo, recipient_corrections: [],
+      account_linked: linked, version_current: true, onboarding_status: "review",
+      attempt: linked ? null : attempt({ status: "unknown", dispatch_state: "unknown" }) } });
+  });
+  const dialog = await openInvitation(page);
+  await expect(dialog.getByRole("button", { name: "Edit recipient" })).toBeDisabled();
+  await expect(dialog.getByText("Reconcile it before correcting the recipient.", { exact: false })).toBeVisible();
+  linked = true;
+  await page.reload();
+  await page.getByRole("button", { name: "Review" }).click();
+  const reopened = page.getByRole("dialog", { name: "Synthetic Applicant Services" });
+  await expect(reopened.getByRole("heading", { name: "Provider invitation" })).toBeVisible();
+  await expect(reopened.getByText("This provider already has an account.", { exact: false })).toBeVisible();
+  await expect(reopened.getByRole("button", { name: "Edit recipient" })).toHaveCount(0);
+});
+
+test("a sent invitation states how long its email link works", async ({ page }) => {
+  const expires = new Date(Date.now() + 5 * 86400000).toISOString();
+  let openLink = true;
+  await page.route("**/rpc/vendor_invitation_overview", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    await route.fulfill({ response, json: { ...data, attempt: attempt({ status: "submitted", dispatch_state: "provider_accepted",
+      auth_user_id: recipientAuthUser, expires_at: expires, dispatch_recipient: fixed,
+      dispatched_at: new Date(Date.now() - 2 * 86400000).toISOString(), open_link: openLink }) } });
+  });
+  const dialog = await openInvitation(page);
+  await expect(dialog.getByText("Valid until the invitation expires", { exact: false })).toBeVisible();
+  await expect(dialog.getByText(fixed, { exact: true })).toBeVisible();
+  openLink = false;
+  await page.reload();
+  await page.getByRole("button", { name: "Review" }).click();
+  const reopened = page.getByRole("dialog", { name: "Synthetic Applicant Services" });
+  await expect(reopened.getByText("Auth link, valid 24 hours: lapsed", { exact: false })).toBeVisible();
+  await expect(reopened.getByText("before the invitation expires", { exact: false })).toBeVisible();
 });

@@ -1,3 +1,25 @@
+# TRACE-107 closeout: hosted acceptance of the invitation open link — 2026-12-03 UTC
+
+- **Base:** `main` `a392380`. Branch `claude/trace-107-closeout`, worktree `../mercurius-trace107-closeout`. Separate from #245 (TRACE-163), as the owner asked.
+- **Authority:** owner, 2026-12-03 ET: "yes, close TRACE-107 separately"; "yes, send the test invitation to my mailbox". Read-only hosted readbacks only.
+- **Done (PHASE-5-INVITATION-OPEN-LINK.md, "Hosted rollout and acceptance"):** migration, `vendor-invite` v102 (identical to `main`), site routes and template read back. Owner-mailbox test 3: open 21:43:04 UTC → confirmed 21:43:06 → accepted 21:44:00; key cleared; no activation, marketing or role change. TRACE-107 → COMPLETE.
+- **Finding:** keyed emails dispatched before the 2026-12-03 template re-paste carried the 24-hour Auth link (test 2: key stored, 0 opens). No live keyed attempt is affected now. `link_lapsed` and #245's "Email link" label assumed every keyed dispatch used the open link; the fix is migration `20261210001000` in #251.
+- **Open:** the owner can press Continue once on the used link to observe the 410 (verified from the deployed function and state, not by a click). Synthetic records stay until the owner says otherwise.
+- **Next:** Codex reviews this record; the owner merges.
+
+# Reviewed recipient correction (TRACE-163, DEC-2026-075) — 2026-12-03 ET
+
+- **Base:** `main` `1e72e6c`, in worktree `/home/josh/projects/mercurius-recipient-correction`, branch `claude/admin-recipient-correction`. Committed and opened as a PR for Codex review on the owner's instruction; no hosted action, merge or deploy. Record: [recipient correction](../../governance/PHASE-5-RECIPIENT-CORRECTION.md).
+- **Built:**
+  - migration `20261209001000` (correction record, recipient resolver, `vendor_correct_recipient`, five readers re-pointed);
+  - "Edit recipient" in the Provider invitation panel;
+  - per-attempt "Email link" validity and new expiry help;
+  - SQL 139, unit test and browser tests.
+- **Evidence:** in the record §4.
+- **Main checkout:** its uncommitted AN-R1 edits (`POSTHOG-ANALYTICS.md`, `TRACEABILITY.md`) were left untouched.
+- **Owner confirmed** TRACE-107's template paste (2026-12-03).
+- **Hosted:** `20261209001000` pushed 2026-12-03 15:48 UTC on the owner's instruction, with readback and dry run before and after (record §5.1).
+- **Open:** Codex review (SQL changes now need a forward fix); merge (owner-authorized).
 # Phase 7 O3b prerequisites: O3-11/O3-12 readback (TRACE-162) — 2026-12-03 UTC
 
 - **Base:** `main` `1e72e6c` (#240, #241 merged; no open PRs). Branch `claude/phase7-o3b-prereq-evidence`, worktree `../mercurius-o3b-prereq`. `main` CI run 47094655634 was still in progress when read (11:29 UTC). The main checkout's uncommitted edits are not part of it.
