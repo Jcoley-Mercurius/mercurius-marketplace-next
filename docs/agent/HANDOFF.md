@@ -1,3 +1,9 @@
+# TRACE-163 forward fix: verified open-link cutoff — 2026-12-03 UTC
+
+- **Base:** #245 head `868b3c3` (`main` merged in by the owner). Branch `claude/admin-recipient-correction`, worktree `../mercurius-recipient-correction`.
+- **Authority:** owner, 2026-12-03 ET: "yes, add the cutoff migration to #245". No hosted push, merge or deploy.
+- **Done (record §5.2):** migration `20261210001000`. `open_link` and both queues' `link_lapsed` count a TRACE-107 key only if it was stored at or after 2026-12-03 17:14:32 UTC (the verified hosted template time). SQL 077 +3 and 139 +2 assertions.
+- **Open:** hosted readback, dry run and push of `20261210001000` before merge (owner authorization needed); Codex review; merge; post-deploy check on a synthetic application.
 # TRACE-107 closeout: hosted acceptance of the invitation open link — 2026-12-03 UTC
 
 - **Base:** `main` `a392380`. Branch `claude/trace-107-closeout`, worktree `../mercurius-trace107-closeout`. Separate from #245 (TRACE-163), as the owner asked.
