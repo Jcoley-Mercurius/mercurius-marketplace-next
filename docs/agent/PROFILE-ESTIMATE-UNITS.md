@@ -1,7 +1,7 @@
 # TRACE-156 — quote-estimate units: finding and proposed contract, 2026-12-03 ET
 
-Status: **proposal only. Nothing is implemented.** A decision is needed before any schema,
-editor or reader work (see "Decisions needed").
+Status: **proposal only, revised 2026-12-04. Nothing is implemented.** Decisions are needed
+before any schema, editor or reader work (see "Decisions needed").
 
 ## What is shown
 
@@ -31,40 +31,73 @@ Units that do exist, and why none of them is the estimate's unit:
 **Finding: there is no authoritative structured unit for a quote estimate.** A consistent unit
 cannot be shown today without inferring it, so no presentation change was made.
 
-## Proposed contract (smallest)
+## Proposed contract (revised 2026-12-04)
 
-1. **Data.** One nullable column on `package_tiers`, for example `estimate_unit text`, allowed
-   only where `price_kind` is `starting_at` or `range`. Null keeps today's meaning (an estimate
-   for the job). Additive migration; no existing amount, calculation or snapshot changes.
-2. **Values.** A short fixed list, stored as keys and worded in one place:
-   `sq_ft` "per sq ft", `linear_ft` "per linear ft", `hour` "per hour", `item` "per item",
-   `room` "per room", `window` "per window". (Alternative: free text up to 24 characters, as
-   add-ons use. See decision 1.)
-3. **Editors.** A "Per" choice beside Meaning/Price on an estimate level in the admin package
-   editor and the vendor offering editor, defaulting to "Whole job". It travels through the
-   existing draft → approval → publish path like the other level fields, so the same review
-   applies. The draft validation and publish functions carry the new key.
-4. **Public read.** `TIER_SELECT` adds the column; `quoteEstimateLabel` prints
-   "From $0.30 per sq ft estimate". The card and the profile share that function, so they stay
-   consistent. If one offer's estimate levels disagree on unit, no combined "From" is shown
-   (amounts in different units are not compared); the levels list their own.
-5. **Request preview.** The server preview returns the unit with `estimate`, and
-   `estimateLabel` prints it. Estimates are never payable amounts, so totals, fees and
-   deposits are untouched.
-6. **Existing records.** No backfill and no inference. Every published estimate level stays
-   null ("whole job") until the vendor or an operator sets it through the editor. An operator
-   list of published estimate levels (provider, service, level, amount) supports that review;
-   it filters on nothing but `price_kind`.
+Revision: a missing unit is **unconfirmed**, not "whole job". The first draft let a blank mean
+a whole-job estimate, which would have silently classified every existing amount. Nothing below
+assigns a meaning to an existing record.
+
+### States of an estimate level
+
+| Stored `estimate_unit` | Meaning | Who set it |
+|---|---|---|
+| null | **Unconfirmed.** Nobody has said what the amount is per. | Every existing record after the migration; nothing writes null deliberately afterwards |
+| `job` | Confirmed: the amount is for the whole job | A person, in the editor |
+| `sq_ft`, `linear_ft`, `hour`, `item`, `room`, `window` | Confirmed: the amount is per that unit | A person, in the editor |
+
+### Contract
+
+1. **Data.** One nullable column on `package_tiers`, `estimate_unit text`, allowed only where
+   `price_kind` is `starting_at` or `range`, constrained to the keys above. Additive. No default,
+   no backfill: existing rows are null, which reads as unconfirmed. No amount, calculation or
+   booking snapshot changes.
+2. **Editors.** A required "This estimate is per…" choice on an estimate level in the admin
+   package editor and the vendor offering editor, with **no preselected value**. "Whole job" is
+   one of the choices and has to be picked like any other. An existing level opens with the
+   choice empty and marked "Not confirmed".
+3. **Saving and publishing.** A new estimate level, or an edit to an existing one, cannot be
+   saved for publication without a choice. A level nobody touches stays published and
+   unconfirmed; the rule never unpublishes anything by itself. The choice travels through the
+   existing draft → approval → publish path, so the same review applies.
+4. **Public read and display.** `TIER_SELECT` adds the column. One function words the estimate
+   for the directory card, the profile and the request preview:
+   - confirmed per unit: "From $0.30 per sq ft estimate";
+   - confirmed whole job: "From $450 estimate" (today's wording);
+   - **unconfirmed: see decision 1.** It is never worded as a whole-job estimate by default.
+   Levels of one offer that disagree on unit, or mix confirmed and unconfirmed, get no combined
+   "From"; each level states its own.
+5. **Request preview.** The server preview returns the unit (or null) beside `estimate`; the same
+   wording function prints it. Estimates are never payable, so totals, fees, deposits and money
+   snapshots are untouched.
+6. **Review of existing records.** An operator list of published estimate levels still
+   unconfirmed (provider, service, level, amount), filtered on `price_kind` and the null unit
+   only. Each is confirmed by a person in the editor: the vendor through the normal offering
+   approval, or an operator. Nothing is inferred from descriptions, captions, names or the size
+   of the amount.
 
 ## Not proposed
 
+- No backfill, default or heuristic for existing amounts, including "small amounts are per unit".
 - No unit × quantity calculation of an estimate from a homeowner's answer.
 - No change to fixed prices, add-on units, quote line items or any stored amount.
+- No schema or production content change in this PR; this is a document.
 
 ## Decisions needed
 
-1. Fixed list (recommended: consistent wording, nothing to moderate) or free text like add-ons?
-2. If a fixed list: confirm the six values above, or name the list.
-3. May vendors set the unit themselves through the normal offering approval, or operators only?
-4. Until existing records are reviewed, is the unlabelled estimate acceptable, or should the one
-   known record be corrected first through the editor by an operator (a content change, not code)?
+1. **How an unconfirmed estimate is shown publicly.** Options:
+   a. *Recommended:* show no amount until confirmed; the offer reads "Quote after walkthrough"
+      like a quote with no estimate. Nothing stored changes, and no homeowner sees an amount
+      whose basis is unknown. Cost: every existing estimate disappears from public view on
+      release until reviewed, so the review should be done before or with the release.
+   b. Keep the amount and say so: "From $0.30 estimate · basis not confirmed". Honest, but puts
+      an internal state in front of homeowners.
+   c. Keep today's unlabelled wording until reviewed. No visible change, and the known
+      misleading case stays live.
+2. Fixed list (recommended: one wording per unit, nothing to moderate) or free text like add-ons?
+3. If a fixed list: confirm `job`, `sq_ft`, `linear_ft`, `hour`, `item`, `room`, `window`, or
+   name the list.
+4. May vendors confirm the unit themselves through the normal offering approval, or operators only?
+5. Should an unconfirmed level block re-publication of the *whole offer* when another part of
+   it is edited, or only when that level is edited (proposed: only that level)?
+6. How many published estimate levels exist today, and who reviews them. Only one is known from
+   the public pages; the count needs an operator read.
