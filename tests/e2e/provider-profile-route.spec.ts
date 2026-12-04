@@ -318,6 +318,13 @@ test("a deposit quote shows the deposit apart from the quote", async ({ page }) 
   await expect(price(page)).toHaveText("Quote after walkthrough");
   await expect(summary(page).locator("[data-offer-deposit]")).toContainText(`A $${withDeposit.deposit_amount} deposit may apply`);
   await expect(summary(page).locator("[data-offer-deposit]")).toContainText("Nothing is charged with the initial request.");
+  // TRACE-156: a quote says what a request leads to, once on screen, naming the deposit step.
+  const steps = page.locator("[data-quote-steps]").filter({ visible: true });
+  await expect(steps).toHaveCount(1);
+  await expect(steps.getByRole("heading", { name: "How a quote works" })).toBeVisible();
+  await expect(steps.getByRole("listitem")).toHaveCount(3);
+  await expect(steps).toContainText("Nothing is charged with the request.");
+  await expect(steps).toContainText("any deposit");
 });
 
 test("the bedroom size guide appears beside the offer whose levels depend on it", async ({ page }) => {

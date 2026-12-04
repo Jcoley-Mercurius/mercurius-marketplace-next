@@ -21,6 +21,7 @@ import {
   profileServices,
   providerInitials,
   publishedOffers,
+  quoteSteps,
   questionsForService,
   reconcileOfferSelection,
   resolveServiceSelection,
@@ -474,5 +475,22 @@ describe("years of experience on a public page (TRACE-156)", () => {
     expect(statedYearsExperience(1)).toBe(1);
     expect(statedYearsExperience(25)).toBe(25);
     for (const value of [0, -3, null, undefined, Number.NaN]) expect(statedYearsExperience(value)).toBeNull();
+describe("how a quote works (TRACE-156)", () => {
+  it("gives the same three steps for every quote offer, and names a deposit only when one is published", () => {
+    const plain = quoteSteps({ depositCents: null });
+    const deposit = quoteSteps({ depositCents: 15000 });
+    expect(plain.map((step) => step.title)).toEqual(["Send a request", "Walkthrough", "Review your quote"]);
+    expect(deposit.map((step) => step.title)).toEqual(plain.map((step) => step.title));
+    expect(plain[2].detail).not.toMatch(/deposit/i);
+    expect(deposit[2].detail).toMatch(/any deposit/);
+  });
+
+  it("states no amount, timing or guarantee", () => {
+    for (const steps of [quoteSteps({ depositCents: null }), quoteSteps({ depositCents: 15000 })]) {
+      const text = steps.map((step) => `${step.title} ${step.detail}`).join(" ");
+      expect(text).not.toMatch(/[$\d]/);
+      expect(text).not.toMatch(/hour|day|free|guarantee|always|never/i);
+      expect(text).toContain("Nothing is charged with the request.");
+    }
   });
 });

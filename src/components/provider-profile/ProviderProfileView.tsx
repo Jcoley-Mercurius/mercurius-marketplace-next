@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, RefreshCw, Star } from "lucide-react";
 import { ProfileBusinessFacts } from "@/components/provider-profile/ProfileBusinessFacts";
 import { ProfileMediaGallery } from "@/components/provider-profile/ProfileMediaGallery";
-import { BusinessSummary, OfferSummary, PackageSelector, ServiceList } from "@/components/provider-profile/ProfileOfferPanels";
+import { BusinessSummary, OfferSummary, PackageSelector, QuoteSteps, ServiceList } from "@/components/provider-profile/ProfileOfferPanels";
 import { ProfileServiceArea } from "@/components/provider-profile/ProfileServiceArea";
 import { ProfileServiceIllustration } from "@/components/provider-profile/ProfileServiceIllustration";
 import { ProviderLogo } from "@/components/provider-profile/ProviderCover";
@@ -179,6 +179,9 @@ export function ProviderProfileView({
       listedServices={listedServices}
       onRetry={onRetryOffers}
     />;
+  const quoteSteps = (headingId: string) => chosen?.offer.kind === "quote"
+    ? <QuoteSteps offer={chosen.offer} headingId={headingId} />
+    : null;
   const action = (className: string) => <Button
     type="button"
     variant="commitment"
@@ -286,7 +289,7 @@ export function ProviderProfileView({
     <div id="profile-services" className="mt-6 grid scroll-mt-24 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
       <div className="min-w-0 space-y-6">
         {/* Phones and tablets: the decision details come before the large media. */}
-        <div className="lg:hidden">{summary(`${id}-summary-inline`)}</div>
+        <div className="lg:hidden">{summary(`${id}-summary-inline`)}{quoteSteps(`${id}-quote-steps-inline`)}</div>
 
         <ProfileMediaGallery
           key={`${provider.id}:${viewKey}`}
@@ -315,6 +318,7 @@ export function ProviderProfileView({
           {summary(`${id}-summary-aside`)}
           {action("mt-5 w-full text-base")}
           <p className="mt-2 text-center text-sm text-muted-foreground">{step.note}</p>
+          {quoteSteps(`${id}-quote-steps-aside`)}
           <a href="#profile-area" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-sage-dark">See service area<ArrowRight aria-hidden="true" className="size-4" /></a>
         </div>
       </aside>
