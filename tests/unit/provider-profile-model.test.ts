@@ -475,6 +475,9 @@ describe("years of experience on a public page (TRACE-156)", () => {
     expect(statedYearsExperience(1)).toBe(1);
     expect(statedYearsExperience(25)).toBe(25);
     for (const value of [0, -3, null, undefined, Number.NaN]) expect(statedYearsExperience(value)).toBeNull();
+  });
+});
+
 describe("how a quote works (TRACE-156)", () => {
   it("gives the same three steps for every quote offer, and names a deposit only when one is published", () => {
     const plain = quoteSteps({ depositCents: null });
