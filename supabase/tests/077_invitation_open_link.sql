@@ -87,6 +87,18 @@ select pg_temp.operator();
 select isnt((select item->>'attention' from jsonb_array_elements(public.r0_provider_access_queue()->'items') item
   where item->>'contractor_id'='e7710000-0000-4000-8000-00000000000a'),'link_lapsed',
  'an attempt with an open link is not reported as a lapsed link');
+-- A key stored before the hosted template used it (20261210001000) means the email
+-- carried the 24-hour Auth link, so the lapsed link is reported.
+update private.provider_invitation_open_keys set created_at=private.provider_invitation_open_link_since()-interval '1 second'
+ where source='existing_provider' and attempt_id=(select id from t where k='a');
+select is((select item->>'attention' from jsonb_array_elements(public.r0_provider_access_queue()->'items') item
+  where item->>'contractor_id'='e7710000-0000-4000-8000-00000000000a'),'link_lapsed',
+ 'a key stored before the open-link template still reports the lapsed Auth link');
+update private.provider_invitation_open_keys set created_at=private.provider_invitation_open_link_since()
+ where source='existing_provider' and attempt_id=(select id from t where k='a');
+select isnt((select item->>'attention' from jsonb_array_elements(public.r0_provider_access_queue()->'items') item
+  where item->>'contractor_id'='e7710000-0000-4000-8000-00000000000a'),'link_lapsed',
+ 'a key stored at the cutoff counts as an open link');
 update private.r0_provider_access_attempts set expires_at=now()-interval '1 minute' where id=(select id from t where k='a');
 select throws_ok(format('select pg_temp.open(%L,%L,%L)','existing_provider',(select id from t where k='a'),'key-a'),
  'P0001','Invitation link not valid','an expired invitation''s link is refused');
@@ -145,6 +157,13 @@ select pg_temp.operator();
 select ok(not exists(select 1 from jsonb_array_elements(public.r0_invitation_attention()->'items') item
   where item->>'attempt_id'=(select id::text from t where k='c') and item->>'reason'='link_lapsed'),
  'an application attempt with an open link is not reported as a lapsed link');
+update private.provider_invitation_open_keys set created_at=private.provider_invitation_open_link_since()-interval '1 second'
+ where source='application' and attempt_id=(select id from t where k='c');
+select ok(exists(select 1 from jsonb_array_elements(public.r0_invitation_attention()->'items') item
+  where item->>'attempt_id'=(select id::text from t where k='c') and item->>'reason'='link_lapsed'),
+ 'an application key stored before the open-link template still reports the lapsed Auth link');
+update private.provider_invitation_open_keys set created_at=now()
+ where source='application' and attempt_id=(select id from t where k='c');
 update auth.users set email_confirmed_at=now() where id='e7700000-0000-4000-8000-000000000003';
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"e7700000-0000-4000-8000-000000000003"}',true);
 select lives_ok(format('select public.vendor_accept_invitation(%L)',(select id from t where k='c')),'the applicant accepts');
