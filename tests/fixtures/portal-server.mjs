@@ -40,6 +40,15 @@ const job = (suffix, service, status) => ({
 const jobs = [job("10", "Synthetic Lawn Service", "matched"), job("11", "Synthetic Pool Service", "in_progress")];
 const requestRows = role => role === "homeowner" ? [...jobs, job("12", "Synthetic Quote Service", "quoted"), job("13", "Synthetic Pending Service", "pending"), job("14", "Synthetic Review Service", "review_requested"), job("15", "Synthetic Completed Service", "vendor_completed")] : jobs;
 
+// TRACE-156: three synthetic listings for the profile metadata read; every other id is unlisted.
+const publicListing = id => {
+  const row = (name, extra) => [[{ id, name, logo_url: null, tagline: null, bio: null, location: null, badges: [], services: [], years_experience: null, ...extra }]];
+  if (id === "00000000-0000-4000-8000-000000000f01") return row("Synthetic Shoreline Cleaning", { logo_url: "https://media.example.invalid/synthetic-shoreline-logo.png", tagline: "Synthetic tagline for a share preview.", bio: "Synthetic description.", location: "Cape Coral, FL" });
+  if (id === "00000000-0000-4000-8000-000000000f02") return row("Synthetic Sparse Repairs", {});
+  if (id === "00000000-0000-4000-8000-000000000f03") return [{ message: "synthetic failure" }, 500];
+  return [[]];
+};
+
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, "http://127.0.0.1:55831");
   response.setHeader("Access-Control-Allow-Origin", "http://127.0.0.1:3103");
@@ -55,6 +64,14 @@ const server = createServer(async (request, response) => {
   if (!user && request.method === "GET" && !request.headers.origin) {
     if (url.pathname === "/rest/v1/service_categories") return send(publicCatalog.categories.map(({ id, name }) => ({ id, name })));
     if (url.pathname === "/rest/v1/services_catalog") return send(publicCatalog.services);
+  }
+  // TRACE-156: the profile's metadata reads one public listing on the server the same way.
+  if (!user && request.method === "POST" && !request.headers.origin && url.pathname === "/rest/v1/rpc/r0_public_providers") {
+    let raw = "";
+    for await (const part of request) raw += part;
+    let args = {};
+    try { args = JSON.parse(raw || "{}"); } catch { /* Treated as no provider. */ }
+    return send(...publicListing(args.p_contractor));
   }
   if (!user) return send({ message: "Synthetic authentication required" }, 401);
   let body = {};
@@ -74,7 +91,7 @@ const server = createServer(async (request, response) => {
   if (url.pathname === "/rest/v1/rpc/get_contractor_contact") return send([{ email: "vendor@example.invalid", phone: "synthetic" }]);
   // Count-only reads (the vendor gallery) arrive as HEAD with the total in Content-Range.
   if (request.method === "HEAD") { response.setHeader("Content-Range", "*/0"); response.statusCode = 200; return response.end(); }
-  if (url.pathname === "/rest/v1/rpc/r0_public_providers") return send([]);
+  if (url.pathname === "/rest/v1/rpc/r0_public_providers") return send(...publicListing(body?.p_contractor));
   if (url.pathname === "/rest/v1/rpc/r0_my_provider_listing") return send(user.testRole !== "vendor" ? { linked: false } : {
     linked: true, contractor_id: contractor, listed: false, active: true, accepting_work: true, approved: true, held: false,
     has_name: true, has_description: false, has_catalog_service: true, service_zips: ["33904"] });

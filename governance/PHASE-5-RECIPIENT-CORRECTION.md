@@ -2,7 +2,8 @@
 
 **Status:** IMPLEMENTED on branch `claude/admin-recipient-correction` (from `main` `1e72e6c`).
 Committed and opened as a PR for Codex review (owner instruction 2026-12-03). Not reviewed,
-merged or deployed. Migration `20261209001000` is on hosted (pushed 2026-12-03, §5.1).
+merged or deployed. Migration `20261209001000` is on hosted (pushed 2026-12-03, §5.1);
+forward fix `20261210001000` is not yet (§5.2).
 Owner instruction 2026-12-03 ET (verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)).
 
 ## 1. Problem, characterized before change (`main` `1e72e6c`)
@@ -86,7 +87,8 @@ Owner instruction 2026-12-03 ET (verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.m
 - **Expiry help** now reads: "The invitation email's link works until this expiry; a sent
   invitation shows its own link's validity."
 - **Each Auth-accepted attempt** shows "Sent to" and "Email link". The link is either
-  "Valid until the invitation expires (…)" or "Auth link, valid 24 hours: lapses/lapsed …".
+  "Valid until the invitation expires (…)" or "Auth link, valid 24 hours: lapses/lapsed …". `open_link`
+  is true only for a key stored at or after the verified hosted template time (§5.2).
 
 ## 3. Decisions taken while building (for owner and Codex review)
 
@@ -110,7 +112,10 @@ Owner instruction 2026-12-03 ET (verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.m
    sent email carried. "Valid until the invitation expires" assumes TRACE-107's hosted
    template is in place, the same assumption `r0_invitation_attention` already makes.
    **Owner confirmed** on 2026-12-03 ET that the template was pasted ("Yes, the template was
-   pasted"), so that wording holds for every attempt with a stored key.
+   pasted"). The hosted acceptance later that day showed the template in Auth was not the
+   TRACE-107 one until a re-paste between 16:14 and 17:14 UTC. A stored key alone
+   therefore overstated the link, and forward fix `20261210001000` (§5.2) replaces the
+   key-presence rule with a verified cutoff.
    `ExistingProviderAccess` still shows the 24-hour text and is left as it was.
 
 ## 4. Evidence
@@ -197,3 +202,52 @@ SQL is therefore a forward-fix migration, not an edit to `20261209001000`.
 - **Live site before merge:** it runs the pre-change panels against the new schema.
   Function signatures are unchanged and the readbacks only gain fields, so nothing
   changes for operators until the merge deploys the new panels.
+
+### 5.2 Forward fix: verified open-link cutoff (`20261210001000`)
+
+Owner instruction 2026-12-03 ET, verbatim: "yes, add the cutoff migration to #245".
+
+**Why.** The TRACE-107 hosted acceptance ([PHASE-5-INVITATION-OPEN-LINK.md](PHASE-5-INVITATION-OPEN-LINK.md),
+PR #246) showed that keyed emails sent before the owner's template re-paste carried the
+24-hour Auth link:
+
+- 11 keys stored from 2026-10-22 onward, and no opens;
+- a keyed dispatch at 16:07:29 UTC, accepted with no open;
+- the next keyed dispatch, whose key was stored 17:14:32.40 UTC, opened through
+  `/invitation/open`.
+
+Without the fix, three readers took a stored key to mean the email carried the open link:
+
+- `open_link` in `vendor_invitation_overview` (this slice);
+- the `link_lapsed` check in `r0_invitation_attention`;
+- the `link_lapsed` check in `r0_provider_access_queue` (TRACE-107).
+
+**Change.**
+
+- `private.provider_invitation_open_link_since()` returns `2026-12-03 17:14:32+00`.
+- `private.provider_invitation_open_link_sent(source, attempt)` is true only for a key
+  stored at or after that time. Both helpers are revoked from every client role.
+- The three readers use it and are otherwise unchanged.
+- **Why the key's `created_at`:** it is written between the claim and the Auth invite,
+  the moment closest to the template render.
+- **Why this cutoff is safe:** any cutoff after 16:07:29 and at or before 17:14:32
+  classifies every hosted dispatch identically.
+- **Unchanged:** `provider_invitation_open`, the open path itself. A pre-cutoff key never
+  appeared in an email.
+
+**Hosted effect at readback.**
+
+- No live keyed attempt predates the cutoff, so no queue item changes today.
+- Closed pre-cutoff attempts are labelled with the Auth link in the panel, which is what
+  their emails carried.
+
+**Tests.**
+
+- SQL 077, 3 new assertions. On both paths, a key stored before the cutoff reports
+  `link_lapsed` again; a key stored exactly at the cutoff counts as an open link.
+- SQL 139, 2 new assertions: a pre-cutoff key reports `open_link` false, and the cutoff
+  value itself.
+
+**Rollout.** Per DEC-2026-037, `20261210001000` is read back, dry-run and pushed to
+hosted before #245 merges. That push is not yet authorized.
+
