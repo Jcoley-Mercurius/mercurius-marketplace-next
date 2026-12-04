@@ -3,7 +3,7 @@
 - **Base:** `main` `a392380`. Branch `claude/trace-107-closeout`, worktree `../mercurius-trace107-closeout`. Separate from #245 (TRACE-163), as the owner asked.
 - **Authority:** owner, 2026-12-03 ET: "yes, close TRACE-107 separately"; "yes, send the test invitation to my mailbox". Read-only hosted readbacks only.
 - **Done (PHASE-5-INVITATION-OPEN-LINK.md, "Hosted rollout and acceptance"):** migration, `vendor-invite` v102 (identical to `main`), site routes and template read back. Owner-mailbox test 3: open 21:43:04 UTC → confirmed 21:43:06 → accepted 21:44:00; key cleared; no activation, marketing or role change. TRACE-107 → COMPLETE.
-- **Finding:** keyed emails dispatched before the 2026-12-03 template re-paste carried the 24-hour Auth link (test 2: key stored, 0 opens). No live keyed attempt is affected now. `link_lapsed` and #245's "Email link" label assume every keyed dispatch used the open link. A forward fix is for owner and Codex to decide.
+- **Finding:** keyed emails dispatched before the 2026-12-03 template re-paste carried the 24-hour Auth link (test 2: key stored, 0 opens). No live keyed attempt is affected now. `link_lapsed` and #245's "Email link" label assumed every keyed dispatch used the open link; the fix is migration `20261210001000` in #251.
 - **Open:** the owner can press Continue once on the used link to observe the 410 (verified from the deployed function and state, not by a click). Synthetic records stay until the owner says otherwise.
 - **Next:** Codex reviews this record; the owner merges.
 

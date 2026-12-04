@@ -159,7 +159,9 @@ closeout.
 - **Panel labels.** `r0_invitation_attention` and `r0_provider_access_queue` skip
   `link_lapsed` for any keyed attempt. So they would not flag such an attempt's lapsed
   24-hour link. TRACE-163's per-attempt "Email link" label has the same assumption.
-  Correcting both to a verified cutoff is a forward fix for owner and Codex decision.
+  The owner instructed the fix ("yes, add the cutoff migration to #245"). It is migration
+  `20261210001000` in PR #251: a key counts only if stored at or after
+  2026-12-03 17:14:32 UTC.
 
 **Step 5: acceptance, owner mailbox (plus-address), "TRACE-107 link test 3 (synthetic)"**
 
