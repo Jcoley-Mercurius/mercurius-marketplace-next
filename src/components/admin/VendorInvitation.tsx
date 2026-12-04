@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Loader2, Mail, RefreshCw } from "lucide-react";
+import { Loader2, Mail, Pencil, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { AUTH_INVITATION_LINK_HOURS, INVITATION_DEFAULT_EXPIRY_DAYS, defaultInvitationExpiryLocal } from "@/lib/invitationLinkLifetime";
+import { announceRecipientCorrected, normalizeRecipient, recipientEmailError } from "@/lib/recipientCorrection";
 
 // TRACE-066 operator surface over the TRACE-053/063 invitation commands. Every
 // decision is the server's: this panel reads state back and reports it. Preparing,
@@ -26,9 +27,23 @@ type Attempt = {
   live: boolean;
   dispatch_state: string | null;
   auth_user_id: string | null;
+  // The address the dispatch used and when, and whether its email carried the
+  // whole-invitation link (TRACE-107) rather than the 24-hour Auth link.
+  dispatch_recipient?: string | null;
+  dispatched_at?: string | null;
+  open_link?: boolean;
   refusal_code: string | null;
   refused_account_id: string | null;
   accepted: boolean;
+};
+
+type RecipientCorrection = {
+  previous_email: string | null;
+  corrected_email: string;
+  reason: string;
+  actor_email: string | null;
+  superseded_attempt_id: string | null;
+  created_at: string;
 };
 
 type PriorAttempt = {
@@ -46,13 +61,16 @@ type Overview = {
   version_current: boolean;
   recipient_email: string | null;
   recipient_valid: boolean;
+  // TRACE-163: the address as submitted, and operator corrections to this version.
+  submitted_email?: string | null;
+  recipient_corrections?: RecipientCorrection[];
   account_linked: boolean;
   recipient_account_id: string | null;
   attempt: Attempt | null;
   prior_attempts: PriorAttempt[];
 };
 
-type Action = "prepare" | "send" | "reconcile" | "refuse" | "close";
+type Action = "prepare" | "send" | "reconcile" | "refuse" | "close" | "correct";
 
 const attemptLabel: Record<string, string> = {
   prepared: "Prepared, not sent",
@@ -95,6 +113,16 @@ async function invocationError(error: unknown, data: unknown) {
     : "The invitation function returned an error.";
 }
 
+// Supabase rejects with a PostgrestError, a plain object rather than an Error, so the
+// server's own wording only survives if it is read off the object.
+function messageOf(value: unknown, fallback: string) {
+  if (value instanceof Error) return value.message;
+  if (isRecord(value) && typeof value.message === "string" && value.message.trim()) {
+    return value.message;
+  }
+  return fallback;
+}
+
 function formatDateTime(value: string | null | undefined) {
   if (!value) return "Not recorded";
   const parsed = new Date(value);
@@ -121,6 +149,11 @@ export function VendorInvitation({
   // One nonce per opened provider, so retrying the same expiry replays the same
   // preparation instead of racing a second attempt.
   const [nonce] = useState(() => crypto.randomUUID());
+  // TRACE-163: the recipient editor. A fresh nonce per opening, so a retry of the same
+  // correction replays it instead of recording a second one.
+  const [editingRecipient, setEditingRecipient] = useState(false);
+  const [correctedRecipient, setCorrectedRecipient] = useState("");
+  const [correctionNonce, setCorrectionNonce] = useState(() => crypto.randomUUID());
 
   const read = useCallback(async () => {
     const { data, error } = await createClient().rpc(
@@ -277,6 +310,50 @@ export function VendorInvitation({
       );
     };
 
+  const openRecipientEditor = () => {
+    setCorrectedRecipient("");
+    setCorrectionNonce(crypto.randomUUID());
+    setEditingRecipient(true);
+  };
+
+  // TRACE-163: the database checks the admin role, the address, the live invitation and
+  // the account link, records the correction and supersedes any live invitation. This
+  // panel only reports what the readback shows.
+  const correctRecipient = async (reason: string) => {
+    if (!overview) return;
+    const next = normalizeRecipient(correctedRecipient);
+    setPending("correct");
+    try {
+      const { error } = await createClient().rpc("vendor_correct_recipient", {
+        p_contractor: contractorId,
+        p_expected_recipient: overview.recipient_email ?? "",
+        p_recipient: next,
+        p_reason: reason,
+        p_key: `recipient-correction:${correctionNonce}:${next}`,
+      });
+      if (error) throw new Error(messageOf(error, "The recipient could not be corrected."));
+      const readback = await read();
+      setOverview(readback);
+      if (readback.recipient_email !== next || readback.attempt?.live) {
+        throw new Error(
+          "The server did not confirm the corrected recipient. Review the current state before retrying.",
+        );
+      }
+      setEditingRecipient(false);
+      setCorrectedRecipient("");
+      announceRecipientCorrected(contractorId);
+      toast.success("Recipient corrected", {
+        description:
+          "No email was sent. Prepare a new invitation for the corrected address.",
+      });
+    } catch (error) {
+      void refresh();
+      throw error;
+    } finally {
+      setPending(null);
+    }
+  };
+
   if (loadError) {
     return (
       <div className="space-y-2">
@@ -321,15 +398,139 @@ export function VendorInvitation({
             overview.onboarding_status +
             "."
           : "";
+  // TRACE-163. The server refuses a correction for these same facts; showing them
+  // avoids a request that can only fail.
+  const corrections = overview.recipient_corrections ?? [];
+  const corrected =
+    overview.submitted_email !== undefined &&
+    overview.submitted_email !== overview.recipient_email;
+  const correctable =
+    !overview.account_linked &&
+    overview.version_current &&
+    overview.onboarding_status !== "rejected";
+  const correctionBlocked =
+    attempt?.live &&
+    (attempt.status === "unknown" ||
+      attempt.dispatch_state === "started" ||
+      attempt.dispatch_state === "unknown")
+      ? "The current dispatch result is not reconciled. Reconcile it before correcting the recipient."
+      : "";
+  const correctionError = recipientEmailError(
+    correctedRecipient,
+    overview.recipient_email,
+  );
+  const correctionReady =
+    Boolean(normalizeRecipient(correctedRecipient)) && !correctionError;
 
   return (
     <div className="space-y-4">
       {/* The account binding itself is reported by the TRACE-067 account panel;
           repeating it here would be a second, divergible copy of one fact. Its
           consequence for invitations is still stated in `blocked` below. */}
-      <dl className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">
-        <Fact label="Recipient" value={overview.recipient_email ?? "Not recorded"} />
-      </dl>
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <dl className="grid min-w-0 flex-1 gap-2 text-xs text-muted-foreground sm:grid-cols-2">
+            <Fact label="Recipient" value={overview.recipient_email ?? "Not recorded"} />
+            {corrected && (
+              <Fact label="Submitted by applicant" value={overview.submitted_email ?? "Not recorded"} />
+            )}
+          </dl>
+          {correctable && !editingRecipient && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || Boolean(correctionBlocked)}
+              onClick={openRecipientEditor}
+            >
+              <Pencil />
+              Edit recipient
+            </Button>
+          )}
+        </div>
+        {correctable && correctionBlocked && (
+          <p className="text-xs leading-5 text-muted-foreground">{correctionBlocked}</p>
+        )}
+        {editingRecipient && correctable && (
+          <div className="space-y-3 rounded-lg border border-border p-3">
+            <FormField
+              label="Corrected email"
+              required
+              help="The address the invitation and account linking will use. The applicant's submitted address stays on record."
+              error={correctionError || undefined}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={254}
+                  value={correctedRecipient}
+                  disabled={busy}
+                  onChange={(event) => setCorrectedRecipient(event.target.value)}
+                />
+              )}
+            </FormField>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <ConfirmAction
+                disabled={busy || !correctionReady}
+                confirmationTone="commitment"
+                requireReason
+                reasonLabel="Reason for change"
+                reasonHelp="For example, how the applicant confirmed the correct address."
+                triggerLabel="Save recipient"
+                title="Correct the invitation recipient?"
+                entity={
+                  (overview.recipient_email ?? "No recipient") +
+                  " → " +
+                  normalizeRecipient(correctedRecipient)
+                }
+                consequence={
+                  (attempt?.live
+                    ? "Revokes the live invitation, which was prepared for the old address. "
+                    : "") +
+                  "Records the corrected address with your reason; the submitted address stays on record. Invitations and account linking then use the corrected address. No email is sent, and onboarding, the checklist, activation and marketing are unchanged."
+                }
+                confirmLabel="Save recipient"
+                // The server's refusal (stale screen, linked account, unreconciled
+                // dispatch) is the operator's next step, so show its own words.
+                describeError={(error) =>
+                  error instanceof Error ? error.message : undefined
+                }
+                onConfirm={correctRecipient}
+              />
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy}
+                onClick={() => setEditingRecipient(false)}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
+        {corrections.length > 0 && (
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer">
+              Recipient corrections ({corrections.length})
+            </summary>
+            <ul className="mt-2 space-y-2">
+              {corrections.map((correction) => (
+                <li key={correction.created_at + correction.corrected_email} className="break-words">
+                  {(correction.previous_email ?? "No address") + " → " + correction.corrected_email}
+                  {" · "}
+                  {formatDateTime(correction.created_at)}
+                  {" · "}
+                  {correction.actor_email ?? "Operator not recorded"}
+                  <span className="block">Reason: {correction.reason}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
 
       {attempt ? (
         <div className="space-y-3 rounded-lg border border-border p-3">
@@ -359,6 +560,12 @@ export function VendorInvitation({
               label="Auth identity"
               value={attempt.auth_user_id ?? "Not recorded"}
             />
+            {attempt.dispatch_recipient && (
+              <Fact label="Sent to" value={attempt.dispatch_recipient} />
+            )}
+            {attempt.dispatch_state === "provider_accepted" && (
+              <Fact label="Email link" value={emailLinkValidity(attempt)} />
+            )}
             {attempt.refused_account_id && (
               <Fact
                 label="Existing account"
@@ -485,7 +692,7 @@ export function VendorInvitation({
             <FormField
               label="Invitation expiry"
               required
-              help={`Defaults to ${INVITATION_DEFAULT_EXPIRY_DAYS} days from now. The emailed link itself lasts ${AUTH_INVITATION_LINK_HOURS} hours.`}
+              help={`Defaults to ${INVITATION_DEFAULT_EXPIRY_DAYS} days from now. The invitation email's link works until this expiry; a sent invitation shows its own link's validity.`}
               error={expiryError || undefined}
             >
               {(control) => (
@@ -535,6 +742,27 @@ export function VendorInvitation({
         </details>
       )}
     </div>
+  );
+}
+
+// DEC-2026-029 / TRACE-107. An email sent with a stored invitation key links to
+// /invitation/open, valid until the invitation expires. One sent without a key (by a
+// vendor-invite that predates TRACE-107) carries the Auth link, which lapses 24 hours
+// after dispatch.
+function emailLinkValidity(attempt: Attempt) {
+  if (attempt.open_link) {
+    return "Valid until the invitation expires (" + formatDateTime(attempt.expires_at) + ")";
+  }
+  if (!attempt.dispatched_at) return `Auth link, valid ${AUTH_INVITATION_LINK_HOURS} hours after sending`;
+  const lapses = new Date(
+    new Date(attempt.dispatched_at).getTime() + AUTH_INVITATION_LINK_HOURS * 3_600_000,
+  );
+  const earlier = lapses.getTime() < new Date(attempt.expires_at).getTime();
+  return (
+    `Auth link, valid ${AUTH_INVITATION_LINK_HOURS} hours: ` +
+    (lapses.getTime() <= Date.now() ? "lapsed " : "lapses ") +
+    formatDateTime(lapses.toISOString()) +
+    (earlier ? ", before the invitation expires" : "")
   );
 }
 

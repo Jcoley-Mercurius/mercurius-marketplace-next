@@ -271,6 +271,51 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-075 — Operators may correct a provider's reviewed invitation recipient
+
+**Status:** APPROVED owner instruction. **Date:** 2026-12-03 (America/New_York).
+
+**Source of approval.** The owner's instruction of 2026-12-03 ET, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Reviewed recipient correction — 2026-12-03").
+
+**Decision:**
+- **Who may correct.** An admin may correct the reviewed recipient email of a provider under application review. The correction needs a valid address and a reason.
+- **What it records.** It keeps the applicant's submitted address unchanged, and records the old address, new address, reason, operator and time.
+- **What it supersedes.** It supersedes any invitation prepared for the old address. Preparing, sending and account linking then use the corrected address.
+- **Enforcement and limits.** It is enforced in the database. It sends no email, and changes no activation, marketing flag or checklist status.
+- **Link wording.** The invitation panel must not state a link lifetime that differs from the expiry without saying so.
+
+**Context:** A misspelled application email blocked both the invitation and existing-account linking. Editing the application row records a new application version, and rebinding to it reopens review and strands the checklist evidence.
+
+**Implementation choices for review** ([PHASE-5-RECIPIENT-CORRECTION.md](PHASE-5-RECIPIENT-CORRECTION.md) §3):
+- **Version-keyed record.** The correction is an append-only record keyed to the bound application version, not an application edit.
+- **"Superseded" as revoked.** A superseded invitation is closed as `revoked`, with the reason in its event.
+- **Refusals.** The command refuses while an account is linked or a dispatch result is unknown.
+- **Per-attempt link fact.** Link validity is labelled per sent attempt from TRACE-107 facts.
+
+**MPS impact:** None; an admin override recording actor, time, reason and before/after values (MPS §9). **MDS impact:**
+- **New controls.** "Edit recipient", a "Corrected email" field and the "Save recipient" confirmation with "Reason for change".
+- **New facts.** "Submitted by applicant", the "Recipient corrections" history, and per attempt "Sent to" and "Email link".
+- **Changed text.** The expiry help text.
+
+**MTS impact:** Migration `20261209001000` adds:
+- the `vendor_recipient_corrections` table;
+- the `private.vendor_reviewed_recipient` resolver;
+- the `vendor_correct_recipient` command.
+
+It also re-points the five recipient readers at the resolver.
+
+**Data/payment/security impact:**
+- **Access.** Admin only, via a security-definer command. The table is RPC-only: no table privilege for `anon`, `authenticated` or `service_role`.
+- **Binding.** A correction changes which identity an invitation or link can bind, so it is refused once an account is bound.
+- **Orphan Auth user.** An unconfirmed Auth user created for a misspelled address stays in Auth, unable to accept.
+
+**Required evidence:**
+- SQL 139, plus SQL 001 updated;
+- unit `recipient-correction`;
+- browser `invitation-operations`;
+- Codex review;
+- hosted dry run and push of `20261209001000` (owner-authorized).
+
 ### DEC-2026-074 — O3a: Sentry Developer and UptimeRobot Free, restricted error data, Josh-only vendor email alerts, $0 budget, uptime scope and beta objective
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-01 (America/New_York). **Date:** 2026-12-01.
