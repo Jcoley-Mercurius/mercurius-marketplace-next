@@ -9,6 +9,7 @@ import { ConfirmAction } from "@/components/ui/confirm-action";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
+import { RECIPIENT_CORRECTED_EVENT } from "@/lib/recipientCorrection";
 
 // TRACE-067 operator surface over the reviewed account-link commands. Every
 // decision is the server's: this panel reads state back and reports it. Linking
@@ -57,6 +58,8 @@ type Overview = {
   version_current: boolean;
   recipient_email: string | null;
   recipient_valid: boolean;
+  // TRACE-163: the address as submitted; it differs once an operator corrects it.
+  submitted_email?: string | null;
   linked: boolean;
   linked_user_id: string | null;
   linked_email: string | null;
@@ -145,6 +148,17 @@ export function VendorAccountLinking({
     const timer = window.setTimeout(() => void refresh(), 0);
     return () => window.clearTimeout(timer);
   }, [refresh]);
+
+  // TRACE-163: the recipient is corrected from the invitation panel; linking is then
+  // verified against the corrected address, so re-read it here.
+  useEffect(() => {
+    const onCorrected = (event: Event) => {
+      const detail = (event as CustomEvent<{ contractorId?: string }>).detail;
+      if (detail?.contractorId === contractorId) void refresh();
+    };
+    window.addEventListener(RECIPIENT_CORRECTED_EVENT, onCorrected);
+    return () => window.removeEventListener(RECIPIENT_CORRECTED_EVENT, onCorrected);
+  }, [contractorId, refresh]);
 
   // Run one command, then take the server's word for what happened.
   const run = useCallback(
@@ -329,6 +343,13 @@ export function VendorAccountLinking({
           label="Reviewed recipient"
           value={overview.recipient_email ?? "Not recorded"}
         />
+        {overview.submitted_email !== undefined &&
+          overview.submitted_email !== overview.recipient_email && (
+            <Fact
+              label="Submitted by applicant"
+              value={overview.submitted_email ?? "Not recorded"}
+            />
+          )}
         <Fact
           label="Bound account"
           value={overview.linked_email ?? "None linked"}

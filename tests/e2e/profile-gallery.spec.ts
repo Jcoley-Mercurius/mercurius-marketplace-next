@@ -205,6 +205,7 @@ test("fixed, recurring and quoted offers read differently", async ({ page }) => 
   await open(page, `${brightbin}?service=trash-can-cleaning`);
   await page.locator("[data-offer-option=bb-plan]").click();
   await expect(price(page)).toHaveText("$30");
+  await expect(page.locator("[data-quote-steps]")).toHaveCount(0);
   await expect(summary(page)).toContainText("Monthly · billed per visit · Up to 2 cans per visit");
   await page.locator("label").filter({ hasText: /^Quarterly · \$38 per visit$/ }).click();
   await expect(price(page)).toHaveText("$38");
@@ -214,6 +215,9 @@ test("fixed, recurring and quoted offers read differently", async ({ page }) => 
   await expect(price(page)).toHaveText("Quote after walkthrough");
   await expect(summary(page)).not.toContainText("$150 ·");
   await expect(summary(page).locator("[data-offer-deposit]")).toContainText("A $150 deposit may apply after scope, final pricing, and booking details are confirmed.");
+  // TRACE-156: quote steps appear once for a quote, and never beside a published price.
+  await expect(page.locator("[data-quote-steps]").filter({ visible: true })).toHaveCount(1);
+  await expect(page.locator("[data-quote-steps]").filter({ visible: true }).getByRole("listitem")).toHaveCount(3);
   await expect(page.locator("[data-optional-extras]")).toHaveCount(0);
   // A general image is labelled when the service has none of its own.
   await expect(page.getByText("General business photo")).toBeVisible();

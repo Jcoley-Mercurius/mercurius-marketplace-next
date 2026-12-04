@@ -175,6 +175,27 @@ Josh approved Part A of the [C2a plan](PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md) on 2
 
 The same instruction authorized merging the documentation-only PR #231 if its head and passing exact-head CI were unchanged (verified: head `9217600`, CI run 46512570586 success; merged as `main` `3e71bbd`), and the C2a implementation, its tests and documentation, commits, a push and an implementation PR for Codex review. It did not authorize pushing the migration to hosted, merging the implementation PR, production checks, O2 test alerts, scans or webhook checks, or any email, reminder, scheduler, booking or payment activation.
 
+## Reviewed recipient correction — 2026-12-03
+
+Josh instructed this change on 2026-12-03 (America/New_York), recorded as [DEC-2026-075](DECISION-LOG.md). The instruction, verbatim:
+
+> In the Mercurius admin (Next.js + Supabase), the "Provider invitation" panel on an application at /admin/applications shows the recipient email as a locked display tied to the application's "Reviewed recipient" (the email the vendor typed when applying). If the vendor misspelled their email, there is no way to correct it, and the "Link existing account" panel validates the Auth user against that same reviewed recipient, so binding also breaks.
+>
+> Please add an admin-only way to correct the reviewed recipient email:
+> 1. In the application side panel (Provider invitation section), add an "Edit recipient" control next to the recipient email. It opens an input with email-format validation and a required "reason for change" field.
+> 2. On save, update the application's reviewed recipient email in Supabase (and the linked provider record's contact email if it's derived from it), keeping the original submitted email unchanged in its own field for audit.
+> 3. Write an audit/event entry: old email, new email, reason, admin user, timestamp.
+> 4. Any invitation already prepared for the old address should be marked superseded/invalid so a new one is prepared for the corrected address. "Prepare invitation" and the invitation link must use the corrected email.
+> 5. "Link existing account" must validate against the corrected reviewed recipient.
+> 6. Enforce this server-side (admin role check via RLS or server action), not just in the UI.
+> 7. Do not send any email automatically, and do not change activation, Marketing enabled, or checklist status.
+>
+> Also, the invitation panel says the link is valid for 24 hours while the "Invitation expiry" field defaults to 7 days. Make the link's actual validity match the expiry field, or label the difference clearly.
+>
+> Show me the files changed and any migration needed.
+
+The instruction did not authorize commits, pushes, a PR, hosted queries, a hosted migration push, merge or deployment. A later instruction the same day, verbatim: "Please go ahead and commit and open a PR so codex can review". It authorized the commit, push and PR for Codex review only; hosted queries, the migration push, merge and deployment remain unauthorized. The owner also confirmed, verbatim: "Yes, the template was pasted" (the TRACE-107 hosted invitation template). It then instructed, verbatim: "yes, close TRACE-107 separately and push the migration", authorizing the hosted readback, dry run and `supabase db push --linked` of `20261209001000`, and closing TRACE-107 in a separate change. Merge and deployment were not authorized.
+
 ## Phase 7 O3a errors, uptime and health — 2026-12-01
 
 Josh approved the O3a approval card of the [O3 decision card](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1, as written in PR #233 revision 4 at head `6e36453`, on 2026-12-01 (America/New_York), recorded as [DEC-2026-074](DECISION-LOG.md). The instruction's approval text, verbatim:
