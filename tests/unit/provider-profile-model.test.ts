@@ -20,6 +20,7 @@ import {
   profileServices,
   providerInitials,
   publishedOffers,
+  quoteSteps,
   questionsForService,
   reconcileOfferSelection,
   resolveServiceSelection,
@@ -464,6 +465,26 @@ describe("gallery fixtures", () => {
       const ids = scenario.data.packages.map((item) => item.id);
       expect(new Set(ids).size).toBe(ids.length);
       expect(profileServices(scenario.data).length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("how a quote works (TRACE-156)", () => {
+  it("gives the same three steps for every quote offer, and names a deposit only when one is published", () => {
+    const plain = quoteSteps({ depositCents: null });
+    const deposit = quoteSteps({ depositCents: 15000 });
+    expect(plain.map((step) => step.title)).toEqual(["Send a request", "Walkthrough", "Review your quote"]);
+    expect(deposit.map((step) => step.title)).toEqual(plain.map((step) => step.title));
+    expect(plain[2].detail).not.toMatch(/deposit/i);
+    expect(deposit[2].detail).toMatch(/any deposit/);
+  });
+
+  it("states no amount, timing or guarantee", () => {
+    for (const steps of [quoteSteps({ depositCents: null }), quoteSteps({ depositCents: 15000 })]) {
+      const text = steps.map((step) => `${step.title} ${step.detail}`).join(" ");
+      expect(text).not.toMatch(/[$\d]/);
+      expect(text).not.toMatch(/hour|day|free|guarantee|always|never/i);
+      expect(text).toContain("Nothing is charged with the request.");
     }
   });
 });
