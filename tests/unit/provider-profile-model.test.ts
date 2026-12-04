@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { PROFILE_SCENARIOS, SYNTHETIC_COVERAGE_AREAS, profileScenario } from "@/components/mds/profiles/profileFixtures";
 import {
   addonQuantityBounds,
+  statedYearsExperience,
   addonQuantityNote,
   billingBasisLabel,
   cardOffer,
@@ -466,6 +467,14 @@ describe("gallery fixtures", () => {
       expect(new Set(ids).size).toBe(ids.length);
       expect(profileServices(scenario.data).length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("years of experience on a public page (TRACE-156)", () => {
+  it("states a figure above zero and nothing for zero, a blank or a bad value", () => {
+    expect(statedYearsExperience(1)).toBe(1);
+    expect(statedYearsExperience(25)).toBe(25);
+    for (const value of [0, -3, null, undefined, Number.NaN]) expect(statedYearsExperience(value)).toBeNull();
   });
 });
 
