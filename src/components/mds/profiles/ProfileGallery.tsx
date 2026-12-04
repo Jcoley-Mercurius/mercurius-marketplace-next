@@ -31,6 +31,7 @@ export function ProfileGallery() {
         description="Fictional providers rendered through the shared card and profile components. The card and profile interior follow the visual directions the owner approved on November 5, 2026; the service focus is approved for exploration only. This built gallery is for review and has not been accepted. Nothing here reads or changes Marketplace data."
       />
       <Link href="/mds" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">Back to component foundation</Link>
+      <Link href="/mds/profile-projects" className="ml-6 inline-flex min-h-11 items-center text-sm underline underline-offset-4">Service project presentation (prototype)</Link>
 
       <section aria-labelledby="gallery-cards" className="space-y-4">
         <h2 id="gallery-cards" className="text-xl font-semibold">Directory cards</h2>
