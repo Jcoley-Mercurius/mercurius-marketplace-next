@@ -1,3 +1,10 @@
+# TRACE-163 forward fix: verified open-link cutoff — 2026-12-03 UTC
+
+- **Base:** `main` `cfccdd3` (#245 merged by the owner at 00:16 UTC, before this commit was pushed to its branch). Branch `claude/trace-163-open-link-cutoff`, worktree `../mercurius-recipient-correction`. The orphaned commit `d195b73` on the merged #245 branch is superseded by this branch.
+- **Authority:** owner, 2026-12-03 ET: "yes, add the cutoff migration to #245". No hosted push, merge or deploy.
+- **Done (record §5.2):** migration `20261210001000`. `open_link` and both queues' `link_lapsed` count a TRACE-107 key only if it was stored at or after 2026-12-03 17:14:32 UTC (the verified hosted template time). SQL 077 +3 and 139 +2 assertions.
+- **Open:** hosted readback, dry run and push of `20261210001000` before merge (owner authorization needed); Codex review; merge. Until then the deployed panel labels closed pre-cutoff attempts as the open link (no live attempt affected). Post-deploy check of "Edit recipient" on a synthetic application, then TRACE-163 → COMPLETE.
+
 # Reviewed recipient correction (TRACE-163, DEC-2026-075) — 2026-12-03 ET
 
 - **Base:** `main` `1e72e6c`, in worktree `/home/josh/projects/mercurius-recipient-correction`, branch `claude/admin-recipient-correction`. Committed and opened as a PR for Codex review on the owner's instruction; no hosted action, merge or deploy. Record: [recipient correction](../../governance/PHASE-5-RECIPIENT-CORRECTION.md).

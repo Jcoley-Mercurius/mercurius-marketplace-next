@@ -241,6 +241,12 @@ insert into private.provider_invitation_open_keys(source,attempt_id,key_hash)
  values('application',(select id from attempts where key='b2'),repeat('a',64));
 select is(pg_temp.overview('c1391000-0000-4000-8000-00000000000b')->'attempt'->>'open_link','true',
  'An email sent with a stored key is reported as the invitation link');
+update private.provider_invitation_open_keys set created_at=private.provider_invitation_open_link_since()-interval '1 second'
+ where source='application' and attempt_id=(select id from attempts where key='b2');
+select is(pg_temp.overview('c1391000-0000-4000-8000-00000000000b')->'attempt'->>'open_link','false',
+ 'A key stored before the hosted template used it is reported as the Auth link');
+select is(private.provider_invitation_open_link_since(),'2026-12-03 17:14:32+00'::timestamptz,
+ 'The open-link cutoff is the verified hosted template time');
 select is(pg_temp.overview('c1391000-0000-4000-8000-00000000000b')->'attempt'->>'dispatch_recipient','fixed-b@example.invalid',
  'The readback names the address the email was sent to');
 select is((pg_temp.overview('c1391000-0000-4000-8000-00000000000b')->'attempt'->>'dispatched_at')::timestamptz,
