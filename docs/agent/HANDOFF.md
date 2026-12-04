@@ -5,6 +5,14 @@
 - **Done (record §5.2):** migration `20261210001000`. `open_link` and both queues' `link_lapsed` count a TRACE-107 key only if it was stored at or after 2026-12-03 17:14:32 UTC (the verified hosted template time). SQL 077 +3 and 139 +2 assertions.
 - **Hosted:** `20261210001000` pushed 2026-12-04 01:04 UTC on the owner's instruction ("yes, push the migration to hosted"); readback clean (record §5.3): 246 applied, 1 of 12 keys counts as sent, helpers not client-executable, no queue reason changed.
 - **Open:** Codex review; merge of #251. Post-deploy check of "Edit recipient" on a synthetic application, then TRACE-163 → COMPLETE.
+# TRACE-107 closeout: hosted acceptance of the invitation open link — 2026-12-03 UTC
+
+- **Base:** `main` `a392380`. Branch `claude/trace-107-closeout`, worktree `../mercurius-trace107-closeout`. Separate from #245 (TRACE-163), as the owner asked.
+- **Authority:** owner, 2026-12-03 ET: "yes, close TRACE-107 separately"; "yes, send the test invitation to my mailbox". Read-only hosted readbacks only.
+- **Done (PHASE-5-INVITATION-OPEN-LINK.md, "Hosted rollout and acceptance"):** migration, `vendor-invite` v102 (identical to `main`), site routes and template read back. Owner-mailbox test 3: open 21:43:04 UTC → confirmed 21:43:06 → accepted 21:44:00; key cleared; no activation, marketing or role change. TRACE-107 → COMPLETE.
+- **Finding:** keyed emails dispatched before the 2026-12-03 template re-paste carried the 24-hour Auth link (test 2: key stored, 0 opens). No live keyed attempt is affected now. `link_lapsed` and #245's "Email link" label assumed every keyed dispatch used the open link; the fix is migration `20261210001000` in #251.
+- **Open:** the owner can press Continue once on the used link to observe the 410 (verified from the deployed function and state, not by a click). Synthetic records stay until the owner says otherwise.
+- **Next:** Codex reviews this record; the owner merges.
 
 # Reviewed recipient correction (TRACE-163, DEC-2026-075) — 2026-12-03 ET
 
