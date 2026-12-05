@@ -184,6 +184,11 @@ export function visitAddedReason(series: Pick<SeriesReadback, "history">, visitI
   return reason.length > 0 ? reason : null;
 }
 
+/** The visit's added reason as the panel shows it: on the homeowner's visit list only. */
+export function visitReasonFor(series: Pick<SeriesReadback, "history">, visitId: string, viewer: SeriesViewer): string | null {
+  return viewer === "homeowner" ? visitAddedReason(series, visitId) : null;
+}
+
 export function historyLine(entry: SeriesHistoryEntry) {
   const when = formatAppointment(entry.starts_at);
   if (entry.outcome === "created") return entry.source === "cadence" ? `Proposed visit added: ${when}` : `Visit added: ${when}`;

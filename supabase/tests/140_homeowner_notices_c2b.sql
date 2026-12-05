@@ -87,8 +87,11 @@ select is(pg_temp.op(1, 10, 101, 'reschedule_request', 'Synthetic C2b: homeowner
   'A fixture: a homeowner reschedule 30 h out assesses the $25 fee');
 select is(pg_temp.bodies(pg_temp.u(1), 'Service update'), array['reschedule request recorded. The reason is shown with the service.'],
   'A: the homeowner''s row carries fixed text, not the reason');
-select is(pg_temp.bodies(pg_temp.u(3), 'Service update'), array['reschedule request recorded. The reason is shown with the service.'],
-  'A: provider P''s row carries fixed text, not the homeowner''s reason');
+select is(pg_temp.bodies(pg_temp.u(3), 'Service update'), array['reschedule request recorded. The reason is in the service''s schedule history.'],
+  'A: provider P''s row carries fixed text, not the homeowner''s reason, and points to the schedule history');
+select is((select h ->> 'reason' from jsonb_array_elements(pg_temp.reader(3, 'job_schedule', 10)->'history') h
+    where h ->> 'kind' = 'reschedule_request'), 'Synthetic C2b: homeowner travelling',
+  'A: provider P can read that reason in the schedule history (the pointer is true)');
 select ok(pg_temp.each_admin('Service update', 'reschedule request: Synthetic C2b: homeowner travelling'),
   'A: every admin row keeps the reason (DEC-2026-068)');
 select is((pg_temp.reader(1, 'job_schedule', 10)->'open_request'->>'reason'), 'Synthetic C2b: homeowner travelling',
@@ -119,8 +122,8 @@ select is(pg_temp.op(1, 11, 111, 'customer_cancel', 'Synthetic C2b: no longer ne
   'B fixture: a cancellation 10 h out, nothing paid, is assessed at 0%');
 select is(pg_temp.bodies(pg_temp.u(1), 'Service update'), array['customer cancel recorded. The reason is shown with the service.'],
   'B: the homeowner''s row carries fixed text');
-select is(pg_temp.bodies(pg_temp.u(3), 'Service update'), array['customer cancel recorded. The reason is shown with the service.'],
-  'B: provider P''s row carries fixed text, not the homeowner''s reason');
+select is(pg_temp.bodies(pg_temp.u(3), 'Service update'), array['customer cancel recorded.'],
+  'B: provider P''s row carries fixed text and promises no reason (no reader gives it to the provider)');
 select ok(pg_temp.each_admin('Service update', 'customer cancel: Synthetic C2b: no longer needed'), 'B: every admin row keeps the reason');
 select is(pg_temp.reader(1, 'job_cancellation_outcome', 11)->>'cancel_reason', 'Synthetic C2b: no longer needed',
   'B: job_cancellation_outcome returns the cancellation reason to the homeowner');
@@ -140,8 +143,12 @@ select pg_temp.mark();
 select ok(pg_temp.op(3, 12, 121, 'provider_cancel', 'Synthetic C2b: truck broke down') ? 'operation_id', 'C: provider P withdraws');
 select is(pg_temp.bodies(pg_temp.u(1), 'Service update'), array['provider cancel recorded. The reason is shown with the service.'],
   'C: the homeowner''s row carries fixed text, not the provider''s reason');
-select is(pg_temp.bodies(pg_temp.u(3), 'Service update'), array['provider cancel recorded. The reason is shown with the service.'],
-  'C: the withdrawing provider''s row carries fixed text');
+select is(pg_temp.bodies(pg_temp.u(3), 'Service update'), array['provider cancel recorded.'],
+  'C: the withdrawing provider''s row carries fixed text and promises no reason');
+select is(pg_temp.refused(3, format('select public.job_fulfillment(%L)', pg_temp.r(12))), '42501',
+  'C: the withdrawn provider can no longer open the service''s fulfillment');
+select is(pg_temp.refused(3, format('select public.job_schedule(%L)', pg_temp.r(12))), '42501',
+  'C: nor its schedule');
 select ok(pg_temp.each_admin('Service update', 'provider cancel: Synthetic C2b: truck broke down'), 'C: every admin row keeps the reason');
 select ok(pg_temp.reader(1, 'job_fulfillment', 12)::text like '%Synthetic C2b: truck broke down%',
   'C: the reason stays on the homeowner''s fulfillment reader');
@@ -177,7 +184,8 @@ select ok((select count(*) from public.notifications where user_id = any(pg_temp
     and body like '%Synthetic C2b:%') >= 6, 'E: the operator rows do');
 
 -- ===================================================================================================
--- Z  The restated functions, their grants, and the money fingerprint.
+-- Z  The restated functions, their grants, and the money fingerprint. record_job_operation is pinned at its
+-- 20261212001000 definition (the provider body after the C2b review); the other seven at 20261211001000.
 -- ===================================================================================================
 select is((select array_agg(p.oid::regprocedure::text || '=' || md5(pg_get_functiondef(p.oid)) || '|' || coalesce(p.proacl::text, '-')
     order by p.oid::regprocedure::text)
@@ -192,8 +200,8 @@ select is((select array_agg(p.oid::regprocedure::text || '=' || md5(pg_get_funct
     'job_cancellation_outcome(uuid)=65e758fd9be7480f2855f94c6202ee97|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
     'job_schedule(uuid)=043bd643a653dde95ea4380cd5debe93|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
     'moderate_job_review(uuid,text,text,text,integer)=10e643ee8f40d0da87d491cedb1072ed|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
-    'record_job_operation(uuid,uuid,text,text,timestamp with time zone,boolean,jsonb,text)=7e03c859e97fd60715b0f20cf324254c|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}'],
-  'Z: the eight restated functions match the reviewed migration, one overload each, with their grants unchanged');
+    'record_job_operation(uuid,uuid,text,text,timestamp with time zone,boolean,jsonb,text)=eb77ad30050ba480a15c38bd84f1b4f4|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}'],
+  'Z: the eight restated functions match the reviewed migrations, one overload each, with their grants unchanged');
 -- Copied from scripts/promotion-money-fingerprint.sql (as SQL 138 Z): C2b restates no money function.
 select is((select count(*)::text || '|' || md5(string_agg(pg_get_functiondef(p.oid), E'\n' order by n.nspname, p.proname, pg_get_function_identity_arguments(p.oid)))
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

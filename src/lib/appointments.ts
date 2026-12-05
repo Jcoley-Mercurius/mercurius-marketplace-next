@@ -150,6 +150,17 @@ export function appointmentState(schedule: Pick<ScheduleReadback, "status" | "ma
   return { kind: "recorded", heading: "Appointment recorded", detail: appointment };
 }
 
+/**
+ * Phase 7 C2b / TRACE-162 (DEC-2026-076): the accepted exception's reason under a reschedule request,
+ * for the homeowner and operations. job_schedule already returns null to a provider; a vendor viewer
+ * never shows it even if one were returned.
+ */
+export function waiverReasonText(item: Pick<ScheduleEntry, "kind" | "waiver_reason">, viewer: ScheduleViewer): string | null {
+  if (viewer === "vendor" || item.kind !== "reschedule_request") return null;
+  const reason = typeof item.waiver_reason === "string" ? item.waiver_reason.trim() : "";
+  return reason.length > 0 ? reason : null;
+}
+
 export function actorLabel(actor: ScheduleActor, viewer: ScheduleViewer) {
   if (actor === "operations") return viewer === "admin" ? "Operations" : "Mercurius";
   if (actor === "homeowner") return viewer === "homeowner" ? "You" : "Homeowner";

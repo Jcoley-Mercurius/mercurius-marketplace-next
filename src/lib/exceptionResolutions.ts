@@ -1,5 +1,5 @@
 import { formatAppointment } from "@/lib/offerStatus";
-import { money, type CancellationOutcome } from "@/lib/cancellation";
+import { authorizationText, entitlementText, money, movementText, type CancellationOutcome } from "@/lib/cancellation";
 
 // TRACE-132 (Phase 6.9B, DEC-2026-053 E3, E5, E8, E11): wording for reschedule answers, replacement
 // consent, plan stop requests and later waivers. The server decides every state (job_schedule,
@@ -141,4 +141,23 @@ export function remainingText(outcome: CancellationOutcome, viewer: "admin" | "h
   return viewer === "admin"
     ? `${amount} more is owed after the exception. It needs its own reviewed refund authorization, which isn't available yet.`
     : `${amount} more is owed to you after the exception. Mercurius reviews it separately before it's sent; it hasn't been sent yet.`;
+}
+
+/**
+ * The Refund status rows, in order; rows with nothing to say are left out. Phase 7 C2b / TRACE-162
+ * (DEC-2026-076): homeowner notices no longer carry the cancellation reason or the exception's reason,
+ * so they are rows here. job_cancellation_outcome returns them to the homeowner and operations only (a
+ * provider reads the status alone), and providers never see this panel.
+ */
+export function cancellationOutcomeRows(outcome: CancellationOutcome, viewer: "admin" | "homeowner"): Array<[term: string, text: string]> {
+  const rows: Array<[string, string]> = [
+    ["Cancellation reason", outcome.cancel_reason?.trim() ?? ""],
+    ["Under the policy", entitlementText(outcome)],
+    ["Exception", adjustmentText(outcome)],
+    ["Exception reason", outcome.adjustment?.reason?.trim() ?? ""],
+    ["Approval", authorizationText(outcome)],
+    ["Money returned", movementText(outcome)],
+    ["Still owed", remainingText(outcome, viewer)],
+  ];
+  return rows.filter(([, text]) => text.length > 0);
 }

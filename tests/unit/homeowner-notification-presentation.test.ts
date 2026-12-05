@@ -121,6 +121,23 @@ describe("historical-safe wording", () => {
     }
   });
 
+  // C2b review (Codex, 6e13cea): a notice read after the homeowner answered, or after the offer lapsed,
+  // must not say that terms still need an answer or that nothing is scheduled.
+  it("never says terms still need an answer or that nothing is scheduled until the homeowner accepts", () => {
+    for (const copy of copies) {
+      expect(text(copy), copy.key).not.toMatch(/nothing is scheduled|until you accept|terms that need/i);
+    }
+  });
+
+  it("acceptance and replacement notices describe what was recorded and imply no appointment", () => {
+    for (const title of ["Review this provider's terms", "Provider accepted your service", "Replacement provider found", "Accept your replacement provider"]) {
+      const copy = presentHomeownerNotification({ type: "job_status", title });
+      expect(copy.description, copy.key).toMatch(/\brecorded\b/);
+      expect(copy.description, copy.key).toMatch(/current details and any response needed\.$/);
+      expect(text(copy), copy.key).not.toMatch(/\bappointment\b|\bscheduled\b|\baccepted (your|one|at)\b/i);
+    }
+  });
+
   it("each description points to where the current details are", () => {
     for (const copy of copies) {
       expect(copy.description, copy.key).toMatch(/\bopen (your dashboard|Support)\b/i);

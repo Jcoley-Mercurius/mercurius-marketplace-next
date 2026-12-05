@@ -1,5 +1,10 @@
 # Phase 7 C2b: homeowner notice privacy, in review (TRACE-162) — 2026-12-05 ET
 
+- **#259 merged** by the owner 2026-12-05 23:09 UTC at `6e13cea` (`main` `9ea5340`), while the corrections below were in progress. Hosted state of `20261211001000` not checked here.
+- **Review round (2026-12-05 ET):** Codex reviewed `6e13cea`. Corrections on follow-up branch `claude/phase7-c2b-review-fixes` (worktree `../mercurius-c2b`), with forward-fix migration `20261212001000` for the provider body; `20261211001000` unchanged (record §10): historical-safe provider-terms/acceptance/replacement copy; `record_job_operation` provider row points to a reason only for a reschedule request; helpers + unit and browser tests for the five reason displays, with unit, SQL and browser mutation checks. `record_job_operation` md5 `eb77ad30…` after `20261212001000`; SQL 140 has 38 assertions. CI time-budget register row closed (#258, run 47557743659).
+- **New finding (§10.4):** after a provider withdrawal the homeowner cannot reach the withdrawal reason until a replacement is scheduled. Options listed; none chosen.
+- **Main checkout stack:** the `phase5-isolated` stack's `scripts/phase5-db.sh` now fails its CLI version check (installed 2.111.0, script pins 2.116.0); `supabase stop` was slow under load but did stop the stack; only its DB container was restarted (`docker start`) for the SQL runs.
+
 - **Base:** PR #259, branch `claude/phase7-c2b-homeowner-notice-text`, worktree `../mercurius-c2b`. `main` `5003e43` (#258 browser shards) merged in by the owner at `ba59319`. The main checkout's uncommitted edits are not part of it.
 - **Authority:** DEC-2026-076 (rows 6, 7, 9; "Show on detail pages"). No hosted query, migration push, email, activation, merge or deploy.
 - **Done:** see the [C2b record](../../governance/PHASE-7-HOMEOWNER-NOTICES-C2B.md). Exact-head CI run 47559874041 on `ba59319` succeeded: clean replay 133 files / 9,997 assertions; shards 374 / 365 / 343 passed (§7.2). Six neighbouring browser specs passed only in CI; they were never verified locally.
