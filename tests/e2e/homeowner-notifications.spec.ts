@@ -8,8 +8,13 @@ import { syntheticSession } from "../fixtures/browser-session";
 // UI. `notifications` is served from an in-memory store. It is stricter than the database: a read
 // without a user_id filter would also return other accounts' rows, so only the client's own filter keeps
 // them off the page; updates touch only the homeowner's own rows (the own-row UPDATE policy). The
-// producers behind these rows are SQL 135. Stored text is characterization, not approved copy. The
-// launch renders light mode only (DEC-2026-026), so both widths are light.
+// producers behind these rows are SQL 135. The launch renders light mode only (DEC-2026-026), so both
+// widths are light.
+//
+// Phase 7 C2b (DEC-2026-076 row 6): the page shows controlled copy for each recognized event
+// (src/lib/homeownerNotificationPresentation.ts) and never the stored title or body. Because stored text
+// no longer renders, another account's row would show as an extra row, not as its "FOREIGN" title: the
+// row counts are the isolation check.
 const tags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 const HOMEOWNER = "00000000-0000-4000-8000-000000000001";
 const OTHER_HOMEOWNER = "00000000-0000-4000-8000-000000000097";
@@ -161,13 +166,27 @@ test.afterEach(async ({ page }) => page.unrouteAll({ behavior: "ignoreErrors" })
 
 // Rows shaped like the producers' (SQL 135), newest first: 3 unread. Another homeowner's rows and a
 // vendor's are served to any unfiltered read.
+// What each seeded row shows, newest first (C2b controlled copy).
+const SHOWN = [
+  ["Dispute update recorded", "Mercurius recorded an update to your dispute. Open your dashboard for its current status and any notes."],
+  ["Service update recorded", "An update was recorded for one of your services. Open your dashboard for its current details and the reason given."],
+  ["Support reply", "Mercurius replied to one of your support requests. Open Support to read it."],
+  ["Price quote expired", "A price quote's approval window ended. This does not cancel the service. Open your dashboard for its current status."],
+  ["Support update", "An update was recorded for one of your support requests. Open Support for current details."],
+  ["Account update recorded", "An update was recorded for your account. Open your dashboard for current details."],
+] as const;
+// Stored text from the seeded rows; none of it may appear.
+const STORED = ["Synthetic", "crew unavailable", "MS-000123", "Mercurius replied on", "Dispute updated", "24-hour approval window",
+  "<img", "Legacy markup", "Job complete", "Your pro has started work", "Lawn Mowing"];
+
 function seeded() {
   return new Store([
     row(1, { ...unread, type: "dispute", title: "Dispute updated", body: "Synthetic: asked the provider for photos" }),
     row(2, { ...unread, title: "Service update", body: "reschedule request: Synthetic: crew unavailable", link: "/notifications" }),
     row(3, { ...unread, type: "support", title: "Mercurius replied on MS-000123", body: "Synthetic gate access", link: "/support", related_request_id: null }),
     row(4, { severity: "warning", title: "Price quote expired", body: "The 24-hour approval window ended. Contact Mercurius for a new quote. This does not cancel the service." }),
-    row(5, { title: "<img src=x onerror=alert(1)>", body: "<b>Legacy markup</b>", link: "https://evil.example/phish", related_request_id: null }),
+    // A title no producer writes, under a known type: that type's generic copy.
+    row(5, { type: "support", title: "<img src=x onerror=alert(1)>", body: "<b>Legacy markup</b>", link: "https://evil.example/phish", related_request_id: null }),
     row(6, { type: "legacy", title: "Job complete", body: null, link: null }),
     row(100, { user_id: OTHER_HOMEOWNER, ...unread, title: "FOREIGN other homeowner row" }),
     row(101, { user_id: VENDOR, ...unread, title: "FOREIGN vendor row", link: "/vendor/jobs" }),
@@ -177,7 +196,7 @@ function seeded() {
 // ----- /notifications ------------------------------------------------------------------------------
 
 for (const width of [320, 1440]) {
-  test(`notifications page ${width}px: own rows only, stored text as text, unread summary, keyboard order and accessibility`, async ({ page }) => {
+  test(`notifications page ${width}px: own rows only, controlled copy only, unread summary, keyboard order and accessibility`, async ({ page }) => {
     test.slow(); // several axe passes
     const store = seeded();
     await openPage(page, store, { width });
@@ -194,11 +213,16 @@ for (const width of [320, 1440]) {
     expect(read.get("limit")).toBe("100");
     expect(read.get("select")).toBe("id,type,severity,title,body,link,related_request_id,read_at,created_at");
 
-    // Stored text is rendered as text, never as markup.
-    await expect(rowFor(page, "<img src=x onerror=alert(1)>")).toContainText("<b>Legacy markup</b>");
+    // C2b: each row shows its event's controlled title and description; no stored title or body appears,
+    // as text or as markup.
+    for (const [i, [title, description]] of SHOWN.entries()) {
+      await expect(rows(page).nth(i)).toContainText(title);
+      await expect(rows(page).nth(i)).toContainText(description);
+    }
+    for (const stored of STORED) await expect(main(page)).not.toContainText(stored);
     await expect(main(page).locator("img[src='x'], b")).toHaveCount(0);
-    // A row without a body shows only its title and time.
-    await expect(rowFor(page, "Job complete")).not.toContainText("null");
+    // A row without a body or a known type shows the generic copy, never "null".
+    await expect(rows(page).nth(5)).not.toContainText("null");
 
     // Keyboard: the mark-all control, then each row in order, is reachable with Tab and shows a focus ring.
     await markAll(page).focus();
@@ -272,7 +296,7 @@ test("mark read: opening an unread row by keyboard marks only that row, once, an
   await openPage(page, store, { width: 1440 });
   await expect(rows(page)).toHaveCount(6);
 
-  await rowFor(page, "Dispute updated").focus();
+  await rowFor(page, "Dispute update recorded").focus();
   const destination = jobDestination(page);
   await page.keyboard.press("Enter");
   await destination;
@@ -288,14 +312,24 @@ test("mark read: opening an unread row by keyboard marks only that row, once, an
 test("mark read: links are kept only when local; unsafe links fall back to the dashboard", async ({ page }) => {
   const store = seeded();
   await openPage(page, store, { width: 320 });
-  await rowFor(page, "Mercurius replied on MS-000123").click();
+  await rowFor(page, "Support reply").click();
   await expect(page).toHaveURL("/support");
 
   await page.goto("/notifications");
-  await rowFor(page, "<img src=x onerror=alert(1)>").click();
+  await rowFor(page, "Support update").click();
   await expect(page).toHaveURL("/dashboard");
   // Characterization: opening an already-read row still sends one update, which matches no unread row.
   expect(store.patches().map((p) => p.url.searchParams.get("id"))).toEqual([`eq.${rowId(3)}`, `eq.${rowId(5)}`]);
+});
+
+test("C2b destination: a row whose stored link is the list itself opens its service instead", async ({ page }) => {
+  const store = seeded();
+  await openPage(page, store, { width: 1440 });
+  await expect(rows(page)).toHaveCount(6);
+  // Row 2 is stored with link "/notifications" and a request: it opens that job on the dashboard.
+  const destination = jobDestination(page);
+  await rowFor(page, "Service update recorded").click();
+  await destination;
 });
 
 test("mark read failure: the error is reported, the list is read again, and the row still opens", async ({ page }) => {
@@ -305,7 +339,7 @@ test("mark read failure: the error is reported, the list is read again, and the 
   await expect(rows(page)).toHaveCount(6);
   const readsBefore = store.gets;
   const destination = jobDestination(page);
-  await rowFor(page, "Dispute updated").click();
+  await rowFor(page, "Dispute update recorded").click();
   await expect(page.getByText("Notification could not be marked as read")).toBeVisible();
   await expect(page.getByText("Synthetic update outage")).toBeVisible();
   // Characterization: the page re-reads, then navigates to the row's destination anyway.
@@ -366,13 +400,15 @@ test("live updates: the subscription names the homeowner; insert, update and del
 
   push(socket, "INSERT", row(0, { ...unread, title: "Stop request closed", body: "Future visits were not stopped. Synthetic", created_at: at(0) }));
   await expect(rows(page).first()).toContainText("Stop request closed");
+  await expect(rows(page).first()).toContainText("Mercurius closed your request to stop future visits without stopping them.");
+  await expect(rows(page).first()).not.toContainText("Synthetic");
   await expect(summary(page)).toHaveText("4 unread updates");
 
   push(socket, "UPDATE", { ...store.rows[0], read_at: new Date().toISOString() });
   await expect(summary(page)).toHaveText("3 unread updates");
 
   push(socket, "DELETE", store.rows[1]);
-  await expect(rowFor(page, "Service update")).toHaveCount(0);
+  await expect(rowFor(page, "Service update recorded")).toHaveCount(0);
   await expect(summary(page)).toHaveText("2 unread updates");
   await expect(rows(page)).toHaveCount(6);
 });
@@ -490,17 +526,20 @@ test("bell: only homeowners see it", async ({ page }) => {
   expect(store.requests.filter((r) => r.method === "GET")).toHaveLength(0);
 });
 
-// Phase 7 C2a (TRACE-162, A-1/A-2): the acknowledgement open_support_ticket writes (SQL 138), as stored.
+// Phase 7 C2a (TRACE-162, A-1/A-2): the acknowledgement open_support_ticket writes (SQL 138). Since C2b
+// the page shows its controlled copy, not the stored body.
 const ACK_BODY = "Your support request has been saved. You can view its status and any replies in Support.";
+const ACK_SHOWN = "Your support request was saved. Open Support to see its status and any replies.";
 for (const width of [320, 1440]) {
-  test(`support acknowledgement ${width}px: its fixed text shows, and it opens Support`, async ({ page }) => {
+  test(`support acknowledgement ${width}px: its controlled copy shows, and it opens Support`, async ({ page }) => {
     const store = new Store([
       row(1, { ...unread, type: "support", title: "Support request received", body: ACK_BODY, link: "/support", related_request_id: null }),
       row(100, { user_id: OTHER_HOMEOWNER, ...unread, type: "support", title: "FOREIGN Support request received", body: ACK_BODY, link: "/support", related_request_id: null }),
     ]);
     await openPage(page, store, { width });
     await expect(rows(page)).toHaveCount(1);
-    await expect(rowFor(page, "Support request received")).toContainText(ACK_BODY);
+    await expect(rowFor(page, "Support request received")).toContainText(ACK_SHOWN);
+    await expect(main(page)).not.toContainText(ACK_BODY);
     await expect(main(page)).not.toContainText("FOREIGN");
     await accessible(page, { timestampContrast: true });
     await rowFor(page, "Support request received").click();

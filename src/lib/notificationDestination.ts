@@ -4,7 +4,11 @@
 // A destination is navigation only. It confers no permission: every destination page still checks
 // the signed-in account itself, and an unauthorized detail page stays inaccessible.
 //
-// Homeowner results are unchanged from the original homeowner notifications page. Vendor results
+// Homeowner results are unchanged from the original homeowner notifications page, except one case
+// (Phase 7 C2b / TRACE-162, DEC-2026-076 row 6): a link to "/notifications", the list itself, opens the
+// related service on the dashboard, or the dashboard with no related service. Three producers write
+// that link (admin_record_appointment, record_job_operation, admin_record_waiver_adjustment); their
+// controlled wording points to the dashboard for the time and reason. Vendor results
 // accept only supported vendor routes. Anything external, protocol-relative, containing a backslash,
 // control character or whitespace, or using dot segments or encoded separators is dropped. Obsolete
 // and homeowner-only links map to an existing vendor surface. Admin results accept only existing admin
@@ -29,16 +33,20 @@ export function notificationDestination(
   return homeownerNotificationDestination(notification);
 }
 
-// ----- Homeowner (behavior preserved exactly) -------------------------------------------------------
+// ----- Homeowner (original behavior, plus the "/notifications" case) --------------------------------
+
+const HOMEOWNER_NOTIFICATIONS = "/notifications";
 
 function homeownerNotificationDestination(notification: NotificationLinkFields) {
   const safeLink = safeLocalLink(notification.link);
+  const listItself = safeLink !== null && new URL(safeLink, BASE).pathname === HOMEOWNER_NOTIFICATIONS;
   if (
     notification.related_request_id &&
-    (!safeLink || safeLink === "/dashboard" || safeLink.startsWith("/dashboard?"))
+    (!safeLink || listItself || safeLink === "/dashboard" || safeLink.startsWith("/dashboard?"))
   ) {
     return `/dashboard?job=${encodeURIComponent(notification.related_request_id)}`;
   }
+  if (listItself) return "/dashboard";
   return safeLink ?? "/dashboard";
 }
 

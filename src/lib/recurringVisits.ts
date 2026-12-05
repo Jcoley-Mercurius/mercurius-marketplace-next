@@ -174,6 +174,16 @@ export function blockMessage(code: BlockCode | null) {
   }
 }
 
+/**
+ * Phase 7 C2b / TRACE-162 (DEC-2026-076): the reason Mercurius gave when it added this visit. Homeowner
+ * notices no longer show it, so the homeowner's visit list does ("The homeowner sees this reason").
+ */
+export function visitAddedReason(series: Pick<SeriesReadback, "history">, visitId: string): string | null {
+  const entry = series.history.find(item => item.occurrence_id === visitId && item.outcome === "created");
+  const reason = typeof entry?.reason === "string" ? entry.reason.trim() : "";
+  return reason.length > 0 ? reason : null;
+}
+
 export function historyLine(entry: SeriesHistoryEntry) {
   const when = formatAppointment(entry.starts_at);
   if (entry.outcome === "created") return entry.source === "cadence" ? `Proposed visit added: ${when}` : `Visit added: ${when}`;

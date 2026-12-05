@@ -49,7 +49,7 @@ function FulfillmentDetails({ data, at }: { data: Fulfillment; at: number }) {
       : <ol className="space-y-2 text-sm" aria-label="Work history">
         {steps.map(step => <li key={step.key} className="border-l-2 border-accent/40 pl-3">
           <p className="font-medium">{step.label}</p>
-          <p className="text-muted-foreground">{step.detail}</p>
+          <p className="break-words text-muted-foreground">{step.detail}</p>
         </li>)}
       </ol>}
     {data.completion && !data.completion.recorded && <p className="text-sm text-status-warning">This completion has no recorded photo evidence.</p>}

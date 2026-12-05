@@ -27,6 +27,8 @@ export type ScheduleEntry = {
   initiator?: "homeowner" | "provider" | null;
   fee?: number | null;
   fee_waived_later?: boolean;
+  // Phase 7 C2b (DEC-2026-076): the accepted exception's reason, for the homeowner and operations.
+  waiver_reason?: string | null;
   provider_name?: string | null;
 };
 export type ScheduleReadback = {

@@ -54,8 +54,11 @@ export function fulfillmentTimeline(data: Fulfillment): TimelineStep[] {
       detail: `${who(data.completion.by, viewer)} · ${formatAppointment(data.completion.at)} · ${photos}${attempt}` });
   }
   for (const operation of data.operations ?? []) {
+    // Phase 7 C2b (DEC-2026-076): homeowner notices no longer carry the reason, so the homeowner and
+    // operations see it here. Providers keep the label and time only.
+    const reason = viewer !== "vendor" && typeof operation.reason === "string" && operation.reason.trim() ? ` · Reason: ${operation.reason.trim()}` : "";
     steps.push({ key: `operation:${operation.kind}:${operation.at}`, label: operationLabel(operation.kind),
-      detail: `${who(operation.by, viewer)} · ${formatAppointment(operation.at)}` });
+      detail: `${who(operation.by, viewer)} · ${formatAppointment(operation.at)}${reason}` });
   }
   if (data.confirmation) {
     steps.push({ key: "confirmed", label: "Homeowner confirmed the work",
