@@ -33,8 +33,9 @@ const footerLinks = {
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
+  // A page with its own fixed bottom action (consentLayout.ts) gets that much room below the last links.
   return (
-    <footer className="relative border-t border-accent-border bg-warm-white text-foreground shadow-sm before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-gradient-to-r before:from-transparent before:via-sage before:to-transparent">
+    <footer className="relative pb-[var(--page-bottom-action-height,0px)] border-t border-accent-border bg-warm-white text-foreground shadow-sm before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-gradient-to-r before:from-transparent before:via-sage before:to-transparent">
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-5 lg:gap-12">
           <div className="lg:col-span-2">

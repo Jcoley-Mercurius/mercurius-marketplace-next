@@ -276,6 +276,81 @@ test.describe("7.4B provider profile (A-05, A-06)", () => {
     expect(named(captured.events, "button_clicked")).toEqual([]);
   });
 
+  // TRACE-157 consent layout: the prompt keeps clear of the profile's own request action.
+  const prompt = (page: Page) => page.getByRole("region", { name: "Usage analytics preferences" });
+  const box = async (page: Page, selector: string) => (await page.locator(selector).filter({ visible: true }).first().boundingBox())!;
+  async function openProfileWithPrompt(page: Page, width: number, height: number) {
+    await page.setViewportSize({ width, height });
+    const captured = await isolate(page);
+    await serveProfile(page, "listed");
+    await page.goto(`/providers/${providerId}`);
+    await expect(page.getByRole("heading", { level: 1, name: palmetto.provider.name })).toBeVisible({ timeout: 20_000 });
+    await expect(prompt(page)).toBeVisible();
+    return captured;
+  }
+
+  test("phone: the open prompt sits above the profile action bar, and both choices work from the keyboard", async ({ page }) => {
+    const captured = await openProfileWithPrompt(page, 390, 844);
+    const bar = await box(page, "[data-profile-action-bar]");
+    await expect.poll(async () => { const panel = (await prompt(page).boundingBox())!; return panel.y + panel.height; }).toBeLessThanOrEqual(bar.y);
+    expect((await prompt(page).boundingBox())!.y).toBeGreaterThanOrEqual(0);
+    // The request action takes a real pointer hit while the prompt is open.
+    await page.locator("[data-profile-action-bar] :is(a, button)").first().click({ trial: true });
+    // Declining from the keyboard closes the prompt and sends nothing.
+    await prompt(page).getByRole("button", { name: "Decline analytics", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(prompt(page)).toHaveCount(0);
+    await page.waitForTimeout(1000);
+    expect(captured.requests).toEqual([]);
+    // Reopened from the footer, the prompt is clear of the bar again and allowing still works.
+    // At the end of the page the footer control is clear of the bar, so the choice can be changed by touch.
+    await page.getByRole("button", { name: "Analytics preferences", exact: true }).click();
+    await expect(prompt(page)).toBeVisible();
+    const reopened = (await prompt(page).boundingBox())!;
+    expect(reopened.y + reopened.height).toBeLessThanOrEqual(bar.y);
+    await prompt(page).getByRole("button", { name: "Allow analytics", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(prompt(page)).toHaveCount(0);
+    await expect.poll(() => named(captured.events, "provider_profile_viewed").length).toBe(1);
+  });
+
+  test("desktop: the open prompt does not cover the offer panel or its action", async ({ page }) => {
+    await openProfileWithPrompt(page, 1440, 900);
+    const aside = await box(page, "aside > div");
+    await expect.poll(async () => { const panel = (await prompt(page).boundingBox())!; return panel.x + panel.width; }).toBeLessThanOrEqual(aside.x);
+    await page.locator("aside :is(a, button)").filter({ visible: true }).first().click({ trial: true });
+    await page.setViewportSize({ width: 1024, height: 768 });
+    const narrow = await box(page, "aside > div");
+    await expect.poll(async () => { const panel = (await prompt(page).boundingBox())!; return panel.x + panel.width; }).toBeLessThanOrEqual(narrow.x);
+  });
+
+  test("320px reflow: the prompt stays inside the screen above the bar, scrolls to its choices, and has no accessibility violations", async ({ page }) => {
+    await openProfileWithPrompt(page, 320, 480);
+    const bar = await box(page, "[data-profile-action-bar]");
+    await expect.poll(async () => { const panel = (await prompt(page).boundingBox())!; return panel.y + panel.height; }).toBeLessThanOrEqual(bar.y);
+    const panel = (await prompt(page).boundingBox())!;
+    expect(panel.y).toBeGreaterThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await page.locator("[data-profile-action-bar] :is(a, button)").first().click({ trial: true });
+    const allow = prompt(page).getByRole("button", { name: "Allow analytics", exact: true });
+    await allow.focus();
+    await expect(allow).toBeInViewport({ ratio: 1 });
+    await prompt(page).getByRole("button", { name: "Decline analytics", exact: true }).click({ trial: true });
+    const results = await new AxeBuilder({ page }).include('section[aria-label="Usage analytics preferences"]').analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test("a page without its own bottom action keeps the prompt where it was", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await isolate(page);
+    await page.goto("/faq");
+    await expect(prompt(page)).toBeVisible();
+    const panel = (await prompt(page).boundingBox())!;
+    expect(Math.round(900 - (panel.y + panel.height))).toBe(12);
+    expect(Math.round(panel.x + panel.width / 2)).toBe(720);
+    expect(Math.round(panel.width)).toBe(672);
+  });
+
   for (const listing of ["missing", "error"] as const) {
     test(`no provider_profile_viewed when the profile is ${listing === "missing" ? "not found" : "unreadable"}`, async ({ page }) => {
       await consent(page);
