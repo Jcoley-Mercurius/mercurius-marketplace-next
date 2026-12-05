@@ -738,6 +738,69 @@ test("the catalog links to the gallery and an unknown scenario is not found", as
 });
 
 // ---------------------------------------------------------------------------------------------
+// Service project presentation (prototype, synthetic content only)
+// ---------------------------------------------------------------------------------------------
+
+const projects = "/mds/profile-projects";
+
+test("project prototype: complete, partial and sparse cases regroup saved photos without inventing content", async ({ page }) => {
+  await open(page, projects);
+  await expect(page.getByRole("heading", { level: 1, name: "Service project presentation" })).toBeVisible();
+  await expect(page.getByText("Every business, project title, caption and image below is synthetic.", { exact: false })).toBeVisible();
+
+  const complete = page.locator('[data-project-case="complete"]');
+  await expect(complete.locator("[data-project-summary]")).toHaveText("1 project · 1 more photo");
+  const driveway = complete.locator('[data-project="pw-driveway"]');
+  await expect(driveway.locator("[data-project-context]")).toHaveText("Pressure washing · Before and after");
+  await expect(driveway.getByRole("heading", { level: 4, name: "Synthetic project: driveway and front walk" })).toBeVisible();
+  await expect(driveway.locator("[data-project-role]")).toHaveText(["Before", "After"]);
+  await expect(driveway.locator("[data-project-scope] li")).toHaveText([
+    "Synthetic caption: driveway with tyre marks and algae before washing.",
+    "Synthetic caption: same driveway after a surface clean and rinse.",
+  ]);
+  await expect(complete.locator('[data-project-photos="service"] img')).toHaveCount(1);
+  await expect(complete.locator("[data-service-illustration]")).toHaveCount(0);
+
+  const partial = page.locator('[data-project-case="partial"]');
+  // No captions: the project shows its title and photos, and no description is made up.
+  await expect(partial.locator('[data-project="wc-screens"] [data-project-scope]')).toHaveCount(0);
+  // The "before" photo belongs to another service: it is not borrowed.
+  const front = partial.locator('[data-project="wc-front"]');
+  await expect(front.locator("[data-project-context]")).toHaveText("Window cleaning · After photo");
+  await expect(front.locator("[data-project-role]")).toHaveText(["After"]);
+  await expect(front.locator("img")).toHaveCount(1);
+  await expect(partial.getByText("side windows before cleaning", { exact: false })).toHaveCount(0);
+
+  const sparse = page.locator('[data-project-case="sparse"]');
+  await expect(sparse.locator("[data-project-summary]")).toHaveText("No gutter cleaning photos have been added yet.");
+  await expect(sparse.locator("[data-project]")).toHaveCount(0);
+  await expect(sparse.locator("[data-media-general]")).toHaveText("Not specific to gutter cleaning");
+  // Stock stays in its own labelled panel, outside the provider's photos.
+  await expect(sparse.locator('[data-project-photos] [data-service-illustration]')).toHaveCount(0);
+  await expect(sparse.locator('[data-service-illustration="gutter-cleaning"] [data-illustration-label]')).toHaveText("Illustrative service photo");
+  // Every provider-photo slot is an inline synthetic drawing; the only file is the reviewed stock photo.
+  const sources = await page.locator("[data-project-case] img").evaluateAll(images => images.map(image => (image as HTMLImageElement).getAttribute("src")!));
+  expect(sources.filter(src => !src.startsWith("data:image/svg+xml"))).toEqual(["/images/services/gutter-cleaning-wide-720.webp"]);
+});
+
+for (const width of widths) {
+  test(`project prototype at ${width}px: no overflow, every image has a text alternative, no accessibility violations`, async ({ page }) => {
+    await open(page, projects, width);
+    await expectNoOverflow(page);
+    expect(await page.locator("[data-project-case] img").evaluateAll(images => images.filter(image => !image.getAttribute("alt")?.trim()).length)).toBe(0);
+    expect(await axe(page)).toEqual([]);
+  });
+}
+
+test("project prototype is reachable from the profile gallery by keyboard", async ({ page }) => {
+  await open(page, "/mds/profiles");
+  const link = page.getByRole("link", { name: "Service project presentation (prototype)" });
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/mds\/profile-projects$/);
+});
+
+// ---------------------------------------------------------------------------------------------
 // Catalog gate
 // ---------------------------------------------------------------------------------------------
 
@@ -790,12 +853,12 @@ test.describe("with the catalog disabled", () => {
   test.afterAll(() => { server?.kill(); });
 
   test("both gallery routes, and the catalog itself, return 404 and none of the gallery", async ({ request, baseURL }) => {
-    const routes = ["/mds/profiles", `${brightbin}?service=trash-can-cleaning`, palmetto, "/mds", "/mds/profile-attention"];
+    const routes = ["/mds/profiles", `${brightbin}?service=trash-can-cleaning`, palmetto, "/mds", projects, "/mds/profile-attention"];
     for (const route of routes) {
       const response = await request.get(`${origin}${route}`);
       expect([route, response.status()]).toEqual([route, 404]);
       const body = await response.text();
-      for (const text of ["Provider cards and dynamic profiles", "Brightbin", "Palmetto Exterior Care", "MDS review gallery", "What can we help with?", "Only you and Mercurius see this"]) {
+      for (const text of ["Provider cards and dynamic profiles", "Brightbin", "Palmetto Exterior Care", "MDS review gallery", "What can we help with?", "Service project presentation", "Synthetic project", "Only you and Mercurius see this"]) {
         expect([route, text, body.includes(text)]).toEqual([route, text, false]);
       }
     }

@@ -1,7 +1,7 @@
 # Phase 7 follow-up register
 
 **Status:** living inventory for review; not Phase 7 acceptance or booking authorization.  
-**Baseline checked:** `main` `1e72e6cd87b024f6d53137657e85832ee8fc1aa8`, 2026-12-03 ET. PR #242 (O3b prerequisites) is open at `01385ff`; its findings are branch evidence until merged.  
+**Latest repository check:** `main` `0f92835ffcda9905b68bd906f408238f22f7740f`, 2026-12-04 ET. #242 (O3b prerequisites) and #243 (this register) are merged. The original inventory baseline was `1e72e6c` on 2026-12-03 ET. This update is a repository/record reconciliation, not a fresh hosted readback.  
 **Traceability:** TRACE-162, Phase 7 closeout. Owner: Josh. Maintainers: Codex review and Claude implementation.
 
 ## Purpose and owner direction
@@ -26,7 +26,7 @@ Josh separately directed postponing O3b spending until income after launch and c
 
 | ID | Unfinished work | Current disposition and risk | Revisit trigger | Closure evidence |
 |---|---|---|---|---|
-| O3b / CFG-011 | Allowlisted operational-log export, storage and 90-day retention | Owner postponed spending; archive not built. Current provider retention applies. Historical runtime evidence can expire before an incident is reported, and cannot be backfilled later. This is a requirement gap, not completed retention. O3b service/data/budget choices remain open. | Owner's stated trigger: income after launch. Exact funding threshold/date remains unspecified; review again at booking go/no-go. | Approved choices; reviewed implementation; authorized activation; redaction, ingestion and retention readbacks. Sources: [O3 card](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md), open PR #242. |
+| O3b / CFG-011 | Allowlisted operational-log export, storage and 90-day retention | Owner postponed spending; archive not built. Current provider retention applies. Historical runtime evidence can expire before an incident is reported, and cannot be backfilled later. This is a requirement gap, not completed retention. O3b service/data/budget choices remain open. | Owner's stated trigger: income after launch. Exact funding threshold/date remains unspecified; review again at booking go/no-go. | Approved choices; reviewed implementation; authorized activation; redaction, ingestion and retention readbacks. Sources: [O3 card](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md), merged PR #242. |
 
 ## Unfinished verification and decisions — not approved post-booking deferrals
 
@@ -71,8 +71,20 @@ The [scope-freeze proposal §9.2](PHASE-7-SCOPE-FREEZE-PROPOSAL.md) contains the
 
 This register does not transfer security, restoration, payment correctness, refunds/payouts, cross-account access, rollback, support coverage or critical transaction tests to post-launch maintenance. Phase 8 and R1 readiness must still prove the complete supervised booking loop. See the [rebuild roadmap](../roadmap/MERCURIUS-REBUILD-ROADMAP.md).
 
+
+## Repository checkpoint — 2026-12-04 ET
+
+- #242 and #243 are merged. O3b remains postponed, not implemented.
+- #245 (recipient correction) and #246 (TRACE-107 hosted invitation acceptance record) are merged. These are vendor-onboarding work; they do not complete the Phase 7 Resend webhook activation checklist.
+- The cutoff repair merged through #252. #251 remains open with overlapping cutoff work; reconcile its diff against current main before any further migration or merge. This checkpoint does not authorize a push or establish its hosted state.
+- #254's dependency-audit lockfile repair is merged. This does not itself resolve the separate CI time-budget item.
+- Current main is #250's merge, `0f92835`. Check runs observed: backend, lifecycle, Supabase Preview, gallery, Analytics privacy and Error reporting privacy succeeded; application was cancelled. The cancellation cause was not investigated in this checkpoint; do not call the whole release CI green.
+- Open #255 and #256 concern profile presentation/admin contact wording. Keep them separate from Phase 7 exit scope.
+- The remaining C2/FD-C, M2/audit, F1 acceptance-test and operational-verification rows above are still unresolved in the records read. Their inclusion is not a fresh implementation review or a claim that every historical status is up to date. Phase 7 is not accepted.
+
 ## Change log
 
 - **2026-12-03 ET — initial inventory:** created on Josh's instruction. Seeded from current-main Phase 7 scope/records, merged O3a evidence, open #242 and the owner's current conversation directions. This is a documentation-only inventory, with no hosted action, new policy, accepted phase, or activation. Later verification belongs in the evidence column and change log; unresolved rows must not be discarded.
 
 - **2026-12-04 ET — C2 and CI progress (Claude):** C2 confirmed blocked on owner choices (row above); no C2 code changed. CI time-budget correction opened for review (row above). No hosted action, rerun, merge or changed gate.
+- **2026-12-04 ET — repository reconciliation:** updated merged status for #242/#243, distinguished #245/#246/#252 onboarding work from Phase 7 email activation, and recorded the current CI/PR boundary. No hosted action or changed gate.
