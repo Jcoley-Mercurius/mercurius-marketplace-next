@@ -271,6 +271,22 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-076 — C2b homeowner notice wording, no free-text reasons in new notices, "Dispute resolved" (G3-05 homeowner, C1 O-4)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-05 (America/New_York). **Date:** 2026-12-05.
+
+**Source of approval.** The owner's instruction of 2026-12-05 ET, "I approve rows 6, 7 and 9 as written", applied to the C2 owner-choice table given to the owner on 2026-12-04/05 ET, and the owner's answer the same day on the reasons gap. Both are recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 C2b homeowner notices — 2026-12-05").
+
+**What it settles (as written):**
+- **Row 6 (G3-05, what homeowners see):** "Homeowner notices show standard wording and a checked link for each recognized event, never stored operator or other-party reasons, matching DEC-2026-065 for vendors. Reasons stay on the access-checked detail page."
+- **Row 7 (G3-05, what gets stored):** "New notices stop copying free-text reasons into the stored title and body. Existing rows are unchanged."
+- **Row 9 (C1 O-4):** "A resolution notice is titled 'Dispute resolved'. 'Dispute updated' stays for other updates. The provider is still not notified (DEC-2026-054)."
+- **Reasons gap:** three reasons were visible to the homeowner only in the notice text: an operator's exception (waiver) reason, an operator's reason for adding a recurring visit, and an operator-recorded customer-cancellation reason. The owner chose "Show on detail pages": each reason is added to the homeowner's existing panel through readers outside the money fingerprint, in the same C2 PR.
+
+**What it is not.** Not approval of FD-C rows 1–5, 8 or 10 (Part B groups, G3-04/G2-03 wording, PD-3/PD-4 carryovers), G3-02, G3-06 or FD-H. A producer inside the money fingerprint (`create_recurring_visit_core`) is not changed under this decision; its stored reason stays until the PD-4 package. Not authorization for a hosted query, dry run or migration push, merge, deployment or production check. Not F1 completion or Phase 7 acceptance.
+
+**Implementation:** TRACE-162, package C2b ([record](PHASE-7-HOMEOWNER-NOTICES-C2B.md)). **Reads:** DEC-2026-054, DEC-2026-065, DEC-2026-068, DEC-2026-073; NM-1 §7.3 G3-05; C1 O-3, O-4.
+
 ### DEC-2026-075 — Operators may correct a provider's reviewed invitation recipient
 
 **Status:** APPROVED owner instruction. **Date:** 2026-12-03 (America/New_York).

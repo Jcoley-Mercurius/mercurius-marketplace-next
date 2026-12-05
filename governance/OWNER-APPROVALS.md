@@ -196,6 +196,26 @@ Josh instructed this change on 2026-12-03 (America/New_York), recorded as [DEC-2
 
 The instruction did not authorize commits, pushes, a PR, hosted queries, a hosted migration push, merge or deployment. A later instruction the same day, verbatim: "Please go ahead and commit and open a PR so codex can review". It authorized the commit, push and PR for Codex review only; hosted queries, the migration push, merge and deployment remain unauthorized. The owner also confirmed, verbatim: "Yes, the template was pasted" (the TRACE-107 hosted invitation template). It then instructed, verbatim: "yes, close TRACE-107 separately and push the migration", authorizing the hosted readback, dry run and `supabase db push --linked` of `20261209001000`, and closing TRACE-107 in a separate change. Merge and deployment were not authorized. After the hosted TRACE-107 acceptance showed that keyed emails sent before the template re-paste carried the 24-hour Auth link, it instructed, verbatim: "yes, add the cutoff migration to #245". That authorized adding forward-fix migration `20261210001000` to the PR. #245 had already been merged by the owner (2026-12-04 00:16 UTC), so the fix was opened as a follow-up PR (#251). Its hosted push, merge and deployment were not authorized. It then instructed, verbatim: "yes, push the migration to hosted", authorizing the hosted readback, dry run and `supabase db push --linked` of `20261210001000`. Merge was not authorized.
 
+## Phase 7 C2b homeowner notices — 2026-12-05
+
+Josh approved three rows of the C2 owner-choice table on 2026-12-05 (America/New_York), recorded as [DEC-2026-076](DECISION-LOG.md). The instruction, verbatim:
+
+> I approve rows 6, 7 and 9 as written
+
+The rows, as written in the table:
+
+> 6 — G3-05, what homeowners see: "Homeowner notices show standard wording and a checked link for each recognized event, never stored operator or other-party reasons, matching DEC-2026-065 for vendors. Reasons stay on the access-checked detail page."
+>
+> 7 — G3-05, what gets stored: "New notices stop copying free-text reasons into the stored title and body. Existing rows are unchanged."
+>
+> 9 — C1 O-4, dispute resolution title: "A resolution notice is titled 'Dispute resolved'. 'Dispute updated' stays for other updates. The provider is still not notified (DEC-2026-054)."
+
+During implementation, Claude found that three reasons are visible to the homeowner only in the notice text (an operator's exception reason, an operator's reason for adding a recurring visit, and an operator-recorded customer-cancellation reason) and asked how to handle them. Josh chose the option, verbatim:
+
+> Show on detail pages (Recommended) — Add each reason to the homeowner's existing panel (cancellation/fee outcome, visit list) through readers outside the money fingerprint, in the same C2 PR. Operator promises stay true; notices still show standard wording only.
+
+The earlier instruction of 2026-12-04 ET ("implement the next independently authorized C2 correction in a bounded PR") authorizes the implementation, tests, documentation, commits, a push and a PR for Codex review. It does not authorize a hosted query or migration push, merge, deployment, production checks, email, a scheduler, booking or payment changes.
+
 ## Phase 7 O3a errors, uptime and health — 2026-12-01
 
 Josh approved the O3a approval card of the [O3 decision card](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1, as written in PR #233 revision 4 at head `6e36453`, on 2026-12-01 (America/New_York), recorded as [DEC-2026-074](DECISION-LOG.md). The instruction's approval text, verbatim:
