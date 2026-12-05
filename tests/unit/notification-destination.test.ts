@@ -35,15 +35,32 @@ const links: Array<string | null> = [
   "dashboard", "/%2F%2Fevil.example", "/vendor/jobs/", "/Vendor/Jobs",
 ];
 
-describe("homeowner destinations are unchanged", () => {
-  for (const link of links) {
+// Phase 7 C2b (DEC-2026-076 row 6): a link to the homeowner list itself is the one deliberate change.
+const listItself = (link: string | null) =>
+  typeof link === "string" && legacySafeLocalLink(link) !== null
+  && new URL(legacySafeLocalLink(link)!, "https://mercurius.local").pathname === "/notifications";
+
+describe("homeowner destinations are unchanged, except a link to the list itself", () => {
+  for (const link of [...links, "/notifications?x=1", "/notifications#top"]) {
     for (const related of [null, request]) {
       it(`${JSON.stringify(link)} ${related ? "with" : "without"} a request`, () => {
         const row = { link, related_request_id: related };
-        expect(notificationDestination(row, "homeowner")).toBe(legacyHomeownerDestination(row));
+        const expected = listItself(link)
+          ? (related ? `/dashboard?job=${request}` : "/dashboard")
+          : legacyHomeownerDestination(row);
+        expect(notificationDestination(row, "homeowner")).toBe(expected);
       });
     }
   }
+
+  it("opens the related service, or the dashboard, for a link to the list itself", () => {
+    expect(notificationDestination({ link: "/notifications", related_request_id: request }, "homeowner"))
+      .toBe(`/dashboard?job=${request}`);
+    expect(notificationDestination({ link: "/notifications", related_request_id: null }, "homeowner")).toBe("/dashboard");
+    // Only the exact path: a longer path is unchanged.
+    expect(notificationDestination({ link: "/notifications-old", related_request_id: request }, "homeowner"))
+      .toBe("/notifications-old");
+  });
 });
 
 describe("vendor destinations", () => {

@@ -36,9 +36,10 @@ export function CancellationOutcome({ jobId, role }: { jobId: string; role: "adm
   return <section className="rounded-xl border p-4" aria-labelledby={`refund-${jobId}`}>
     <h3 id={`refund-${jobId}`} className="font-semibold">Refund status</h3>
     <dl className="mt-2 space-y-2 text-sm">
-      {[["Under the policy", entitlementText(outcome)], ["Exception", adjustmentText(outcome)], ["Approval", authorizationText(outcome)],
+      {[["Cancellation reason", outcome.cancel_reason?.trim() ?? ""], ["Under the policy", entitlementText(outcome)], ["Exception", adjustmentText(outcome)],
+        ["Exception reason", outcome.adjustment?.reason?.trim() ?? ""], ["Approval", authorizationText(outcome)],
         ["Money returned", movementText(outcome)], ["Still owed", remainingText(outcome, role)]]
-        .filter(([, text]) => text).map(([term, text]) => <div key={term}><dt className="font-medium">{term}</dt><dd className="text-muted-foreground">{text}</dd></div>)}
+        .filter(([, text]) => text).map(([term, text]) => <div key={term}><dt className="font-medium">{term}</dt><dd className="break-words text-muted-foreground">{text}</dd></div>)}
     </dl>
     {role === "admin" && (outcome.follow_up?.length ?? 0) > 0 && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
       {outcome.follow_up!.map(item => <li key={item.code}>{item.message}</li>)}

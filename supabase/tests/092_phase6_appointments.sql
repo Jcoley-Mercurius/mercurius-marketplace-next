@@ -104,7 +104,7 @@ select is((select scheduled_start_at from public.service_requests where id='9230
 select is((select preferred_date from public.service_requests where id='92300000-0000-4000-8000-000000000001'),(now() at time zone 'America/New_York')::date + 5,'homeowner preferred date preserved');
 select is((select count(*) from public.notifications where related_request_id='92300000-0000-4000-8000-000000000001' and title='Appointment recorded'),2::bigint,'homeowner and provider notified once in the app');
 select is((select body from public.notifications where related_request_id='92300000-0000-4000-8000-000000000001' and user_id='92100000-0000-4000-8000-000000000001'),
-  to_char(pg_temp.lt('t.local1'),'Dy, Mon FMDD, YYYY, ')||'9:00 AM '||case when pg_temp.lt('t.local1') - (pg_temp.et('t.local1') at time zone 'UTC') = interval '-4 hours' then 'EDT' else 'EST' end||' (Eastern Time). Agreed with both parties by phone','notice states the Eastern time and reason');
+  to_char(pg_temp.lt('t.local1'),'Dy, Mon FMDD, YYYY, ')||'9:00 AM '||case when pg_temp.lt('t.local1') - (pg_temp.et('t.local1') at time zone 'UTC') = interval '-4 hours' then 'EDT' else 'EST' end||' (Eastern Time). The reason is in the service''s schedule history.','notice states the Eastern time; the reason stays in the schedule history (C2b, DEC-2026-076 row 7)');
 select throws_ok($$update public.job_operations set reason='Edited' where job_id='92300000-0000-4000-8000-000000000001'$$,null,null,'history rows are immutable');
 set local role authenticated;
 select pg_temp.as_user('92100000-0000-4000-8000-000000000005');

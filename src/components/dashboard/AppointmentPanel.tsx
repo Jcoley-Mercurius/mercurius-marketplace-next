@@ -261,6 +261,7 @@ export function AppointmentPanel({ jobId, role, readOnly = false, onChanged }: {
           <p className="text-muted-foreground">{actorLabel(item.actor, role)} · {formatAppointment(item.at)}</p>
           {item.reason && <p className="break-words text-muted-foreground">Reason: {item.reason}</p>}
           {item.kind === "reschedule_request" && item.fee_waived_later && <p className="text-muted-foreground">Fee waived later by an accepted exception.</p>}
+          {item.kind === "reschedule_request" && item.waiver_reason && <p className="break-words text-muted-foreground">Exception reason: {item.waiver_reason}</p>}
           {role === "admin" && item.kind === "reschedule_request" && item.fee === 25 && !item.fee_waived_later && <LaterWaiver operationId={item.id} onDone={() => void read()} />}
         </li>)}</ol>}
     </div>

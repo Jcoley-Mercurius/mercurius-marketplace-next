@@ -10,7 +10,9 @@
 -- none. The last section reads every row back as each non-admin account under RLS.
 --
 -- The stored text is pinned as CHARACTERIZATION of the current producers, not as approved copy: the
--- free-text and copy decisions (G3-05, G2-03, G3-04) are still open. Synthetic data only; rolled back.
+-- copy decisions G2-03 and G3-04 are still open. Phase 7 C2b (DEC-2026-076 rows 7 and 9) closed G3-05 for
+-- stored text: the homeowner's and provider's rows for N-APT-02, N-FUL-10, N-CXL-06 and N-REC-03 no longer
+-- copy free text, and a resolution is titled "Dispute resolved". Synthetic data only; rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
@@ -343,8 +345,8 @@ select is(pg_temp.recipients(), '{}'::uuid[], 'N-FUL-10: the refusal writes no r
 select is(pg_temp.decide(5, 42, 'open', 'vendor_contacted', 'Synthetic: asked the provider for photos')->>'replayed', 'false',
   'N-FUL-10: operations record an update');
 select is(pg_temp.recipients(), array[pg_temp.u(1)], 'N-FUL-10 (update): one row, to the homeowner only (not the provider, not admins)');
-select is(pg_temp.shape(pg_temp.u(1)), pg_temp.line('dispute','info','Dispute updated','Synthetic: asked the provider for photos','/dashboard',pg_temp.r(40),pg_temp.c(1)),
-  'N-FUL-10 (update): the body is the operator''s note verbatim (characterization; G3-05 open)');
+select is(pg_temp.shape(pg_temp.u(1)), pg_temp.line('dispute','info','Dispute updated','Mercurius recorded an update to your dispute. Its notes are shown with the service.','/dashboard',pg_temp.r(40),pg_temp.c(1)),
+  'N-FUL-10 (update): fixed text; the operator''s note stays on the dispute panel (C2b, DEC-2026-076 row 7)');
 select pg_temp.keep();
 select pg_temp.mark();
 select is(pg_temp.decide(5, 42, 'open', 'vendor_contacted', 'Synthetic: asked the provider for photos')->>'replayed', 'true',
@@ -354,8 +356,8 @@ select pg_temp.mark();
 select is(pg_temp.decide(6, 43, 'vendor_contacted', 'resolved', 'Synthetic: the provider returns to trim the edges')->>'status', 'resolved',
   'N-FUL-10: operations resolve the dispute');
 select is(pg_temp.recipients(), array[pg_temp.u(1)], 'N-FUL-10 (resolution): one row, to the homeowner only; the provider is not told');
-select is(pg_temp.shape(pg_temp.u(1)), pg_temp.line('dispute','info','Dispute updated','Synthetic: the provider returns to trim the edges','/dashboard',pg_temp.r(40),pg_temp.c(1)),
-  'N-FUL-10 (resolution): same title as an update; the body is the operator''s note verbatim (characterization)');
+select is(pg_temp.shape(pg_temp.u(1)), pg_temp.line('dispute','info','Dispute resolved','Mercurius recorded a decision on your dispute. The decision and its notes are shown with the service.','/dashboard',pg_temp.r(40),pg_temp.c(1)),
+  'N-FUL-10 (resolution): titled "Dispute resolved" with fixed text (C2b, DEC-2026-076 rows 7 and 9)');
 select pg_temp.keep();
 
 -- =====================================================================================================
@@ -413,14 +415,17 @@ create function pg_temp.req(job integer) returns public.service_requests languag
 
 -- =====================================================================================================
 -- N-APT-02  A reschedule request recorded by the homeowner, the provider or operations → homeowner,
--- provider and every admin, each carrying the actor's reason (G3-05).
+-- provider and every admin. Since C2b only the admin rows carry the actor's reason.
 -- =====================================================================================================
 select pg_temp.accepted(60, 100);
 select is((pg_temp.req(60)).status::text, 'scheduled', 'N-APT fixture: P accepted the repair');
 create function pg_temp.apt_line(job integer, reason text) returns text language sql stable as $$
   select pg_temp.line('job_status','info','Service update','reschedule request: '||reason,'/notifications',pg_temp.r(job),pg_temp.c(1)) $$;
+-- C2b (DEC-2026-076 row 7): the homeowner's and provider's rows carry fixed text; admin rows keep the reason (DEC-2026-068).
+create function pg_temp.apt_party_line(job integer) returns text language sql stable as $$
+  select pg_temp.line('job_status','info','Service update','reschedule request recorded. The reason is shown with the service.','/notifications',pg_temp.r(job),pg_temp.c(1)) $$;
 create function pg_temp.apt_everyone(job integer, reason text) returns boolean language sql stable as $$
-  select pg_temp.shape(pg_temp.u(1)) = pg_temp.apt_line(job, reason) and pg_temp.shape(pg_temp.u(3)) = pg_temp.apt_line(job, reason)
+  select pg_temp.shape(pg_temp.u(1)) = pg_temp.apt_party_line(job) and pg_temp.shape(pg_temp.u(3)) = pg_temp.apt_party_line(job)
     and pg_temp.each_admin(pg_temp.apt_line(job, reason)) $$;
 create temp table everyone60 as select pg_temp.sorted(array[pg_temp.u(1), pg_temp.u(3)] || pg_temp.admins()) as ids;
 
@@ -434,7 +439,7 @@ select is(pg_temp.op(1, 60, 601, 'reschedule_request', 'Synthetic: homeowner tra
   'N-APT-02: the homeowner asks for a different time');
 select is(pg_temp.recipients(), (select ids from everyone60), 'N-APT-02 (homeowner asks): one row each to the homeowner, provider P and every admin; none to anyone else');
 select ok(pg_temp.apt_everyone(60, 'Synthetic: homeowner travelling'),
-  'N-APT-02 (homeowner asks): every row carries the homeowner''s reason, so provider P reads it; the proposed time is not in the text (characterization; G3-05 open)');
+  'N-APT-02 (homeowner asks): the homeowner''s and provider P''s rows carry fixed text; admin rows carry the reason; the proposed time is in none (C2b)');
 select pg_temp.keep();
 select pg_temp.mark();
 select is(pg_temp.op(1, 60, 601, 'reschedule_request', 'Synthetic: homeowner travelling', pg_temp.at(110))->>'operation_id',
@@ -445,13 +450,13 @@ select is(pg_temp.op(3, 60, 602, 'reschedule_request', 'Synthetic: crew unavaila
   'N-APT-02: provider P proposes a different time');
 select is(pg_temp.recipients(), (select ids from everyone60), 'N-APT-02 (provider asks): the same recipients');
 select ok(pg_temp.apt_everyone(60, 'Synthetic: crew unavailable'),
-  'N-APT-02 (provider asks): every row carries the provider''s reason, so the homeowner reads it (characterization; G3-05 open)');
+  'N-APT-02 (provider asks): the homeowner no longer reads the provider''s reason in the notice; admin rows carry it (C2b)');
 select pg_temp.keep();
 select pg_temp.mark();
 select is(pg_temp.op(5, 60, 603, 'reschedule_request', 'Synthetic: called in by the homeowner', pg_temp.at(114), 'homeowner')->>'initiator', 'homeowner',
   'N-APT-02: operations record a request on the homeowner''s behalf');
 select is(pg_temp.recipients(), (select ids from everyone60), 'N-APT-02 (operations record it): the same recipients, the recording admin included');
-select ok(pg_temp.apt_everyone(60, 'Synthetic: called in by the homeowner'), 'N-APT-02 (operations record it): every row carries the operator''s reason (characterization)');
+select ok(pg_temp.apt_everyone(60, 'Synthetic: called in by the homeowner'), 'N-APT-02 (operations record it): party rows carry fixed text; admin rows carry the operator''s reason (C2b)');
 select pg_temp.keep();
 
 -- =====================================================================================================
@@ -607,8 +612,8 @@ select is(pg_temp.recipients(), '{}'::uuid[], 'N-CXL-06: the refusal writes no r
 select is(pg_temp.waive(5, 803, 801, 'Synthetic: hurricane warning')->>'replayed', 'false', 'N-CXL-06: operations waive the rescheduling fee');
 select is(pg_temp.recipients(), array[pg_temp.u(1)], 'N-CXL-06 (fee): one row, to the homeowner only (not the provider, not admins)');
 select is(pg_temp.shape(pg_temp.u(1)), pg_temp.line('job_status','info','Exception accepted',
-  'Mercurius accepted an exception, so the rescheduling fee no longer applies. Synthetic: hurricane warning','/notifications',pg_temp.r(80),pg_temp.c(1)),
-  'N-CXL-06 (fee): the stored row; the operator''s reason is appended verbatim (characterization; G3-05 open)');
+  'Mercurius accepted an exception, so the rescheduling fee no longer applies. The reason is shown with the service.','/notifications',pg_temp.r(80),pg_temp.c(1)),
+  'N-CXL-06 (fee): the stored row; the reason is no longer copied (C2b, DEC-2026-076 row 7)');
 select pg_temp.keep();
 select pg_temp.mark();
 select is(pg_temp.waive(5, 803, 801, 'Synthetic: hurricane warning', '{}')->>'replayed', 'true', 'N-CXL-06 replay: the same adjustment key replays');
@@ -617,9 +622,9 @@ select pg_temp.mark();
 select is(pg_temp.waive(6, 812, 811, 'Synthetic: storm')->>'replayed', 'false', 'N-CXL-06: operations accept an exception for the unpaid cancellation');
 select is(pg_temp.recipients(), array[pg_temp.u(1)], 'N-CXL-06 (cancellation): one row, to the homeowner only');
 select is(pg_temp.shape(pg_temp.u(1)), pg_temp.line('job_status','info','Exception accepted',
-  'Mercurius accepted an exception for this cancellation, so the full amount is owed back. Any additional refund is reviewed separately before it is sent. Synthetic: storm',
+  'Mercurius accepted an exception for this cancellation, so the full amount is owed back. Any additional refund is reviewed separately before it is sent. The reason is shown with the service.',
   '/notifications',pg_temp.r(81),pg_temp.c(1)),
-  'N-CXL-06 (cancellation): the stored row (characterization)');
+  'N-CXL-06 (cancellation): the stored row; the reason is no longer copied (C2b)');
 select is(pg_temp.call(1, format('select public.job_cancellation_outcome(%L)::text', pg_temp.r(81)))::jsonb->'remaining'->>'state', 'none',
   'N-CXL-06 (cancellation): the readback says nothing is owed, while the notice says "the full amount is owed back" (pinned; reported, not repaired)');
 select pg_temp.keep();
@@ -665,8 +670,8 @@ select is(pg_temp.recipients(), '{}'::uuid[], 'N-REC-03: the refusal writes no r
 select is(pg_temp.close_stop(5, 'Synthetic: homeowner withdrew the request')->>'state', 'closed', 'N-REC-03: operations close the request without stopping');
 select is(pg_temp.recipients(), array[pg_temp.u(1)], 'N-REC-03: one row, to the homeowner only (not the provider, not admins)');
 select is(pg_temp.shape(pg_temp.u(1)), pg_temp.line('job_status','info','Stop request closed',
-  'Future visits were not stopped. Synthetic: homeowner withdrew the request','/dashboard',pg_temp.r(90),pg_temp.c(1)),
-  'N-REC-03: the stored row; the operator''s resolution is appended verbatim (characterization; G3-05 open)');
+  'Future visits were not stopped. The resolution is shown with your plan.','/dashboard',pg_temp.r(90),pg_temp.c(1)),
+  'N-REC-03: the stored row; the resolution is no longer copied (C2b, DEC-2026-076 row 7)');
 select pg_temp.keep();
 select pg_temp.mark();
 select is(pg_temp.close_stop(5, 'Synthetic: homeowner withdrew the request')->>'replayed', 'true', 'N-REC-03 retry: closing again (no key; same request) replays');

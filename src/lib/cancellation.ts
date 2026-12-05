@@ -35,6 +35,8 @@ export type CancellationOutcome = {
     operation_id: string; original_amount?: number } | null;
   remaining?: { state: "none" | "original_unauthorized" | "supplemental_review" | "original_and_supplemental"; amount?: number };
   cancel_operation_id?: string | null;
+  // Phase 7 C2b (DEC-2026-076): the reason recorded with the cancellation (homeowner and operations).
+  cancel_reason?: string | null;
 };
 
 export const operationLabels: Record<OperationKind, string> = {

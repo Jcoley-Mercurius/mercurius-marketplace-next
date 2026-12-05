@@ -5,7 +5,11 @@ import {
   Info,
 } from "lucide-react";
 import type { AppNotification } from "@/hooks/useNotifications";
+import { presentHomeownerNotification } from "@/lib/homeownerNotificationPresentation";
 import { cn } from "@/lib/utils";
+
+// Phase 7 C2b / TRACE-162 (DEC-2026-076 row 6). Renders the controlled presentation and the row's own
+// severity, timestamp and read state. The stored title and body are never shown.
 
 const severityIcon: Record<string, typeof Bell> = {
   critical: AlertTriangle,
@@ -31,6 +35,7 @@ export function NotificationItem({
 }) {
   const Icon = severityIcon[notification.severity] ?? Bell;
   const unread = !notification.read_at;
+  const presentation = presentHomeownerNotification(notification);
 
   return (
     <button
@@ -59,17 +64,15 @@ export function NotificationItem({
                 : "font-medium text-foreground/80",
             )}
           >
-            {notification.title}
+            {presentation.title}
           </span>
           {unread && (
             <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
           )}
         </span>
-        {notification.body && (
-          <span className="mt-1 block text-sm leading-5 text-muted-foreground">
-            {notification.body}
-          </span>
-        )}
+        <span className="mt-1 block text-sm leading-5 text-muted-foreground">
+          {presentation.description}
+        </span>
         <span
           suppressHydrationWarning
           className="mt-2 block text-xs text-muted-foreground/80"
