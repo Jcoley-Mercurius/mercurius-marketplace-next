@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, RefreshCw, Star } from "lucide-react";
+import { useKeepActionClearOfConsent } from "@/components/analytics/consentLayout";
 import { ProfileBusinessFacts } from "@/components/provider-profile/ProfileBusinessFacts";
 import { ProfileMediaGallery } from "@/components/provider-profile/ProfileMediaGallery";
 import { BusinessSummary, OfferSummary, PackageSelector, QuoteSteps, ServiceList } from "@/components/provider-profile/ProfileOfferPanels";
@@ -102,6 +103,10 @@ export function ProviderProfileView({
   }
   const offerSelection = service ? reconcileOfferSelection(service, stored) : null;
   const chosen = service && offerSelection ? selectedOffer(service, offerSelection) : null;
+
+  // The phone action bar reports its height so the analytics prompt sits above it.
+  const actionBar = useRef<HTMLDivElement>(null);
+  useKeepActionClearOfConsent(actionBar);
 
   // One service choice, two controls: a dropdown on phones and tablets, chips on desktop. Both
   // read and write the same value, so the choice is the same whichever is on screen.
@@ -403,7 +408,7 @@ export function ProviderProfileView({
     </div>
 
     {/* Phones and tablets: one visible action, clear of the device safe area. */}
-    <div data-profile-action-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-3 lg:hidden">
+    <div ref={actionBar} data-profile-action-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-3 lg:hidden">
       {action("w-full text-base")}
       <p className="mt-1 text-center text-xs text-muted-foreground">{step.note}</p>
     </div>

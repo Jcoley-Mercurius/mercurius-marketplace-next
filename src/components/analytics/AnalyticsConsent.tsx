@@ -28,7 +28,8 @@ export function AnalyticsConsent() {
 
   if (!analyticsConfigured() || !choice || (!editing && (choice !== "unset" || signal))) return null;
   const decide = (value: "granted" | "denied") => { setAnalyticsConsent(value); setEditing(false); };
-  return <section aria-label="Usage analytics preferences" data-analytics-private className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-2xl rounded-xl border border-border-strong bg-card p-4 text-foreground shadow-xl sm:p-5">
+  // Layout only: a page with its own action publishes where it is (consentLayout.ts) and the prompt keeps clear of it.
+  return <section aria-label="Usage analytics preferences" data-analytics-private className="fixed inset-x-3 bottom-[calc(0.75rem+var(--page-bottom-action-height,0px))] z-50 mx-auto max-h-[calc(100dvh-1.5rem-var(--page-bottom-action-height,0px))] max-w-2xl overflow-y-auto rounded-xl border border-border-strong bg-card p-4 text-foreground shadow-xl sm:p-5 lg:[[data-page-side-action]_&]:right-auto lg:[[data-page-side-action]_&]:left-6 lg:[[data-page-side-action]_&]:mx-0 lg:[[data-page-side-action]_&]:w-[min(28rem,calc(100vw-3rem))]">
     <h2 className="text-lg font-semibold">Help us improve Mercurius</h2>
     <p className="mt-2 text-sm leading-6 text-muted-foreground">With your permission, PostHog measures visits and clicks and records masked interactions on public pages. Form inputs, text and images are hidden in replays. Your choice does not affect booking or signing in. <Link href="/privacy#usage-analytics" className="text-sage-dark underline">About usage analytics</Link></p>
     {signal && <p className="mt-2 text-sm">Your browser’s privacy signal is on, so optional tracking stays off.</p>}

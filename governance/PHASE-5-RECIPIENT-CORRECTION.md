@@ -5,7 +5,9 @@ Committed and opened as PR #245 (owner instruction 2026-12-03). The owner merged
 2026-12-04 00:16 UTC (merge `cfccdd3`; no review recorded on GitHub), which deployed the
 panel. Migration `20261209001000` is on hosted (pushed 2026-12-03, §5.1). Forward fix
 `20261210001000` is in follow-up PR #251 and is on hosted (pushed 2026-12-04 01:04 UTC,
-§5.3).
+§5.3). The same migration and SQL tests reached `main` first through #252 (the earlier
+branch commit `d195b73`), merged by the owner 2026-12-04 12:43 UTC (merge `2137c46`);
+#251 now carries only this record.
 Owner instruction 2026-12-03 ET (verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)).
 
 ## 1. Problem, characterized before change (`main` `1e72e6c`)
