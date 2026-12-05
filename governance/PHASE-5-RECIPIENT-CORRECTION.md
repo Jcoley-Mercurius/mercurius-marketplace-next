@@ -1,9 +1,13 @@
 # Operator correction of the reviewed invitation recipient (TRACE-163, DEC-2026-075)
 
 **Status:** IMPLEMENTED on branch `claude/admin-recipient-correction` (from `main` `1e72e6c`).
-Committed and opened as a PR for Codex review (owner instruction 2026-12-03). Not reviewed,
-merged or deployed. Migration `20261209001000` is on hosted (pushed 2026-12-03, §5.1);
-forward fix `20261210001000` is not yet (§5.2).
+Committed and opened as PR #245 (owner instruction 2026-12-03). The owner merged #245 at
+2026-12-04 00:16 UTC (merge `cfccdd3`; no review recorded on GitHub), which deployed the
+panel. Migration `20261209001000` is on hosted (pushed 2026-12-03, §5.1). Forward fix
+`20261210001000` is in follow-up PR #251 and is on hosted (pushed 2026-12-04 01:04 UTC,
+§5.3). The same migration and SQL tests reached `main` first through #252 (the earlier
+branch commit `d195b73`), merged by the owner 2026-12-04 12:43 UTC (merge `2137c46`);
+#251 now carries only this record.
 Owner instruction 2026-12-03 ET (verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)).
 
 ## 1. Problem, characterized before change (`main` `1e72e6c`)
@@ -248,6 +252,42 @@ Without the fix, three readers took a stored key to mean the email carried the o
 - SQL 139, 2 new assertions: a pre-cutoff key reports `open_link` false, and the cutoff
   value itself.
 
-**Rollout.** Per DEC-2026-037, `20261210001000` is read back, dry-run and pushed to
-hosted before #245 merges. That push is not yet authorized.
+**Rollout.** #245 had already merged when this commit was pushed to its branch, so the
+fix travels in follow-up PR branch `claude/trace-163-open-link-cutoff`. Per
+DEC-2026-037, `20261210001000` is read back, dry-run and pushed to hosted before that PR
+merges (done, §5.3).
+
+**Before the push:**
+- the deployed panel labels closed pre-cutoff attempts "Valid until the invitation
+  expires", although their emails carried the Auth link;
+- the queues would not flag a pre-cutoff attempt's lapsed link.
+
+No live attempt is affected (§5.2, hosted effect).
+
+### 5.3 Hosted push of `20261210001000` (owner: "yes, push the migration to hosted", 2026-12-03 ET)
+
+- **Readback before:**
+  - 245 applied, latest `20261209001000`; neither helper existed.
+  - `r0_invitation_attention`, `r0_provider_access_queue` and `vendor_invitation_overview`
+    still used the key-presence check. Combined definitions md5 `92fd955d…`.
+  - 12 keys, 1 live attempt.
+  - The file matched the committed blob `45d31e1f…`.
+- **Dry run:** would push only `20261210001000_invitation_open_link_cutoff.sql`; no seeds or
+  roles.
+- **Push:** applied 2026-12-04 between 01:04:38 and 01:04:46 UTC.
+- **Readback after:**
+  - 246 applied, latest `20261210001000`.
+  - The cutoff reads `2026-12-03 17:14:32+00`.
+  - No client role (`anon`, `authenticated`, `service_role`) can execute either helper.
+  - All three readers use the helper. They are still executable by `authenticated` and
+    not by `anon`.
+- **Effect:**
+  - Of 12 keys, 1 now counts as an open link (the TRACE-107 acceptance test); the other
+    11 count as the Auth link they carried.
+  - The single live attempt (submitted, keyed, before the cutoff) is already past its
+    expiry, so the queue reports it as expired either way.
+  - No queue reason changed.
+- **Dry run after:** "Remote database is up to date".
+- **Deployed panel:** it reads `open_link` from the database. Its "Email link" labels
+  were correct from the push, before #251 merges; #251 carries no code change.
 
