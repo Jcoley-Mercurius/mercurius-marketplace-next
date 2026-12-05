@@ -3,7 +3,7 @@
 **Status: implemented 2026-12-05 ET on branch `claude/phase7-c2b-homeowner-notice-text`; in review.** Not merged, not pushed to hosted, not production-verified. Not F1 completion or Phase 7 acceptance.
 
 - **Authority:** owner approval of rows 6, 7 and 9 "as written", and the owner's answer "Show on detail pages" to the reason-gap question, both 2026-12-05 ET ([DEC-2026-076](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)).
-- **Base:** `main` `453e98d`, merged with `a994335` (#256, admin vendor contact label; no migration or notification change).
+- **Base:** `main` `453e98d`, merged with `a994335` (#256, admin vendor contact label; no migration or notification change), then with `5003e43` (#258, CI browser sharding; workflow and records only) at `ba59319`. No migration landed on `main` after `453e98d`, so the restated definitions (§2) are still current and `20261211001000` is still the newest migration.
 - **Scope:** G3-05 for homeowner notices (rows 6 and 7) and C1 O-4 (row 9). The other C2 groups, G3-04, G2-03, email and fallback channels stay open.
 
 ## What this slice does not do
@@ -87,7 +87,7 @@ Local isolated stack `phase5-isolated` (synthetic data only). A clean `supabase 
 | Unit (`vitest run --exclude '.phase5-local/**'`) | 103 files, 1,703 tests passed |
 | `npm run lint`; `npm run scan:secrets` | pass; "no known credential patterns detected" |
 | `tsc --noEmit` | exit 0 |
-| Browser specs | `homeowner-notifications` 22 / 22; six other specs not verified locally under load (§7.1) |
+| Browser specs | locally `homeowner-notifications` 22 / 22; six other specs not verified locally under load (§7.1); all seven passed in exact-head CI (§7.2) |
 
 ### 7.1 Browser
 
@@ -98,7 +98,22 @@ Build as CI's `application` job (synthetic `NEXT_PUBLIC_SUPABASE_*`, one worker)
 | 1 | `homeowner-notifications` (22), `appointments` (8), `exceptions` (10), `exception-resolutions` (13), `fulfillment` (8), `recurring-visits` (14), `homeowner` (7) | 53 passed, 29 failed; **`homeowner-notifications` 22 / 22 passed** |
 | 2 (`--last-failed`) | the 29 | 12 passed, 17 failed |
 
-The 17 are timeouts (test limit, axe `page.evaluate`, a click or an expected element not appearing in time). No failure reports a different value than expected, and the sampled page snapshots show the expected screen rendered (for example "Welcome back, Homeowner!" when the axe scan timed out). They are **not verified locally**: the exact-head CI `browser` shards are the evidence for these six specs.
+The 17 are timeouts (test limit, axe `page.evaluate`, a click or an expected element not appearing in time). No failure reports a different value than expected, and the sampled page snapshots show the expected screen rendered (for example "Welcome back, Homeowner!" when the axe scan timed out). They are **not verified locally**: the exact-head CI `browser` shards are the evidence for these six specs (§7.2).
+
+### 7.2 Exact-head CI (`ba59319`, sharded browser jobs from #258)
+
+`CI` run 47559874041 (`pull_request`, head `ba5931978bd372862e90b02da1803d7a7bd8e342`): **success**, 23m40s. The push-event run 47559868386 on the same head was cancelled by the workflow's concurrency group, as on earlier heads; it is not a failure. `Analytics privacy` 47559873675 and `Error reporting privacy` 47559873753: success.
+
+| Job | Result | Evidence |
+|---|---|---|
+| `backend` | success, 8m48s | fresh runner, so every migration through `20261211001000` replays from empty. "Database role and money contracts" and, after the clean reset, "Verify clean replay": each `Files=133, Tests=9997`, `Result: PASS`, `140_homeowner_notices_c2b.sql ... ok`; no `not ok` in the log |
+| `lifecycle` | success, 3m45s | isolated reconstruction and lifecycle tests |
+| `application` | success, 2m33s | secret scan passed; unit 103 files, 1,703 tests; audit 0 vulnerabilities; build compiled |
+| `browser (1)` | success, 8m17s | 374 passed (7.1 min); includes `homeowner-notifications` 22, `appointments` 8, `exceptions` 10, `exception-resolutions` 13, `fulfillment` 8, `homeowner` 7 |
+| `browser (2)` | success, 7m24s | 365 passed (6.3 min) |
+| `browser (3)` | success, 8m19s | 343 passed (7.2 min); includes `recurring-visits` 14 |
+
+The six specs not verified locally (§7.1) passed in CI: 60 tests, with no failures, retries or flaky results reported. They remain unverified on the local shared host. Shard totals (1,082) match `playwright test --grep-invert @visual --list --shard=k/3` on this head. Shard 1 has one test more than on `main` (373, run 47557743659) because of this PR's new destination test.
 
 ## 8. Rollout and rollback (each hosted step needs the owner's separate authorization)
 
@@ -110,4 +125,9 @@ The 17 are timeouts (test limit, axe `page.evaluate`, a click or an expected ele
 
 ## 9. Still open
 
-C2 Part B groups 1–10, G3-04, G2-03, email and fallback channels; N-REC-01 stored reason (PD-4); the vendor pricing ruling (§6.3); D-1 timestamp contrast on the notifications page (characterized in the spec, not repaired).
+C2 Part B groups 1–10, G3-04, G2-03, email and fallback channels; D-1 timestamp contrast on the notifications page (characterized in the spec, not repaired).
+
+Two items from §6.3 are unresolved and separate. This PR resolves neither:
+
+- **N-REC-01 stored reason:** `private.create_recurring_visit_core` is money-fingerprinted. Changing it waits for PD-4.
+- **Vendor pricing reasons:** `admin_publish_package_draft` and `admin_suspend_package` are outside this PR's scope. A ruling on whether row 7 covers them is needed.

@@ -1,3 +1,12 @@
+# Phase 7 C2b: homeowner notice privacy, in review (TRACE-162) — 2026-12-05 ET
+
+- **Base:** PR #259, branch `claude/phase7-c2b-homeowner-notice-text`, worktree `../mercurius-c2b`. `main` `5003e43` (#258 browser shards) merged in by the owner at `ba59319`. The main checkout's uncommitted edits are not part of it.
+- **Authority:** DEC-2026-076 (rows 6, 7, 9; "Show on detail pages"). No hosted query, migration push, email, activation, merge or deploy.
+- **Done:** see the [C2b record](../../governance/PHASE-7-HOMEOWNER-NOTICES-C2B.md). Exact-head CI run 47559874041 on `ba59319` succeeded: clean replay 133 files / 9,997 assertions; shards 374 / 365 / 343 passed (§7.2). Six neighbouring browser specs passed only in CI; they were never verified locally.
+- **Register:** the duplicated C2 row is merged into one row; C2b is in review, not complete. O3b remains postponed; Sentry remains dormant.
+- **Open, separate:** N-REC-01 stored reason (`create_recurring_visit_core`, money-fingerprinted, PD-4); vendor pricing reasons (`admin_publish_package_draft`, `admin_suspend_package`, scope ruling needed).
+- **Next:** Codex reviews §6 questions 1–5 and the diff. Then, with owner authorization: readback, dry run, push of `20261211001000`, owner merge.
+
 # TRACE-163 forward fix: verified open-link cutoff — 2026-12-03 UTC
 
 - **Base:** `main` `cfccdd3` (#245 merged by the owner at 00:16 UTC, before this commit was pushed to its branch). Branch `claude/trace-163-open-link-cutoff`, worktree `../mercurius-recipient-correction`. The orphaned commit `d195b73` on the merged #245 branch is superseded by this branch.
