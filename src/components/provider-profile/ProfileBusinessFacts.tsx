@@ -1,5 +1,5 @@
 import { Briefcase, Clock, ShieldCheck } from "lucide-react";
-import type { ProfileBusiness } from "@/lib/providerProfile/model";
+import { statedYearsExperience, type ProfileBusiness } from "@/lib/providerProfile/model";
 import { yearsLabel } from "@/lib/utils";
 
 /**
@@ -8,9 +8,10 @@ import { yearsLabel } from "@/lib/utils";
  * specialty, the provider's promise and video. Each appears only when the listing supplies it.
  */
 export function ProfileBusinessFacts({ business, providerName }: { business: ProfileBusiness; providerName: string }) {
+  const years = statedYearsExperience(business.yearsExperience);
   const facts = [
-    business.yearsExperience !== null
-      ? { key: "experience", icon: Clock, label: "Experience", value: yearsLabel(business.yearsExperience) }
+    years !== null
+      ? { key: "experience", icon: Clock, label: "Experience", value: yearsLabel(years) }
       : null,
     business.completedJobs !== null && business.completedJobs > 0
       ? { key: "completed", icon: Briefcase, label: "Completed through Mercurius", value: String(business.completedJobs) }
