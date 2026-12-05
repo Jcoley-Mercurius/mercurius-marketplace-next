@@ -208,7 +208,7 @@ jobs:
   application:
     needs: lifecycle
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     env:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:55831
       NEXT_PUBLIC_SUPABASE_ANON_KEY: mds-synthetic-anon-key
@@ -256,17 +256,51 @@ jobs:
       - name: Build
         run: npm run build
 
+  # The single-worker browser suite outgrew one job's time limit (TRACE-162, CI time
+  # budget). Each shard runs a third of the spec files with the same configuration:
+  # one worker, no retries, the same synthetic portal and production build.
+  browser:
+    needs: application
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:55831
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: mds-synthetic-anon-key
+      MERCURIUS_BUILD_WORKERS: 1
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Use Node 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
       - name: Install accessibility browser
         run: npx playwright install --with-deps chromium
 
-      - name: Component accessibility and keyboard tests
-        run: npm run test:a11y
+      - name: Component accessibility and keyboard tests (shard ${{ matrix.shard }} of 3)
+        run: npm run test:a11y -- --shard=${{ matrix.shard }}/3
 
       - name: Keep browser failure evidence
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: accessibility-evidence
+          name: accessibility-evidence-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
