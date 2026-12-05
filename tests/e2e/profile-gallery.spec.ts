@@ -741,6 +741,24 @@ test("the catalog links to the gallery and an unknown scenario is not found", as
 // Catalog gate
 // ---------------------------------------------------------------------------------------------
 
+test("PROTOTYPE: the profile needs attention panel lists missing content, links to existing editors and passes axe", async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/mds/profile-attention");
+    const sparse = page.locator('[data-attention-case="sparse"]');
+    await expect(sparse.getByRole("heading", { name: "Profile needs attention" })).toBeVisible();
+    await expect(sparse.locator('[data-attention-item="photos-none"]').getByRole("link")).toHaveAttribute("href", "/vendor/profile#profile-media");
+    await expect(sparse.locator('[data-attention-item="quotes-scope"]').getByRole("link")).toHaveAttribute("href", "/vendor/packages");
+    await expect(sparse.locator('[data-attention-item="about-years"]').getByRole("link")).toHaveAttribute("href", "/vendor/profile#years");
+    await expect(page.locator('[data-attention-case="complete"]').getByRole("heading", { name: "Nothing needs attention" })).toBeVisible();
+    await expect(page.locator('[data-attention-case="complete"] [data-attention-item]')).toHaveCount(0);
+    // Guidance only: no score, and verification is named once, as separate.
+    await expect(page.locator("[data-profile-attention]").first()).not.toContainText(/score|points|%/i);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(await axe(page)).toEqual([]);
+  }
+});
+
 test.describe("with the catalog disabled", () => {
   // A second server from the same build, started without MDS_CATALOG_ENABLED, as production is.
   let server: ChildProcess | undefined;
@@ -772,12 +790,12 @@ test.describe("with the catalog disabled", () => {
   test.afterAll(() => { server?.kill(); });
 
   test("both gallery routes, and the catalog itself, return 404 and none of the gallery", async ({ request, baseURL }) => {
-    const routes = ["/mds/profiles", `${brightbin}?service=trash-can-cleaning`, palmetto, "/mds"];
+    const routes = ["/mds/profiles", `${brightbin}?service=trash-can-cleaning`, palmetto, "/mds", "/mds/profile-attention"];
     for (const route of routes) {
       const response = await request.get(`${origin}${route}`);
       expect([route, response.status()]).toEqual([route, 404]);
       const body = await response.text();
-      for (const text of ["Provider cards and dynamic profiles", "Brightbin", "Palmetto Exterior Care", "MDS review gallery", "What can we help with?"]) {
+      for (const text of ["Provider cards and dynamic profiles", "Brightbin", "Palmetto Exterior Care", "MDS review gallery", "What can we help with?", "Only you and Mercurius see this"]) {
         expect([route, text, body.includes(text)]).toEqual([route, text, false]);
       }
     }
