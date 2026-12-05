@@ -87,11 +87,18 @@ Local isolated stack `phase5-isolated` (synthetic data only). A clean `supabase 
 | Unit (`vitest run --exclude '.phase5-local/**'`) | 103 files, 1,703 tests passed |
 | `npm run lint`; `npm run scan:secrets` | pass; "no known credential patterns detected" |
 | `tsc --noEmit` | exit 0 |
-| Browser specs | §7.1 |
+| Browser specs | `homeowner-notifications` 22 / 22; six other specs not verified locally under load (§7.1) |
 
 ### 7.1 Browser
 
-_Pending: recorded after the local run._
+Build as CI's `application` job (synthetic `NEXT_PUBLIC_SUPABASE_*`, one worker): exit 0; no hosted project host in `.next`. Playwright, one worker, host load 7–13 (shared host):
+
+| Run | Specs | Result |
+|---|---|---|
+| 1 | `homeowner-notifications` (22), `appointments` (8), `exceptions` (10), `exception-resolutions` (13), `fulfillment` (8), `recurring-visits` (14), `homeowner` (7) | 53 passed, 29 failed; **`homeowner-notifications` 22 / 22 passed** |
+| 2 (`--last-failed`) | the 29 | 12 passed, 17 failed |
+
+The 17 are timeouts (test limit, axe `page.evaluate`, a click or an expected element not appearing in time). No failure reports a different value than expected, and the sampled page snapshots show the expected screen rendered (for example "Welcome back, Homeowner!" when the axe scan timed out). They are **not verified locally**: the exact-head CI `browser` shards are the evidence for these six specs.
 
 ## 8. Rollout and rollback (each hosted step needs the owner's separate authorization)
 
