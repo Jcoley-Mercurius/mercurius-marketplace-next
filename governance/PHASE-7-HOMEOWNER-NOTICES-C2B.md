@@ -241,4 +241,15 @@ Local, synthetic data only. The isolated stack (`phase5-isolated`) at the 246 mi
 | Browser, final clean build | `notice-reason-details` 12 / 12; `homeowner-notifications` 22 / 22; `exception-resolutions` 13 / 13. In the first runs, each spec run's first test (the notifications page ×2 in one run, the 320px homeowner answer in another) timed out on the cold first page load; each passed on rerun (10 s). |
 | Browser mutations B1–B8 | each caught (B8 after the test fix above) |
 
-Exact-head CI: CI_PLACEHOLDER
+Exact-head CI: `CI` run 47582357198 (`pull_request`, PR #260, head `e84493f2e7cd9cf2b7a6cf88e74016c6b3b3dbde`): **success**, 23:25–23:53 UTC. The push-event run 47582352179 on the same head was cancelled by the workflow's concurrency group, as on earlier heads. `Analytics privacy` 47582357199 and `Error reporting privacy` 47582357228: success.
+
+| Job | Result | Evidence |
+|---|---|---|
+| `backend` | success, 10m08s | every migration through `20261212001000` replayed from empty on a fresh runner. "Database role and money contracts" and "Verify clean replay": each `Files=133, Tests=10000`, `Result: PASS` (9,997 at `ba59319` + 3 new in SQL 140) |
+| `lifecycle` | success, 2m58s | |
+| `application` | success, 2m35s | unit 104 files, 1,724 tests (`notice-reason-details.test.ts` 19) |
+| `browser (1)` | success, 8m48s | 374 passed |
+| `browser (2)` | success, 7m25s | 356 passed; includes `notice-reason-details` 12 / 12 |
+| `browser (3)` | success, 11m51s | 364 passed |
+
+Shard total 1,094 = 1,082 at `ba59319` + 12 new. No failed, flaky or retried test in any shard log. This run covers the code; a later records-only commit (this table) gets its own run, reported in the PR.
