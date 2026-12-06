@@ -1,6 +1,8 @@
 # Phase 7 C2b — homeowner notice privacy (TRACE-162)
 
-**Status: PR #259 (`6e13cea`) merged by the owner 2026-12-05 23:09 UTC (`main` `9ea5340`). Codex review of `6e13cea` answered in a follow-up branch, `claude/phase7-c2b-review-fixes`, with forward-fix migration `20261212001000` (§10); in re-review.** This record does not establish whether `20261211001000` is applied on hosted (not queried); `20261212001000` is not pushed. Not production-verified. Not F1 completion or Phase 7 acceptance. G3-05 is not completely resolved (§9).
+**Status (2026-12-06 ET): PR #259 (`6e13cea`) merged by the owner 2026-12-05 23:09 UTC (`main` `9ea5340`); the review follow-up PR #260 (head `d3cd12e`) merged 2026-12-06 03:03 UTC (`main` `9f6a114`). The §10.4 reachability repair is in review on branch `claude/phase7-c2b-withdrawal-reason-reachability` (§11).** Merge facts are from GitHub (`gh pr view 259/260`), read 2026-12-06 ET; `main` CI, Analytics privacy and Error reporting privacy on `9f6a114` succeeded (runs 47601291704, 47601291735, 47601291631). Hosted: `20261211001000` found applied and `20261212001000` pushed, per the readbacks recorded in §10.6–10.7; not re-read since. The production deployment of `9f6a114` was not checked. Not production-verified. Not F1 completion or Phase 7 acceptance. G3-05 is not completely resolved (§9).
+
+*Superseded status, as written 2026-12-05 ET before §10.6–10.7 and before #260 merged:* "PR #259 (`6e13cea`) merged by the owner 2026-12-05 23:09 UTC (`main` `9ea5340`). Codex review of `6e13cea` answered in a follow-up branch, `claude/phase7-c2b-review-fixes`, with forward-fix migration `20261212001000` (§10); in re-review. This record does not establish whether `20261211001000` is applied on hosted (not queried); `20261212001000` is not pushed."
 
 - **Authority:** owner approval of rows 6, 7 and 9 "as written", and the owner's answer "Show on detail pages" to the reason-gap question, both 2026-12-05 ET ([DEC-2026-076](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)).
 - **Base:** `main` `453e98d`, merged with `a994335` (#256, admin vendor contact label; no migration or notification change), then with `5003e43` (#258, CI browser sharding; workflow and records only) at `ba59319`. No migration landed on `main` after `453e98d`, so the restated definitions (§2) are still current and `20261211001000` is still the newest migration.
@@ -44,7 +46,7 @@ Each body differs from the `453e98d` definition only in the lines below.
 | Appointment and reschedule reasons | Appointment panel history (`job_schedule.reason`) | none (already shown) |
 | Fee waiver reason | Appointment panel: "Exception reason" under the request (`waiver_reason`) | reader + UI |
 | Cancellation reason; cancellation exception reason | Cancellation outcome: "Cancellation reason", "Exception reason" (`cancel_reason`, `adjustment.reason`) | reader (cancel) + UI (both) |
-| Provider withdrawal or no-show reason | Fulfillment panel step detail "· Reason: …" (homeowner and admin viewers; not vendor) | UI only; `job_fulfillment` already returned it. **Reachability gap (§10.4):** the homeowner's panel is hidden while the service has no provider, so after a withdrawal the reason is not reachable until a replacement is assigned and the service is scheduled |
+| Provider withdrawal or no-show reason | Fulfillment panel step detail "· Reason: …" (homeowner and admin viewers; not vendor) | UI only; `job_fulfillment` already returned it. **Reachability gap (§10.4):** the homeowner's panel is hidden while the service has no provider, so after a withdrawal the reason is not reachable until a replacement is assigned and the service is scheduled. **Repair in review (2026-12-06 ET, §11):** while the request is pending with no assigned provider, the homeowner's dialog shows "Recorded updates" from the same reader |
 | Recurring visit reason (N-REC-01) | Recurring visits panel, per visit "Reason: …" (homeowner only) | UI only; `recurring_series.history` already returned it |
 | Dispute notes, plan-stop resolution, review moderation reason | Dispute panel; plan stop line; review history | none (already shown) |
 
@@ -136,7 +138,7 @@ Two items from §6.3 are unresolved and separate. This PR resolves neither, so G
 - **N-REC-01 stored reason:** `private.create_recurring_visit_core` is money-fingerprinted. Changing it waits for PD-4.
 - **Vendor pricing reasons:** `admin_publish_package_draft` and `admin_suspend_package` are outside this PR's scope. A ruling on whether row 7 covers them is needed.
 
-A third item, found during the §10 review, needs a decision (§10.4): after a provider withdrawal, the homeowner cannot reach the withdrawal reason until a replacement is scheduled.
+A third item, found during the §10 review, needs a decision (§10.4): after a provider withdrawal, the homeowner cannot reach the withdrawal reason until a replacement is scheduled. *2026-12-06 ET:* Codex directed a read-only display of the recorded reason while the request is pending without a provider (close to §10.4 option (b)); implemented for review in §11 under DEC-2026-076's "Show on detail pages". It closes when reviewed and merged; the two items above stay open either way.
 
 ## 10. Codex review of `6e13cea` and corrections (2026-12-05 ET)
 
@@ -279,3 +281,5 @@ On the owner's instruction ("yes, push 20261212001000 to hosted"), from `8720d02
 | Dry run after the push | "Remote database is up to date." |
 
 New `record_job_operation` notices to the job's provider now carry the §10.3 wording; rows written before 01:30:55 UTC stay as written. Not verified by a live operation (no hosted write was made). The UI and tests in #260 reach production only when the owner merges #260.
+
+*Reconciled 2026-12-06 ET (GitHub):* #260 merged 2026-12-06 03:03:26 UTC at head `d3cd12e` (`main` `9f6a114`). `main` runs on `9f6a114`: CI 47601291704, Analytics privacy 47601291735, Error reporting privacy 47601291631, all success. Whether `9f6a114` is serving in production was not checked.

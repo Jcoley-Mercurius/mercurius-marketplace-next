@@ -1,3 +1,11 @@
+# Phase 7 C2b §10.4: withdrawal-reason reachability repair, in review (TRACE-162) — 2026-12-06 ET
+
+- **Base:** `main` `9f6a114` (#259 and #260 merged; `main` CI 47601291704 success). Branch `claude/phase7-c2b-withdrawal-reason-reachability`, worktree `../mercurius-c2b`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) are not part of it.
+- **Scope (Codex direction):** the homeowner's detail dialog shows "Recorded updates" from the existing `job_fulfillment` reader while the request is pending with no assigned provider (not a recurring plan). Read-only; no migration, permission, matching, money or producer change. Record: [C2b §11](../../governance/PHASE-7-HOMEOWNER-NOTICES-C2B.md).
+- **Records reconciled:** C2b status header, §10.7, C2 register row and TRACE-162 now state #260 merged (dated; earlier wording kept). Hosted facts stay attributed to §10.6–10.7.
+- **Open, separate:** vendor pricing reasons ruling; N-REC-01 / PD-4; remaining communication decisions; Phase 7 acceptance. O3b postponed; Sentry dormant.
+- **Next:** Codex reviews the PR. No hosted action, merge, deploy or activation is authorized.
+
 # Phase 7 C2b: homeowner notice privacy, in review (TRACE-162) — 2026-12-05 ET
 
 - **#259 merged** by the owner 2026-12-05 23:09 UTC at `6e13cea` (`main` `9ea5340`), while the corrections below were in progress. Hosted state of `20261211001000` not checked here.
