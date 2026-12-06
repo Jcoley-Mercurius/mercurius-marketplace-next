@@ -9,7 +9,7 @@
 - **Outstanding:** Codex's final-code review of #261 (`837967e`); #260's re-review outcome is not recorded either.
 - **Next:**
   - no implementation task is independently authorized;
-  - the smallest unlocking decision is K-2 (vendor pricing reasons under DEC-2026-076 row 7);
+  - K-2 (vendor pricing reasons under DEC-2026-076 row 7) was approved by Josh on 2026-12-06 ET and recorded as DEC-2026-077; implementing it (checklist item 2) needs an owner instruction;
   - Codex's review of #261 can run alongside.
 - **Unchanged:** Phase 7 not accepted. O3b is postponed. Sentry is dormant. No hosted action, rerun, merge or deployment.
 

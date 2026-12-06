@@ -271,6 +271,18 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-077 — DEC-2026-076 row 7 also applies to vendor pricing notices (G3-05 vendor rows, closeout K-2)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-06 (America/New_York). **Date:** 2026-12-06.
+
+**Source of approval.** The owner's instruction of 2026-12-06 ET, "I approve K-2", applied to line K-2 of the Phase 7 closeout decision card ([follow-up register](PHASE-7-FOLLOW-UP-REGISTER.md), PR #262 at `f05f898`). Recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 vendor pricing-notice reasons — 2026-12-06").
+
+**What it settles (as written):** DEC-2026-076 row 7 ("New notices stop copying free-text reasons into the stored title and body. Existing rows are unchanged.") applies to the vendor notice rows written by `admin_publish_package_draft` and `admin_suspend_package`, which today store `<package name>: <operator reason>` (C2b record §6.3). New rows only; existing rows are unchanged. The vendor page already shows standard wording, not stored text (DEC-2026-065). **Condition, as written:** before changing copy, the implementation must show where the vendor can read the reason on an access-checked page, or stop and report.
+
+**What it is not.** Not an instruction to implement. Not approval of any other card line (K-1, K-3..K-13), PD-4 or a change to a function inside the money fingerprint or the matcher. Not authorization for a hosted query, dry run or migration push, merge, deployment or production check. Not F1 completion or Phase 7 acceptance.
+
+**Implementation:** TRACE-162, closeout checklist item 2; not started. Expected shape (recommendation, not approval): one additive migration restating the two functions, outside the money fingerprint and the matcher, with SQL and unit tests. **Reads:** DEC-2026-065, DEC-2026-076; NM-1 §7.3 G3-05; C2b record §6.3.
+
 ### DEC-2026-076 — C2b homeowner notice wording, no free-text reasons in new notices, "Dispute resolved" (G3-05 homeowner, C1 O-4)
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-05 (America/New_York). **Date:** 2026-12-05.

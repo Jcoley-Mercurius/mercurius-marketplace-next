@@ -216,6 +216,20 @@ During implementation, Claude found that three reasons are visible to the homeow
 
 The earlier instruction of 2026-12-04 ET ("implement the next independently authorized C2 correction in a bounded PR") authorizes the implementation, tests, documentation, commits, a push and a PR for Codex review. It does not authorize a hosted query or migration push, merge, deployment, production checks, email, a scheduler, booking or payment changes.
 
+## Phase 7 vendor pricing-notice reasons — 2026-12-06
+
+Josh approved line K-2 of the [Phase 7 closeout decision card](PHASE-7-FOLLOW-UP-REGISTER.md#owner-decision-card--closeout-blockers-2026-12-06-et) (PR #262, head `f05f898`) on 2026-12-06 (America/New_York), recorded as [DEC-2026-077](DECISION-LOG.md). The instruction, verbatim:
+
+> I approve K-2
+
+The line, as written on the card:
+
+> Exact decision: Does DEC-2026-076 row 7 ("New notices stop copying free-text reasons into the stored title and body. Existing rows are unchanged.") apply to the vendor rows written by `admin_publish_package_draft` and `admin_suspend_package`?
+>
+> Recommendation: Yes, for new rows only (Claude). The vendor page already hides stored text (DEC-2026-065). Before changing copy, the implementation must show where the vendor can read the reason on an access-checked page, or stop and report
+
+The approval does not instruct the implementation, and does not authorize a hosted query, dry run or migration push, merge, deployment or production check.
+
 ## Phase 7 O3a errors, uptime and health — 2026-12-01
 
 Josh approved the O3a approval card of the [O3 decision card](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1, as written in PR #233 revision 4 at head `6e36453`, on 2026-12-01 (America/New_York), recorded as [DEC-2026-074](DECISION-LOG.md). The instruction's approval text, verbatim:
