@@ -266,3 +266,16 @@ On the owner's instruction ("yes, read back hosted migrations and dry-run 202612
 | `supabase db push --linked --dry-run` (from `750c7e7`) | would push only `20261212001000_phase7_c2b_provider_notice_body.sql` |
 
 So, on hosted now, the job's provider still gets "The reason is shown with the service" for every `record_job_operation` kind (the §10.3 defect) until `20261212001000` is pushed. Next, with the owner's separate authorization: `supabase db push --linked`, then read back `record_job_operation` = `eb77ad30050ba480a15c38bd84f1b4f4`, its grants, and the money fingerprint; then merge #260.
+
+### 10.7 Hosted push of `20261212001000` (2026-12-06 01:30 UTC)
+
+On the owner's instruction ("yes, push 20261212001000 to hosted"), from `8720d02` on `claude/phase7-c2b-review-fixes`, PR #260 open.
+
+| Step | Result |
+|---|---|
+| Dry run, 01:30:18 UTC | would push only `20261212001000_phase7_c2b_provider_notice_body.sql` |
+| `supabase db push --linked`, 01:30:42–01:30:55 UTC | "Applying migration 20261212001000_phase7_c2b_provider_notice_body.sql..."; finished |
+| Readback, by 01:31:23 UTC | 248 applied, newest `20261212001000`; `record_job_operation` = `eb77ad30050ba480a15c38bd84f1b4f4`, one overload, `SECURITY DEFINER`, `search_path=public, private, pg_temp`, grants `{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}` (unchanged); the other seven C2b functions match SQL 140 Z; money fingerprint `61 | eb3f9702d45f9f22e61f6a7da17349c4` (unchanged) |
+| Dry run after the push | "Remote database is up to date." |
+
+New `record_job_operation` notices to the job's provider now carry the §10.3 wording; rows written before 01:30:55 UTC stay as written. Not verified by a live operation (no hosted write was made). The UI and tests in #260 reach production only when the owner merges #260.
