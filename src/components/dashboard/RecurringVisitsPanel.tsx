@@ -8,7 +8,7 @@ import { ConfirmAction } from "@/components/ui/confirm-action";
 import { EasternDateTimeField, easternInstant, type EasternDateTimeValue } from "@/components/ui/eastern-date-time-field";
 import { formatAppointment, localStartParam } from "@/lib/appointments";
 import { anchorLine, formatCadenceDate, planStateLabel } from "@/lib/recurringCadence";
-import { blockMessage, cadenceLabel, historyLine, paymentLabel, recordedAttempt, seriesErrorMessage, termsLine, visitAddedReason, visitCheckoutHref, visitPaymentLine, visitState, type CreateResult, type SeriesReadback, type SeriesViewer } from "@/lib/recurringVisits";
+import { blockMessage, cadenceLabel, historyLine, paymentLabel, recordedAttempt, seriesErrorMessage, termsLine, visitCheckoutHref, visitReasonFor, visitPaymentLine, visitState, type CreateResult, type SeriesReadback, type SeriesViewer } from "@/lib/recurringVisits";
 import { RecurringCadenceControls } from "@/components/dashboard/RecurringCadenceControls";
 import { PlanStopRequest } from "@/components/dashboard/PlanStopRequest";
 import { createClient } from "@/lib/supabase/client";
@@ -129,8 +129,8 @@ export function RecurringVisitsPanel({ seriesId, role, onChanged }: { seriesId: 
         : <ol className="space-y-3">{upcoming.map(visit => <li key={visit.id} className="border-l-2 border-border pl-3 text-sm">
           <p className="font-medium">{formatAppointment(visit.starts_at)}</p>
           <p className="text-muted-foreground">{visitState(visit)}</p>
-          {role === "homeowner" && visitAddedReason(series, visit.id) && <p className="break-words text-muted-foreground" data-testid="visit-reason">
-            Reason: {visitAddedReason(series, visit.id)}</p>}
+          {visitReasonFor(series, visit.id, role) && <p className="break-words text-muted-foreground" data-testid="visit-reason">
+            Reason: {visitReasonFor(series, visit.id, role)}</p>}
           {visit.payment_state !== undefined
             ? visitPaymentLine(visit.payment_state, role) && <p className="text-muted-foreground" data-testid="visit-payment">Payment: {visitPaymentLine(visit.payment_state, role)}</p>
             : paymentLabel(visit.payment) && <p className="text-muted-foreground">Payment: {paymentLabel(visit.payment)}</p>}

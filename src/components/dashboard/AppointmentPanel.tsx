@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { ConfirmAction } from "@/components/ui/confirm-action";
 import { EasternDateTimeField, easternInstant, type EasternDateTimeValue } from "@/components/ui/eastern-date-time-field";
-import { actorLabel, appointmentState, easternParts, formatAppointment, historyLine, localStartParam, recordedInHistory, scheduleErrorMessage, type ScheduleReadback, type ScheduleViewer } from "@/lib/appointments";
+import { actorLabel, appointmentState, easternParts, formatAppointment, historyLine, localStartParam, recordedInHistory, scheduleErrorMessage, waiverReasonText, type ScheduleReadback, type ScheduleViewer } from "@/lib/appointments";
 import { createClient } from "@/lib/supabase/client";
 import { proposalAnswerLine, replacementLine, requestFeeLine, type RescheduleInitiator } from "@/lib/exceptionResolutions";
 import { LaterWaiver } from "@/components/admin/LaterWaiver";
@@ -261,7 +261,7 @@ export function AppointmentPanel({ jobId, role, readOnly = false, onChanged }: {
           <p className="text-muted-foreground">{actorLabel(item.actor, role)} · {formatAppointment(item.at)}</p>
           {item.reason && <p className="break-words text-muted-foreground">Reason: {item.reason}</p>}
           {item.kind === "reschedule_request" && item.fee_waived_later && <p className="text-muted-foreground">Fee waived later by an accepted exception.</p>}
-          {item.kind === "reschedule_request" && item.waiver_reason && <p className="break-words text-muted-foreground">Exception reason: {item.waiver_reason}</p>}
+          {waiverReasonText(item, role) && <p className="break-words text-muted-foreground" data-testid="waiver-reason">Exception reason: {waiverReasonText(item, role)}</p>}
           {role === "admin" && item.kind === "reschedule_request" && item.fee === 25 && !item.fee_waived_later && <LaterWaiver operationId={item.id} onDone={() => void read()} />}
         </li>)}</ol>}
     </div>

@@ -422,10 +422,13 @@ select is((pg_temp.req(60)).status::text, 'scheduled', 'N-APT fixture: P accepte
 create function pg_temp.apt_line(job integer, reason text) returns text language sql stable as $$
   select pg_temp.line('job_status','info','Service update','reschedule request: '||reason,'/notifications',pg_temp.r(job),pg_temp.c(1)) $$;
 -- C2b (DEC-2026-076 row 7): the homeowner's and provider's rows carry fixed text; admin rows keep the reason (DEC-2026-068).
+-- The provider's row points to job_schedule history, which the provider can read (C2b review).
 create function pg_temp.apt_party_line(job integer) returns text language sql stable as $$
   select pg_temp.line('job_status','info','Service update','reschedule request recorded. The reason is shown with the service.','/notifications',pg_temp.r(job),pg_temp.c(1)) $$;
+create function pg_temp.apt_provider_line(job integer) returns text language sql stable as $$
+  select pg_temp.line('job_status','info','Service update','reschedule request recorded. The reason is in the service''s schedule history.','/notifications',pg_temp.r(job),pg_temp.c(1)) $$;
 create function pg_temp.apt_everyone(job integer, reason text) returns boolean language sql stable as $$
-  select pg_temp.shape(pg_temp.u(1)) = pg_temp.apt_party_line(job) and pg_temp.shape(pg_temp.u(3)) = pg_temp.apt_party_line(job)
+  select pg_temp.shape(pg_temp.u(1)) = pg_temp.apt_party_line(job) and pg_temp.shape(pg_temp.u(3)) = pg_temp.apt_provider_line(job)
     and pg_temp.each_admin(pg_temp.apt_line(job, reason)) $$;
 create temp table everyone60 as select pg_temp.sorted(array[pg_temp.u(1), pg_temp.u(3)] || pg_temp.admins()) as ids;
 

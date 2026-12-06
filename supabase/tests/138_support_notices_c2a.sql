@@ -498,8 +498,9 @@ select is((select array_agg(p.oid::regprocedure::text || '=' || md5(pg_get_funct
     'homeowner_raise_dispute(uuid,text)=8ec4c86ee201ab64b76d48d74721d64b',
     'homeowner_raise_dispute(uuid,text,text)=605ebe2f704eb616c7bc3078bb309e2b',
     'homeowner_request_plan_stop(uuid,uuid,text)=9962468e5146c5a99e8bc00aa13171cf',
-    -- Phase 7 C2b (DEC-2026-076 row 7) restated record_job_operation: party rows stop copying the reason; ticket behaviour unchanged.
-    'record_job_operation(uuid,uuid,text,text,timestamp with time zone,boolean,jsonb,text)=7e03c859e97fd60715b0f20cf324254c',
+    -- Phase 7 C2b (DEC-2026-076 row 7) restated record_job_operation (20261211001000, then the provider body in 20261212001000):
+    -- party rows stop copying the reason; ticket behaviour unchanged.
+    'record_job_operation(uuid,uuid,text,text,timestamp with time zone,boolean,jsonb,text)=eb77ad30050ba480a15c38bd84f1b4f4',
     'respond_to_reschedule_request(uuid,uuid,uuid,boolean,jsonb,text)=00e7b2f8bfccb7786ca85a903b933f07'
   ]) x),
   'Z: the readers, the requester predicate, the first-reply rule, the detector, notify_user, has_role, the message and ticket helpers and the other ticket producers are unchanged');

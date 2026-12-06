@@ -8,8 +8,9 @@
 // recognized and gets its type's generic copy; an unknown type gets the generic notice.
 //
 // Every description describes an update that was recorded, then points to the surface with the
-// current details. None says that a quote, offer or proposal is still open, that an appointment
-// currently exists, or that money was paid or is owed: a homeowner can read notices of any age.
+// current details. None says that a quote, offer or proposal is still open, that terms still need an
+// answer, that nothing is scheduled, that an appointment exists, or that money was paid or is owed: a
+// homeowner can read notices of any age.
 // Reasons and notes stay on the access-checked detail pages (dashboard panels, Support).
 //
 // Producers are listed by event ID (governance/PHASE-7-NOTIFICATION-CONTRACT.md §5) and live function.
@@ -59,29 +60,29 @@ const BY_TITLE: Record<string, Record<string, Copy>> = {
     // N-QTE-09 (vendor_accept_job, offer at other terms).
     "Review this provider's terms": {
       key: "provider_terms",
-      title: "Provider accepted at different terms",
+      title: "Provider terms recorded",
       description:
-        `A provider accepted your request at terms that need your answer. Nothing is scheduled until you accept them. ${DASHBOARD} to see whether they still need your answer.`,
+        `A provider's acceptance at different terms was recorded for one of your service requests. ${DASHBOARD} for current details and any response needed.`,
     },
     // N-REQ-03 (vendor_accept_job).
     "Provider accepted your service": {
       key: "provider_accepted",
-      title: "Provider accepted your request",
-      description: `A provider accepted one of your service requests. ${DASHBOARD} for the appointment and any pending quote.`,
+      title: "Provider acceptance recorded",
+      description: `A provider's acceptance was recorded for one of your service requests. ${DASHBOARD} for current details and any response needed.`,
     },
     // N-CXL-03 (vendor_accept_job, replacement offer).
     "Replacement provider found": {
       key: "replacement_found",
-      title: "Replacement provider found",
+      title: "Replacement provider recorded",
       description:
-        `A replacement provider accepted one of your services. Nothing is scheduled until you accept the provider and a time. ${DASHBOARD} for current details.`,
+        `A replacement provider's acceptance was recorded for one of your services. ${DASHBOARD} for current details and any response needed.`,
     },
     // N-CXL-04 (admin_propose_replacement).
     "Accept your replacement provider": {
       key: "replacement_proposed",
-      title: "Replacement provider proposed",
+      title: "Replacement proposal recorded",
       description:
-        `Mercurius proposed a replacement provider and appointment time. Nothing is scheduled until you accept. ${DASHBOARD} to see whether the proposal still needs your answer.`,
+        `Mercurius recorded a proposed replacement provider and time for one of your services. ${DASHBOARD} for current details and any response needed.`,
     },
     // N-APT-01 (admin_record_appointment).
     "Appointment recorded": appointment("appointment_recorded"),
