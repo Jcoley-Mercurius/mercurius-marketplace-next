@@ -207,3 +207,121 @@ test.describe("recurring visit creation reason", () => {
     await expect(panel).not.toContainText("Storm");
   });
 });
+
+// --- Withdrawal or no-show reason while the request waits for a provider (C2b §10.4) ----------------
+// A provider withdrawal or an operator-recorded no-show unassigns the provider and returns the request to
+// pending, which hides "Work and completion". The homeowner's dialog shows the same reader's recorded
+// operations under "Recorded updates": read-only, nothing when nothing is recorded, no work claims.
+// That the withdrawn provider can no longer read the service is proven by SQL 140 C and F.
+
+const withdrawn: Row = { status: "pending", matching_status: "awaiting_match", contractor_id: null, scheduled_start_at: null };
+const pendingFulfillment = (operations: Row[], extra: Row = {}): Row => ({ role: "homeowner", status: "pending", plan: false, visit: false,
+  started: null, completion: null, confirmation: null, dispute: null, dispute_window_ends_at: null, review_at: null, payout: null,
+  operations, ...extra });
+const withdrawal = (reason: string): Row => ({ kind: "provider_cancel", at: "2030-11-03T15:00:00Z", reason, by: "provider" });
+const pattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** The homeowner's dialog with job_fulfillment served by `serve`; returns the dialog and a read counter. */
+async function pendingDialog(page: Page, lawnRow: Row, serve: () => Row | null) {
+  await setup(page, "homeowner", lawnRow);
+  const reads = { count: 0 };
+  await page.route("**/rest/v1/rpc/job_fulfillment", route => {
+    reads.count += 1;
+    const json = serve();
+    return json ? route.fulfill({ json }) : route.fulfill({ status: 500, json: { message: "Synthetic outage", code: "XX000" } });
+  });
+  return { dialog: await lawnDialog(page, "homeowner"), reads };
+}
+
+/** "Recorded updates" is read-only: one step list, a Refresh button, and no work, completion or payment claims. */
+async function readOnly(dialog: Locator) {
+  const updates = dialog.getByRole("region", { name: "Recorded updates" });
+  await expect(updates.getByRole("button")).toHaveText(["Refresh"]);
+  for (const text of ["Work started", "Work hasn’t started yet", "Completion submitted", "Homeowner confirmed", "Payout", "Waiting for"]) {
+    await expect(updates).not.toContainText(text);
+  }
+  await expect(dialog.getByRole("region", { name: "Work and completion" })).toHaveCount(0);
+}
+
+test.describe("withdrawal and no-show reason while the request waits for a provider", () => {
+  test("provider withdrawal, no provider assigned: the reason shows, as text, without claiming work started", async ({ page }) => {
+    // The ended assignment had started work; that step is not repeated on the pending request.
+    const { dialog } = await pendingDialog(page, withdrawn, () => pendingFulfillment([withdrawal(markup)],
+      { started: { at: "2030-11-02T15:00:00Z", by: "provider", rework: false } }));
+    const updates = dialog.getByRole("region", { name: "Recorded updates" });
+    const step = updates.getByRole("list", { name: "Update history" }).getByRole("listitem");
+    await expect(step).toHaveCount(1);
+    await expect(step.locator("p").first()).toHaveText("Provider cancelled");
+    await expect(step.locator("p").nth(1)).toHaveText(new RegExp(`^Provider · .+ · Reason: ${pattern(markup)}$`));
+    await expect(page.locator('img[src="x"]')).toHaveCount(0);
+    await expect(updates.locator("b")).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { __c2bInjected?: number }).__c2bInjected)).toBeUndefined();
+    await readOnly(dialog);
+  });
+
+  test("operator-recorded no-show: the reason shows, attributed to Mercurius", async ({ page }) => {
+    const { dialog } = await pendingDialog(page, withdrawn, () => pendingFulfillment([
+      { kind: "no_show", at: "2030-11-03T15:00:00Z", reason: "Synthetic: the provider did not arrive", by: "operations" }]));
+    const step = dialog.getByRole("region", { name: "Recorded updates" }).getByRole("listitem");
+    await expect(step).toHaveCount(1);
+    await expect(step.locator("p").first()).toHaveText("No-show reported");
+    await expect(step.locator("p").nth(1)).toHaveText(/^Mercurius · .+ · Reason: Synthetic: the provider did not arrive$/);
+    await readOnly(dialog);
+  });
+
+  test("a fresh pending request with no operations history shows no recorded updates", async ({ page }) => {
+    const { dialog, reads } = await pendingDialog(page, withdrawn, () => pendingFulfillment([]));
+    await expect.poll(() => reads.count).toBeGreaterThan(0);
+    await page.waitForLoadState("networkidle");
+    await expect(dialog.getByRole("region", { name: "Recorded updates" })).toHaveCount(0);
+    await expect(dialog.getByRole("region", { name: "Work and completion" })).toHaveCount(0);
+    await expect(dialog).not.toContainText("Reason:");
+    await expect(dialog).not.toContainText("Work hasn’t started yet");
+  });
+
+  test("replacement assigned and scheduled: the normal work panel shows the earlier reason, once", async ({ page }) => {
+    const { dialog, reads } = await pendingDialog(page, { status: "scheduled", matching_status: "matched", scheduled_start_at: appointment },
+      () => pendingFulfillment([withdrawal("Synthetic: truck broke down")], { status: "scheduled" }));
+    const work = dialog.getByRole("region", { name: "Work and completion" });
+    const step = work.getByRole("list", { name: "Work history" }).getByRole("listitem");
+    await expect(step).toHaveCount(1);
+    await expect(step.locator("p").nth(1)).toHaveText(/ · Reason: Synthetic: truck broke down$/);
+    await page.waitForLoadState("networkidle");
+    await expect(dialog.getByRole("region", { name: "Recorded updates" })).toHaveCount(0);
+    await expect(dialog.getByText(/Reason: Synthetic: truck broke down/)).toHaveCount(1);
+    expect(reads.count).toBe(1);
+  });
+
+  test("a failed read says so, and Refresh recovers the reason", async ({ page }) => {
+    let failing = true;
+    const { dialog } = await pendingDialog(page, withdrawn, () => failing ? null : pendingFulfillment([withdrawal("Synthetic: truck broke down")]));
+    const updates = dialog.getByRole("region", { name: "Recorded updates" });
+    await expect(updates.getByRole("alert")).toHaveText("Recorded updates couldn’t be loaded: Synthetic outage");
+    await expect(updates).not.toContainText("Reason:");
+    failing = false;
+    await updates.getByRole("button", { name: "Refresh" }).click();
+    await expect(updates.getByRole("listitem").locator("p").nth(1)).toHaveText(/ · Reason: Synthetic: truck broke down$/);
+    await expect(updates.getByRole("alert")).toHaveCount(0);
+    await readOnly(dialog);
+  });
+
+  test("a recurring plan never shows recorded updates", async ({ page }) => {
+    await page.route("**/rest/v1/rpc/recurring_series", route => route.fulfill({ json: { ...series, status: "pending", has_provider: false } }));
+    const plan = await pendingDialog(page, { ...withdrawn, frequency: "weekly", recurrence_parent_id: null },
+      () => pendingFulfillment([withdrawal("Synthetic: plan-level reason")]));
+    await expect(plan.dialog.getByRole("region", { name: "Recurring visits" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await expect(plan.dialog.getByRole("region", { name: "Recorded updates" })).toHaveCount(0);
+    await expect(plan.dialog).not.toContainText("Synthetic: plan-level reason");
+    expect(plan.reads.count).toBe(0);
+  });
+
+  test("a withdrawn visit of a recurring plan shows its own reason", async ({ page }) => {
+    const { dialog } = await pendingDialog(page, { ...withdrawn, frequency: "weekly", recurrence_parent_id: "00000000-0000-4000-8000-0000000000c1" },
+      () => pendingFulfillment([withdrawal("Synthetic: visit reason")], { visit: true }));
+    await expect(dialog.getByText("This is one visit of your recurring plan.", { exact: false })).toBeVisible();
+    await expect(dialog.getByRole("region", { name: "Recorded updates" }).getByRole("listitem").locator("p").nth(1))
+      .toHaveText(/ · Reason: Synthetic: visit reason$/);
+    await readOnly(dialog);
+  });
+});
