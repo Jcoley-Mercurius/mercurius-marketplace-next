@@ -274,6 +274,10 @@ export function HomeownerJobDetailDialog({
     && ["completed", "review_requested", "reviewed", "closed", "disputed", "resolved"].includes(job.status);
   const location = [job.address, job.city, job.state].filter(Boolean).join(", ");
   const providerState = providerStatus(job);
+  // Phase 7 C2b §10.4 (DEC-2026-076 "Show on detail pages"): a withdrawal or no-show returns the service
+  // to pending with no provider, which hides the work panel. The homeowner still reads what was recorded
+  // and why. Read-only; nothing is shown when nothing is recorded. Not for a recurring plan.
+  const showRecordedUpdates = !isRecurringPlan(job) && job.status === "pending" && !providerState.assigned;
 
   function close() {
     if (busyAction) return;
@@ -472,6 +476,7 @@ export function HomeownerJobDetailDialog({
 
         {isRecurringPlan(job) && <RecurringVisitsPanel key={`visits-${job.id}-${job.status}`} seriesId={job.id} role="homeowner" />}
         {showFulfillment && <FulfillmentPanel key={`fulfillment-${job.id}-${job.status}`} jobId={job.id} />}
+        {showRecordedUpdates && <FulfillmentPanel key={`recorded-${job.id}-${job.status}`} jobId={job.id} variant="recorded" />}
         {job.recurrence_parent_id && <p className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">This is one visit of your recurring plan. The provider accepts and completes each visit separately, and each visit is paid on its own.</p>}
 
         <AppointmentPanel key={`appointment-${job.id}-${job.status}`} jobId={job.id} role="homeowner" readOnly={!actionsEnabled} onChanged={() => {

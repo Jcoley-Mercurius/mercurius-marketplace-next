@@ -152,6 +152,16 @@ select is(pg_temp.refused(3, format('select public.job_schedule(%L)', pg_temp.r(
 select ok(pg_temp.each_admin('Service update', 'provider cancel: Synthetic C2b: truck broke down'), 'C: every admin row keeps the reason');
 select ok(pg_temp.reader(1, 'job_fulfillment', 12)::text like '%Synthetic C2b: truck broke down%',
   'C: the reason stays on the homeowner''s fulfillment reader');
+-- §10.4 reachability: the homeowner's dialog shows "Recorded updates" from this reader while the service is
+-- pending with no assigned provider. The withdrawn provider is not the assignee and reads none of it.
+select is((select status::text || '|' || (contractor_id is distinct from pg_temp.c(1))::text from public.service_requests where id = pg_temp.r(12)),
+  'pending|true', 'C: the service is pending again and no longer the withdrawn provider''s');
+select ok((select x->>'role' = 'homeowner' and x->>'status' = 'pending' and x->'started' = 'null'::jsonb
+    and x->'operations' @> '[{"kind": "provider_cancel", "reason": "Synthetic C2b: truck broke down", "by": "provider"}]'::jsonb
+  from pg_temp.reader(1, 'job_fulfillment', 12) x),
+  'C: while pending, the homeowner''s reader returns the withdrawal and its reason, and no work start');
+select is(pg_temp.call(3, format('select count(*)::text from public.service_requests where id = %L', pg_temp.r(12))), '0',
+  'C: the withdrawn provider cannot read the service row');
 
 -- ===================================================================================================
 -- D  Review moderation (N-FUL-12): fixed text plus the criterion label; the reason stays in history.
@@ -173,6 +183,39 @@ select is(pg_temp.call(6, $$select public.moderate_job_review('c2b50000-0000-400
     'Synthetic C2b: restore note')->>'moderation_state'$$), 'published', 'D: operations publish it again');
 select is(pg_temp.bodies(pg_temp.u(1), 'Review moderation updated'),
   array['Your review is public again. The reason is in your review''s history.'], 'D: the restore notice carries fixed text');
+
+-- ===================================================================================================
+-- F  An operator-recorded no-show (§10.4): it unassigns the provider like a withdrawal. Fixed text to the
+-- homeowner and the provider; the reason stays on the homeowner's fulfillment reader while the service is
+-- pending; the no-show provider loses the service.
+-- ===================================================================================================
+insert into public.service_requests(id, customer_id, contractor_id, service_type, address, status, matching_status, frequency,
+  scheduled_start_at, payment_status)
+values (pg_temp.r(14), pg_temp.u(1), pg_temp.c(1), 'Synthetic C2b 14', 'Synthetic address', 'scheduled', 'matched', 'one-time',
+  pg_temp.at(100), 'pending');
+select is(pg_temp.call(3, format('select count(*)::text from public.service_requests where id = %L', pg_temp.r(14)))
+    || '|' || (pg_temp.reader(3, 'job_fulfillment', 14)->>'role'), '1|vendor',
+  'F fixture: while assigned, the provider reads the service row and its fulfillment');
+select pg_temp.mark();
+select ok(pg_temp.op(5, 14, 141, 'no_show', 'Synthetic C2b: provider did not arrive') ? 'operation_id', 'F: operations record a no-show');
+select is(pg_temp.bodies(pg_temp.u(1), 'Service update'), array['no show recorded. The reason is shown with the service.'],
+  'F: the homeowner''s row carries fixed text, not the operator''s reason');
+select is(pg_temp.bodies(pg_temp.u(3), 'Service update'), array['no show recorded.'],
+  'F: the provider''s row carries fixed text and promises no reason');
+select ok(pg_temp.each_admin('Service update', 'no show: Synthetic C2b: provider did not arrive'), 'F: every admin row keeps the reason');
+select is((select status::text || '|' || (contractor_id is distinct from pg_temp.c(1))::text from public.service_requests where id = pg_temp.r(14)),
+  'pending|true', 'F: the service is pending again and no longer the provider''s');
+select ok((select x->>'role' = 'homeowner' and x->>'status' = 'pending' and x->'started' = 'null'::jsonb
+    and x->'operations' @> '[{"kind": "no_show", "reason": "Synthetic C2b: provider did not arrive", "by": "operations"}]'::jsonb
+  from pg_temp.reader(1, 'job_fulfillment', 14) x),
+  'F: while pending, the homeowner''s reader returns the no-show and its reason, attributed to operations');
+select is(pg_temp.refused(3, format('select public.job_fulfillment(%L)', pg_temp.r(14))), '42501',
+  'F: the no-show provider can no longer open the service''s fulfillment');
+select is(pg_temp.refused(3, format('select public.job_schedule(%L)', pg_temp.r(14))), '42501', 'F: nor its schedule');
+select is(pg_temp.call(3, format('select count(*)::text from public.service_requests where id = %L', pg_temp.r(14))), '0',
+  'F: nor the service row');
+select is(pg_temp.refused(2, format('select public.job_fulfillment(%L)', pg_temp.r(14))), '42501',
+  'F: another homeowner cannot read it');
 
 -- ===================================================================================================
 -- E  Sweep: no row written in this test to the homeowner or the provider carries a synthetic reason.

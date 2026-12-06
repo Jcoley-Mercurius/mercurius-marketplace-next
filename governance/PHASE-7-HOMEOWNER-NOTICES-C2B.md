@@ -1,6 +1,8 @@
 # Phase 7 C2b — homeowner notice privacy (TRACE-162)
 
-**Status: PR #259 (`6e13cea`) merged by the owner 2026-12-05 23:09 UTC (`main` `9ea5340`). Codex review of `6e13cea` answered in a follow-up branch, `claude/phase7-c2b-review-fixes`, with forward-fix migration `20261212001000` (§10); in re-review.** This record does not establish whether `20261211001000` is applied on hosted (not queried); `20261212001000` is not pushed. Not production-verified. Not F1 completion or Phase 7 acceptance. G3-05 is not completely resolved (§9).
+**Status (2026-12-06 ET): PR #259 (`6e13cea`) merged by the owner 2026-12-05 23:09 UTC (`main` `9ea5340`); the review follow-up PR #260 (head `d3cd12e`) merged 2026-12-06 03:03 UTC (`main` `9f6a114`). The §10.4 reachability repair is in review on branch `claude/phase7-c2b-withdrawal-reason-reachability` (§11).** Merge facts are from GitHub (`gh pr view 259/260`), read 2026-12-06 ET; `main` CI, Analytics privacy and Error reporting privacy on `9f6a114` succeeded (runs 47601291704, 47601291735, 47601291631). Hosted: `20261211001000` found applied and `20261212001000` pushed, per the readbacks recorded in §10.6–10.7; not re-read since. The production deployment of `9f6a114` was not checked. Not production-verified. Not F1 completion or Phase 7 acceptance. G3-05 is not completely resolved (§9).
+
+*Superseded status, as written 2026-12-05 ET before §10.6–10.7 and before #260 merged:* "PR #259 (`6e13cea`) merged by the owner 2026-12-05 23:09 UTC (`main` `9ea5340`). Codex review of `6e13cea` answered in a follow-up branch, `claude/phase7-c2b-review-fixes`, with forward-fix migration `20261212001000` (§10); in re-review. This record does not establish whether `20261211001000` is applied on hosted (not queried); `20261212001000` is not pushed."
 
 - **Authority:** owner approval of rows 6, 7 and 9 "as written", and the owner's answer "Show on detail pages" to the reason-gap question, both 2026-12-05 ET ([DEC-2026-076](DECISION-LOG.md); text verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md)).
 - **Base:** `main` `453e98d`, merged with `a994335` (#256, admin vendor contact label; no migration or notification change), then with `5003e43` (#258, CI browser sharding; workflow and records only) at `ba59319`. No migration landed on `main` after `453e98d`, so the restated definitions (§2) are still current and `20261211001000` is still the newest migration.
@@ -44,7 +46,7 @@ Each body differs from the `453e98d` definition only in the lines below.
 | Appointment and reschedule reasons | Appointment panel history (`job_schedule.reason`) | none (already shown) |
 | Fee waiver reason | Appointment panel: "Exception reason" under the request (`waiver_reason`) | reader + UI |
 | Cancellation reason; cancellation exception reason | Cancellation outcome: "Cancellation reason", "Exception reason" (`cancel_reason`, `adjustment.reason`) | reader (cancel) + UI (both) |
-| Provider withdrawal or no-show reason | Fulfillment panel step detail "· Reason: …" (homeowner and admin viewers; not vendor) | UI only; `job_fulfillment` already returned it. **Reachability gap (§10.4):** the homeowner's panel is hidden while the service has no provider, so after a withdrawal the reason is not reachable until a replacement is assigned and the service is scheduled |
+| Provider withdrawal or no-show reason | Fulfillment panel step detail "· Reason: …" (homeowner and admin viewers; not vendor) | UI only; `job_fulfillment` already returned it. **Reachability gap (§10.4):** the homeowner's panel is hidden while the service has no provider, so after a withdrawal the reason is not reachable until a replacement is assigned and the service is scheduled. **Repair in review (2026-12-06 ET, §11):** while the request is pending with no assigned provider, the homeowner's dialog shows "Recorded updates" from the same reader |
 | Recurring visit reason (N-REC-01) | Recurring visits panel, per visit "Reason: …" (homeowner only) | UI only; `recurring_series.history` already returned it |
 | Dispute notes, plan-stop resolution, review moderation reason | Dispute panel; plan stop line; review history | none (already shown) |
 
@@ -136,7 +138,7 @@ Two items from §6.3 are unresolved and separate. This PR resolves neither, so G
 - **N-REC-01 stored reason:** `private.create_recurring_visit_core` is money-fingerprinted. Changing it waits for PD-4.
 - **Vendor pricing reasons:** `admin_publish_package_draft` and `admin_suspend_package` are outside this PR's scope. A ruling on whether row 7 covers them is needed.
 
-A third item, found during the §10 review, needs a decision (§10.4): after a provider withdrawal, the homeowner cannot reach the withdrawal reason until a replacement is scheduled.
+A third item, found during the §10 review, needs a decision (§10.4): after a provider withdrawal, the homeowner cannot reach the withdrawal reason until a replacement is scheduled. *2026-12-06 ET:* Codex directed a read-only display of the recorded reason while the request is pending without a provider (close to §10.4 option (b)); implemented for review in §11 under DEC-2026-076's "Show on detail pages". It closes when reviewed and merged; the two items above stay open either way.
 
 ## 10. Codex review of `6e13cea` and corrections (2026-12-05 ET)
 
@@ -279,3 +281,70 @@ On the owner's instruction ("yes, push 20261212001000 to hosted"), from `8720d02
 | Dry run after the push | "Remote database is up to date." |
 
 New `record_job_operation` notices to the job's provider now carry the §10.3 wording; rows written before 01:30:55 UTC stay as written. Not verified by a live operation (no hosted write was made). The UI and tests in #260 reach production only when the owner merges #260.
+
+*Reconciled 2026-12-06 ET (GitHub):* #260 merged 2026-12-06 03:03:26 UTC at head `d3cd12e` (`main` `9f6a114`). `main` runs on `9f6a114`: CI 47601291704, Analytics privacy 47601291735, Error reporting privacy 47601291631, all success. Whether `9f6a114` is serving in production was not checked.
+
+## 11. §10.4 repair: the withdrawal or no-show reason while the request waits for a provider (2026-12-06 ET)
+
+**Direction and authority.** Codex directed this bounded repair on 2026-12-06 ET: make the homeowner's recorded withdrawal or no-show reason reachable while the request is pending with no assigned provider, reusing the access-checked `job_fulfillment` reader, as a read-only presentation change. It implements DEC-2026-076's "Show on detail pages" for the reason the homeowner's notice points to ("The reason is shown with the service"); it is not a new owner decision. Branch `claude/phase7-c2b-withdrawal-reason-reachability` from `main` `9f6a114`. No hosted action, migration, merge, deployment, email, scheduler, booking or payment activation.
+
+### 11.1 What changed
+
+| Area | Change |
+|---|---|
+| `src/lib/fulfillment.ts` | `recordedOperations(data)`: the reader's recorded operations as timeline steps (label, who, when, and for homeowner/operations viewers the reason), nothing for a recurring plan. Never the started, completion, confirmation or dispute steps, which belong to the ended assignment. |
+| `src/components/dashboard/FulfillmentPanel.tsx` | New `variant="recorded"`: the same `job_fulfillment` call, headed "Recorded updates", list "Update history". Renders nothing while loading or when nothing is recorded; on a failed read, an alert and Refresh. No "Work hasn't started yet", waiting, payout or admin lines. The default variant ("Work and completion") renders as before; its step list moved into a shared `StepList` with the same markup. |
+| `src/components/dashboard/HomeownerJobDetailDialog.tsx` | Shows the recorded variant when `status === "pending"`, no provider is assigned (`providerStatus(job).assigned` is false, TRACE-099's rule, which also covers an offered-but-unaccepted replacement) and the request is not a recurring plan. It and the work panel are mutually exclusive (the work panel requires a non-pending status). |
+
+Not changed: `job_fulfillment` and every other function, permissions, matching, money functions, notification producers, stored notices, the vendor and admin views. No completion, confirmation, payment or other action control is added; the only button in the section is Refresh. A recurring plan shows nothing (each visit is its own request and shows its own history).
+
+### 11.2 Access
+
+The reader already returns the operations, with reasons, to the request's homeowner whatever the status (`customer_id = auth.uid()`), and refuses anyone who is not the homeowner, an admin or the currently assigned provider (42501). A withdrawal or admin no-show sets `contractor_id` to null (or to a newly offered provider), so the withdrawn provider loses the reader, the schedule and the row. SQL 140 now proves this for both paths:
+
+| Section | New assertions |
+|---|---|
+| C (provider withdrawal, existing) | service is `pending` and not the withdrawn provider's; the homeowner's reader returns `role` homeowner, `status` pending, the `provider_cancel` operation with its reason and `by` provider, and `started` null; the withdrawn provider reads 0 service rows (already: 42501 on `job_fulfillment` and `job_schedule`) |
+| F (operator no-show, new; fresh job 14) | before: the assigned provider reads the row and gets `role` vendor (so the later zeros are not vacuous); operator records `no_show`; fixed text to the homeowner ("no show recorded. The reason is shown with the service.") and provider ("no show recorded."); admin rows keep the reason; service `pending` and not the provider's; the homeowner's reader returns the `no_show` with its reason, `by` operations, `started` null; the provider gets 42501 on `job_fulfillment` and `job_schedule` and 0 service rows; another homeowner gets 42501 |
+
+### 11.3 Tests
+
+Unit (`notice-reason-details.test.ts`, 7 new): withdrawal step and reason; no-show attributed to Mercurius; nothing recorded gives nothing; never a started/completion/confirmation/dispute step; every operation kept, in order; none for a plan; markup passed as text.
+
+Browser (`notice-reason-details.spec.ts`, 7 new), on the real homeowner detail dialog (dashboard → "Open Synthetic Lawn Service details"), with the reader stubbed as in the existing tests:
+
+| Test | Asserts |
+|---|---|
+| provider withdrawal, `contractor_id` null, pending | "Recorded updates" has one step, "Provider cancelled", detail `Provider · <time> · Reason: <markup>` as text (no `img`/`b` created, no handler ran); a `started` from the ended assignment is not shown; read-only (only Refresh; no "Work started", "Work hasn't started yet", completion, confirmation, "Payout", "Waiting for"; no "Work and completion") |
+| operator-recorded no-show | "No-show reported", `Mercurius · <time> · Reason: …`; read-only |
+| fresh pending request, no operations | after the reader responded and the network is idle: no "Recorded updates", no "Work and completion", no "Reason:" |
+| replacement assigned and scheduled | the normal "Work and completion" step shows the earlier reason; no "Recorded updates"; the reason appears once; one reader call |
+| failed read, then Refresh | alert "Recorded updates couldn't be loaded: Synthetic outage", no reason; after Refresh the reason shows and the alert is gone; read-only |
+| recurring plan (pending, no provider) | the plan's "Recurring visits" shows; no "Recorded updates"; the reader is never called |
+| withdrawn visit of a plan | "This is one visit of your recurring plan" and the visit's own reason under "Recorded updates" |
+
+### 11.4 Mutation checks
+
+| Mutation | Result |
+|---|---|
+| U15 `recordedOperations` returns the whole timeline | caught: "never claims work started, completed, confirmed or disputed" |
+| U16 plan guard removed | caught: "a recurring plan has none" |
+| B9 the dialog's "Recorded updates" line removed (`{showRecordedUpdates && …}`), production build with CI's synthetic environment, source restored by `git checkout` after the build (md5 identical) | **5 of the 7 new browser tests fail:** withdrawal, no-show, failed read and recovery, withdrawn visit (step count 0 / reason never shown) and fresh pending (the reader is never called). The replacement and recurring-plan tests pass, as they should: neither depends on the pending display. |
+
+### 11.5 Verification (local, synthetic data only)
+
+| Check | Result |
+|---|---|
+| SQL 140 on the `phase5-isolated` DB container (the C2b functions at their `20261212001000` definitions, as §10.5; run with psql, rolled back) | 52 / 52 (38 before + 14 new) |
+| Unit (`vitest run --exclude '.phase5-local/**'`) | 104 files, 1,731 tests passed (1,724 + 7) |
+| `eslint` (changed files); `tsc --noEmit` (`src/`) | pass; exit 0 |
+| Build (CI's synthetic `NEXT_PUBLIC_SUPABASE_*`, one worker) | exit 0; the hosted project host appears nowhere under `.next/server` or `.next/static` |
+| `notice-reason-details` | 19 / 19 (12 existing + 7 new). In the first run the first new test failed its 5 s wait while host load was about 25; the failure snapshot shows the expected section, step and text-rendered reason; it passed on rerun |
+| Neighbouring specs: `exception-resolutions`, `fulfillment`, `exceptions` | all passed |
+| `homeowner.spec.ts` | 6 / 7, then 2 / 2 for the failing case: "service and payment screens" timed out on page loads under load (four variants in the first run, the cold first test in the second). It visits dashboard tabs and never opens a detail dialog, so this change does not render in it. Exact-head CI is the evidence |
+
+Exact-head CI: recorded in the PR.
+
+### 11.6 Still open
+
+Unchanged by this repair: vendor pricing reasons (`admin_publish_package_draft`, `admin_suspend_package`; scope ruling); N-REC-01 stored reason (PD-4); C2 Part B groups 1–10, G3-04, G2-03 and the remaining communication decisions; G3-05 is not completely resolved. Not production-verified; not F1 completion or Phase 7 acceptance. O3b remains postponed; Sentry reporting remains dormant.

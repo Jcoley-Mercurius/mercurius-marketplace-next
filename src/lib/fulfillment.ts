@@ -71,6 +71,15 @@ export function fulfillmentTimeline(data: Fulfillment): TimelineStep[] {
   return steps.sort((a, b) => stepTime(a, data) - stepTime(b, data));
 }
 
+// Phase 7 C2b §10.4: a provider withdrawal or an operator-recorded no-show unassigns the provider and
+// returns the service to pending, so the work panel is gone. The homeowner still reads what was
+// recorded and why, from the same reader: only the recorded operations, never started, completion,
+// confirmation or dispute steps, which belong to an assignment that has ended.
+export function recordedOperations(data: Fulfillment): TimelineStep[] {
+  if (data.plan) return [];
+  return fulfillmentTimeline(data).filter(step => step.key.startsWith("operation:"));
+}
+
 function stepTime(step: TimelineStep, data: Fulfillment) {
   const at = step.key === "started" ? data.started?.at : step.key === "completed" ? data.completion?.at
     : step.key === "confirmed" ? data.confirmation?.at : step.key === "dispute" ? data.dispute?.at : step.key.split(":").slice(2).join(":");

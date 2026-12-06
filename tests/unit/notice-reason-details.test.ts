@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { waiverReasonText, type ScheduleEntry } from "@/lib/appointments";
 import { cancellationOutcomeRows } from "@/lib/exceptionResolutions";
 import type { CancellationOutcome } from "@/lib/cancellation";
-import { fulfillmentTimeline, type Fulfillment } from "@/lib/fulfillment";
+import { fulfillmentTimeline, recordedOperations, type Fulfillment } from "@/lib/fulfillment";
 import { visitAddedReason, visitReasonFor, type SeriesHistoryEntry } from "@/lib/recurringVisits";
 
 // Phase 7 C2b / TRACE-162 (DEC-2026-076, "Show on detail pages"): the reasons homeowner notices no
@@ -103,6 +103,61 @@ describe("fulfillment operation reason (Work history)", () => {
 
   it("passes markup-like text through as text", () => {
     expect(fulfillmentTimeline(data("homeowner", markup))[0].detail).toContain(`Reason: ${markup}`);
+  });
+});
+
+// C2b §10.4: after a withdrawal or no-show the service is pending with no provider. The homeowner's
+// "Recorded updates" lists only the recorded operations from the same reader.
+describe("withdrawal and no-show reason while waiting for a provider (Recorded updates)", () => {
+  const pending = (over: Partial<Fulfillment> = {}): Fulfillment => ({
+    role: "homeowner", status: "pending", plan: false, visit: false, started: null, completion: null, confirmation: null,
+    dispute: null, dispute_window_ends_at: null, review_at: null, payout: null,
+    operations: [{ kind: "provider_cancel", at: "2030-11-03T15:00:00Z", reason: "  Truck broke down  ", by: "provider" }],
+    ...over,
+  });
+
+  it("a provider withdrawal: the step and its reason", () => {
+    const steps = recordedOperations(pending());
+    expect(steps.map(s => s.label)).toEqual(["Provider cancelled"]);
+    expect(steps[0].detail).toMatch(/^Provider · .+ · Reason: Truck broke down$/);
+  });
+
+  it("an operator-recorded no-show: attributed to Mercurius, with its reason", () => {
+    const steps = recordedOperations(pending({ operations: [{ kind: "no_show", at: "2030-11-03T15:00:00Z", reason: "Did not arrive", by: "operations" }] }));
+    expect(steps.map(s => s.label)).toEqual(["No-show reported"]);
+    expect(steps[0].detail).toMatch(/^Mercurius · .+ · Reason: Did not arrive$/);
+  });
+
+  it("nothing recorded: no steps", () => {
+    expect(recordedOperations(pending({ operations: [] }))).toEqual([]);
+    expect(recordedOperations(pending({ operations: undefined }))).toEqual([]);
+  });
+
+  it("never claims work started, completed, confirmed or disputed from the ended assignment", () => {
+    const steps = recordedOperations(pending({
+      started: { at: "2030-11-02T15:00:00Z", by: "provider", rework: false },
+      completion: { at: "2030-11-02T18:00:00Z", attempt: 1, photos: 2, minimum: 1, by: "provider", recorded: true },
+      confirmation: { at: "2030-11-02T19:00:00Z", by: "homeowner" },
+      dispute: { at: "2030-11-02T20:00:00Z", status: "open", resolved_at: null },
+    }));
+    expect(steps.map(s => s.key)).toEqual(["operation:provider_cancel:2030-11-03T15:00:00Z"]);
+  });
+
+  it("keeps every recorded operation, in order", () => {
+    const steps = recordedOperations(pending({ operations: [
+      { kind: "no_show", at: "2030-11-04T15:00:00Z", reason: "Second", by: "operations" },
+      { kind: "customer_unavailable", at: "2030-11-01T15:00:00Z", reason: "First", by: "provider" },
+    ] }));
+    expect(steps.map(s => s.label)).toEqual(["Homeowner unavailable", "No-show reported"]);
+  });
+
+  it("a recurring plan has none (each visit has its own)", () => {
+    expect(recordedOperations(pending({ plan: true }))).toEqual([]);
+  });
+
+  it("passes markup-like text through as text", () => {
+    expect(recordedOperations(pending({ operations: [{ kind: "provider_cancel", at: "2030-11-03T15:00:00Z", reason: markup, by: "provider" }] }))[0].detail)
+      .toContain(`Reason: ${markup}`);
   });
 });
 
