@@ -253,3 +253,16 @@ Exact-head CI: `CI` run 47582357198 (`pull_request`, PR #260, head `e84493f2e7cd
 | `browser (3)` | success, 11m51s | 364 passed |
 
 Shard total 1,094 = 1,082 at `ba59319` + 12 new. No failed, flaky or retried test in any shard log. This run covers the code; a later records-only commit (this table) gets its own run, reported in the PR.
+
+### 10.6 Hosted readback and dry run (2026-12-06 00:46–00:48 UTC)
+
+On the owner's instruction ("yes, read back hosted migrations and dry-run 20261212001000"). Read-only queries and a dry run against the linked production project; nothing was pushed or written.
+
+| Check | Result |
+|---|---|
+| `supabase_migrations.schema_migrations` | 247 applied; newest `20261211001000`; `20261211001000` applied, `20261212001000` not. How and when `20261211001000` reached hosted is not established here (no push of it is recorded in this record). |
+| The eight C2b functions (SQL 140 Z query) | seven match their pins (md5 and grants); `record_job_operation` = `7e03c859e97fd60715b0f20cf324254c`, the `20261211001000` definition, as expected before `20261212001000`; grants `{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}` |
+| Money fingerprint (`scripts/promotion-money-fingerprint.sql`) | `61 | eb3f9702d45f9f22e61f6a7da17349c4`, unchanged |
+| `supabase db push --linked --dry-run` (from `750c7e7`) | would push only `20261212001000_phase7_c2b_provider_notice_body.sql` |
+
+So, on hosted now, the job's provider still gets "The reason is shown with the service" for every `record_job_operation` kind (the §10.3 defect) until `20261212001000` is pushed. Next, with the owner's separate authorization: `supabase db push --linked`, then read back `record_job_operation` = `eb77ad30050ba480a15c38bd84f1b4f4`, its grants, and the money fingerprint; then merge #260.
