@@ -1,6 +1,6 @@
 # Phase 7 closeout item 5 — matching measurement (M2) (TRACE-162)
 
-**Status (2026-12-07 ET): implemented for Codex review on branch `claude/phase7-m2-matching-runs` from `main` `b4f0c00` (#265 merged). Not merged, not pushed to hosted, not production-verified.** Not Phase 7 acceptance.
+**Status (2026-12-07 ET): implemented for Codex review on branch `claude/phase7-m2-matching-runs` from `main` `b4f0c00` (#265 merged). Not merged, not production-verified.** **Migration pushed to hosted 2026-12-07 ~15:25 UTC with Josh's authorization (§5.1).** Not Phase 7 acceptance.
 
 - **Authority:** [DEC-2026-078](DECISION-LOG.md) (K-3 (a): homeowner in-app notice when a request enters "consent needed" or "exhausted", not for plan visits, with the copy in the [M2 plan](PHASE-7-MATCHING-MEASUREMENT-M2-PLAN.md) §7), DEC-2026-079 (K-5: per-run counts of distinct providers and a code-defined matching version), DEC-2026-080 (K-6: build it in M2 now), DEC-2026-081 (K-7: no "sourced" outcome; lifecycle measures stay out of PostHog). Codex ruled event shape **S-1** (plan §5): one private table, nothing added to `job_events`.
 - **Instruction:** the owner's instruction of 2026-12-07 ET, recorded in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 matching measurement implementation — 2026-12-07"). It authorizes the implementation, tests, records, a push and a PR for Codex review. It does not authorize a hosted query or push, merge, deployment or activation.
@@ -77,6 +77,19 @@ From M2 on, a change to any function in the matcher set fails SQL 142 until the 
 2. **Hosted migration, before merge (DEC-2026-037), needs Josh's authorization:** readback of the hosted migration list; `supabase db push --linked --dry-run` (expect only `20261214001000`); push; readback: table and helper present with zero rows, grants as in SQL 142 G, matcher md5 `8aa3663e…`, matcher set `11|4d495843…`, money fingerprint `61|eb3f9702…`.
 3. **Merge** by Josh; `main` CI run recorded, not rerun.
 4. **Production verification**, read-only: deployment READY at the merge commit; definitions match. No production request is expected to reach the matcher before R1.
+
+### 5.1 Hosted migration (step 2), 2026-12-07 ET
+
+Josh's instruction, verbatim: "Please run migration". Run from the branch at PR head `0448ef3` (Josh's merge of `main` `7ee1ceb`, #264, into the branch; it changes no migration: 250 files, `20261214001000` byte-identical to the tested `a06bfde`, sha256 `a6bcabcc…4879706`). Project `vugqqyemuptlvcieihww`.
+
+| Step | Result |
+|---|---|
+| Readback before | 249 migrations, latest `20261213001000`; `private.matching_runs` absent; matcher md5 `21c2c222ecc4818a10288a18e5a79132` (main's); money fingerprint `61|eb3f9702d45f9f22e61f6a7da17349c4` |
+| `supabase db push --linked --dry-run` | Would push only `20261214001000_phase7_m2_matching_runs.sql` |
+| `supabase db push --linked` | Applied `20261214001000_phase7_m2_matching_runs.sql`; finished |
+| Readback after (15:29 UTC) | 250 migrations, latest `20261214001000`. `private.matching_runs` present, **0 rows**, RLS on, ACL `{postgres=arwdDxtm/postgres}`; `anon`, `authenticated`, `service_role` hold no table privilege. `record_matching_run`, `matching_version`, `ranking_version` ACL `{postgres=X/postgres}` (owner only). `matching_version()` `matching-v1`, `ranking_version()` `balanced-v2`. Matcher `8aa3663ee1c586e2cfe9d8759d645946`, proacl null; matcher set `11|4d495843117f4e713bd914acb55d589c`; money fingerprint `61|eb3f9702d45f9f22e61f6a7da17349c4` (unchanged). No notification with either M2 title (0) |
+
+All values equal the SQL 142 pins. No data was written by the push or the readback (read-only queries). The live site runs `main`'s code on the newer schema; the matcher is the M2 body from now on. Merge and production verification remain (steps 3–4).
 
 **Rollback:** a forward-fix migration restating main's matcher body (`21c2c222…`); the table and helper stay (additive).
 
