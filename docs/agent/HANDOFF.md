@@ -6,7 +6,8 @@
   - migration `20261214001000`: `private.matching_runs`, `private.record_matching_run` (transition rule; N-REQ-04 homeowner notice), `matching_version()` `matching-v1`, `ranking_version()` `balanced-v2`;
   - `offer_next_for_request_internal` restated (one candidate read, distinct-provider counts, exhaustion kind; selection unchanged); money fingerprint unchanged;
   - homeowner presentation for the two titles; SQL 142 (87/87, 7 mutations caught); SQL 119/128 updated; matching script 12/12 ×5 (two pre-existing script repairs); unit and browser tests.
-- **Open:** Codex review, including plan §12 Q2–Q6 as implemented; exact-head CI (browser spec not run locally); the hosted dry run and push before merge need Josh's authorization (DEC-2026-037); merge; read-only production check.
+- **Hosted (2026-12-07 ET, Josh: "Please run migration"):** `20261214001000` pushed after readback and dry run; readback matches the pins (record §5.1).
+- **Open:** Codex review, including plan §12 Q2–Q6 as implemented; exact-head CI (browser spec not run locally); merge; read-only production check.
 - **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted action, rerun, merge, deployment, email, scheduler, booking or payment activation.
 
 # Dedicated Plan Builder page, in review (TRACE-165) — 2026-12-07 ET
