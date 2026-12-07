@@ -1,3 +1,11 @@
+# Phase 7 M1 audit-gap repair plan, in review (TRACE-162) — 2026-12-07 ET
+
+- **Base:** `main` `273d372` (#266, M2, merged by the owner 16:00:05 UTC; `main` CI 47860936769 success; no open PRs). Branch `claude/phase7-m1-audit-repair-plan`, worktree `../mm-m1-plan`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) are not part of it.
+- **Done (documentation only):** [M1 repair plan](../../governance/PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md): D-1 and D-2 reconciled against current code (local `phase5-isolated` stack at 250 migrations; hashes equal the SQL 140/141 pins); M1-A (D-1) and M1-B (D-2) designs with functions, tables, fingerprint impact, permissions, tests and rollout. Register: header, M2 row (#266 merge and CI, fresh), M1 row, items 1, 5, 6, K-8, next task, log. TRACE-162 and the M1 record got pointers.
+- **Findings:** recipients can rewrite and delete their own `notifications` rows, so the link lives in private tables (F-2); the homeowner-dispute payout condition is in `public.money_payable`, outside the money fingerprint (F-4); `vendor_correct_recipient` is a new correction path for R-1 (F-7). Previous `main` run 47853188141 (`7ee1ceb`) had `browser (2)` failed; not rerun.
+- **Open:** Codex rulings R-1..R-4, A-1..A-7, B-1..B-4; Josh's Q-1..Q-5 and K-8; final-code reviews in register item 1 (#261, #260, #225, #266, #263).
+- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted action, rerun, merge, deployment, email, scheduler, booking or payment activation.
+
 # Phase 7 M2 matching measurement, implemented for review (TRACE-162) — 2026-12-07 ET
 
 - **Base:** `main` `b4f0c00` (#265, the M2 plan, merged 14:19:15 UTC; `main` CI 47840477902 in progress when last read (not rerun)). Branch `claude/phase7-m2-matching-runs`, worktree `../mercurius-m2`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) are not part of it.

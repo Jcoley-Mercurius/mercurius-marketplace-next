@@ -1,6 +1,7 @@
 # Phase 7 M1 — admin override and manual-correction audit completeness (TRACE-162, TV-4)
 
 **Status:** **CHARACTERIZATION FOR REVIEW (Codex).** Tests and documentation only. No application or database change, no migration, no audit-record change, no hosted query or traffic. Not merged or deployed. No email activation, scheduler, booking or payment change. Not Phase 7 acceptance. It approves no deferral and decides no policy.
+**Repair plan (added 2026-12-07 ET; the record below is unchanged):** [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md), from `main` `273d372`, for Codex review. D-1 and D-2 still hold; nothing is repaired yet. This record's Codex review is not recorded.
 **Base:** work started on `main` `3988989` (#223 O1 merged), fetched 2026-11-29 ET. #224 (C1) was open then and was not touched by this package. It merged as `85715cf` (16:17 ET) during the session. The work was then moved onto `85715cf`: no M1 file overlaps C1's, apart from appends to the TRACE-162 row and the handoff. The full suite was rerun on that base (§6).
 **Branch:** `claude/phase7-m1-audit-completeness`.
 **Date:** 2026-11-29 (America/New_York).
