@@ -99,6 +99,44 @@ describe("stored text never reaches the vendor", () => {
   });
 });
 
+// TRACE-162 K-2 (DEC-2026-077): admin_publish_package_draft and admin_suspend_package wrote
+// "<package name>: <operator reason>" until migration 20261213001000 and fixed text after it. Both
+// shapes render the same fixed copy, which points to the reason's access-checked home.
+describe("vendor pricing notices (K-2)", () => {
+  const reason = "Synthetic operator reason: margin too thin for this route";
+  const shapes = (name: string) => [
+    `${name}: ${reason}`,
+    `${name}: the reason is under Price changes by Mercurius in Pricing & Packages.`,
+  ];
+  const cases: Array<[title: string, key: string, description: string]> = [
+    ["Mercurius published a price for you", "price_published",
+      "Mercurius published a price for you. Check Pricing & Packages for your current prices. The reason is under Price changes by Mercurius."],
+    ["Your approved price is live", "price_published_approved",
+      "Mercurius published a price for you. Check Pricing & Packages for your current prices. The reason is under Price changes by Mercurius."],
+    ["Mercurius paused one of your prices", "price_paused",
+      "Mercurius paused one of your prices. Check Pricing & Packages for your current prices. The reason is under Price changes by Mercurius."],
+  ];
+
+  for (const [title, key, description] of cases) {
+    it(`${title}: old and new stored bodies render the same fixed copy`, () => {
+      const outputs = shapes("Synthetic lawn plan").map((body) => {
+        const row = { type: "pricing", title, body, link: "/vendor/packages" };
+        return presentVendorNotification(row);
+      });
+      for (const output of outputs) {
+        expect(output).toEqual({ key, category: "pricing", title: key === "price_paused" ? "Price paused" : "Price published", description, recognized: true });
+        expect(text(output)).not.toContain(reason);
+        expect(text(output)).not.toContain("Synthetic lawn plan");
+      }
+    });
+  }
+
+  it("the panel the copy names is the vendor's price-change history", () => {
+    // VendorPriceCorrections renders this heading over vendor_my_package_price_corrections.
+    for (const [title] of cases) expect(presentVendorNotification({ type: "pricing", title }).description).toContain("Price changes by Mercurius");
+  });
+});
+
 describe("historical-safe wording", () => {
   const copies = [
     ...producerTitles.map(([type, title]) => presentVendorNotification({ type, title })),

@@ -230,6 +230,14 @@ The line, as written on the card:
 
 The approval does not instruct the implementation, and does not authorize a hosted query, dry run or migration push, merge, deployment or production check.
 
+**Implementation instruction, 2026-12-06 ET.** The owner then instructed the implementation. Its opening line and its authorization line, verbatim:
+
+> Implement DEC-2026-077 / K-2 as one bounded Phase 7 PR.
+
+> No hosted query/push, merge, deployment, email or activation is authorized by this implementation prompt.
+
+It also directed that the vendor-reading destination be shown first, that recipients, transaction and replay behaviour, permissions, pricing state and email behaviour be preserved, a forward migration changing no money-fingerprinted or matcher function, a PR for Codex review with final-head CI, and that all other K-card choices stay unresolved. Implemented as recorded in [PHASE-7-VENDOR-PRICING-NOTICES-K2](PHASE-7-VENDOR-PRICING-NOTICES-K2.md).
+
 ## Phase 7 O3a errors, uptime and health — 2026-12-01
 
 Josh approved the O3a approval card of the [O3 decision card](PHASE-7-OBSERVABILITY-O3-DECISION-CARD.md) §1, as written in PR #233 revision 4 at head `6e36453`, on 2026-12-01 (America/New_York), recorded as [DEC-2026-074](DECISION-LOG.md). The instruction's approval text, verbatim:

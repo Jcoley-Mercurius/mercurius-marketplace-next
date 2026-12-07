@@ -36,7 +36,8 @@ create function pg_temp.publish(p_draft uuid, p_reason text default 'Synthetic a
 create function pg_temp.published_event(p_draft uuid) returns jsonb language sql security definer as $$
  select changes from private.package_draft_events where draft_id = p_draft and kind = 'published' $$;
 create function pg_temp.notice(p_package uuid) returns text language sql security definer as $$
- select n.title from public.notifications n join public.vendor_packages p on p.name || ': Synthetic agreed rate' = n.body
+ select n.title from public.notifications n join public.vendor_packages p
+  on p.name || ': the reason is under Price changes by Mercurius in Pricing & Packages.' = n.body
   where p.id = p_package and n.user_id = 'b9110000-0000-4000-8000-000000000002' and n.type = 'pricing' $$;
 create temp table ids(name text primary key, id uuid);
 grant all on ids to authenticated;
