@@ -194,7 +194,7 @@ export function PackageDraftPublish({ draft, onPublished }: { draft: PackageDraf
         result.replaced_package_id ? `Version ${result.revision_number ?? ""} is live; the previous version is paused.` : null,
         result.vendor_approved === false ? "Published without the vendor's approval." : null,
         result.needs_review ? "A price is outside the guardrail band, so it waits in Package Reviews until approved." : null,
-        result.vendor_notified ? "The vendor was notified with your reason." : "No vendor account is linked, so no one was notified.",
+        result.vendor_notified ? "The vendor was notified and can read your reason in Pricing & Packages." : "No vendor account is linked, so no one was notified.",
       ].filter(Boolean).join(" "),
     });
     await onPublished();
@@ -214,7 +214,7 @@ export function PackageDraftPublish({ draft, onPublished }: { draft: PackageDraf
             ? `the version the vendor approved${draft.approvedAt ? ` ${formatCorrectionTime(draft.approvedAt)}` : ""}`
             : "not approved by the vendor"}.
           {draft.targetPackageName ? ` It replaces "${draft.targetPackageName}"; the current version is paused and earlier bookings keep theirs.` : " It becomes a new package of the vendor."}
-          {" "}It is active for customers once the vendor is eligible and listed. The vendor is notified with your reason.
+          {" "}It is active for customers once the vendor is eligible and listed. The vendor is notified and can read your reason in Pricing & Packages.
         </DialogDescription>
       </DialogHeader>
       <div className="space-y-4">
@@ -224,7 +224,7 @@ export function PackageDraftPublish({ draft, onPublished }: { draft: PackageDraf
             : draft.approvalState === "sent" ? "The vendor has not answered yet. Publishing does not wait for their approval."
             : "This version was not sent to the vendor for approval. Publishing does not need it."}</p>}
         <PackageContentSummary content={draft.content} internalNotes={draft.internalNotes} />
-        <FormField id={`draft-reason-${draft.id}`} label="Reason" required help={`The vendor is notified and sees this reason. Up to ${DRAFT_REASON_MAX} characters.`}>
+        <FormField id={`draft-reason-${draft.id}`} label="Reason" required help={`The vendor is notified and can read this reason in Pricing & Packages. Up to ${DRAFT_REASON_MAX} characters.`}>
           {(control) => <Textarea {...control} value={reason} maxLength={DRAFT_REASON_MAX} disabled={pending} onChange={(event) => setReason(event.target.value)} />}
         </FormField>
         <p className="text-sm text-muted-foreground">A price outside the guardrail band waits in Package Reviews; publishing is not approving.</p>

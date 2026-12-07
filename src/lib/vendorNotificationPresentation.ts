@@ -39,6 +39,8 @@ type Copy = Omit<VendorNoticePresentation, "recognized">;
 
 const JOBS = "Check Jobs & Requests";
 const jobs = "check Jobs & Requests";
+// DEC-2026-077: an operator's pricing reason is read on Pricing & Packages, not in the notice.
+const PRICE_REASON = "Check Pricing & Packages for your current prices. The reason is under Price changes by Mercurius.";
 
 const offer: Copy = {
   key: "offer",
@@ -174,14 +176,16 @@ const BY_TITLE: Record<string, Record<string, Copy>> = {
       description:
         "Mercurius sent an offer you would fund for your review. Check Pricing & Packages to see whether it still needs your answer.",
     },
-    // N-PRC-03 (the stored body carries the operator's reason; not shown).
+    // N-PRC-03. Rows written before DEC-2026-077 (TRACE-162 K-2) carry the operator's reason in the
+    // stored body; newer rows carry fixed text. Neither is shown: the reason is in the vendor's
+    // "Price changes by Mercurius" history (vendor_my_package_price_corrections).
     "Mercurius paused one of your prices": {
       key: "price_paused",
       category: "pricing",
       title: "Price paused",
-      description: "Mercurius paused one of your prices. Check Pricing & Packages for your current prices.",
+      description: `Mercurius paused one of your prices. ${PRICE_REASON}`,
     },
-    // N-PRC-04.
+    // N-PRC-04. Stored bodies as for N-PRC-03.
     "Your approved price is live": pricePublished("price_published_approved"),
     "Mercurius published a price for you": pricePublished("price_published"),
   },
@@ -265,7 +269,7 @@ function pricePublished(key: string): Copy {
     key,
     category: "pricing",
     title: "Price published",
-    description: "Mercurius published a price for you. Check Pricing & Packages for your current prices.",
+    description: `Mercurius published a price for you. ${PRICE_REASON}`,
   };
 }
 
