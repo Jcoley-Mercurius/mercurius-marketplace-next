@@ -78,3 +78,15 @@ None of the three is done or authorized here.
 Also changed: the contact page's "Check if we're in your area" link goes to `/plan-builder`; the sitemap lists `/plan-builder`.
 
 **Behavior removed with the old section:** on the homepage an admitted account could see eligible-provider cards for a ZIP and continue to the request with a chosen provider. That path now exists only where the request flow and provider profiles offer it. The handoff rule (§3) and `PUBLIC_BOOKING_OPEN = false` (§4) are unchanged.
+
+## 9. Revision 2 — navy band and paper plan (2026-12-07 ET)
+
+Owner instruction: the cream page did not stand out; build the "navy band and paper plan" look (option 3 of three sketches).
+
+- **Band.** A deep navy band (`#14223a`) holds the heading, the sentence and, once the plan is open, the ZIP. Text on it is white.
+- **Photo.** The band shows the `/services` hero photo (`hero-home`, TRACE-161) toned into the navy at reduced opacity under a navy gradient. It is decorative (`alt=""`); it illustrates a kind of home, not a home Mercurius has served. No new asset: source, creator and licence are the existing record in `docs/imagery/services-page-imagery-manifest.json` and `governance/SERVICES-PAGE-OPTION-C.md` §4, whose owner review status applies to this use too.
+- **Paper.** The first screen's ZIP and three starting points, and then the plan itself, sit on a white sheet that overlaps the bottom of the band. "Add services" stays on the cream ground beside the plan, below the band.
+- **Unchanged.** Copy, names, roles, statuses, totals, the handoff (§3) and `PUBLIC_BOOKING_OPEN = false` (§4). Starting-point icons moved from coral to sage.
+- **Launch theme.** Light only (DEC-2026-026). The band is a fixed colour, not the dark theme.
+
+Evidence: `tests/e2e/plan-builder.spec.ts` 13/13 on the container Chromium (including axe WCAG 2.2 AA and 320/390/1280 reflow), lint, typecheck and unit suite (1,746) pass. axe cannot compute contrast for text over a photo; the white text sits on the navy gradient, which was checked by eye on desktop and mobile screenshots.

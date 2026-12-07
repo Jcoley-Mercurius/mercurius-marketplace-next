@@ -31,12 +31,15 @@ import {
   type PlanService,
   type PlanView,
 } from "@/lib/planBuilder";
+import { SERVICES_HERO_IMAGE } from "@/lib/servicesPage/imagery";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import type { PricingFrequency } from "@/lib/vendorPricing";
 
-// Cream ground with the public light tokens (DESIGN.md): sage carries actions and "available",
-// blue marks a quote, and coral is kept to the starting-point icons.
+// Revision 2: a deep navy band with a toned home photo holds the heading and ZIP; the plan is a
+// white sheet laid over it. Below the band the public light tokens apply (DESIGN.md): sage
+// carries actions and "available", blue marks a quote.
+const paper = "rounded-2xl border border-border bg-card shadow-[0_30px_60px_-30px_rgb(20_34_58_/_0.45)]";
 const focus = "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
 const primaryAction = cn(buttonVariants({ variant: "commitment", size: "lg" }), "min-h-12 gap-2 rounded-xl px-6 text-base font-semibold");
 const quietAction = cn(
@@ -188,6 +191,26 @@ export function PlanBuilder() {
         ? `Checking your plan for ${zip}…`
         : `Checked for ${zip}.`;
 
+  // The ZIP sits on the navy band once the plan is open, and on the paper before that.
+  const zipField = (onBand: boolean) => (
+    <>
+      <label htmlFor={zipId} className="block text-sm font-semibold">Where is the home?</label>
+      <input
+        id={zipId}
+        type="text"
+        inputMode="numeric"
+        autoComplete="postal-code"
+        maxLength={5}
+        placeholder="ZIP code"
+        value={zip}
+        onChange={(event) => setZip(event.target.value.replace(/\D/g, "").slice(0, 5))}
+        aria-describedby={zipHintId}
+        className={cn("mt-2 h-12 w-40 rounded-xl px-4 text-base tabular-nums", field, onBand ? "border-transparent outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" : focus)}
+      />
+      <p id={zipHintId} role="status" className={cn("mt-2 text-sm leading-6", onBand ? "text-white/85" : "text-muted-foreground")}>{zipSummary}</p>
+    </>
+  );
+
   const action = (className?: string) => (
     <button type="button" className={cn(primaryAction, className)} disabled={lines.length === 0 || checkingAccess} onClick={continuePlan}>
       {checkingAccess ? "Checking booking access…" : actionLabel}
@@ -197,42 +220,47 @@ export function PlanBuilder() {
 
   return (
     <div className="min-h-[70vh] bg-cream pb-28 text-foreground lg:pb-20">
-      <div className="container-wide pt-10 sm:pt-14">
-        <div className={cn(!started && "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center lg:gap-16 lg:py-10")}>
+      <div className="relative isolate overflow-hidden bg-[#14223a] text-white">
+        {/* Decorative: a representative local home, toned into the band. The heading carries the meaning. */}
+        <picture data-plan-builder-photo className="absolute inset-0 -z-10">
+          <source media="(min-width: 1024px)" type="image/webp" srcSet={SERVICES_HERO_IMAGE.panel.srcSet} sizes="100vw" />
+          <img
+            src={SERVICES_HERO_IMAGE.banner.src}
+            srcSet={SERVICES_HERO_IMAGE.banner.srcSet}
+            sizes="100vw"
+            width={SERVICES_HERO_IMAGE.banner.width}
+            height={SERVICES_HERO_IMAGE.banner.height}
+            alt=""
+            decoding="async"
+            className="size-full object-cover object-[70%_62%] opacity-45 mix-blend-luminosity"
+          />
+        </picture>
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#14223a_0%,#14223a_38%,rgb(20_34_58_/_0.72)_70%,rgb(20_34_58_/_0.55)_100%)]" />
+        <div className={cn("container-wide", started ? "pb-24 pt-9 sm:pt-12 lg:pb-32" : "pb-28 pt-12 sm:pb-32 sm:pt-16 lg:pb-40 lg:pt-20")}>
           <div className={cn("flex flex-col gap-7", started && "lg:flex-row lg:items-end lg:justify-between lg:gap-10")}>
             <div className="min-w-0">
-              <h1 className={cn("text-balance font-bold tracking-tight", started ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl lg:text-6xl lg:leading-[1.02]")}>
+              <h1 className={cn("text-balance font-bold tracking-tight text-white", started ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl lg:text-6xl lg:leading-[1.02]")}>
                 Build your home service plan
               </h1>
-              <p className={cn("mt-3 max-w-xl text-muted-foreground", started ? "text-base" : "text-lg leading-8")}>
+              <p className={cn("mt-3 max-w-xl text-white/85", started ? "text-base" : "text-lg leading-8")}>
                 Put recurring care and one-time jobs in one plan. Prices show where a provider has published one.
               </p>
             </div>
-            <div className={cn("shrink-0", started ? "lg:w-80" : "max-w-md")}>
-              <label htmlFor={zipId} className="block text-sm font-semibold">Where is the home?</label>
-              <input
-                id={zipId}
-                type="text"
-                inputMode="numeric"
-                autoComplete="postal-code"
-                maxLength={5}
-                placeholder="ZIP code"
-                value={zip}
-                onChange={(event) => setZip(event.target.value.replace(/\D/g, "").slice(0, 5))}
-                aria-describedby={zipHintId}
-                className={cn("mt-2 h-12 w-40 rounded-xl px-4 text-base tabular-nums", field, focus)}
-              />
-              <p id={zipHintId} role="status" className="mt-2 text-sm leading-6 text-muted-foreground">{zipSummary}</p>
-            </div>
+            {started && <div className="shrink-0 lg:w-80">{zipField(true)}</div>}
           </div>
+        </div>
+      </div>
 
-          {!started && (
-            <nav aria-label="Ways to start your plan" className="mt-10 lg:mt-0">
+      <div className="container-wide">
+        {!started && (
+          <div className={cn(paper, "relative -mt-16 grid gap-8 p-6 sm:-mt-20 sm:p-8 lg:-mt-24 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-12 lg:p-10")}>
+            <div>{zipField(false)}</div>
+            <nav aria-label="Ways to start your plan">
               <ul className="divide-y divide-border border-y border-border">
                 {startingPoints.map((point) => (
                   <li key={point.id}>
                     <button type="button" onClick={() => start(point.id)} className={cn("group flex w-full items-center gap-4 py-5 text-left", focus)}>
-                      <point.icon aria-hidden="true" className="size-6 shrink-0 text-coral-dark" />
+                      <point.icon aria-hidden="true" className="size-6 shrink-0 text-sage-dark" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-lg font-semibold">{point.title}</span>
                         <span className="mt-0.5 block text-sm leading-6 text-muted-foreground">{point.detail}</span>
@@ -243,13 +271,13 @@ export function PlanBuilder() {
                 ))}
               </ul>
             </nav>
-          )}
-        </div>
+          </div>
+        )}
 
         {started && (
-          <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] lg:gap-12">
-            <section aria-labelledby="plan-heading" className="min-w-0">
-              <h2 id="plan-heading" tabIndex={-1} className="text-xl font-semibold outline-none">
+          <div className="relative -mt-14 grid gap-10 lg:-mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] lg:gap-10">
+            <section aria-labelledby="plan-heading" className={cn(paper, "min-w-0 p-5 sm:p-8")}>
+              <h2 id="plan-heading" tabIndex={-1} className="scroll-mt-24 text-xl font-semibold outline-none">
                 Your plan
                 <span className="ml-2 text-base font-normal text-muted-foreground">
                   {lines.length} {lines.length === 1 ? "service" : "services"}
@@ -286,7 +314,7 @@ export function PlanBuilder() {
               </div>
             </section>
 
-            <section aria-labelledby="add-heading" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <section aria-labelledby="add-heading" className="min-w-0 lg:sticky lg:top-24 lg:mt-28 lg:self-start">
               <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
                 <h2 id="add-heading" className="scroll-mt-24 text-lg font-semibold">Add services</h2>
                 <div className="relative mt-4">
