@@ -1,3 +1,19 @@
+# Phase 7 M1-A prepared for implementation, plan revision 3 (TRACE-162) — 2026-12-07 ET
+
+- **Base:** `main` `463e7e6` (#267 merged by the owner 18:39:32 UTC; `main` CI 47893235085 success; no open PRs). Branch `claude/phase7-m1a-implementation-prep`, worktree `../mm-m1a-prep`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) are not part of it.
+- **Done (documentation only):** [M1 repair plan](../../governance/PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3, answering Codex's review of revision 2 (relayed by Josh):
+  - P-04 expected count = loop + `customer_cancel` notices + matcher offer or M2 notice (§3.5.1), from the command's flow and the matcher's records, not capture rows;
+  - withdrawal, replay and rollback tests (T-A13);
+  - permitted-writer lists W-1..W-10 and no-reader checks N-1..N-7 (§3.6);
+  - both reviews' rulings with their text (§6.0);
+  - Q-6 and K-8 for M1-A only (§7).
+
+  Register, TRACE-162 updated.
+- **Findings (local stack, read-only):** reachability shows four producers for P-04 (F-11); after a withdrawal the matcher can't reach `replacement_window_closed` (F-12); offers can go to a provider with no user (F-13).
+- **Open:** Codex review of revision 3; Josh's Q-6 and K-8 (M1-A); M1-B (money and finance review, B-1, B-5, timing); Q-1..Q-5; final-code reviews in register item 1.
+- **Next:** on K-8 approval and an instruction, implement M1-A per plan §3.13. Hosted push needs separate authorization.
+- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted action, rerun, merge, deployment, email, scheduler, booking or payment activation.
+
 # Phase 7 M1 audit-gap repair plan, in review (TRACE-162) — 2026-12-07 ET
 
 - **Revision 2 (same day, PR #267 in place):** answers Codex's conversation review of `1f5a8e4` as relayed by Josh (plan §6.0; only relayed rulings recorded: A-2, A-7, B-2, B-3 method, B-4; others marked "no ruling text relayed"). Capture integrity (session table, constraint trigger, pointer checks, per-path counts, exact helpers, transaction-behavior table); dispute-context lock order L1–L4 and snapshots S1–S3 with traced writers; old-against-new participant comparison; Q-6 retention to the owner; finance review required for M1-B. **Next:** Codex re-review with exact-head CI.
