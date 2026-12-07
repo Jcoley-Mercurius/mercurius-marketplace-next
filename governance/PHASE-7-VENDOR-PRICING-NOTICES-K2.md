@@ -67,15 +67,17 @@ Isolated stack `mercurius-phase5-isolated`, clean `supabase db reset` replaying 
 
 | Check | Result |
 |---|---|
-| SQL suite | see §5.1 |
+| SQL suite (`supabase test db`, clean replay) | Result: PASS — 134 files, 10,066 assertions (133 files before this slice plus SQL 141) |
 | SQL 141 | 52 / 52 |
+| SQL 080, 091, 099 (changed) | pass (in the suite) |
+| Mutation (`main` definitions restored) | 141: 6 fail; 080: 1; 091: 2; 099: 1; all pass again after re-applying the migration |
 | Unit (`vitest run --exclude '.phase5-local/**'`) | 104 files, 1,735 tests passed |
-| Lint; secret scan | see §5.1 |
-| Browser | exact-head CI (§5.1) |
+| Lint; secret scan | `eslint` on the seven changed source and test files: exit 0 (the full `npm run lint` was OOM-killed on this 5.6 GB host while the stack ran; CI runs it); `npm run scan:secrets`: passed |
+| Browser | not run locally (host load 8–25 during the session); the new spec runs in exact-head CI (§5.1) |
 
-### 5.1 Results
+### 5.1 Exact-head CI
 
-To be completed from the evidence run and exact-head CI.
+To be recorded after the push.
 
 ## 6. Rollout and rollback (each hosted step needs the owner's separate authorization)
 
