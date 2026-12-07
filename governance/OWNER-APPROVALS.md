@@ -216,6 +216,24 @@ During implementation, Claude found that three reasons are visible to the homeow
 
 The earlier instruction of 2026-12-04 ET ("implement the next independently authorized C2 correction in a bounded PR") authorizes the implementation, tests, documentation, commits, a push and a PR for Codex review. It does not authorize a hosted query or migration push, merge, deployment, production checks, email, a scheduler, booking or payment changes.
 
+## Phase 7 matching measurement and notification channels — 2026-12-06
+
+Josh approved lines K-3 (option (a)), K-5, K-6 and K-7 of the owner card in the [M2 plan](PHASE-7-MATCHING-MEASUREMENT-M2-PLAN.md) §13 (PR #265, head `55b2c73`) on 2026-12-06 (America/New_York), recorded as [DEC-2026-078](DECISION-LOG.md) (K-3), DEC-2026-079 (K-5), DEC-2026-080 (K-6) and DEC-2026-081 (K-7). Codex recommended each line. The instruction, verbatim:
+
+> I approve K-3 (a), K-5, K-6 and K-7
+
+The lines, as written in the plan:
+
+> K-3: MPS §10 groups 1–10 channel and fallback as written in the C2a plan §2.2, with **group 4 = (a)**: an in-app notice to the homeowner when a request enters "consent needed" or "exhausted" (not for plan visits), with the stored and shown copy in this plan §7. Reminders (groups 3, 5, 7) stay none under DEC-2026-010
+>
+> K-5: OD-3 and the matching version as in this plan §3–§4: per-run counts of distinct providers, taken under the request lock at each run that changes state; headline = offerable providers after excluding earlier attempts, with gate-blocked, other-blocked and previously offered counted separately; counts only, no provider list; a code-defined `matching_version` stored with every run record and changed whenever eligibility, exclusion, gating, consent or ranking rules change
+>
+> K-6: PD-5: build the K-5 record in M2 now, rather than before the Phase 9 cohort
+>
+> K-7: OD-4b option (a): no "sourced" outcome in beta (measure exhaustion and operator re-match only). AC-1 D-1 confirmed: lifecycle measures come from operational records and none is sent to PostHog
+
+The approval does not instruct the implementation of M2 or of any notification producer, and does not authorize a hosted query, dry run or migration push, merge, deployment or production check. M2 also waits on Codex's ruling on the event shape and the plan's §12 questions.
+
 ## Phase 7 vendor pricing-notice reasons — 2026-12-06
 
 Josh approved line K-2 of the [Phase 7 closeout decision card](PHASE-7-FOLLOW-UP-REGISTER.md#owner-decision-card--closeout-blockers-2026-12-06-et) (PR #262, head `f05f898`) on 2026-12-06 (America/New_York), recorded as [DEC-2026-077](DECISION-LOG.md). The instruction, verbatim:

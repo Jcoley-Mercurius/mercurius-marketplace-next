@@ -83,7 +83,7 @@ Today the admin screen confirms every reply with "Reply sent to the requester". 
 
 ### 2.2 Part B — the other ten groups (FD-C, for a later decision)
 
-"Exists" and "absent" are from NM-1 at `main`. Every row is a recommendation.
+"Exists" and "absent" are from NM-1 at `main`. Every row is a recommendation. **Approved 2026-12-06 ET as written, with group 4's notice (option (a)), by [DEC-2026-078](DECISION-LOG.md) (closeout K-3); the group 4 copy is in the [M2 plan](PHASE-7-MATCHING-MEASUREMENT-M2-PLAN.md) §7. Approval builds nothing.**
 
 | # | MPS §10 group | Channel | Fallback | Producer state and where any work goes |
 |---|---|---|---|---|
