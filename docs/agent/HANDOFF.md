@@ -1,3 +1,18 @@
+# Dedicated Plan Builder page, in review (TRACE-165) — 2026-12-07 ET
+
+- **Base:** `main` `1c87500`. Branch `claude/cool-dijkstra-j8mfe0` (cloud session; no PR opened).
+- **Authority:** owner, 2026-12-07 ET: build the dedicated Plan Builder for public visitors, ready for when booking goes live ("Everything opens at once, go ahead and build it"). Record: [Plan Builder page](../../governance/PLAN-BUILDER-PAGE.md).
+- **Built:** `/plan-builder` (`src/app/plan-builder/page.tsx`, `src/components/planning/PlanBuilder.tsx`, `src/lib/planBuilder.ts`), plus its route template for error reporting. No migration. The homepage builder, `/request` and `/early-access` are unchanged.
+- **Not opened:** public booking. `PUBLIC_BOOKING_OPEN` is `false`, so only an admitted account gets "Continue to request"; everyone else gets "Join early access" (record §4 lists what the opening release must also do).
+- **Verification (synthetic data, this container, Node 22.23.5 where the repo asks for 24):**
+  - `npm run scan:secrets`, `npm run lint`, `npm run typecheck`: clean.
+  - `npm run test:unit`: 105 files / 1,745 tests passed.
+  - `npm run build` with the CI synthetic Supabase values: succeeded.
+  - `tests/e2e/plan-builder.spec.ts`: 11 / 11 passed, run with the container's Chromium 1243 instead of the pinned browser.
+  - Neighbours (`request`, `early-access`, `light-only`): 182 passed, 5 failed. Four are `request.spec.ts` `@visual` baselines (different Chromium build); one is the early-access keyboard test, which passed when rerun alone. None was rerun on the pinned browser.
+- **Open (record §6):** entry points and sitemap for the page; light or dark ground; `/plan-builder` is not in the analytics public-page list (`src/lib/analytics/policy.ts`).
+- **Next:** Codex reviews the diff and record; the owner reviews the rendered page. No hosted action, merge or deploy is authorized.
+
 # Phase 7 closeout checklist and decision card (TRACE-162) — 2026-12-06 ET
 
 - **Base:** `main` `dd515b9` (#261 merged by the owner 20:22:13 UTC; no open PRs). Branch `claude/phase7-closeout-decisions`, worktree `../mm-closeout`. The main checkout's uncommitted edits are not part of it.
