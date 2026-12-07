@@ -10,7 +10,8 @@
   - `npm run build` with the CI synthetic Supabase values: succeeded.
   - `tests/e2e/plan-builder.spec.ts`: 11 / 11 passed, run with the container's Chromium 1243 instead of the pinned browser.
   - Neighbours (`request`, `early-access`, `light-only`): 182 passed, 5 failed. Four are `request.spec.ts` `@visual` baselines (different Chromium build); one is the early-access keyboard test, which passed when rerun alone. None was rerun on the pinned browser.
-- **Open (record §6):** entry points and sitemap for the page; light or dark ground; `/plan-builder` is not in the analytics public-page list (`src/lib/analytics/policy.ts`).
+- **Revision 1 (owner, same day):** header link "Plan Builder"; homepage section replaced by `PlanBuilderCallout` (old `PlanBuilderSection.tsx` and `EligibleProvidersRow.tsx` removed); cream ground; `/plan-builder` in the analytics page list and sitemap; contact link retargeted (record §8). Rerun after it: lint and typecheck clean; unit 105 files / 1,746 tests; build succeeded; `plan-builder.spec.ts` 13 / 13; `light-only`, `early-access`, `services-page` and `brand` 87 passed, 2 failed (`brand` `@visual`: the repo has no Linux baseline for it).
+- **Removed behavior to review:** the homepage no longer shows eligible-provider cards or a provider choice to admitted accounts (record §8).
 - **Next:** Codex reviews the diff and record; the owner reviews the rendered page. No hosted action, merge or deploy is authorized.
 
 # Phase 7 closeout checklist and decision card (TRACE-162) — 2026-12-06 ET

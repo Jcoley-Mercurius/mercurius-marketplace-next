@@ -5,10 +5,11 @@
 // rail that adds lines to it. Record: governance/PLAN-BUILDER-PAGE.md.
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, CircleCheck, CircleDashed, FileText, Loader2, Plus, RefreshCw, Repeat, Search, TriangleAlert, Wrench, X } from "lucide-react";
 import { formatPlanningMoney, planningFrequencyLabel } from "@/components/planning/ServicePlanning";
+import { buttonVariants } from "@/components/ui/button";
 import { useServiceCatalog } from "@/hooks/useServiceCatalog";
 import { useTrialAccess } from "@/hooks/useTrialAccess";
 import { EARLY_ACCESS_CTA, earlyAccessHref } from "@/lib/earlyAccessExperience";
@@ -34,32 +35,18 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import type { PricingFrequency } from "@/lib/vendorPricing";
 
-// The builder keeps the homepage Plan Builder's dark surface. Sage carries actions; input
-// borders and secondary text are lifted so they hold contrast on the dark ground.
-const surface = {
-  "--color-background": "hsl(220 25% 12%)",
-  "--color-foreground": "hsl(40 20% 95%)",
-  "--color-card": "hsl(220 22% 16%)",
-  "--color-card-foreground": "hsl(40 20% 95%)",
-  "--color-muted": "hsl(220 20% 20%)",
-  "--color-muted-foreground": "hsl(40 12% 74%)",
-  "--color-border": "hsl(220 18% 27%)",
-  "--color-input": "hsl(220 14% 56%)",
-  "--color-accent": "hsl(150 40% 56%)",
-  "--color-accent-foreground": "hsl(220 25% 10%)",
-  "--color-info": "hsl(212 85% 80%)",
-  "--color-coral": "hsl(15 80% 74%)",
-  color: "hsl(40 20% 95%)",
-  background: "linear-gradient(180deg, hsl(220 25% 10%) 0%, hsl(220 24% 12%) 28rem)",
-} as CSSProperties;
-
+// Cream ground with the public light tokens (DESIGN.md): sage carries actions and "available",
+// blue marks a quote, and coral is kept to the starting-point icons.
 const focus = "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
-const primaryAction = cn(
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-base font-semibold text-accent-foreground transition-colors hover:bg-[hsl(150_42%_62%)] disabled:cursor-default disabled:opacity-50",
+const primaryAction = cn(buttonVariants({ variant: "commitment", size: "lg" }), "min-h-12 gap-2 rounded-xl px-6 text-base font-semibold");
+const quietAction = cn(
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-card px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover",
   focus,
 );
-const quietAction = cn(
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-input px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted",
+const field = "border border-border-strong bg-card text-foreground placeholder:text-muted-foreground";
+const pill = (on: boolean) => cn(
+  "min-h-11 rounded-full border px-3.5 text-sm font-medium transition-colors",
+  on ? "border-foreground bg-foreground text-background" : "border-border-strong bg-card text-foreground hover:bg-surface-hover",
   focus,
 );
 
@@ -209,7 +196,7 @@ export function PlanBuilder() {
   );
 
   return (
-    <div style={surface} className="min-h-[70vh] pb-28 lg:pb-20">
+    <div className="min-h-[70vh] bg-cream pb-28 text-foreground lg:pb-20">
       <div className="container-wide pt-10 sm:pt-14">
         <div className={cn(!started && "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center lg:gap-16 lg:py-10")}>
           <div className={cn("flex flex-col gap-7", started && "lg:flex-row lg:items-end lg:justify-between lg:gap-10")}>
@@ -233,7 +220,7 @@ export function PlanBuilder() {
                 value={zip}
                 onChange={(event) => setZip(event.target.value.replace(/\D/g, "").slice(0, 5))}
                 aria-describedby={zipHintId}
-                className={cn("mt-2 h-12 w-40 rounded-xl border border-input bg-background px-4 text-base tabular-nums text-foreground placeholder:text-muted-foreground", focus)}
+                className={cn("mt-2 h-12 w-40 rounded-xl px-4 text-base tabular-nums", field, focus)}
               />
               <p id={zipHintId} role="status" className="mt-2 text-sm leading-6 text-muted-foreground">{zipSummary}</p>
             </div>
@@ -245,7 +232,7 @@ export function PlanBuilder() {
                 {startingPoints.map((point) => (
                   <li key={point.id}>
                     <button type="button" onClick={() => start(point.id)} className={cn("group flex w-full items-center gap-4 py-5 text-left", focus)}>
-                      <point.icon aria-hidden="true" className="size-6 shrink-0 text-coral" />
+                      <point.icon aria-hidden="true" className="size-6 shrink-0 text-coral-dark" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-lg font-semibold">{point.title}</span>
                         <span className="mt-0.5 block text-sm leading-6 text-muted-foreground">{point.detail}</span>
@@ -300,7 +287,7 @@ export function PlanBuilder() {
             </section>
 
             <section aria-labelledby="add-heading" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-              <div className="rounded-2xl border border-border bg-card p-5">
+              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
                 <h2 id="add-heading" className="scroll-mt-24 text-lg font-semibold">Add services</h2>
                 <div className="relative mt-4">
                   <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -310,7 +297,7 @@ export function PlanBuilder() {
                     placeholder="Search all services"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    className={cn("h-11 w-full rounded-lg border border-input bg-background pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground", focus)}
+                    className={cn("h-11 w-full rounded-lg pl-10 pr-3 text-sm", field, focus)}
                   />
                 </div>
                 <div role="group" aria-label="Show" className="mt-3 flex flex-wrap gap-2">
@@ -320,11 +307,7 @@ export function PlanBuilder() {
                       type="button"
                       aria-pressed={!query.trim() && (view ?? "all") === item.id}
                       onClick={() => { setView(item.id); setQuery(""); }}
-                      className={cn(
-                        "min-h-11 rounded-full border px-3.5 text-sm font-medium transition-colors",
-                        !query.trim() && (view ?? "all") === item.id ? "border-foreground bg-foreground text-background" : "border-input text-muted-foreground hover:text-foreground",
-                        focus,
-                      )}
+                      className={pill(!query.trim() && (view ?? "all") === item.id)}
                     >
                       {item.label}
                     </button>
@@ -361,7 +344,7 @@ export function PlanBuilder() {
       </div>
 
       {started && lines.length > 0 && (
-        <div style={surface} className="fixed inset-x-0 bottom-0 z-40 border-t border-border px-4 pt-3 shadow-[0_-16px_32px_-12px_hsl(220_40%_4%_/_0.8)] [padding-bottom:calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border-strong bg-background px-4 pt-3 shadow-[0_-12px_30px_-18px_hsl(215_25%_20%_/_0.35)] [padding-bottom:calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
           <div className="mx-auto flex max-w-2xl items-center gap-4">
             <p className="min-w-0 flex-1 text-sm leading-5">
               <span className="block font-semibold">{lines.length} {lines.length === 1 ? "service" : "services"}</span>
@@ -429,11 +412,7 @@ function Line({ line, zip, onFrequency, onRemove, onRetry }: { line: PlanLine; z
               type="button"
               aria-pressed={option === frequency}
               onClick={() => onFrequency(option)}
-              className={cn(
-                "min-h-11 rounded-full border px-3.5 text-sm font-medium transition-colors",
-                option === frequency ? "border-foreground bg-foreground text-background" : "border-input text-muted-foreground hover:text-foreground",
-                focus,
-              )}
+              className={pill(option === frequency)}
             >
               {planningFrequencyLabel(option)}
             </button>
@@ -448,10 +427,10 @@ function Line({ line, zip, onFrequency, onRemove, onRetry }: { line: PlanLine; z
 function StatusLabel({ status, zip, className }: { status: LineStatus; zip: string; className?: string }) {
   const base = cn("flex items-start gap-1.5 text-sm font-medium leading-5", className);
   if (status.kind === "checking") return <p className={cn(base, "text-muted-foreground")}><Loader2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 animate-spin motion-reduce:animate-none" />Checking {zip}…</p>;
-  if (status.kind === "error") return <p className={cn(base, "text-foreground")}><TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-coral" />We couldn’t check {zip} for this service.</p>;
+  if (status.kind === "error") return <p className={cn(base, "text-foreground")}><TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-coral-dark" />We couldn’t check {zip} for this service.</p>;
   const kind = status.kind === "local" ? status.path : status.availability === "sourcing" ? "unavailable" : status.availability;
-  if (kind === "fixed") return <p className={cn(base, "text-accent")}><CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{status.kind === "local" ? `Available in ${zip}` : "Available now"}</p>;
-  if (kind === "quote") return <p className={cn(base, "text-info")}><FileText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />Quote required</p>;
+  if (kind === "fixed") return <p className={cn(base, "text-sage-dark")}><CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{status.kind === "local" ? `Available in ${zip}` : "Available now"}</p>;
+  if (kind === "quote") return <p className={cn(base, "text-blue-800")}><FileText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />Quote required</p>;
   return <p className={cn(base, "text-muted-foreground")}><CircleDashed aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{status.kind === "local" ? "Not available yet in your area" : "Not available yet"}</p>;
 }
 
@@ -492,14 +471,14 @@ function RailRow({ service, selected, onToggle }: { service: PlanService; select
       <div className="min-w-0 flex-1">
         <p className="font-semibold leading-6">{service.name}</p>
         {service.availability === "fixed" && lowest ? (
-          <p className="flex items-center gap-1.5 text-sm font-medium text-accent">
+          <p className="flex items-center gap-1.5 text-sm font-medium text-sage-dark">
             <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
             {prices.length > 1 ? "From " : ""}{formatPlanningMoney(lowest.price)} {cadenceUnit[lowest.frequency]}
           </p>
         ) : service.availability === "sourcing" ? (
           <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"><CircleDashed aria-hidden="true" className="size-4 shrink-0" />Not available yet</p>
         ) : (
-          <p className="flex items-center gap-1.5 text-sm font-medium text-info"><FileText aria-hidden="true" className="size-4 shrink-0" />Quote required</p>
+          <p className="flex items-center gap-1.5 text-sm font-medium text-blue-800"><FileText aria-hidden="true" className="size-4 shrink-0" />Quote required</p>
         )}
       </div>
       <button
@@ -509,7 +488,7 @@ function RailRow({ service, selected, onToggle }: { service: PlanService; select
         onClick={onToggle}
         className={cn(
           "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-semibold transition-colors",
-          selected ? "border-accent text-accent" : "border-input text-foreground hover:bg-muted",
+          selected ? "border-accent-border bg-accent-soft text-sage-dark" : "border-border-strong bg-card text-foreground hover:bg-surface-hover",
           focus,
         )}
       >

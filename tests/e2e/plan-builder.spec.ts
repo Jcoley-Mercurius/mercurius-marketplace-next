@@ -209,6 +209,25 @@ test("an invited homeowner continues to the request with services, cadences and 
   expect(JSON.stringify(draft)).not.toContain("preferredContractorId");
 });
 
+test("the header and the homepage callout lead to the Plan Builder", async ({ page }) => {
+  await open(page, { width: 1280 });
+  const headerLink = page.getByRole("banner").getByRole("link", { name: "Plan Builder" });
+  await expect(headerLink).toHaveAttribute("aria-current", "page");
+  await page.goto("/");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Plan Builder" })).toHaveAttribute("href", "/plan-builder");
+  const callout = page.getByRole("region", { name: "Build your home service plan" });
+  await expect(callout).toHaveAttribute("id", "bundle-builder");
+  await callout.getByRole("link", { name: "Build my home plan" }).click();
+  await expect(page).toHaveURL(/\/plan-builder$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Build your home service plan" })).toBeVisible();
+});
+
+test("the main menu on a small screen lists the Plan Builder", async ({ page }) => {
+  await open(page, { width: 390 });
+  await page.getByRole("button", { name: "Open main menu" }).click();
+  await expect(page.getByRole("dialog").getByRole("link", { name: "Plan Builder" })).toHaveAttribute("href", "/plan-builder");
+});
+
 for (const width of [320, 390]) {
   test(`the plan reflows at ${width}px with the summary bar and 44px targets`, async ({ page }) => {
     await open(page, { width, height: 800 });

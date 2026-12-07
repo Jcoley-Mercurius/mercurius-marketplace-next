@@ -1,6 +1,7 @@
 // TRACE-165: the dedicated Plan Builder's presentation logic. The catalog and the eligible-provider
 // lookup supply what is shown; these cover what the page says about it and what it hands on.
 import { describe, expect, it } from "vitest";
+import { analyticsPath } from "@/lib/analytics/policy";
 import type { Service } from "@/lib/serviceData";
 import {
   buildPlanDraft, linePrice, localStatus, matchesView, networkStatus, planFrequency, planGroup, planHandoff, planTotals, toPlanService,
@@ -132,5 +133,12 @@ describe("handoff", () => {
     expect(draft.requestedServices[1]).toMatchObject({ id: "house-cleaning", availability: "quote", prices: {} });
     expect(JSON.stringify(draft)).not.toContain("preferredContractorId");
     expect(buildPlanDraft([], "339").matchingZip).toBeUndefined();
+  });
+});
+
+describe("analytics", () => {
+  it("reports the page under its own fixed path", () => {
+    expect(analyticsPath("/plan-builder")).toBe("/plan-builder");
+    expect(analyticsPath("/plan-builder/")).toBe("/plan-builder");
   });
 });

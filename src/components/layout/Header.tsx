@@ -115,6 +115,7 @@ export function Header() {
 
   const navigation = [
     { name: "For Homeowners", href: "/homeowners" },
+    { name: "Plan Builder", href: "/plan-builder" },
     { name: "Find a Pro", href: "/providers" },
     { name: "For Vendors", href: "/vendors" },
   ];

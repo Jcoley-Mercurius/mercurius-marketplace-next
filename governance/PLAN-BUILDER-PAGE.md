@@ -1,11 +1,12 @@
 # Dedicated Plan Builder page (TRACE-165) — 2026-12-07
 
 **Owner instruction (Josh, 2026-12-07 ET):** shape and then build a dedicated Plan Builder page for public visitors, ready for when booking goes live; "Everything opens at once, go ahead and build it." The owner chose the plan-first workspace with the guided first screen from the design comparison in the same session.
+**Revision 1 (owner instruction, 2026-12-07 ET):** link the page from the header, turn the homepage builder section into a callout to it, use the cream ground, and add the page to the analytics page list (§8).
 **Status:** implemented on branch `claude/cool-dijkstra-j8mfe0` for Codex review. No migration, hosted action, merge or deploy. Public booking is **not** opened by this change (§4).
 
 ## 1. What was built
 
-`/plan-builder` (new route). Existing surfaces are untouched: the homepage `PlanBuilderSection`, its `#bundle-builder` anchor, `/request`, `/early-access` and the shared `ServicePlanning` components behave as before.
+`/plan-builder` (new route). `/request`, `/early-access` and the shared `ServicePlanning` components behave as before. Revision 1 replaced the homepage builder section with a callout (§8).
 
 | Part | Behavior |
 |---|---|
@@ -54,13 +55,26 @@ None of the three is done or authorized here.
 - No "previewing" line: a service is added from the rail in one step.
 - Eligible-provider cards per line (homepage builder) are not on this page.
 
-## 6. Not done, needs a decision
+## 6. Not done
 
-- **Entry points.** Nothing links to `/plan-builder` yet and it is not in the sitemap. Whether the homepage section becomes a callout to this page is undecided.
-- **Light or dark.** The page uses the homepage builder's dark surface, as on the approved board. DESIGN.md's default ground is cream.
+- Eligible-provider cards and choosing a specific provider from the builder: the homepage section offered these to admitted accounts; the dedicated page does not (§5, §8).
+- The `.plan-builder-dark` and `bg-motif-lines` styles in `globals.css` are no longer used by the builder and were left in place.
 
 ## 7. Evidence (this branch, synthetic data only)
 
-- Unit: `tests/unit/plan-builder.test.ts` (14 tests).
-- Browser: `tests/e2e/plan-builder.spec.ts` (11 tests: first screen at 320/390/1280, starting points and focus, rail statuses, ZIP results and totals, lookup failure and retry, both handoffs, small-screen reflow, 44px targets, axe WCAG 2.2 AA with no violations).
+- Unit: `tests/unit/plan-builder.test.ts` (15 tests).
+- Browser: `tests/e2e/plan-builder.spec.ts` (13 tests: header link, small-screen menu and homepage callout, first screen at 320/390/1280, starting points and focus, rail statuses, ZIP results and totals, lookup failure and retry, both handoffs, small-screen reflow, 44px targets, axe WCAG 2.2 AA with no violations).
 - Exact commands and results: see the handoff entry for this slice.
+
+## 8. Revision 1 — entry points, cream ground, analytics (2026-12-07 ET)
+
+| Owner instruction | Change |
+|---|---|
+| Reach the Plan Builder from the header | **Plan Builder** is the second item in the public header navigation and in the small-screen menu (`Header.tsx`), with the usual current-page state. |
+| The homepage builder section becomes a callout | `PlanBuilderCallout` replaces `PlanBuilderSection` on `/`: heading, one sentence and **Build my home plan** (the MDS label reserved for the plan builder) to `/plan-builder`. The `bundle-builder` anchor stays on the callout. `PlanBuilderSection.tsx` and `EligibleProvidersRow.tsx`, used only by the old section, are removed. |
+| Cream | The page uses the public light tokens on the cream ground: commitment (sage) action, sage "available", blue "quote", coral only on the starting-point icons. The dark surface is gone. |
+| Analytics | `/plan-builder` is in the analytics public-page list (`src/lib/analytics/policy.ts`), so page views and allowed events report under that fixed path. |
+
+Also changed: the contact page's "Check if we're in your area" link goes to `/plan-builder`; the sitemap lists `/plan-builder`.
+
+**Behavior removed with the old section:** on the homepage an admitted account could see eligible-provider cards for a ZIP and continue to the request with a chosen provider. That path now exists only where the request flow and provider profiles offer it. The handoff rule (§3) and `PUBLIC_BOOKING_OPEN = false` (§4) are unchanged.
