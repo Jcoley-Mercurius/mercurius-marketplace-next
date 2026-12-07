@@ -1,3 +1,18 @@
+# Phase 7 closeout checklist and decision card (TRACE-162) — 2026-12-06 ET
+
+- **Base:** `main` `dd515b9` (#261 merged by the owner 20:22:13 UTC; no open PRs). Branch `claude/phase7-closeout-decisions`, worktree `../mm-closeout`. The main checkout's uncommitted edits are not part of it.
+- **Done (documentation only):** [follow-up register](../../governance/PHASE-7-FOLLOW-UP-REGISTER.md):
+  - #261 and its CI recorded in the C2 row;
+  - the 13-item closeout checklist;
+  - approved postponements and proposed deferrals, kept separate;
+  - owner decision card K-1..K-13.
+- **Outstanding:** Codex's final-code review of #261 (`837967e`); #260's re-review outcome is not recorded either.
+- **Next:**
+  - no implementation task is independently authorized;
+  - K-2 (vendor pricing reasons under DEC-2026-076 row 7) was approved by Josh on 2026-12-06 ET and recorded as DEC-2026-077; implementing it (checklist item 2) needs an owner instruction;
+  - Codex's review of #261 can run alongside.
+- **Unchanged:** Phase 7 not accepted. O3b is postponed. Sentry is dormant. No hosted action, rerun, merge or deployment.
+
 # Phase 7 C2b §10.4: withdrawal-reason reachability repair, in review (TRACE-162) — 2026-12-06 ET
 
 - **Base:** `main` `9f6a114` (#259 and #260 merged; `main` CI 47601291704 success). Branch `claude/phase7-c2b-withdrawal-reason-reachability`, worktree `../mercurius-c2b`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) are not part of it.
