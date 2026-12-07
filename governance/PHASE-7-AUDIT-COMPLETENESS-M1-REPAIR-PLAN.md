@@ -1,17 +1,18 @@
 # Phase 7 M1 — audit-gap repair plan for D-1 and D-2 (TRACE-162, closeout checklist item 6)
 
-**Status:** **PLAN FOR CODEX RE-REVIEW, revision 2.** Documentation only. It repairs nothing, approves nothing and decides no policy. Not Phase 7 acceptance.
+**Status:** **M1-A PREPARED FOR IMPLEMENTATION, revision 3, for Codex review.** Documentation only. It repairs nothing, approves nothing and decides no policy. Not Phase 7 acceptance. **M1-A implementation is not authorized until Josh answers K-8 (§7).**
 - **Revision 1** (`1f5a8e4`) received a Codex conversation review relayed by Josh on 2026-12-07 ET.
-- **Revision 2** answers its three blockers and two corrections (§6.0, §9). Revision 1's text stays in git history at `1f5a8e4`.
+- **Revision 2** (`0a05307`, merged in #267 as `463e7e6`) answered its three blockers and two corrections.
+- **Revision 3** (this text) answers Codex's review of revision 2, relayed by Josh on 2026-12-07 ET (§6.0). It does not restart planning. It corrects M1-A's expected-count design for P-04 (§3.5.1) and the permission scans (§3.6), and records both reviews' rulings as given (§6.0). It presents only the remaining M1-A decisions, Q-6 and K-8 (§7). M1-B (§4) is carried separately and is not proposed for implementation here. Earlier revisions stay in git history.
 
-**Base:** `main` `273d372` (#266, M2, merged by the owner 2026-12-07 16:00:05 UTC). Branch `claude/phase7-m1-audit-repair-plan`, PR #267.
+**Base:** `main` `463e7e6` (#267 merged by the owner 2026-12-07 18:39:32 UTC). Branch `claude/phase7-m1a-implementation-prep`.
 - No application or database change, migration, hosted query or push.
 - No CI rerun, merge, deployment, email, scheduler, booking or payment activation.
 - Sentry reporting stays dormant; O3b stays postponed. M2 is not repeated here.
 
 **Date:** 2026-12-07 (America/New_York).
 **Governs:** MPS §9 ("Each admin override should record actor, timestamp, reason code, free-text detail, before/after values, affected user communication, and related financial event"); MPS §6.5 (manual financial changes: reason, immutable audit record, restricted role); MPS §10 (messages "auditable"); AGENTS approved configuration ("disputes held"); CFG-011 (retention). Requirement IDs: TV-4, X-6, M1 D-1 and D-2.
-**Read:** [AGENTS.md](../AGENTS.md); [M1 record](PHASE-7-AUDIT-COMPLETENESS-M1.md) and [SQL 136](../supabase/tests/136_admin_audit_completeness.sql); [follow-up register](PHASE-7-FOLLOW-UP-REGISTER.md) item 6 and card K-8; [OWNER-APPROVALS](OWNER-APPROVALS.md) through DEC-2026-081 (none decides K-8, Q-1..Q-6, D-1 or D-2); [C2b](PHASE-7-HOMEOWNER-NOTICES-C2B.md), [K-2](PHASE-7-VENDOR-PRICING-NOTICES-K2.md) and [M2](PHASE-7-MATCHING-MEASUREMENT-M2.md) records for what changed after M1.
+**Read:** [AGENTS.md](../AGENTS.md); [M1 record](PHASE-7-AUDIT-COMPLETENESS-M1.md) and [SQL 136](../supabase/tests/136_admin_audit_completeness.sql); [follow-up register](PHASE-7-FOLLOW-UP-REGISTER.md) item 6 and card K-8; [OWNER-APPROVALS](OWNER-APPROVALS.md) through DEC-2026-081 (none decides K-8, Q-1..Q-6, D-1 or D-2; rechecked for revision 3); [C2b](PHASE-7-HOMEOWNER-NOTICES-C2B.md), [K-2](PHASE-7-VENDOR-PRICING-NOTICES-K2.md) and [M2](PHASE-7-MATCHING-MEASUREMENT-M2.md) records for what changed after M1.
 
 ## 0. Summary
 
@@ -19,12 +20,23 @@ D-1 and D-2 become two packages that are reviewed and shipped separately.
 
 **M1-A, audit communications (D-1, no money logic).** One additive migration with:
 - three private, append-only tables: open captures, captured messages and closed captures;
-- four private helpers with fixed signatures (§3.2);
+- seven private functions with fixed signatures (§3.2): three capture helpers, two trigger functions and two read-only P-04 expectation helpers;
 - an `AFTER INSERT` trigger on `public.notifications`;
 - a deferred **constraint trigger** that makes the transaction fail if any opened capture is not closed, including a capture with no messages;
 - eight command restatements.
 
-Authorization comes from private transaction state, not from the custom setting. A message attributed to an unknown, closed or other transaction's capture is refused. Each command declares how many messages it expects, and that count is checked at close and again at commit. Nesting, caught exceptions, rollback and later commands in the same transaction each have defined behavior and tests.
+Authorization comes from private transaction state, not from the custom setting. A message attributed to an unknown, closed or other transaction's capture is refused. Each command declares how many messages it expects, and that count is checked at close and again at commit.
+
+**The expected count is computed independently of the captured rows.** It comes from:
+- the command's own control flow, such as how many `notify_user` calls it made;
+- the producer conditions it restates;
+- the decision records of the functions it calls, such as the M2 matcher's run record and offer row.
+
+It never comes from `audit_communications` or `public.notifications`. The captured rows are what the expected count is checked against.
+
+P-04 (`record_job_operation`) counts all three producers it can reach: its own recipient loop, the cancellation notices of `transition_job_status`, and the matcher's replacement offer or M2 homeowner notice (§3.5.1). Matching behavior is unchanged.
+
+Nesting, caught exceptions, rollback and later commands in the same transaction each have defined behavior and tests. Permissions are checked against explicit permitted-writer lists and a set of no-reader checks (§3.6).
 
 **M1-B, dispute decision financial context (D-2, money-sensitive).** One additive migration with:
 - one private, append-only table;
@@ -35,11 +47,26 @@ It takes locks in a fixed order, matching the existing lifecycle and money paths
 
 Both packages prove "no new participant-visible information" the same way: the old and new definitions run the same decision on equivalent fixtures, and their participant-visible outputs are compared (§3.12, §4.6).
 
-Section 6 records the conversation review as relayed. Section 7 keeps Q-1..Q-5 and K-8 unapproved and adds **Q-6, the retention class of the new records**, as an explicit owner decision.
+Section 6 records both conversation reviews and their rulings. Section 7 presents only the remaining M1-A decisions:
+- **Q-6**, an exact retention mapping for each capture-record category;
+- **K-8**, authorization to implement M1-A during Phase 7.
+
+Q-1..Q-5 and M1-B's timing stay open and unapproved. They are not M1-A decisions (§7.3).
 
 ## 1. Reconciliation with current `main` (unchanged from revision 1 except where noted)
 
 ### 1.1 What was observed, and how
+
+**Revision 3 observations (2026-12-07 ET):**
+
+| Source | Observation | Kind |
+|---|---|---|
+| GitHub | `main` `463e7e6` = #267 merge (head `0a05307`), merged by the owner 18:39:32 UTC. No open PRs. #267 has no GitHub review; its review was relayed in conversation | Fresh |
+| GitHub Actions | #267 exact-head CI 47885704375 (`pull_request`, `0a05307`): success. `main` CI 47893235085 (push, `463e7e6`, 18:39:35–19:09:26 UTC): success, jobs `backend`, `lifecycle`, `application`, `browser (1)`, `(2)`, `(3)` all success. Not rerun | Fresh |
+| Local `phase5-isolated` stack | Read-only catalog reads: still 250 migrations, latest `20261214001000`, the same set as `main` `463e7e6` (#267 changed documentation only). F-11..F-14 below were read from it. `record_job_operation` md5 `eb77ad30…`, `private.transition_job_status` `6c992180…`, `private.record_matching_run` `c3c01c91…`, `private.create_job_offer_internal` `73765727…`, `public.notify_user` `8101eef8…` | Fresh, local only |
+| Hosted | Not read | — |
+
+**Revision 1 and 2 observations (kept):**
 
 | Source | Observation (2026-12-07 ET) | Kind |
 |---|---|---|
@@ -83,15 +110,41 @@ Eight migrations landed after M1's 242-migration base: `20261207001000` (O2), `�
 - **F-8. Relevant to Q-3:** `private.matching_runs` records automatic runs only. An override writes none.
 - **F-9. New in revision 2: no existing pattern.** The schema has no deferrable foreign key and no constraint trigger. M1-A's commit-time check would be the first.
 - **F-10. New in revision 2: no trigger sends messages for these tables.** The only trigger that writes notifications is `trg_notify_admins_new_vendor_application` on `vendor_applications`. No trigger on any table the eight commands write sends a message, so each path's message count is determined by the command and the functions it calls. `public.record_match_offer` sends a message but is attached to no trigger.
+- **F-11. New in revision 3: every message producer each command can reach.** This was computed on the local stack as a reachability set. It follows function calls, qualified and unqualified, and the triggers on every table a reached function writes. It is an over-approximation, and each hit was then read:
+
+  | Path | Producers reached | Fires when |
+  |---|---|---|
+  | P-01 | `private.transition_job_status` → `notify_user` | Per target (§3.5) |
+  | P-03 | `create_job_offer_internal` (direct insert) | Offered contractor has a `user_id` |
+  | **P-04** | (a) its own loop → `notify_user`; (b) `public.transition_job_status` → `private.transition_job_status` → `notify_user`; (c) `private.offer_next_for_request_internal` → `create_job_offer_internal`; (d) `private.offer_next_for_request_internal` → `private.record_matching_run` (direct insert) | (a) always; (b) `customer_cancel` only; (c) and (d) only on the withdrawal branch (`provider_cancel`, or admin `no_show`) when neither a plan visit nor inside the 24-hour search deadline |
+  | P-05, P-08, P-23 | Their own `notify_user` | Once, unconditionally |
+  | P-07 | `admin_resolve_dispute` → `notify_user`. It also reaches `transition_job_status('resolved')`, which has no `resolved` notice branch | Once |
+  | P-13 | Its own direct insert | Vendor has a user |
+
+  P-01, P-03 and P-04 also reach `trg_auto_complete_after_confirmation`, which fires only on a move to `homeowner_confirmed`. None of the eight commands makes that move: an admin can't reach `homeowner_confirmed`, and `transition_job_status` refuses any actor but the homeowner. So it adds nothing. **Revision 2's P-04 count (loop recipients only) missed (b), (c) and (d).**
+- **F-12. New in revision 3: what the matcher can do after a P-04 withdrawal.** The command sets `status = 'pending'` and `matching_status = 'awaiting_match'` and withdraws every pending offer, then calls the matcher. So the matcher:
+  - never takes its early return or returns an existing pending offer;
+  - always sees `awaiting_match` as the previous state, so a move to consent-needed or exhausted always changes state, and `record_matching_run` writes a run and the homeowner notice;
+  - **cannot reach its `replacement_window_closed` branch.** `private.replacement_search_closed` requires the same condition as the command's `inside_search_deadline` (no recurrence parent, a start time, `now() >= start − 24 hours`) plus `provider_withdrawal_open`, with the same transaction-stable `now()` and the same `scheduled_start_at`, which the command doesn't clear. The matcher is called only when `inside_search_deadline` is false.
+
+  Reachable outcomes:
+  - a replacement offer: `create_job_offer_internal` messages the offered provider if that provider has a user;
+  - consent needed ("Provider choice needed");
+  - exhausted (`gate_blocked`, `offers_exhausted`, `no_eligible_providers` or `not_offerable`, all "Not available yet in your area").
+
+  The M2 notice is sent only when the run is not a plan visit and the request has a homeowner.
+- **F-13. New in revision 3: an offer can go to a provider with no user account.** `private.vendor_matching_eligible`'s legacy branch (cutover not enforced, no `vendor_onboarding` row) needs only an active contractor that isn't managed by R0. So a replacement offer to a provider with no `user_id` can be built as a fixture. It sends no offer message.
+- **F-14. New in revision 3: readers and permission precedents.** `public.notifications` is in the `supabase_realtime` publication. No publication is `FOR ALL TABLES`. SQL 137 M4 already pins a function list for "who inserts into `private.operations_alerts`" and "who calls the producer", and that is the pattern used in §3.6. `private.matching_runs` is referenced only by `private.record_matching_run` today. Its access tests are SQL 142 G (grants and role refusals), which have no function-reference scan.
 
 ## 2. Packages and what each excludes
 
 | | M1-A (D-1) | M1-B (D-2) |
 |---|---|---|
 | Money logic | None. Two restated functions (`record_job_operation`, `admin_record_waiver_adjustment`) compute cancellation and waiver terms. Their bodies must be unchanged apart from the capture lines (§3.10) | Reads money tables under locks. Changes no money function, rule or record |
+| Matching logic | None. `record_job_operation` calls `private.offer_next_for_request_internal` exactly as today. It only reads the run IDs before the call and the matcher's records after it, through private read-only helpers (§3.5.1). No matcher function is restated | None |
 | Promotion-money fingerprint | Unchanged (`61\|eb3f9702…`); matcher pin unchanged (`11\|4d495843…`) | Unchanged; adds a pin on `public.money_payable` (§4.3) |
-| Review | Codex | Codex money review **and** the finance review. An unchanged fingerprint does not waive it (§6.0, B-4) |
-| Order | Either order. If both land, M1-B restates `admin_decide_dispute` on top of M1-A's version, and its "old" comparison definition (§4.6) is whatever is on `main` just before it | |
+| Review | Codex | Codex money review **and** the finance review. An unchanged fingerprint does not waive it (§6.0, B-4). **Carried separately; not proposed for implementation in revision 3** |
+| Order | M1-A first is the expected order (K-8, §7.2). If both land, M1-B restates `admin_decide_dispute` on top of M1-A's version, and its "old" comparison definition (§4.6) is whatever is on `main` just before it | |
 
 **Not in either package:**
 - reason codes (Q-1);
@@ -102,8 +155,7 @@ Eight migrations landed after M1's 242-migration base: `20261207001000` (O2), `�
 - E-1 and E-3 tests;
 - E-2 hosted readback;
 - notification hardening (PD-10);
-- any purge (PD-9);
-- retention class (Q-6).
+- any purge (PD-9). Q-6 records a retention class for each record category (§7.1); nothing in either package deletes rows.
 
 ## 3. M1-A — linking an audit action to the messages it created (D-1)
 
@@ -155,7 +207,9 @@ A capture is **open** when its session row exists and it has no closed-capture r
 
 ### 3.2 Helpers: exact signatures and return shapes
 
-All four are `SECURITY DEFINER`, `SET search_path = ''`, owned by `postgres`. `EXECUTE` is revoked from `public`, `anon`, `authenticated` and `service_role`, so only definer-context code such as the restated commands can call them. Errors use SQLSTATE `55000` for state violations and `22023` for invalid arguments; each message names the rule broken.
+All seven are `SECURITY DEFINER`, `SET search_path = ''`, owned by `postgres`. `EXECUTE` is revoked from `public`, `anon`, `authenticated` and `service_role`, so only definer-context code such as the restated commands can call them. Errors use SQLSTATE `55000` for state violations and `22023` for invalid arguments.
+
+**Error text is fixed.** Each message names the rule broken and contains no capture ID, notification ID, recipient, count or other captured value. A client sees the error of a command it called, so the message must not leak the private records (§3.6, check N-6).
 
 | Helper | Returns | Volatility |
 |---|---|---|
@@ -164,6 +218,8 @@ All four are `SECURITY DEFINER`, `SET search_path = ''`, owned by `postgres`. `E
 | `private.audit_capture_end(p_capture uuid, p_source text, p_audit_row_id uuid, p_expected_min integer, p_expected_max integer) returns integer` | The number of messages captured (`communication_count`) | `VOLATILE` |
 | `private.audit_capture_communication() returns trigger` | `NEW`. Attached as `AFTER INSERT ON public.notifications FOR EACH ROW` (trigger `audit_capture_communication`) | — |
 | `private.audit_capture_require_closed() returns trigger` | `NULL`. Attached as `CONSTRAINT TRIGGER audit_capture_require_closed AFTER INSERT ON private.audit_capture_sessions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW` | — |
+| **New in revision 3.** `private.audit_matcher_runs(p_request uuid) returns uuid[]` | The IDs of the request's `private.matching_runs` rows, sorted, and `'{}'` if there are none. Read-only | `STABLE` |
+| **New in revision 3.** `private.audit_expected_matcher_messages(p_request uuid, p_prior_runs uuid[], p_offer uuid) returns integer` | The number of messages the matcher call between the two reads caused (0 or 1), computed from the matcher's own records (§3.5.1). It raises `55000` if those records are inconsistent | `STABLE` |
 
 The transaction-local setting `mercurius.audit_capture` is a **pointer only**. Every helper checks it against the private session table, and a mismatch fails. The setting alone authorizes nothing.
 
@@ -226,13 +282,20 @@ A deferred foreign key alone would not catch a zero-message capture. This check 
 
 ### 3.5 Paths, audit rows and expected counts
 
-Each restated command calls `begin` **after** its replay and stale checks. It runs its body unchanged, finds its audit row, computes its expected count from its own data, and calls `end`.
+Each restated command calls `begin` **after** its replay and stale checks. It runs its body unchanged, finds its audit row, computes its expected count, and calls `end`.
+
+**Where expected counts come from (revision 3).** Every expected count is built only from:
+- the command's own control flow, such as a counter it increments for each `notify_user` call it makes;
+- a producer's insert condition, restated over rows the command has locked, with that producer's definition pinned in SQL 143 (§3.9);
+- the decision records of a callee that sends messages, such as the matcher's `private.matching_runs` row and the `job_match_attempts` offer row.
+
+No expected count reads `private.audit_communications`, `private.audit_communication_captures` or `public.notifications`. The captured rows are what the expected count is checked against, never where it comes from. SQL 143 proves this independence with fault-injection tests (T-A13 X-1, X-2): an extra message, or a missing one, must make `end` fail.
 
 | Path | Restated function | Source / audit row | Row found by | Expected count (min = max unless stated) |
 |---|---|---|---|---|
 | P-01 | `public.admin_transition_job_status_expected` | `admin_request_actions` / `request_key` | `p_key` | **0..2.** `transition_job_status` sends 0 (for example `pending`), 1 (`quoted`, `in_progress`, `scheduled`, `vendor_completed`, `homeowner_confirmed` with a vendor user) or 2 (`completed`, `cancelled` with a vendor user). SQL 143 pins the exact count for each target an admin can reach |
 | P-03 | `public.create_job_offer` | `job_events` / `id` | `offer_id = result` (`log_job_event` returns no ID) | `(offered contractor has a user_id)::int`, the condition of `create_job_offer_internal`'s insert |
-| P-04 | `public.record_job_operation` | `job_operations` / `id` | (`job_id`, `operation_key`) | The number of distinct non-null recipients in the loop's own union (homeowner, provider user, admins), computed by the command |
+| P-04 | `public.record_job_operation` | `job_operations` / `id` | `op_id`, the command's own `RETURNING id` | **Revised in revision 3 (§3.5.1):** `loop_sent + cancel_sent + matcher_sent`, with min = max. Revision 2 counted the loop only |
 | P-05 | `public.admin_record_waiver_adjustment` | `job_operation_adjustments` / `id` | (`job_id`, `adjustment_key`) | 1 |
 | P-07 | `public.admin_decide_dispute` (`admin_resolve_dispute` unchanged) | `dispute_decisions` / `id` | (`actor_id`, `request_key`) | 1. `admin_resolve_dispute` notifies the homeowner once; `transition_job_status` has no `resolved` notice branch |
 | P-08 | `public.moderate_job_review` | `review_history` / `id` | `RETURNING id` | 1 |
@@ -241,13 +304,92 @@ Each restated command calls `begin` **after** its replay and stale checks. It ru
 
 `admin_assign_contractor` is not restated; its delegation is captured through `create_job_offer`. Signatures, grants, return values and error codes stay the same.
 
-**A-4.** `record_job_operation` is also called by homeowners and providers. Ruling A-4 decides whether the capture applies to every caller (recommended) or only when `is_admin`.
+**A-4.** `record_job_operation` is also called by homeowners and providers. Revision 2 recommended capturing for every caller. Revision 3 builds on that (§6.0): a provider's own withdrawal (`provider_cancel`) is the main path that reaches the matcher.
 
-### 3.6 Permissions
+### 3.5.1 P-04: every message `record_job_operation` causes (revision 3)
 
-- Tables and helpers are as in §3.1–3.2.
-- No client reader is added (A-6).
-- A client cannot open a capture. The helpers are not client-executable. No client-callable function sets a setting named or valued by its caller: the 8 that call `set_config` use fixed names. Even a forged pointer is refused unless it names this transaction's innermost open session, which only `begin` can create.
+The command's body, the matcher and the transition stay as they are. The capture adds these lines (shown in the §3.10 diff):
+
+| Step | Where in the current body (`eb77ad30…`) | Added line |
+|---|---|---|
+| B | After the refusal and reschedule checks, before the `job_operations` insert | `cap := private.audit_capture_begin('job_operations')` |
+| L | Inside the existing `if recipient is not null then` branch, right after `perform public.notify_user(...)` | `loop_sent := loop_sent + 1` |
+| C | In the `customer_cancel` branch, before `transition_job_status(r.id, 'cancelled', …)` | `cancel_sent := (r.customer_id is not null)::int + (exists(select 1 from public.contractors c where c.id = r.contractor_id and c.user_id is not null))::int` |
+| M1 | In the withdrawal branch, inside the existing `if not (visit or inside)`, before the matcher call | `prior_runs := private.audit_matcher_runs(r.id)` |
+| M2 | Right after `next_offer := private.offer_next_for_request_internal(r.id)` | `matcher_sent := private.audit_expected_matcher_messages(r.id, prior_runs, next_offer)` |
+| E | Before the `return` | `perform private.audit_capture_end(cap, 'job_operations', op_id, loop_sent + cancel_sent + matcher_sent, loop_sent + cancel_sent + matcher_sent)` |
+
+`loop_sent`, `cancel_sent` and `matcher_sent` start at 0.
+
+**Why each part is exact:**
+- **`loop_sent`** counts the calls the command makes. `notify_user` (`8101eef8…`) is a single `INSERT … VALUES`, so each call writes exactly one row. The loop's union is evaluated once, by the loop itself, so concurrent role changes can't make a separate count disagree with it.
+- **`cancel_sent`** restates the `cancelled` branch of `private.transition_job_status` (`6c992180…`): one message to `j.customer_id`, plus one to the contractor's user if there is one. `j` is the same request row, which the command holds `FOR UPDATE`, and `vendor_user` is that contractor's `user_id` through the same join. `notifications.user_id` is `NOT NULL`, so a null homeowner would fail the insert, as it does today. SQL 143 pins `6c992180…`, so a change to that branch fails the pin and must be revisited.
+- **`matcher_sent`**, from `audit_expected_matcher_messages`. `new` is the request's `matching_runs` rows whose ID is not in `p_prior_runs`. Only this transaction can add them: every matcher caller holds the request's advisory lock, and the command holds it until commit. Then:
+
+  | Matcher result | Requirement (else `55000`) | `matcher_sent` |
+  |---|---|---|
+  | No new run | None. The matcher records an `offered` run for every offer it creates (M2), so with no new run it created no offer and sent no message. Either it returned null, or it returned an existing pending offer, which F-12 shows can't happen after a withdrawal | 0 |
+  | One new run, outcome `offered` | `run.offer_id = p_offer` | 1 if the offered contractor (`job_match_attempts.id = p_offer`) has a non-null `user_id`, else 0. This is `create_job_offer_internal`'s own insert condition (`… FROM public.contractors WHERE id = candidate.contractor_id AND user_id IS NOT NULL`) |
+  | One new run, outcome `consent_needed` or `exhausted` | `p_offer` is null; the request's current `matching_status` is the outcome's target (`awaiting_consent` or `exhausted`) | 1 if `not run.plan_visit and request.customer_id is not null`, else 0. This is `record_matching_run`'s notice condition. A run row exists only when the state changed, which is the notice's other condition |
+  | More than one new run | — | `55000` "matcher wrote more than one run" |
+
+  Run IDs are compared, not timestamps, so the result does not depend on clock order. The helper reads only `private.matching_runs`, `public.job_match_attempts`, `public.contractors` and `public.service_requests`. It reads no capture table and no notification.
+
+**Result for each `_kind`** (`R` = the number of distinct non-null recipients of the loop: homeowner, the provider's user *before* the withdrawal, admins):
+
+| Case | Matcher called | Expected |
+|---|---|---|
+| `customer_cancel` | No | `R + 1 + (provider has a user)` |
+| `reschedule_request`, a `no_show` recorded by a non-admin (where `job_operation_refusal` allows it), or any other kind outside both branches | No | `R` |
+| Withdrawal (`provider_cancel`, admin `no_show`), plan visit or inside 24 hours | No. The command sets `exhausted` itself and writes no run (existing behavior, unchanged) | `R` |
+| Withdrawal → replacement offer to a provider with a user | Yes | `R + 1` |
+| Withdrawal → replacement offer to a provider with no user (F-13) | Yes | `R` |
+| Withdrawal → consent needed | Yes | `R + 1` ("Provider choice needed" to the homeowner) |
+| Withdrawal → exhausted (any reachable kind) | Yes | `R + 1` ("Not available yet in your area" to the homeowner) |
+| Replay (same key) | No. The command returns before step B | No capture |
+
+**Drift guards (SQL 143, §3.9):** pins on `private.record_matching_run` `c3c01c91…`, `private.transition_job_status` `6c992180…` and `public.notify_user` `8101eef8…`. `create_job_offer_internal` and the matcher are already pinned by the money fingerprint and the matcher set, both unchanged. If any of them changes, SQL 143 fails until this computation is revisited.
+
+### 3.6 Permissions: permitted writers and no client reader (revised in revision 3)
+
+**Correction.** Revision 2 (T-A10) planned to check that "no function executable by `authenticated` references the three tables". That check is wrong by design:
+- the eight restated commands are client-callable and `SECURITY DEFINER`, and they deliberately write the private records through the helpers;
+- `audit_capture_communication` runs for every notification insert, including inserts from client-callable commands.
+
+Revision 3 replaces it with **explicit permitted lists**, pinned as exact sets as in SQL 137 M4, and **separate checks that no client reader exposes the tables**.
+
+**Permitted lists.** Each is an exact sorted array of `schema.name` over every non-`pg_temp` function whose `prosrc` (comments stripped) matches the pattern. Any added or removed reference fails the test.
+
+| ID | Pattern | Exact permitted set |
+|---|---|---|
+| W-1 | `insert\s+into\s+private\.audit_capture_sessions\M` | `private.audit_capture_begin` |
+| W-2 | `insert\s+into\s+private\.audit_communications\M` | `private.audit_capture_communication` |
+| W-3 | `insert\s+into\s+private\.audit_communication_captures\M` | `private.audit_capture_end` |
+| W-4 | `(update\|delete\s+from\|truncate)\s+(table\s+)?private\.audit_(capture_sessions\|communications\|communication_captures)\M` | none (empty) |
+| W-5 | any reference to one of the three tables (`private\.audit_(capture_sessions\|communications\|communication_captures)\M`) | `private.audit_capture_begin`, `private.audit_capture_communication`, `private.audit_capture_end`, `private.audit_capture_innermost`, `private.audit_capture_require_closed` |
+| W-6 | `audit_capture_begin\s*\(`, and separately `audit_capture_end\s*\(` | each is exactly the eight restated commands: `public.admin_decide_dispute`, `public.admin_propose_replacement`, `public.admin_record_waiver_adjustment`, `public.admin_suspend_package`, `public.admin_transition_job_status_expected`, `public.create_job_offer`, `public.moderate_job_review`, `public.record_job_operation` |
+| W-7 | `audit_capture_innermost\s*\(` | `private.audit_capture_begin`, `private.audit_capture_communication`, `private.audit_capture_end` |
+| W-8 | `audit_matcher_runs\s*\(`, and separately `audit_expected_matcher_messages\s*\(` | `public.record_job_operation` |
+| W-9 | `private\.matching_runs\M` | `private.audit_expected_matcher_messages`, `private.audit_matcher_runs`, `private.record_matching_run`. Today only `record_matching_run` references it (F-14). SQL 142 is not changed |
+| W-10 | Triggers whose function is one of the M1-A functions or `private.refuse_history_change` on an M1-A table | `audit_capture_communication` on `public.notifications`; constraint trigger `audit_capture_require_closed` on `private.audit_capture_sessions`; the append-only refusal triggers on the three tables |
+
+The client-callable members of these lists are the eight commands. Members of W-6 and W-8 are intentional callers. The checks below show they expose nothing.
+
+**No client reader (N-1..N-7):**
+
+| ID | Check | Expected |
+|---|---|---|
+| N-1 | `relacl` and `relrowsecurity` of the three tables | `{postgres=arwdDxtm/postgres}` and RLS on. `pg_policies` has no rows for them. Direct `SELECT` as `anon`, `authenticated` (homeowner, provider and admin sessions) and `service_role` raises `42501`, as in SQL 142 G |
+| N-2 | `proacl` of the seven M1-A functions | `{postgres=X/postgres}`. A direct call as `anon`, `authenticated` or `service_role` raises `42501` |
+| N-3 | Views and materialized views in any schema that depend on the three tables (`pg_depend` through `pg_rewrite`) | none |
+| N-4 | `pg_publication_tables` for the three tables, and any `FOR ALL TABLES` publication | none. `public.notifications` stays in `supabase_realtime` and is unchanged (F-14) |
+| N-5 | Foreign keys from any non-`private` table to the three tables | none |
+| N-6 | What the client-callable writers return: for each of the eight commands, the return type is unchanged (`pg_get_function_result` equals the baseline), and the returned value is equal old against new (§3.12). Every `55000` or `22023` raised by an M1-A function has a fixed `SQLERRM`, checked against a list, with no ID, recipient or count in it | as stated |
+| N-7 | Functions executable by `anon` or `authenticated` that are outside W-5, W-6 and W-8 and reference the three tables or call the seven functions | none. This is the reader check. It holds because W-5..W-8 are exact sets, and it is asserted separately so that a failure names the exposing function |
+
+- A client cannot open a capture. The helpers are not client-executable.
+- No client-callable function sets a setting named or valued by its caller: the 8 that call `set_config` use fixed names.
+- A client can set the `mercurius.audit_capture` custom setting in its own session. Its notification inserts then fail with the same fixed `55000` text in every mismatch case (unknown, closed or foreign capture). So the error says nothing about other transactions' captures, and the only effect is on the client's own transaction.
 
 ### 3.7 History
 
@@ -266,14 +408,22 @@ There is no backfill. Rows written before the migration keep M1's "not linked" s
 
 - Unchanged: the money fingerprint, the matcher pin, `notify_user`, `admin_resolve_dispute` and `create_job_offer_internal`.
 - Updated in the same PR, with a diff showing only the capture lines: SQL 140 Z (`record_job_operation`, `admin_record_waiver_adjustment`, `moderate_job_review`) and SQL 141 Z (`admin_suspend_package`).
+- **New in revision 3: drift pins in SQL 143 for the producers whose conditions an expected count restates:**
+  - `private.transition_job_status` `6c992180…` (P-01's per-target counts and P-04's `cancel_sent`);
+  - `private.record_matching_run` `c3c01c91…` (P-04's `matcher_sent`);
+  - `public.notify_user` `8101eef8…` (one row per call).
+
+  `create_job_offer_internal` and `private.offer_next_for_request_internal` are covered by the unchanged fingerprint and matcher set.
 
 ### 3.10 Behavior preservation
 
 For each of the eight functions, the PR shows a normalized `pg_get_functiondef` diff from the baseline hashes in §1.2 that contains only:
 - the `begin` call;
 - the audit-row lookup;
-- the expected-count computation;
+- the expected-count computation (for P-04, the lines B, L, C, M1, M2 and E of §3.5.1, and three new declared variables);
 - the `end` call.
+
+For P-04, the diff shows that the matcher call, the withdrawal and request updates, the support ticket, the event and the loop's union and `notify_user` arguments are byte-identical.
 
 The participant-output comparison (§3.12) shows that these lines change nothing participants can see.
 
@@ -284,6 +434,32 @@ The participant-output comparison (§3.12) shows that these lines change nothing
   - communication rows equal to the measured notification delta, with the recipient, type, severity, title and link copied;
   - `communication_count` within the declared bounds;
   - P-01 pins the exact count for every admin-reachable target, including `scheduled→pending` = 0.
+  - **Every expected number in SQL 143 is a literal written from the fixture.** For example, "homeowner + withdrawn provider + 1 admin + offered provider = 4". It is never read from the capture or notification tables. The notification delta is measured separately, and both must equal the literal.
+- **T-A13, P-04 (new in revision 3).** Each case asserts:
+  - the literal expected count;
+  - `communication_count`;
+  - the set of captured `(recipient, title)`;
+  - the new `matching_runs` rows;
+  - the new offer rows.
+
+  | ID | Case | Expected literal and evidence |
+  |---|---|---|
+  | W-1 | Provider withdrawal (`provider_cancel` by the provider), not a plan visit, outside 24 hours, a second eligible provider with a user | `R + 1`. One `offered` run whose `offer_id` is the returned offer. The new provider's "New job offer" is captured to the P-04 capture |
+  | W-1a | As W-1, recorded by an admin as `no_show` | `R + 1` |
+  | W-2 | As W-1, but the second provider has no user (F-13, legacy eligibility branch) | `R`. One `offered` run; no offer message |
+  | W-3 | Preferred-provider request without fallback consent, the preferred provider withdraws, another eligible provider exists | `R + 1`. One `consent_needed` run; "Provider choice needed" to the homeowner; `matching_status = awaiting_consent` |
+  | W-4 | Withdrawal with no other provider (`offers_exhausted`); and with the gate off and only other-terms candidates (`gate_blocked`) | `R + 1` each. One `exhausted` run of that kind; "Not available yet in your area" to the homeowner |
+  | W-5 | **No additional matching message:** withdrawal inside 24 hours; and a plan-visit withdrawal | `R`. No new run, no offer, no M2 notice. `matching_status = exhausted`, set by the command as today |
+  | W-6 | `customer_cancel` with and without a provider user | `R + 2` and `R + 1`. The two "Job cancelled" rows are captured |
+  | W-7 | `reschedule_request` by the provider | `R` |
+  | W-8 | **Replay** of W-1, W-3 and W-4 with the same key | Returns the recorded operation. No new session, capture, communication, run, offer or notification |
+  | W-9 | **Rollback** of W-1 and W-4: a fault trigger created in the test raises on the closed-capture insert (as T-A5) | Nothing remains: no operation, offer, run, notification, session or communication. The request row equals its state before the call |
+  | W-10 | **Caught exception** around W-1, as T-A6 | As W-9; the outer transaction then commits |
+  | X-1 | **Extra message:** a test-only `AFTER INSERT` trigger on `public.job_operations` calls `notify_user` once | `end` raises `55000` (count above expected). This proves the expected count is not taken from the captured rows |
+  | X-2 | **Missing message:** in the test transaction, `private.record_matching_run` is replaced with a copy that skips the notice; then W-4 | `end` raises `55000` (count below expected). The replaced function is restored by the rollback |
+  | X-3 | **Inconsistent matcher record:** a test trigger on `private.matching_runs` inserts a second run in W-1 | `audit_expected_matcher_messages` raises `55000` |
+
+  **Participant output (§3.12)** for P-04 covers W-1, W-2, W-3, W-4, W-5 and W-6: the old against the new definition, including the matcher's offer row, offer terms, run row and notices.
 - **T-A2, no-capture behavior:**
   - a message written with nothing open (for example `homeowner_raise_dispute`) creates no row;
   - the trigger performs no write.
@@ -311,19 +487,25 @@ The participant-output comparison (§3.12) shows that these lines change nothing
 - **T-A9, concurrency (two connections):**
   - two transactions each hold an open capture, and each message lands only in its own transaction's capture;
   - a pointer to the other transaction's capture is refused.
-- **T-A10, permissions:**
-  - the three tables refuse `anon` and `authenticated`;
-  - the helpers are not executable by `authenticated` or `service_role`;
-  - `UPDATE`, `DELETE` and `TRUNCATE` are refused;
-  - no function executable by `authenticated` references the three tables (`prosrc` scan).
+- **T-A10, permissions (revised in revision 3, §3.6):**
+  - W-1..W-10 as exact sets;
+  - N-1..N-7;
+  - `UPDATE`, `DELETE` and `TRUNCATE` are refused, as the owner too.
+
+  Revision 2's blanket rule ("no function executable by `authenticated` references the three tables") is withdrawn. It would fail on the eight intended callers.
 - **T-A11, participant outputs:** §3.12.
-- **T-A12, pins:** the eight functions, SQL 140 Z and SQL 141 Z updated, fingerprint and matcher pin unchanged.
+- **T-A12, pins:** the eight functions, SQL 140 Z and SQL 141 Z updated, fingerprint and matcher pin unchanged, and the three drift pins of §3.9.
 - **Mutations:** at least
   - the trigger ignores a pointer mismatch;
   - `end` skips the bounds;
   - the commit check skips zero-message captures;
   - `begin` is placed before a replay check;
-  - `end` does not restore the parent.
+  - `end` does not restore the parent;
+  - **(revision 3)** P-04's expected count omits `matcher_sent` (W-1, W-3 and W-4 must fail);
+  - P-04 omits `cancel_sent` (W-6 must fail);
+  - `audit_expected_matcher_messages` ignores `plan_visit` or the offered provider's `user_id` (W-2 must fail);
+  - P-04 computes its expected count by counting `audit_communications` for the capture (X-1 must fail);
+  - an added `anon` grant on `audit_communications`, or a public view over it (N-1 or N-3 must fail).
 
 SQL 136 is kept as is. Its header gains a pointer to SQL 143.
 
@@ -340,7 +522,38 @@ For each path, SQL 143 builds **two equivalent fixtures**: the same states and t
   - `job_fulfillment` and `job_schedule` where the path touches them (P-04, P-05, P-23).
 - This compares old and new on the **same** decision. It does not compare before and after a decision, which may legitimately differ.
 
+### 3.13 Implementation package and rollout (M1-A; new in revision 3)
+
+**The package is one PR from current `main`:**
+- one additive migration (§3.1–3.5.1);
+- `supabase/tests/143_audit_communication_capture.sql`;
+- `scripts/m1a-audit-capture-concurrency.mjs` (T-A9), run in the CI backend job like the existing `*-concurrency.mjs` scripts;
+- the SQL 140 Z, SQL 141 Z and SQL 136 header updates;
+- the record updates in §5.
+
+There are no application or UI changes. No participant-visible output changes (§3.12).
+
+**Steps, each needing what is stated:**
+1. Josh's K-8 answer and an implementation instruction (§7.2).
+2. Implementation, then local evidence: a clean replay, the full SQL suite (`Files=` and SQL 143 named in the output), the concurrency script, and the mutation results.
+3. Codex code review; exact-head CI.
+4. **Hosted, with Josh's separate authorization, before merge** (DEC-2026-037):
+   - readback of the eight function hashes, the fingerprint and the matcher set;
+   - dry run (expect only the M1-A migration);
+   - push;
+   - readback:
+     - the three tables present with 0 rows, ACL owner-only, RLS on, no policies;
+     - the seven functions owner-only;
+     - the two triggers present and enabled;
+     - the eight new hashes;
+     - fingerprint and matcher set unchanged.
+5. Merge by the owner, then a separate read-only production check.
+
+Q-6 should be answered before merge, so the record states the class. No purge is built.
+
 ## 4. M1-B — the financial context of a dispute decision (D-2)
+
+**Carried separately (RV-8).** Not proposed for implementation in revision 3. Its only change in revision 3 is the static-check correction in §4.6. It still needs Codex money review, the finance review, B-1 and B-5, its own K-8 timing and an implementation instruction.
 
 ### 4.1 Record
 
@@ -445,7 +658,11 @@ After normalizing IDs, timestamps and ticket numbers, these must be equal:
 
 The decision itself changes `dispute_detail`. The test compares old and new on the same decision, not before and after.
 
-Static check: no function executable by `anon` or `authenticated` references `dispute_decision_money_context` or `dispute_lifecycle_blocker`.
+Static check, **corrected in revision 3** (as M1-A, §3.6). Revision 2 said "no function executable by `anon` or `authenticated` references `dispute_decision_money_context` or `dispute_lifecycle_blocker`". That is wrong: `admin_decide_dispute` is client-callable and writes the context on purpose. The replacement:
+- exact permitted lists: the insert into `private.dispute_decision_money_context` is `public.admin_decide_dispute` only; references to the table are `public.admin_decide_dispute` only; calls of `private.dispute_lifecycle_blocker` are `public.admin_decide_dispute` only;
+- the no-reader checks N-1..N-7 applied to the table and the helper.
+
+Nothing else in M1-B changes in revision 3.
 
 ### 4.7 Tests: new SQL 144 and `scripts/m1b-dispute-context-concurrency.mjs` (CI backend job, like the existing `*-concurrency.mjs` scripts)
 
@@ -458,7 +675,7 @@ Static check: no function executable by `anon` or `authenticated` references `di
 - **T-B4:** replay, stale, and a caught exception leave no row.
 - **T-B5:** the equivalence matrix (§4.3).
 - **T-B6:** participant outputs (§4.6).
-- **T-B7, permissions and static scan.**
+- **T-B7, permissions, permitted lists and no-reader checks** (§4.6, as corrected in revision 3).
 - **T-B8, pins:**
   - `admin_decide_dispute` (new);
   - `admin_resolve_dispute` and `private.dispute_record_decision` unchanged;
@@ -498,73 +715,151 @@ K-8 recommendation: before booking activation. Never in the same PR as a payment
 - Dated closure notes under M1 §5.1, keeping the original text.
 - SQL 136 header pointer.
 - Register, TRACE-162 and handoff.
+- **(M1-A, revision 3)** The Q-6 class for RC-1..RC-3, as answered, in the M1 record and the register.
 
 ## 6. For Codex
 
-### 6.0 Conversation review of revision 1 (`1f5a8e4`), as relayed by Josh, 2026-12-07 ET
+### 6.0 Conversation reviews and their rulings
 
-**What this record is:** Codex's review relayed by Josh in this conversation. It is **not** a GitHub review, **not** owner approval, and not Phase 7 acceptance. Only what was relayed is recorded here.
+**What these records are:** Codex's reviews, relayed by Josh in conversation. They are **not** GitHub reviews (#267 has none), **not** owner approval and not Phase 7 acceptance. Text in quotation marks is as relayed.
 
-**Relayed:**
-- three blockers: capture integrity, financial-context timing and locks, and the participant-output method;
-- "Keep retention classification as an explicit owner decision";
-- "Do not claim unchanged fingerprints waive finance review".
+#### 6.0.1 Review of revision 1 (`1f5a8e4`), relayed 2026-12-07 ET
 
-| ID | Relayed ruling or effect | Revision 2 |
+Josh's instruction asked to "Record the R-1..R-4 and A-1..A-7/B-1..B-4 rulings from this conversation explicitly as conversation review". The review supplied explicit rulings through three blockers and two corrections. Revision 2 marked two of the supplied rulings (A-1 and B-3) as having no ruling text. **That was wrong, and it is corrected here.**
+
+| ID | Explicit ruling, as relayed | Effect in this plan |
 |---|---|---|
-| R-1..R-4 | No ruling text relayed. No blocker was raised against them | Unchanged (§6.1); still for Codex |
-| A-1 (link shape) | No separate ruling relayed. Blocker 1 sets the integrity requirements the shape must meet | L-1 kept and strengthened (§3.1–3.4) |
-| A-2 (completeness) | **Ruled by blocker 1:** "A deferred foreign key alone is insufficient". Every opened capture must be finalized or the transaction fails, including zero-message actions; reject messages attributed to a closed capture; validate final cardinality; validate against private transaction state; exact helper signatures; cover nesting, caught exceptions, rollback and later commands | §3.2–3.5, §3.11 |
-| A-3..A-6 | No ruling text relayed. No blocker raised | Unchanged; still for Codex |
-| A-7 (retention) | **Ruled:** retention classification is an explicit owner decision, not a Codex classification | Moved to the owner as Q-6 (§7) |
-| B-1 | No ruling text relayed. No blocker raised | Unchanged; still for Codex |
-| B-2 (condition) | **Blocker 2:** define exact snapshot timing and lock order; cover concurrent obligation creation, hold and refund changes, and payout preparation; label the boolean as the copied lifecycle dispute/completion blocker, not overall payout eligibility; do not change payout rules | §4.1–4.3, §4.7 |
-| B-3 | No ruling text relayed. **Blocker 3** replaced the isolation test method: compare old and new implementations on equivalent fixtures; the decision may change `dispute_detail`, but the private context must add nothing participant-visible | §4.6 (and §3.12 for M1-A) |
-| B-4 (finance review) | **Ruled:** an unchanged fingerprint does not waive finance review | M1-B needs Codex money review **and** the finance review (§2, §4.8). The form of the finance review is for Codex and the owner to set before implementation |
+| **A-1** (link shape) | **Blocker 1, "Capture integrity":** "Every opened capture must be finalized or the transaction must fail, including zero-message actions." "Reject messages attributed to a closed capture." "Validate final message cardinality." "Validate context against private transaction state; a custom setting alone is not authorization." "Define exact helper signatures/return shapes." "Cover nesting, caught exceptions, rollback and subsequent commands in the same transaction." | The link shape must meet these. §3.1–3.4, T-A4..T-A9 |
+| **A-2** (completeness) | Blocker 1, as above, and: "A deferred foreign key alone is insufficient." | Commit-time constraint trigger, cardinality and copy checks. §3.3, §3.8 |
+| **A-7** (retention) | "Keep retention classification as an explicit owner decision." | Owner decision Q-6 (§7.1) |
+| **B-2** (condition) | **Blocker 2, "Financial context":** "Define exact before/after snapshot timing and lock order from existing money/lifecycle paths." "Cover concurrent obligation creation, hold/refund changes and payout preparation." "Label the boolean as the copied lifecycle dispute/completion blocker, not overall payout eligibility." "Do not change payout rules." | §4.1–4.3, §4.7 |
+| **B-3** (reader and isolation) | **Blocker 3, "Participant-output verification":** "Compare old and new implementations executing the same decision on equivalent fixtures. The decision itself may legitimately change dispute_detail; the new private context must add no participant-visible information." | No participant reader of the context; verified old against new (§4.6). Revision 2 applied the same method to M1-A (§3.12) |
+| **B-4** (finance review) | "Do not claim unchanged fingerprints waive finance review." | M1-B needs Codex money review **and** the finance review (§2, §4.8) |
+| R-1..R-4, A-3, A-4, A-5, A-6, B-1 | The relayed message contains no text specific to these IDs, apart from the instruction quoted above. This plan attributes no content to Codex for them beyond what is quoted here | A-3..A-6 are settled for M1-A by the review of revision 2 (§6.0.2). A-6 also has explicit text there. R-1..R-4 and B-1 are carried (§6.1, §6.2) |
 
-### 6.1 M1's review items, unchanged
+#### 6.0.2 Review of revision 2 (`0a05307`, merged as `463e7e6`), relayed 2026-12-07 ET
+
+| ID | Explicit ruling, as relayed | Answered in |
+|---|---|---|
+| RV-1 | "Prepare the existing M1-A plan for implementation; do not restart planning." | This revision. §3 is amended in place |
+| RV-2 | "record_job_operation can call offer_next_for_request_internal, which may create a replacement-offer notification or an M2 homeowner notice before the normal recipient loop. Account for every notification actually caused by the command without changing matching behavior." | §3.5.1. Tracing every producer (F-11) also found the `customer_cancel` notices from `transition_job_status`, which revision 2 had also missed. These are counted as well |
+| RV-3 | "Cover withdrawal followed by: a replacement offer; exhaustion or consent-needed communication; no additional matching notification; replay and rollback." | T-A13 W-1..W-10 |
+| RV-4 | "Do not derive 'expected' counts merely from the capture rows themselves." | §3.5 (where counts come from), §3.5.1, T-A1 literals, T-A13 X-1..X-3, mutations |
+| RV-5 | "client-callable SECURITY DEFINER commands intentionally reference private audit/context tables. Use explicit permitted-writer lists and verify that no client reader exposes those tables." | §3.6 W-1..W-10 and N-1..N-7; M1-B's static check corrected the same way (§4.6) |
+| RV-6 | "Record Codex's explicit rulings from the previous review accurately; do not leave supplied rulings marked 'not relayed.'" | §6.0.1 |
+| RV-7 | The remaining M1-A decisions are "Q-6: an exact retention mapping for each capture-record category" and "K-8: authorization to implement M1-A during Phase 7." | §7.1, §7.2 |
+| RV-8 | "Keep M1-B and its finance review separate." | §2 and §4: carried, not proposed for implementation |
+
+**M1-A rulings after both reviews.** RV-7 names Q-6 and K-8 as the only remaining M1-A decisions. Claude reads that as leaving none of A-3, A-4, A-5 and A-8 open for M1-A, and the plan implements them as written below. If that reading is wrong, Codex's review of this revision corrects it.
+
+| ID | Ruling | Basis | Implemented as |
+|---|---|---|---|
+| A-1 | Link shape L-1, meeting blocker 1 | §6.0.1 | §3.1–3.4 |
+| A-2 | Commit-time completeness, not a deferred foreign key alone | §6.0.1 | §3.3 |
+| A-3 | Copy recipient, type, severity, title and link; no body | RV-7 (not listed as remaining) | §3.1 |
+| A-4 | Capture for every caller of `record_job_operation` | RV-7. RV-2 and RV-3 require the provider withdrawal path, which a provider calls | §3.5, §3.5.1 |
+| A-5 | Nested captures push and pop with checks; no refusal | RV-7 | §3.3, T-A7 |
+| A-6 | No client reader of the capture records | RV-5 ("verify that no client reader exposes those tables") | §3.6 N-1..N-7 |
+| A-7 | Retention is the owner's decision | §6.0.1 | Q-6 (§7.1) |
+| A-8 | P-01: bounds 0..2 in code, exact per-target counts pinned in SQL 143 | RV-7. The bounds come from `transition_job_status`'s notice branches, pinned by `6c992180…` (§3.9), not from capture rows (RV-4) | §3.5, T-A1 |
+
+### 6.1 M1's review items, carried (not M1-A decisions)
 
 | ID | M1 item | Input from this reconciliation | Claude's recommendation |
 |---|---|---|---|
 | **R-1** | The inventory rule (M1 §2.3) and the §3.2 exclusions | F-7 adds a candidate, P-24 `vendor_correct_recipient`. The O2 alert commands and C2a support notices fall under the existing exclusions | Accept the rule. Add P-24, characterized from source. Keep the borderline rows excluded until Q-5 |
 | **R-2** | The status vocabulary | M1-A adds a positive "none sent" for the eight paths only | Accept as written |
-| **R-3** | D-1 and D-2 as defects | Both hold on `273d372` (§1.2) | Accept both as defects |
+| **R-3** | D-1 and D-2 as defects | Both hold on `463e7e6` (§1.2; no migration since `273d372`) | Accept both as defects |
 | **R-4** | SQL 136's absent-field assertions | It stayed green across eight migrations and would stay green after M1-A and M1-B | Accept. Behavior assertions go in SQL 143 and 144 |
 
-### 6.2 This plan's rulings still open
+### 6.2 M1-B rulings still open (carried separately; RV-8)
 
 | ID | Ruling | Recommendation |
 |---|---|---|
-| A-1 | Link shape | L-1 as revised (§3.1–3.4), including the first constraint trigger in the schema (F-9) |
-| A-3 | What is copied from the message | Recipient, type, severity, title and link. No body |
-| A-4 | `record_job_operation` capture | Every caller |
-| A-5 | Nested audited calls | Push and pop with the checks in §3.3; no refusal |
-| A-6 | Client reader for communications | None in M1-A |
-| A-8 (new) | P-01's expected count | Bounds 0..2 in code, plus exact per-target counts pinned in SQL 143, rather than duplicating `transition_job_status`'s notice branches in the command |
 | B-1 | Which decisions get context | Every admin decision; appeals out |
-| B-2 | Copied condition with drift guard (§4.3) | Copy plus pin plus equivalence matrix; `public.money_payable` unchanged |
-| B-3 | Reader for financial context | None in M1-B |
-| B-5 (new) | L4 strength | `FOR SHARE` on the obligation, rather than `FOR UPDATE` |
+| B-5 | L4 strength | `FOR SHARE` on the obligation, rather than `FOR UPDATE` |
 
-## 7. For the owner — Q-1..Q-6 and K-8 (recommendations, not approvals)
+B-2, B-3 and B-4 are ruled (§6.0.1). The finance review's form is for Codex and the owner to set before any M1-B implementation.
 
-None of these is decided (OWNER-APPROVALS through DEC-2026-081). Answer each by ID with approve, reject or amend.
+## 7. For the owner — the remaining M1-A decisions: Q-6 and K-8 (recommendations, not approvals)
 
-| ID | Question | Claude's recommendation | What follows |
+Neither is decided (OWNER-APPROVALS through DEC-2026-081). Answer each by ID: approve, reject or amend.
+
+### 7.1 Q-6 — exact retention mapping for each capture-record category
+
+**The classes available (CFG-011, approved 2026-08-29):**
+- "Financial and completed-service records: 7 years";
+- "Support tickets and platform messages: 3 years";
+- "Operational application logs: 90 days".
+
+The owner applied 90-day operational retention to O3a observations (P-2) and O2 alerts (E-1). No authority read here places M1-A's records.
+
+**The categories:**
+
+| Category | Table | What one row holds | Written when |
 |---|---|---|---|
-| **Q-1** | Which reason-code sets apply, and to which paths? | This plan proposes **no** sets. Choose between supplying sets (owner-authored), or recording that Phase 7 relies on required free text plus the DEC-2026-010 criteria, revisited before the Phase 9 cohort. Claude does not choose, because the sets would be new policy | With sets: a separate package. Without: X-6 closes the field by disposition |
-| **Q-2** | Which overrides must tell the affected user where nothing is sent (P-01 `scheduled→pending`, P-09, P-10, P-11, P-12, P-15, P-19)? | Decide through the NM-1 owner-choice process, path by path. P-19 belongs with PD-3. **No recommendation on whether the others should send a message** | A new producer later joins M1-A's capture |
-| **Q-3** | Prior state or the matcher's would-be offer (MPS §6.2)? | The prior state, already recorded. No counterfactual in Phase 7 | No code if approved |
-| **Q-4** | Is the stored command plus the kernel ledger row enough before/after for P-20? | Yes (MPS §6.5) | No code if approved |
-| **Q-5** | Characterize the borderline commands? | Yes, test-only with E-1, together with P-24 | Tests only |
-| **Q-6** (new; moved from A-7) | **Retention class under CFG-011** of the new private records: M1-A's sessions, communications and closed captures, and M1-B's context rows. CFG-011 sets 7 years for "financial and completed-service records" and 3 years for "support tickets and platform messages". No authority read here places these records | Claude's recommendation, not a classification: M1-B context rows with financial records (7 years); M1-A rows with the audit record they name. **The decision is the owner's.** No purge is built in either package, so nothing is deleted before it | Records the class; any purge is a separate, reviewed package |
-| **K-8** | Answer Q-1..Q-6, and set when D-1 and D-2 are repaired | (i) Codex re-reviews revision 2 and rules on what §6 leaves open. (ii) D-1 (M1-A) within Phase 7 closeout. (iii) D-2 (M1-B) before booking activation, with money review and finance review. Each package needs an implementation instruction and, before merge, a hosted push authorization | No implementation is authorized by this plan |
+| **RC-1, capture opening** | `private.audit_capture_sessions` | Audit source, acting user ID, transaction ID, parent capture and depth, `opened_at` | An audited command starts its capture |
+| **RC-2, captured message metadata** | `private.audit_communications` | Notification ID, recipient user ID, type, severity, title, link, `created_at`. **No body** (A-3) | Each message the command causes |
+| **RC-3, closed capture (the binding)** | `private.audit_communication_captures` | Audit source, audit row ID, message count (0 = "none sent"), expected bounds, `closed_at` | The command finishes |
+
+The three always exist together: one RC-1 and one RC-3 per audited action, and 0..n RC-2 rows.
+
+**Claude's recommendation, option A: one unit, 7 years.**
+
+| Category | Class | Period | Clock starts | Deleted |
+|---|---|---|---|---|
+| RC-1 | Financial and completed-service records | 7 years | RC-3 `closed_at` | Only together with its RC-3 and RC-2 rows |
+| RC-2 | Financial and completed-service records (as audit evidence; **not** the platform-message class) | 7 years | RC-3 `closed_at` | Only together with its capture |
+| RC-3 | Financial and completed-service records | 7 years | `closed_at` | With its RC-1 and RC-2 rows |
+
+**Why option A:**
+- The three rows are the "affected user communication" field of the MPS §9 admin-override audit record. They explain the cancellations, withdrawals, waivers, dispute decisions and package corrections they name.
+- Keeping them for less time than the service and financial records those actions concern would recreate D-1 for older records.
+- Deleting them as one unit keeps the recorded count equal to the stored rows.
+- `public.notifications` keeps its own class (platform messages, 3 years) and is unchanged. The audit copy can outlive the message, which is why there is no foreign key (F-2).
+
+**Alternatives:**
+- **Option B:** RC-1 and RC-3 at 7 years, RC-2 at 3 years like platform messages. After 3 years, the binding and its count survive but the recipient list is gone. Stored rows would then no longer match `communication_count`, so any later verification must allow for that.
+- **Option C:** 90-day operational (the P-2/E-1 precedent). Not recommended: these are audit evidence, not operational logs, and D-1 would return after 90 days.
+
+**In every option:**
+- M1-A builds no purge, scheduler or deletion path. The class is recorded in the M1 record and the register. Any purge is a separate, reviewed package (PD-9).
+- CFG-011's legal-hold wording applies only to vendor documents, and nothing here extends it.
+
+**What follows:** the answer is recorded in OWNER-APPROVALS and in the M1-A record before merge (§3.13).
+
+### 7.2 K-8 — authorization to implement M1-A during Phase 7
+
+**The question:** may Claude implement M1-A, as revised here, as one PR within Phase 7 closeout (§3.13)?
+
+**What an approval covers:**
+- the migration, SQL 143, the concurrency script, and the pin and record updates;
+- local evidence;
+- an implementation PR for Codex review and exact-head CI.
+
+**What it does not cover. Each still needs its own instruction:**
+- the hosted push before merge (DEC-2026-037);
+- the merge, which is the owner's;
+- M1-B or its finance review;
+- Q-1..Q-5;
+- any purge;
+- any new message or reason code.
+
+**Claude's recommendation:** approve. D-1 has no money logic and changes nothing participants see. It closes X-6's "affected user communication" field for the eight paths from the migration onward. Answer Q-6 before merge. Implementation can begin before Q-6, because nothing deletes rows.
+
+### 7.3 Carried, not M1-A decisions (unchanged, unapproved, not presented here)
+
+- **Q-1..Q-5**, as written in revision 2 (`0a05307` §7): reason-code sets, messages on silent overrides, matcher counterfactuals, P-20 before-state, borderline characterization.
+- **The M1-B part of K-8**: when D-2 is repaired. Claude's earlier recommendation stays: before booking activation, with money review and finance review.
+
+Q-1..Q-5 do not block M1-A, and M1-A answers none of them.
 
 ## 8. Not done
 
 - No application or database change, migration, test change or hosted SQL.
 - No merge, deployment, CI rerun, email, scheduler, booking or payment change.
-- Codex's re-review, Q-1..Q-6 and K-8 stay open.
+- Codex's review of revision 3, Q-6 and K-8 (M1-A) stay open. Q-1..Q-5 and M1-B's timing stay open and are not presented (§7.3).
+- No M1-A implementation has started; it waits for K-8.
 - The final-code reviews in register item 1 stay outstanding.
 - O3b stays postponed. Sentry stays dormant.
 
@@ -581,3 +876,12 @@ None of these is decided (OWNER-APPROVALS through DEC-2026-081). Answer each by 
   - two new rulings (A-8, B-5).
 
   Revision 1's text is in git history.
+- **Revision 3 (2026-12-07 ET, from `main` `463e7e6`).** Answers Codex's review of revision 2, relayed by Josh (§6.0.2). M1-A prepared for implementation without restarting planning:
+  - F-11..F-14: every message producer each command reaches, the matcher's reachable outcomes after a withdrawal, an offer to a provider with no user, and reader precedents;
+  - P-04's expected count is `loop_sent + cancel_sent + matcher_sent` (§3.5.1). Revision 2 counted the loop only and missed the matcher's offer and M2 notices and the `customer_cancel` notices. Two read-only expectation helpers; matching unchanged;
+  - expected counts are never derived from capture or notification rows (§3.5), proved by T-A13 X-1..X-3;
+  - withdrawal tests: replacement offer, consent needed, exhaustion, no additional matching message, replay, rollback, caught exception (T-A13);
+  - permission scans replaced by permitted-writer lists W-1..W-10 and no-reader checks N-1..N-7 (§3.6); M1-B's static check corrected the same way (§4.6);
+  - three drift pins (§3.9); M1-A implementation package and rollout (§3.13);
+  - §6.0 records both reviews' explicit rulings as given. A-1 and B-3, which revision 2 wrongly marked as having no ruling text, are recorded with their blocker text;
+  - §7 presents only Q-6 (exact retention mapping RC-1..RC-3) and K-8 (M1-A authorization). Q-1..Q-5 and M1-B carried (§7.3).
