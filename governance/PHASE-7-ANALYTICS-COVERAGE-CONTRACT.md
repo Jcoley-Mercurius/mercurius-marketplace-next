@@ -244,7 +244,7 @@ No layer-A property is proposed. Adding ZIP, price, role or version properties t
 
 | ID | Decision | Owner | Recommendation |
 |---|---|---|---|
-| D-1 | Confirm the layer split: lifecycle families (§6) are measured from operational records, and no lifecycle event goes to PostHog | Owner (Codex advises) | Confirm. The alternative needs a new consent and subject model for server-originated events |
+| D-1 | Confirm the layer split: lifecycle families (§6) are measured from operational records, and no lifecycle event goes to PostHog | Owner (Codex advises) | Confirm. The alternative needs a new consent and subject model for server-originated events. **Confirmed 2026-12-06 ET (DEC-2026-081, closeout K-7)** |
 | D-2 | `request_started`: once per draft, or once per pass of the services step (current) | Owner / Codex | Once per draft, as a separate change after 7.4B pins current behavior. **Decided 2026-11-22 ET by the owner: once per draft** (implementation approved; merge needs separate release authorization). Draft boundaries, reset and consent rules: [7.4C record](PHASE-7-ANALYTICS-REQUEST-STARTED-ONCE-PER-DRAFT-7-4C.md) §2 |
 | D-3 | Does the 2026-11-19 approval ("sign-in and conversion tracking") cover an intake auth-handoff event (A-16)? | Owner | If yes, a later slice adds one event with no properties beyond `page`, on `/request` only |
 | D-4 | Define "sourced" and whether eligible pool size is persisted (L-1, L-5), consistent with CFG-009 | Owner | Defer to the Phase 7 operations-queue slice |
