@@ -1,6 +1,6 @@
 # Phase 7 M2 — matching measurement plan (TRACE-162, closeout checklist item 5)
 
-**Status:** plan for Codex review. **Owner decisions given 2026-12-06 ET:** K-3 (a), K-5, K-6 and K-7 approved (DEC-2026-078..081; §13). Not an implementation instruction, not Phase 7 acceptance.
+**Status:** plan for Codex review. **Owner decisions given 2026-12-06 ET:** K-3 (a), K-5, K-6 and K-7 approved (DEC-2026-078..081; §13). **Implemented for review 2026-12-07 ET** after Codex ruled S-1 and Josh instructed it: [M2 record](PHASE-7-MATCHING-MEASUREMENT-M2.md) (one change from §5: `created_at` defaults to `clock_timestamp()`). Not Phase 7 acceptance.
 **Base:** `main` `40d1544` (#263 merged by the owner 2026-12-07 02:24:02 UTC; Codex verified the merge). Branch `claude/phase7-m2-plan`. Documentation only: no application or database change, no hosted query or push, no CI rerun, merge, deployment, email, scheduler, booking or payment activation. Sentry reporting stays dormant; O3b stays postponed.
 **Governs:** MPS §5.2 (match state), §6.2 (matching; "logged with a version"), §9 (Sourcing queue), §10 (match decline/exhaustion), §11 (liquidity: eligible pool count, exhausted, sourced; dimension "matching version"); CFG-002, CFG-009; DEC-2026-076 row 6 (homeowner notices show standard wording and a checked link). Requirement IDs: MR-8 (AC-1 L-4), MR-9 (AC-1 L-1, E-9), OD-3, OD-4b, PD-5, N-REQ-04, X-6.
 **Read:** [AGENTS.md](../AGENTS.md); [follow-up register](PHASE-7-FOLLOW-UP-REGISTER.md) item 5 and card K-3, K-5, K-6, K-7; [operations-queues contract](PHASE-7-OPERATIONS-QUEUES-CONTRACT.md) (OQ-1) §5, §6.2, §6.3, §9; [notification contract](PHASE-7-NOTIFICATION-CONTRACT.md) (NM-1) §4.1, §5.2; [C2a plan](PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md) §2.2 group 4; [scope-freeze proposal](PHASE-7-SCOPE-FREEZE-PROPOSAL.md) MR-8, MR-9, M2, PD-5; the live matcher definitions listed in §1.
@@ -132,7 +132,7 @@ The rows are applied in this order. **No eligible candidates** (`no_eligible_pro
 |---|---|
 | `id` | uuid primary key |
 | `request_id` | uuid, references `service_requests(id)` with the same delete behavior as `job_match_attempts` |
-| `created_at` | timestamptz, `now()` (the run's transaction time) |
+| `created_at` | timestamptz, `now()` (the run's transaction time). *Implemented as `clock_timestamp()`, so records made in one transaction keep their order ([record](PHASE-7-MATCHING-MEASUREMENT-M2.md) §1.2)* |
 | `actor_id` | uuid, `auth.uid()` (null for service role) |
 | `previous_matching_status` | text, the status read under the lock at step 1 |
 | `outcome` | text, check `offered` / `consent_needed` / `exhausted` |

@@ -70,6 +70,22 @@ const BY_TITLE: Record<string, Record<string, Copy>> = {
       title: "Provider acceptance recorded",
       description: `A provider's acceptance was recorded for one of your service requests. ${DASHBOARD} for current details and any response needed.`,
     },
+    // N-REQ-04 (offer_next_for_request_internal via private.record_matching_run; M2, DEC-2026-078):
+    // the request entered "consent needed". Neither N-REQ-04 entry says the choice is still open or
+    // that a search is running (CFG-009).
+    "Provider choice needed": {
+      key: "provider_choice_needed",
+      title: "Provider choice requested",
+      description:
+        `Your preferred provider couldn't take one of your requests. ${DASHBOARD} to see whether your choice is still needed.`,
+    },
+    // N-REQ-04 (as above): the request entered "exhausted".
+    "Not available yet in your area": {
+      key: "not_available_in_area",
+      title: "Request not available yet",
+      description:
+        `No eligible provider accepted one of your requests, so it is not available yet in your area. ${DASHBOARD} for its current status.`,
+    },
     // N-CXL-03 (vendor_accept_job, replacement offer).
     "Replacement provider found": {
       key: "replacement_found",

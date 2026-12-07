@@ -74,14 +74,23 @@ const pendingProvider = (n) => scalar(`select coalesce(string_agg(contractor_id:
 // Balanced-v1 ranking depends on live provider data, so expectations come from the ranking itself.
 const nextRanked = (n, excluded = []) => scalar(`select contractor_id from private.find_eligible_packages_core('${request(n)}')
   ${excluded.length ? `where contractor_id not in (${excluded.map((id) => `'${id}'`).join(",")})` : ""} order by preferred desc, rank_order limit 1`);
+// Phase 7 M2 (TRACE-162): the private run record and the homeowner notice (N-REQ-04).
+const runs = (n, outcome) => count(`select count(*) from private.matching_runs where request_id='${request(n)}' and outcome='${outcome}'`);
+const notices = (n, title) => count(`select count(*) from public.notifications where related_request_id='${request(n)}' and user_id='${ids.owner}' and title='${title}'`);
 const requestState = (n) => scalar(`select status||'|'||coalesce(matching_status,'')||'|'||coalesce(contractor_id::text,'') from public.service_requests where id='${request(n)}'`);
 
 async function cleanup() {
+  // Guards added after this script was written refuse these deletes outside maintenance: live prices
+  // (20261104001000) and the append-only offer-terms records (O-10, 20261117001000).
   await sql(`
+    set mercurius.package_maintenance = 'on';
+    set mercurius.owner_maintenance = 'on';
+    delete from private.matching_runs where request_id::text like 'e3000000-%';
     delete from public.notifications where related_request_id::text like 'e3000000-%';
     delete from public.matching_fallback_consents where request_id::text like 'e3000000-%';
     delete from public.job_match_attempts where service_request_id::text like 'e3000000-%';
     delete from public.job_events where job_id::text like 'e3000000-%';
+    delete from private.offer_terms_blocks where request_id::text like 'e3000000-%';
     delete from public.service_requests where id::text like 'e3000000-%';
     delete from public.vendor_packages where contractor_id::text like 'e2000000-%';
     delete from public.contractor_service_zips where contractor_id::text like 'e2000000-%';
@@ -203,6 +212,8 @@ try {
     assert.ok(ok(await decline(ids.vendorC, request(4))));
     assert.equal(await requestState(4), "pending|awaiting_consent|");
     assert.equal(await pendingProvider(4), "");
+    assert.equal(await runs(4, "consent_needed"), 1);
+    assert.equal(await notices(4, "Provider choice needed"), 1);
     const fallback = await nextRanked(4, [ids.providerC]);
     const responses = await Promise.all(Array.from({ length: 6 }, () => consent(ids.owner, request(4))));
     assert.ok(responses.every(ok), JSON.stringify(responses.map((r) => r.body)));
@@ -230,9 +241,11 @@ try {
   await check("an offered vendor cannot rewrite the request; another vendor cannot see it", async () => {
     const patch = await rest(ids.vendorA, "PATCH", `service_requests?id=eq.${request(5)}`, { address: "Vendor rewrite", zip_code: "00033" }, { Prefer: "return=representation" });
     assert.equal(patch.status, 403, JSON.stringify(patch.body));
-    assert.equal(patch.body.message, "Accept the offer before changing this request");
+    // Since 20261108001000 the API roles may update only preferred_date and preferred_time, so the table
+    // privilege refuses the rewrite before the offer-scope trigger does. Either refusal leaves the row as it was.
+    assert.match(patch.body.message, /^(Accept the offer before changing this request|permission denied for table service_requests)$/);
     const hidden = await rest(ids.vendorB, "PATCH", `service_requests?id=eq.${request(5)}`, { address: "Vendor rewrite" }, { Prefer: "return=representation" });
-    assert.deepEqual(hidden.body, []);
+    assert.ok(Array.isArray(hidden.body) ? hidden.body.length === 0 : hidden.body.message === "permission denied for table service_requests", JSON.stringify(hidden.body));
     assert.deepEqual((await rest(ids.vendorB, "GET", `service_requests?id=eq.${request(5)}&select=id`)).body, []);
     assert.equal(await scalar(`select address||'|'||zip_code from public.service_requests where id='${request(5)}'`), "1 Synthetic Way|00032");
   });
@@ -256,6 +269,30 @@ try {
     assert.equal(await pendingProvider(6), "");
     assert.equal(await count(`select count(*) from public.job_events where job_id='${request(6)}' and event_type='match_offered'`), 3);
     assert.equal(await scalar(`select needs_admin_review from public.service_requests where id='${request(6)}'`), "t");
+    // M2: one exhaustion record and one homeowner notice, however many restarts followed.
+    assert.equal(await runs(6, "exhausted"), 1);
+    assert.equal(await scalar(`select exhaustion_kind||'/'||eligible_providers||'/'||previously_offered||'/'||offerable_providers
+      from private.matching_runs where request_id='${request(6)}' and outcome='exhausted'`), "offers_exhausted/3/3/0");
+    assert.equal(await notices(6, "Not available yet in your area"), 1);
+  });
+
+  await check("M2: the last offer's expiry racing expiry runs, restarts and its decline exhausts once, with one record and one notice", async () => {
+    await newRequest(7);
+    for (let i = 0; i < 2; i += 1) assert.ok(ok(await decline(vendorFor[await pendingProvider(7)], request(7))));
+    const last = await pendingProvider(7);
+    assert.notEqual(last, "");
+    await sql(`update public.job_match_attempts set expires_at=now()-interval '1 second' where service_request_id='${request(7)}' and outcome='pending';`);
+    await Promise.all([
+      expire(ids.owner), expire(ids.owner), expire(vendorFor[last]),
+      startMatching(ids.owner, request(7)), startMatching(ids.owner, request(7)), startMatching(ids.owner, request(7)),
+      decline(vendorFor[last], request(7)), decline(vendorFor[last], request(7)),
+    ]);
+    assert.equal(await requestState(7), "pending|exhausted|");
+    assert.equal(await pendingProvider(7), "");
+    assert.equal(await count(`select count(*) from public.job_match_attempts where service_request_id='${request(7)}'`), 3);
+    assert.equal(await runs(7, "offered"), 3);
+    assert.equal(await runs(7, "exhausted"), 1);
+    assert.equal(await notices(7, "Not available yet in your area"), 1);
   });
 
   console.log(`\n${results.length}/${results.length} TRACE-099 matching checks passed`);
