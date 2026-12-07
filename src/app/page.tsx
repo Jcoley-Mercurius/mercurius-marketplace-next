@@ -5,7 +5,7 @@ import { ProblemSolutionSection } from "@/components/home/ProblemSolutionSection
 import { TrustPositioningSection } from "@/components/home/TrustPositioningSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { HeroSection } from "@/components/home/HeroSection";
-import { PlanBuilderSection } from "@/components/home/PlanBuilderSection";
+import { PlanBuilderCallout } from "@/components/home/PlanBuilderCallout";
 import { SpotlightProviders } from "@/components/home/SpotlightProviders";
 import { FinalCTASection } from "@/components/home/FinalCTASection";
 
@@ -19,7 +19,7 @@ export default function HomePage() {
 
         <HowItWorksSteps />
 
-        <PlanBuilderSection />
+        <PlanBuilderCallout />
 
         <ProblemSolutionSection />
 

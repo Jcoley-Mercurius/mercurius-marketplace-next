@@ -7,7 +7,7 @@ import type { Database } from "@/lib/supabase/database.types";
 export const dynamic = "force-dynamic";
 
 const SITE_ORIGIN = "https://www.mercuriusmarketplace.com";
-const PUBLIC_PATHS = ["/", "/services", "/providers"];
+const PUBLIC_PATHS = ["/", "/services", "/providers", "/plan-builder"];
 const PAGE_SIZE = 500;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
