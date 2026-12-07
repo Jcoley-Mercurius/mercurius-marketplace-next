@@ -235,7 +235,7 @@ function ContactPageContent() {
 
                     <ContactItem icon={MapPin} title="Service Areas">
                       <p className="text-primary-foreground/80">Cape Coral &amp; Fort Myers, FL</p>
-                      <Link href="/#bundle-builder" className="mt-1 inline-block text-sm font-medium text-accent hover:underline">
+                      <Link href="/plan-builder" className="mt-1 inline-block text-sm font-medium text-accent hover:underline">
                         Check if we&apos;re in your area →
                       </Link>
                     </ContactItem>

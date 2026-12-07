@@ -79,6 +79,7 @@ export const ROUTE_TEMPLATES = [
   "/mds/profiles/[scenario]",
   "/messages",
   "/notifications",
+  "/plan-builder",
   "/pricing",
   "/privacy",
   "/providers",

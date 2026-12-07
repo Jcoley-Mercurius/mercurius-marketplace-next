@@ -1,3 +1,19 @@
+# Dedicated Plan Builder page, in review (TRACE-165) — 2026-12-07 ET
+
+- **Base:** `main` `1c87500`. Branch `claude/cool-dijkstra-j8mfe0` (cloud session; no PR opened).
+- **Authority:** owner, 2026-12-07 ET: build the dedicated Plan Builder for public visitors, ready for when booking goes live ("Everything opens at once, go ahead and build it"). Record: [Plan Builder page](../../governance/PLAN-BUILDER-PAGE.md).
+- **Built:** `/plan-builder` (`src/app/plan-builder/page.tsx`, `src/components/planning/PlanBuilder.tsx`, `src/lib/planBuilder.ts`), plus its route template for error reporting. No migration. The homepage builder, `/request` and `/early-access` are unchanged.
+- **Not opened:** public booking. `PUBLIC_BOOKING_OPEN` is `false`, so only an admitted account gets "Continue to request"; everyone else gets "Join early access" (record §4 lists what the opening release must also do).
+- **Verification (synthetic data, this container, Node 22.23.5 where the repo asks for 24):**
+  - `npm run scan:secrets`, `npm run lint`, `npm run typecheck`: clean.
+  - `npm run test:unit`: 105 files / 1,745 tests passed.
+  - `npm run build` with the CI synthetic Supabase values: succeeded.
+  - `tests/e2e/plan-builder.spec.ts`: 11 / 11 passed, run with the container's Chromium 1243 instead of the pinned browser.
+  - Neighbours (`request`, `early-access`, `light-only`): 182 passed, 5 failed. Four are `request.spec.ts` `@visual` baselines (different Chromium build); one is the early-access keyboard test, which passed when rerun alone. None was rerun on the pinned browser.
+- **Revision 1 (owner, same day):** header link "Plan Builder"; homepage section replaced by `PlanBuilderCallout` (old `PlanBuilderSection.tsx` and `EligibleProvidersRow.tsx` removed); cream ground; `/plan-builder` in the analytics page list and sitemap; contact link retargeted (record §8). Rerun after it: lint and typecheck clean; unit 105 files / 1,746 tests; build succeeded; `plan-builder.spec.ts` 13 / 13; `light-only`, `early-access`, `services-page` and `brand` 87 passed, 2 failed (`brand` `@visual`: the repo has no Linux baseline for it).
+- **Revision 2 (owner, same day):** owner rejected the cream look; built option 3: navy band (`#14223a`) with the `/services` hero photo toned in (decorative, existing licence record), heading and ZIP on the band, the plan and the first-screen choices on a white sheet overlapping it. Copy, behavior and `PUBLIC_BOOKING_OPEN = false` unchanged. Plan-builder e2e 13/13 (container Chromium), lint, typecheck, unit 1,746 pass. Record: `governance/PLAN-BUILDER-PAGE.md` §9.
+- **Removed behavior to review:** the homepage no longer shows eligible-provider cards or a provider choice to admitted accounts (record §8).
+- **Next:** Codex reviews the diff and record; the owner reviews the rendered page. No hosted action, merge or deploy is authorized.
 # Phase 7 M2 matching-measurement plan, in review (TRACE-162) — 2026-12-06 ET
 
 - **Base:** `main` `40d1544` (#263 merged by the owner 2026-12-07 02:24:02 UTC; Codex verified). Branch `claude/phase7-m2-plan`, worktree `../mercurius-m2-plan`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) are not part of it.
