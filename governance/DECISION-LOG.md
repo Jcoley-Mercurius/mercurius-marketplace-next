@@ -281,7 +281,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **What it is not.** Not an instruction to implement. Not approval of any other card line (K-1, K-3..K-13), PD-4 or a change to a function inside the money fingerprint or the matcher. Not authorization for a hosted query, dry run or migration push, merge, deployment or production check. Not F1 completion or Phase 7 acceptance.
 
-**Implementation:** TRACE-162, closeout checklist item 2; not started. Expected shape (recommendation, not approval): one additive migration restating the two functions, outside the money fingerprint and the matcher, with SQL and unit tests. **Reads:** DEC-2026-065, DEC-2026-076; NM-1 §7.3 G3-05; C2b record §6.3.
+**Implementation:** TRACE-162, closeout checklist item 2. *2026-12-06 ET:* instructed by the owner (OWNER-APPROVALS) and implemented for Codex review on `claude/phase7-k2-reason-notice` (migration `20261213001000`, SQL 141; [record](PHASE-7-VENDOR-PRICING-NOTICES-K2.md)); not pushed to hosted, not merged. *As first written:* "not started". Expected shape (recommendation, not approval): one additive migration restating the two functions, outside the money fingerprint and the matcher, with SQL and unit tests. **Reads:** DEC-2026-065, DEC-2026-076; NM-1 §7.3 G3-05; C2b record §6.3.
 
 ### DEC-2026-076 — C2b homeowner notice wording, no free-text reasons in new notices, "Dispute resolved" (G3-05 homeowner, C1 O-4)
 

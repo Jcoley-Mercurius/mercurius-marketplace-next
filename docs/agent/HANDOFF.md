@@ -14,6 +14,14 @@
 - **Revision 2 (owner, same day):** owner rejected the cream look; built option 3: navy band (`#14223a`) with the `/services` hero photo toned in (decorative, existing licence record), heading and ZIP on the band, the plan and the first-screen choices on a white sheet overlapping it. Copy, behavior and `PUBLIC_BOOKING_OPEN = false` unchanged. Plan-builder e2e 13/13 (container Chromium), lint, typecheck, unit 1,746 pass. Record: `governance/PLAN-BUILDER-PAGE.md` §9.
 - **Removed behavior to review:** the homepage no longer shows eligible-provider cards or a provider choice to admitted accounts (record §8).
 - **Next:** Codex reviews the diff and record; the owner reviews the rendered page. No hosted action, merge or deploy is authorized.
+# Phase 7 closeout item 2: K-2 vendor pricing notices, in review (TRACE-162) — 2026-12-06 ET
+
+- **Base:** `main` `1c87500` (#262 merged). Branch `claude/phase7-k2-reason-notice`, worktree `../mercurius-k2-reason-notice`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) are not part of it.
+- **Scope (owner instruction to implement DEC-2026-077):** new vendor rows from `admin_publish_package_draft` and `admin_suspend_package` store `<package name>: the reason is under Price changes by Mercurius in Pricing & Packages.` instead of the operator's reason. Existing rows unchanged. Record: [K-2](../../governance/PHASE-7-VENDOR-PRICING-NOTICES-K2.md).
+- **Condition met first:** both reasons stay in `private.vendor_package_price_corrections`; the vendor reads them through `vendor_my_package_price_corrections` (own provider only) in "Price changes by Mercurius" on `/vendor/packages`, the notice's link (record §1).
+- **Done:** migration `20261213001000` (two functions restated from a clean replay; body only); SQL 141 new; SQL 080, 091, 099 updated; vendor presentation, panel and operator copy kept true; unit and browser tests. Mutation (restored `main` definitions) fails 141/080/091/099.
+- **Open:** Codex review; exact-head CI; hosted push before merge needs the owner's authorization (DEC-2026-037); merge. N-REC-01 (PD-4) still open, so G3-05 is not completely resolved.
+- **Unchanged:** other card lines undecided. Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted action, rerun, merge, deployment, email or activation.
 
 # Phase 7 closeout checklist and decision card (TRACE-162) — 2026-12-06 ET
 

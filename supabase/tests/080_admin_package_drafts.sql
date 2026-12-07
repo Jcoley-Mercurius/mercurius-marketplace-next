@@ -163,8 +163,8 @@ select is((select reason from private.vendor_package_price_corrections where pac
  'Synthetic agreed rate','the history keeps the reason');
 select is((select row(title,body,link)::text from public.notifications where user_id='b8010000-0000-4000-8000-000000000002'
    and type='pricing' and title='Your approved price is live'),
- row('Your approved price is live','Synthetic lawn plan: Synthetic agreed rate','/vendor/packages')::text,
- 'the linked vendor is notified with the reason');
+ row('Your approved price is live','Synthetic lawn plan: the reason is under Price changes by Mercurius in Pricing & Packages.','/vendor/packages')::text,
+ 'the linked vendor is notified; the reason stays in the price history (DEC-2026-077)');
 
 -- The vendor reads it like a correction: what and why, not who.
 select pg_temp.as_user('2');

@@ -86,6 +86,35 @@ test("prices read Live, Paused, Draft, Needs review and their type; listed servi
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
+// TRACE-162 K-2 (DEC-2026-077): new publish and pause notices no longer carry the operator's reason.
+// Both link to /vendor/packages, where the price-change history shows it (SQL 141 is the contract).
+test("the pricing notices' destination shows the publish and pause reasons", async ({ page }) => {
+  await blockOutside(page);
+  await vendorReads(page);
+  await page.route("**/rest/v1/contractors?*", route => route.fulfill({ json: { id: vendorA, services: [] } }));
+  await page.route("**/rest/v1/services_catalog?*", route => route.fulfill({ json: [] }));
+  await page.route("**/rest/v1/vendor_packages?*", route => route.fulfill({ json: [] }));
+  await page.route("**/rpc/vendor_package_revisions", route => route.fulfill({ json: [] }));
+  await page.route("**/rpc/vendor_my_package_price_corrections", route => route.fulfill({ json: [
+    { id: 2, package_id: ids.paused, package_name: "Synthetic paused pool", reason: "Synthetic pause reason",
+      created_at: "2026-12-06T15:00:00+00:00", changes: [{ kind: "suspended" }] },
+    { id: 1, package_id: ids.live, package_name: "Synthetic live lawn", reason: "Synthetic publish reason",
+      created_at: "2026-12-06T14:00:00+00:00", changes: [{ kind: "tier", name: "Monthly", frequency: "monthly", from: null, to: 55 }] },
+  ] }));
+  await syntheticSession(page.context(), "vendor");
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/vendor/packages");
+  const panel = page.getByRole("region", { name: "Price changes by Mercurius" });
+  await expect(panel.getByText("Prices Mercurius published or corrected for you and any listing Mercurius paused, each with its reason.", { exact: false })).toBeVisible();
+  const entry = (name: string) => panel.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
+  await expect(entry("Synthetic paused pool").getByText("Listing suspended by Mercurius")).toBeVisible();
+  await expect(entry("Synthetic paused pool").getByText("Synthetic pause reason")).toBeVisible();
+  await expect(entry("Synthetic live lawn").getByText("Monthly: not set → $55")).toBeVisible();
+  await expect(entry("Synthetic live lawn").getByText("Synthetic publish reason")).toBeVisible();
+  expect((await new AxeBuilder({ page }).include("section[aria-labelledby=vendor-price-corrections]").withTags(tags).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
 for (const width of [320, 1440]) {
   test(`the vendor profile has no Special Offer, scores out of 95 and reads back its operator-set service area at ${width}px`, async ({ page }) => {
     await blockOutside(page);

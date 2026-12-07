@@ -84,7 +84,8 @@ select is((select count(*)::int from ids i where i.name like 'quote-%' and pg_te
   'each was published without being sent for approval');
 select is(pg_temp.email_claims(pg_temp.vendor(1)), 0, 'no email notice was claimed for the vendor');
 select is((select count(*)::int from public.notifications where user_id = 'b9910000-0000-4000-8000-000000000002'
-  and type = 'pricing' and body like '%Synthetic onboarding: priced per job'), 2, 'the linked vendor gets the inbox notice with the reason');
+  and type = 'pricing' and body like '%: the reason is under Price changes by Mercurius in Pricing & Packages.'
+  and body not like '%Synthetic onboarding%'), 2, 'the linked vendor gets the inbox notice; the reason stays in the price history (DEC-2026-077)');
 
 select is((select string_agg(t.frequency || '=' || t.price::text, ',') from public.package_tiers t
   join public.vendor_packages p on p.id = t.package_id where p.contractor_id = pg_temp.vendor(2) and p.is_active), 'monthly=72',

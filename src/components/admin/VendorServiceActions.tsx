@@ -175,7 +175,7 @@ export function OfferCustomQuote({ contractorId, services, onDone }: {
           {services.map((service) => <Checkbox key={service.id} label={service.name} checked={chosen.has(service.id)} disabled={pending}
             onChange={(event) => setChosen((current) => { const next = new Set(current); if (event.target.checked) next.add(service.id); else next.delete(service.id); return next; })} />)}
         </fieldset>
-        <FormField id={`quote-reason-${contractorId}`} label="Reason" required help={`Not sent for approval and no email is sent. A linked vendor sees this reason in their inbox. Up to ${QUOTE_REASON_MAX} characters.`}>
+        <FormField id={`quote-reason-${contractorId}`} label="Reason" required help={`Not sent for approval and no email is sent. A linked vendor is notified and can read this reason in Pricing & Packages. Up to ${QUOTE_REASON_MAX} characters.`}>
           {(control) => <Textarea {...control} value={reason} maxLength={QUOTE_REASON_MAX} disabled={pending} onChange={(event) => setReason(event.target.value)} />}
         </FormField>
         {error && <p ref={errorRef} tabIndex={-1} role="alert" className="text-sm text-destructive">{error}</p>}

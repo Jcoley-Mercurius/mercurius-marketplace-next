@@ -6,7 +6,8 @@ import { describeChange, formatCorrectionTime, parseCorrections, type PriceCorre
 
 // DEC-2026-034 (TRACE-109): the vendor reads Mercurius price corrections to its own
 // packages, what changed and why. Nothing renders when there are none or the read fails;
-// the notification remains the primary signal.
+// the notification remains the primary signal. Since DEC-2026-077 (TRACE-162 K-2) a new publish or
+// pause notice carries no reason, so this history is where the vendor reads it.
 
 const SHOWN = 3;
 
@@ -26,7 +27,7 @@ export function VendorPriceCorrections() {
   return <section aria-labelledby="vendor-price-corrections" className="space-y-3 rounded-xl border bg-card p-4 sm:p-5">
     <div>
       <h2 id="vendor-price-corrections" className="font-semibold">Price changes by Mercurius</h2>
-      <p className="mt-1 text-sm text-muted-foreground">Earlier price corrections and any listing Mercurius paused. Mercurius now asks for your approval before changing a price. Requests and quotes you had already agreed keep their price. Questions? Contact Mercurius support.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Prices Mercurius published or corrected for you and any listing Mercurius paused, each with its reason. Mercurius now asks for your approval before changing a price. Requests and quotes you had already agreed keep their price. Questions? Contact Mercurius support.</p>
     </div>
     <ol className="space-y-3">{items.slice(0, SHOWN).map((item) => <Correction key={item.id} item={item} />)}</ol>
     {items.length > SHOWN && <details>
