@@ -546,3 +546,36 @@ for (const width of [320, 1440]) {
     await expect(page).toHaveURL("/support");
   });
 }
+
+// Phase 7 M2 (TRACE-162, DEC-2026-078): N-REQ-04, written by private.record_matching_run when a request
+// enters "consent needed" or "exhausted" (SQL 142 F). The stored rows are exactly what the producer
+// writes; the page shows the controlled copy and opens the request on the dashboard.
+const CONSENT_BODY = "Your preferred provider can't take this request. Open it on your dashboard to allow another eligible provider or cancel it.";
+const EXHAUSTED_BODY = "No eligible provider accepted this request. Open it on your dashboard for its status.";
+const MATCHING_SHOWN = [
+  ["Provider choice requested", "Your preferred provider couldn't take one of your requests. Open your dashboard to see whether your choice is still needed."],
+  ["Request not available yet", "No eligible provider accepted one of your requests, so it is not available yet in your area. Open your dashboard for its current status."],
+] as const;
+for (const width of [320, 1440]) {
+  test(`matching notices ${width}px: consent needed and not available yet show controlled copy and open the request`, async ({ page }) => {
+    const store = new Store([
+      row(1, { ...unread, severity: "warning", title: "Provider choice needed", body: CONSENT_BODY }),
+      row(2, { ...unread, title: "Not available yet in your area", body: EXHAUSTED_BODY }),
+      row(100, { user_id: OTHER_HOMEOWNER, ...unread, title: "Not available yet in your area", body: EXHAUSTED_BODY }),
+    ]);
+    await openPage(page, store, { width });
+    await expect(rows(page)).toHaveCount(2);
+    for (const [index, [title, description]] of MATCHING_SHOWN.entries()) {
+      await expect(rows(page).nth(index)).toContainText(title);
+      await expect(rows(page).nth(index)).toContainText(description);
+    }
+    for (const stored of [CONSENT_BODY, EXHAUSTED_BODY, "Provider choice needed"]) await expect(main(page)).not.toContainText(stored);
+    await expect(summary(page)).toHaveText("2 unread updates");
+    await accessible(page, { timestampContrast: true });
+
+    const destination = jobDestination(page);
+    await rowFor(page, "Request not available yet").click();
+    await destination;
+    expect(store.patches().map((p) => p.url.searchParams.get("id"))).toEqual([`eq.${rowId(2)}`]);
+  });
+}

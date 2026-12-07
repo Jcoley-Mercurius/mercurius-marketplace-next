@@ -10,6 +10,9 @@
 -- expectations were changed on purpose, see SF-9); SF-12 pins the 7.5B repair of DF-1. Phase 7 C2a
 -- (TRACE-162, migration 20261208001000) changed SF-8b/SF-8c's communication on purpose: a request
 -- opened through Support now acknowledges its requester (Codex Q-1; not F1 or Phase 7 acceptance).
+-- Phase 7 M2 (TRACE-162, migration 20261214001000) changed SF-7's audit and communication on purpose:
+-- the exhaustion is recorded in private.matching_runs (DEC-2026-079, Codex ruling S-1) and the
+-- homeowner gets one in-app notice (DEC-2026-078, K-3 (a)). Still characterization, not F1.
 --
 -- Real database functions throughout: the queue readers, run_lifecycle_batch, expire_stale_matches,
 -- the offer and acceptance commands, vendor_propose_quote, admin_send_itemized_quote, the Stripe
@@ -391,13 +394,19 @@ select is((select outcome from public.job_match_attempts where service_request_i
 select is((select status::text||'/'||matching_status||'/'||needs_admin_review||'/'||(contractor_id is null) from public.service_requests where id = pg_temp.r(11)),
   'pending/exhausted/true/true', 'SF-7 state: exhausted, needs_admin_review, unassigned');
 select is((select count(*)::int from public.job_events where job_id = pg_temp.r(11) and event_type = 'match_expired'), 1, 'SF-7 audit: one match_expired event');
-select is(pg_temp.events(pg_temp.r(11)) - current_setting('t.sf7_events')::bigint, 1::bigint, 'SF-7 audit: and nothing else on the job (exhaustion has no event, AC-1 L-4)');
+select is(pg_temp.events(pg_temp.r(11)) - current_setting('t.sf7_events')::bigint, 1::bigint, 'SF-7 audit: and nothing else on the job''s event log (M2: the exhaustion record is private, S-1)');
+select is((select string_agg(outcome||'/'||exhaustion_kind||'/'||previous_matching_status||'/'||eligible_providers||'/'||previously_offered||'/'||offerable_providers, ',')
+  from private.matching_runs where request_id = pg_temp.r(11) and outcome = 'exhausted'),
+  'exhausted/offers_exhausted/awaiting_match/1/1/0', 'SF-7 audit (M2, MR-8): one exhaustion record, offers exhausted, the only provider previously offered');
 select is((select count(*)::int from private.offer_terms_blocks) - current_setting('t.sf7_blocks')::int, 1, 'SF-7 audit (SD-1): one offer_terms_blocks row for the exhaustion');
 select is((select candidates from private.offer_terms_blocks where request_id = pg_temp.r(11)), '[]'::jsonb, 'SF-7 audit (SD-1): with no candidate skipped for the gate');
 select is(pg_temp.item(pg_temp.call(1, 'select public.admin_offer_terms_queue()'), 'blocked_inactive', pg_temp.r(11))->>'since',
   to_jsonb(now())#>>'{}', 'SF-7 queue (SD-1): the exhaustion is listed as blocked_inactive in offers at other terms');
 select is(pg_temp.delta('sf7', 'alert'), '{}'::jsonb, 'SF-7 alert: none');
-select is(pg_temp.delta('sf7', 'communication'), '{}'::jsonb, 'SF-7 communication: none (homeowner exhaustion message N-REQ-04 ABSENT; no provider expiry notice)');
+select is(pg_temp.delta('sf7', 'communication'), '{"participant_in_app": 1}'::jsonb, 'SF-7 communication (M2, DEC-2026-078): one in-app row; no provider expiry notice');
+select is((select string_agg(n.title||'/'||(n.user_id = pg_temp.u(3))||'/'||n.link||'/'||(n.related_contractor_id is null), ',') from public.notifications n
+  where n.related_request_id = pg_temp.r(11) and n.title <> 'New job offer — respond within four hours'),
+  'Not available yet in your area/true//dashboard/true', 'SF-7 communication (M2, N-REQ-04): the homeowner''s exhaustion notice, no provider named');
 
 -- ================================================================================================
 -- SF-8  Support response targets (CFG-010, T-8). (a) Fixed instants: a request at Friday 16:30 ET is
@@ -541,7 +550,7 @@ insert into pg_temp.expected_titles values
  (3, array['participant: Itemized quote ready to review','participant: New job offer — respond within four hours','participant: Price quote expired','participant: Provider accepted your service',
    'admin: Quote proposal ready for review','admin: Quote proposal ready for review','participant: Your quote was sent']),
  (10, array['admin: Unconfirmed completion needs review','admin: Unconfirmed completion needs review','participant: Your completed service is under review']),
- (11, array['participant: New job offer — respond within four hours']),
+ (11, array['participant: New job offer — respond within four hours','participant: Not available yet in your area']),
  (12, array['participant: New job offer — respond within four hours']),
  (13, array['admin: Support request TKT-n','admin: Support request TKT-n']),
  (14, array['admin: Support request TKT-n','admin: Support request TKT-n']);

@@ -1,3 +1,15 @@
+# Phase 7 M2 matching measurement, implemented for review (TRACE-162) — 2026-12-07 ET
+
+- **Base:** `main` `b4f0c00` (#265, the M2 plan, merged 14:19:15 UTC; `main` CI 47840477902 in progress when last read (not rerun)). Branch `claude/phase7-m2-matching-runs`, worktree `../mercurius-m2`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) are not part of it.
+- **Scope (owner: "Codex ruled S-1; implement M2 as one bounded PR"):** DEC-2026-078..081 as the plan describes. Record: [M2](../../governance/PHASE-7-MATCHING-MEASUREMENT-M2.md).
+- **Done:**
+  - migration `20261214001000`: `private.matching_runs`, `private.record_matching_run` (transition rule; N-REQ-04 homeowner notice), `matching_version()` `matching-v1`, `ranking_version()` `balanced-v2`;
+  - `offer_next_for_request_internal` restated (one candidate read, distinct-provider counts, exhaustion kind; selection unchanged); money fingerprint unchanged;
+  - homeowner presentation for the two titles; SQL 142 (87/87, 7 mutations caught); SQL 119/128 updated; matching script 12/12 ×5 (two pre-existing script repairs); unit and browser tests.
+- **Hosted (2026-12-07 ET, Josh: "Please run migration"):** `20261214001000` pushed after readback and dry run; readback matches the pins (record §5.1).
+- **Open:** Codex review, including plan §12 Q2–Q6 as implemented; exact-head CI (browser spec not run locally); merge; read-only production check.
+- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted action, rerun, merge, deployment, email, scheduler, booking or payment activation.
+
 # Dedicated Plan Builder page, in review (TRACE-165) — 2026-12-07 ET
 
 - **Base:** `main` `1c87500`. Branch `claude/cool-dijkstra-j8mfe0` (cloud session; no PR opened).

@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { GENERIC_HOMEOWNER_NOTICE, presentHomeownerNotification } from "@/lib/homeownerNotificationPresentation";
+import { notificationDestination } from "@/lib/notificationDestination";
 
 // Phase 7 C2b / TRACE-162 (DEC-2026-076 row 6): homeowners see controlled wording, never the stored
 // title or body, and nothing interpolated from them, matching DEC-2026-065 for vendors.
 
 // Every (type, title) a live producer writes to a homeowner recipient: pg_get_functiondef on the local
 // replay of main 453e98d (246 migrations), plus the dormant legacy quote text and the C2b resolution
-// title (migration 20261211001000).
+// title (migration 20261211001000), and the two M2 matching titles (migration 20261214001000).
 const producerTitles: Array<[type: string, title: string, key: string]> = [
   ["job_status", "Your quote is ready", "quote_ready"],
   ["job_status", "Itemized quote ready to review", "itemized_quote"],
@@ -29,6 +30,8 @@ const producerTitles: Array<[type: string, title: string, key: string]> = [
   ["job_status", "Stop request received", "stop_received"],
   ["job_status", "Stop request closed", "stop_closed"],
   ["job_status", "Review moderation updated", "review_moderation"],
+  ["job_status", "Provider choice needed", "provider_choice_needed"],
+  ["job_status", "Not available yet in your area", "not_available_in_area"],
   ["job_confirmation", "Please confirm your completed service", "confirm_reminder"],
   ["job_confirmation", "Your completed service is under review", "completion_review"],
   ["dispute", "Dispute received", "dispute_received"],
@@ -142,6 +145,66 @@ describe("historical-safe wording", () => {
     for (const copy of copies) {
       expect(copy.description, copy.key).toMatch(/\bopen (your dashboard|Support)\b/i);
     }
+  });
+});
+
+// Phase 7 M2 (TRACE-162, DEC-2026-078): N-REQ-04, written by private.record_matching_run when a request
+// enters "consent needed" or "exhausted". The stored rows below are exactly what the producer writes.
+describe("matching notices (N-REQ-04)", () => {
+  const request = "a1430000-0000-4000-8000-000000000001";
+  const consent = {
+    type: "job_status",
+    severity: "warning",
+    title: "Provider choice needed",
+    body: "Your preferred provider can't take this request. Open it on your dashboard to allow another eligible provider or cancel it.",
+    link: "/dashboard",
+    related_request_id: request,
+  };
+  const exhausted = {
+    type: "job_status",
+    severity: "info",
+    title: "Not available yet in your area",
+    body: "No eligible provider accepted this request. Open it on your dashboard for its status.",
+    link: "/dashboard",
+    related_request_id: request,
+  };
+
+  it("shows the approved copy for each, not the stored text", () => {
+    expect(presentHomeownerNotification(consent)).toEqual({
+      key: "provider_choice_needed",
+      title: "Provider choice requested",
+      description: "Your preferred provider couldn't take one of your requests. Open your dashboard to see whether your choice is still needed.",
+      recognized: true,
+    });
+    expect(presentHomeownerNotification(exhausted)).toEqual({
+      key: "not_available_in_area",
+      title: "Request not available yet",
+      description:
+        "No eligible provider accepted one of your requests, so it is not available yet in your area. Open your dashboard for its current status.",
+      recognized: true,
+    });
+    for (const row of [consent, exhausted]) expect(text(presentHomeownerNotification(row))).not.toContain(row.body);
+  });
+
+  it("claims no current state and no active search (CFG-009)", () => {
+    for (const row of [consent, exhausted]) {
+      const words = text(presentHomeownerNotification(row));
+      expect(words).not.toMatch(/\b(still (looking|searching)|searching|we('| a)re looking|is needed|must|will be matched|cancel)\b/i);
+      expect(words).not.toMatch(/\d/);
+    }
+  });
+
+  it("opens the request on the dashboard", () => {
+    for (const row of [consent, exhausted]) {
+      expect(notificationDestination(row, "homeowner")).toBe(`/dashboard?job=${request}`);
+    }
+  });
+
+  it("a near-miss title is not recognized", () => {
+    for (const title of ["Provider choice needed!", "provider choice needed", "Not available yet in your area.", "Not available in your area"]) {
+      expect(presentHomeownerNotification({ type: "job_status", title })).toMatchObject({ key: "job_update", recognized: false });
+    }
+    expect(presentHomeownerNotification({ type: "match_update", title: "Provider choice needed" }).recognized).toBe(false);
   });
 });
 

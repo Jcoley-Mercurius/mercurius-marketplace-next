@@ -234,6 +234,20 @@ The lines, as written in the plan:
 
 The approval does not instruct the implementation of M2 or of any notification producer, and does not authorize a hosted query, dry run or migration push, merge, deployment or production check. M2 also waits on Codex's ruling on the event shape and the plan's §12 questions.
 
+## Phase 7 matching measurement implementation — 2026-12-07
+
+Josh instructed the M2 implementation on 2026-12-07 (America/New_York), after #265 (the M2 plan) merged as `b4f0c00`. The instruction, verbatim:
+
+> Codex ruled S-1; implement M2 as one bounded PR
+
+It authorizes implementing [DEC-2026-078](DECISION-LOG.md)..081 as the [M2 plan](PHASE-7-MATCHING-MEASUREMENT-M2-PLAN.md) describes, with Codex's event-shape ruling S-1, as one PR for Codex review: code, migration file, tests, records and a push. Record: [PHASE-7-MATCHING-MEASUREMENT-M2.md](PHASE-7-MATCHING-MEASUREMENT-M2.md). It does not authorize a hosted query, dry run or migration push (needed before merge under DEC-2026-037), merge, deployment, production check or any activation. The plan's §12 Q2–Q6 were not ruled separately; the implementation follows the plan's recommendations and asks Codex to confirm them.
+
+On 2026-12-07 ET, with #266 open at head `0448ef3`, Josh authorized the hosted migration push before merge (DEC-2026-037). The instruction, verbatim:
+
+> Please run migration
+
+Readback, dry run (only `20261214001000`), push and readback were done; evidence in the [M2 record](PHASE-7-MATCHING-MEASUREMENT-M2.md) §5.1. It does not authorize the merge or any activation.
+
 ## Phase 7 vendor pricing-notice reasons — 2026-12-06
 
 Josh approved line K-2 of the [Phase 7 closeout decision card](PHASE-7-FOLLOW-UP-REGISTER.md#owner-decision-card--closeout-blockers-2026-12-06-et) (PR #262, head `f05f898`) on 2026-12-06 (America/New_York), recorded as [DEC-2026-077](DECISION-LOG.md). The instruction, verbatim:

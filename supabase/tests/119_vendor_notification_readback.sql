@@ -221,8 +221,11 @@ select pg_temp.p1_active(false);
 
 -- Gate off from the start: no other-terms offer, no notice.
 select is(pg_temp.offer(pg_temp.id('r5')), null::uuid, 'gate off: no offer at other terms is made');
-select is((select count(*) from public.notifications where related_request_id = pg_temp.id('r5')), 0::bigint,
-  'gate off: no offer notice and no terms notice for that request');
+-- Phase 7 M2 (DEC-2026-078): the request is exhausted, so its homeowner gets the exhaustion notice;
+-- still no offer or terms notice.
+select is((select string_agg(n.title || '/' || (n.user_id = r.customer_id), ',') from public.notifications n
+    join public.service_requests r on r.id = n.related_request_id where n.related_request_id = pg_temp.id('r5')),
+  'Not available yet in your area/true', 'gate off: no offer notice and no terms notice for that request (only the homeowner''s M2 exhaustion notice)');
 
 select pg_temp.gate(true, 'Synthetic owner activation');
 
