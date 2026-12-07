@@ -3,7 +3,8 @@
 - **Base:** `main` `40d1544` (#263 merged by the owner 2026-12-07 02:24:02 UTC; Codex verified). Branch `claude/phase7-m2-plan`, worktree `../mercurius-m2-plan`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) are not part of it.
 - **Done (documentation only):** [M2 plan](../../governance/PHASE-7-MATCHING-MEASUREMENT-M2-PLAN.md): characterization of the live matcher and callers; counting semantics; matching version; event shape S-1/S-2; replay, concurrency, notice, tests, fingerprints, rollout. Register: item 2 merge record, M2 row, item 5, K-3/K-5/K-6/K-7, next task, log.
 - **Findings:** three matcher functions are in the money fingerprint (`create_job_offer_internal`, `find_eligible_packages_core`, `one_time_offer_basis`), so M2 restates only `offer_next_for_request_internal`; `match_offered` already carries `ranking_version: 'balanced-v2'`; `job_events` is homeowner-readable, so counts stay private.
-- **Open:** `main` CI 47735342369 on `40d1544` completed success 02:48:53 UTC (not rerun; recorded in register item 2); K-2 hosted state and production verification not read; Codex ruling on plan §5 and §12; Josh's answers to K-3, K-5, K-6, K-7.
+- **Owner decisions (2026-12-06 ET):** "I approve K-3 (a), K-5, K-6 and K-7" → DEC-2026-078..081; recorded in the decision log, owner approvals, register, plan §13, OQ-1 OD-3/OD-4, AC-1 D-1, C2a §2.2. Not an implementation instruction.
+- **Open:** `main` CI 47735342369 on `40d1544` completed success 02:48:53 UTC (not rerun; recorded in register item 2); K-2 hosted state and production verification not read; Codex ruling on plan §5 and §12; an owner instruction to implement M2.
 - **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted action, rerun, merge, deployment, email, scheduler, booking or payment activation.
 
 # Phase 7 closeout item 2: K-2 vendor pricing notices, in review (TRACE-162) — 2026-12-06 ET

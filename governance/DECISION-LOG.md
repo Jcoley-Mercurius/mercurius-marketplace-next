@@ -271,6 +271,62 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-081 — No "sourced" outcome in beta (OD-4b option (a)); AC-1 D-1 layer split confirmed (closeout K-7)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-06 (America/New_York). **Date:** 2026-12-06.
+
+**Source of approval.** The owner's instruction of 2026-12-06 ET, "I approve K-3 (a), K-5, K-6 and K-7", applied to the lines of the [M2 plan](PHASE-7-MATCHING-MEASUREMENT-M2-PLAN.md) §13 (PR #265, head `55b2c73`), where Codex's recommendations were presented together. Recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 matching measurement and notification channels — 2026-12-06").
+
+**What it settles (as written):** OD-4b option (a): no "sourced" outcome in beta (measure exhaustion and operator re-match only). AC-1 D-1 confirmed: lifecycle measures come from operational records and none is sent to PostHog
+
+**Recommendation it accepted:** Approve both. **Consequence as presented:** No sourced measure; CFG-002 and CFG-009 copy unchanged; M2 sends nothing to PostHog. This settles OQ-1 OD-4 (OD-4b) and AC-1 D-1.
+
+**What it is not.** Not a change to CFG-002 or CFG-009 copy. Not a decision on AC-1 D-3..D-6. Not an instruction to implement M2 or any producer; M2 also waits on Codex's ruling on the event shape and the M2 plan §12 questions. Not approval of any other card line (K-1, K-4, K-8..K-13). Not authorization for a hosted query, dry run or migration push, merge, deployment or production check. Not F1 completion or Phase 7 acceptance.
+
+**Implementation:** TRACE-162, closeout checklist item 5. Nothing to build for the decision itself; M2 sends nothing to PostHog. **Reads:** OQ-1 §6.3, §6.4; AC-1 D-1; CFG-002, CFG-009.
+
+### DEC-2026-080 — Pool record and matching version built in M2 now; PD-5 deferral not taken (closeout K-6)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-06 (America/New_York). **Date:** 2026-12-06.
+
+**Source of approval.** The owner's instruction of 2026-12-06 ET, "I approve K-3 (a), K-5, K-6 and K-7", applied to the lines of the [M2 plan](PHASE-7-MATCHING-MEASUREMENT-M2-PLAN.md) §13 (PR #265, head `55b2c73`), where Codex's recommendations were presented together. Recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 matching measurement and notification channels — 2026-12-06").
+
+**What it settles (as written):** PD-5: build the K-5 record in M2 now, rather than before the Phase 9 cohort
+
+**Recommendation it accepted:** Build now. **Consequence as presented:** One matcher change and one review; MR-9 closes in Phase 7.
+
+**What it is not.** Not an instruction to implement M2 or any producer; M2 also waits on Codex's ruling on the event shape and the M2 plan §12 questions. Not approval of any other card line (K-1, K-4, K-8..K-13). Not authorization for a hosted query, dry run or migration push, merge, deployment or production check. Not F1 completion or Phase 7 acceptance.
+
+**Implementation:** TRACE-162, closeout checklist item 5 (M2); not started. **Reads:** scope-freeze PD-5, MR-9; DEC-2026-079.
+
+### DEC-2026-079 — Eligible-provider count (OD-3) and matching version (closeout K-5)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-06 (America/New_York). **Date:** 2026-12-06.
+
+**Source of approval.** The owner's instruction of 2026-12-06 ET, "I approve K-3 (a), K-5, K-6 and K-7", applied to the lines of the [M2 plan](PHASE-7-MATCHING-MEASUREMENT-M2-PLAN.md) §13 (PR #265, head `55b2c73`), where Codex's recommendations were presented together. Recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 matching measurement and notification channels — 2026-12-06").
+
+**What it settles (as written):** OD-3 and the matching version as in this plan §3–§4: per-run counts of distinct providers, taken under the request lock at each run that changes state; headline = offerable providers after excluding earlier attempts, with gate-blocked, other-blocked and previously offered counted separately; counts only, no provider list; a code-defined `matching_version` stored with every run record and changed whenever eligibility, exclusion, gating, consent or ranking rules change
+
+**Recommendation it accepted:** Approve. **Consequence as presented:** M2 implements §3–§4. This settles OQ-1 OD-3 with the refinement that a count is taken at each run that changes state (M2 plan §3.1, §6).
+
+**What it is not.** Not a change to eligibility, ranking, exclusion, gating or consent rules. Not a provider list. Not an instruction to implement M2 or any producer; M2 also waits on Codex's ruling on the event shape and the M2 plan §12 questions. Not approval of any other card line (K-1, K-4, K-8..K-13). Not authorization for a hosted query, dry run or migration push, merge, deployment or production check. Not F1 completion or Phase 7 acceptance.
+
+**Implementation:** TRACE-162, closeout checklist item 5 (M2); not started. **Reads:** MPS §5.2, §6.2, §11; OQ-1 §6.2; M2 plan §3–§4.
+
+### DEC-2026-078 — MPS §10 notification channels for groups 1–10; group 4 homeowner notice (closeout K-3, option (a))
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-06 (America/New_York). **Date:** 2026-12-06.
+
+**Source of approval.** The owner's instruction of 2026-12-06 ET, "I approve K-3 (a), K-5, K-6 and K-7", applied to the lines of the [M2 plan](PHASE-7-MATCHING-MEASUREMENT-M2-PLAN.md) §13 (PR #265, head `55b2c73`), where Codex's recommendations were presented together. Recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 matching measurement and notification channels — 2026-12-06").
+
+**What it settles (as written):** MPS §10 groups 1–10 channel and fallback as written in the C2a plan §2.2, with **group 4 = (a)**: an in-app notice to the homeowner when a request enters "consent needed" or "exhausted" (not for plan visits), with the stored and shown copy in this plan §7. Reminders (groups 3, 5, 7) stay none under DEC-2026-010
+
+**Recommendation it accepted:** Approve with (a). **Consequence as presented:** M2 carries the N-REQ-04 producer and SF-7's communication is a notice. Groups 2, 6, 7, 9 need no producer; 8 and 10 wait for PD-3; group 5 "accepted" and "declined to provider" need a fingerprint check first. "This plan" in the quoted text is the M2 plan. Group producer states stay as the C2a plan §2.2 records them; group 5's "accepted" and "declined to provider" notices are not built until their fingerprint check is done.
+
+**What it is not.** Not a change to the N-REQ-03 acceptance copy (PD-4, K-4) or to any money-fingerprinted function. Not an instruction to implement M2 or any producer; M2 also waits on Codex's ruling on the event shape and the M2 plan §12 questions. Not approval of any other card line (K-1, K-4, K-8..K-13). Not authorization for a hosted query, dry run or migration push, merge, deployment or production check. Not F1 completion or Phase 7 acceptance.
+
+**Implementation:** TRACE-162, closeout checklist items 3 and 5. Group 4's producer (N-REQ-04) is in M2; not started. **Reads:** C2a plan §2.2; NM-1 §5.2 N-REQ-04, §7.3 G3-01; DEC-2026-010, DEC-2026-076 row 6; CFG-009.
+
 ### DEC-2026-077 — DEC-2026-076 row 7 also applies to vendor pricing notices (G3-05 vendor rows, closeout K-2)
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-06 (America/New_York). **Date:** 2026-12-06.

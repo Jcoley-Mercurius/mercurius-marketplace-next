@@ -1,6 +1,6 @@
 # Phase 7 M2 — matching measurement plan (TRACE-162, closeout checklist item 5)
 
-**Status:** plan for Codex review and owner decision. Not an approval, not an implementation instruction, not Phase 7 acceptance.
+**Status:** plan for Codex review. **Owner decisions given 2026-12-06 ET:** K-3 (a), K-5, K-6 and K-7 approved (DEC-2026-078..081; §13). Not an implementation instruction, not Phase 7 acceptance.
 **Base:** `main` `40d1544` (#263 merged by the owner 2026-12-07 02:24:02 UTC; Codex verified the merge). Branch `claude/phase7-m2-plan`. Documentation only: no application or database change, no hosted query or push, no CI rerun, merge, deployment, email, scheduler, booking or payment activation. Sentry reporting stays dormant; O3b stays postponed.
 **Governs:** MPS §5.2 (match state), §6.2 (matching; "logged with a version"), §9 (Sourcing queue), §10 (match decline/exhaustion), §11 (liquidity: eligible pool count, exhausted, sourced; dimension "matching version"); CFG-002, CFG-009; DEC-2026-076 row 6 (homeowner notices show standard wording and a checked link). Requirement IDs: MR-8 (AC-1 L-4), MR-9 (AC-1 L-1, E-9), OD-3, OD-4b, PD-5, N-REQ-04, X-6.
 **Read:** [AGENTS.md](../AGENTS.md); [follow-up register](PHASE-7-FOLLOW-UP-REGISTER.md) item 5 and card K-3, K-5, K-6, K-7; [operations-queues contract](PHASE-7-OPERATIONS-QUEUES-CONTRACT.md) (OQ-1) §5, §6.2, §6.3, §9; [notification contract](PHASE-7-NOTIFICATION-CONTRACT.md) (NM-1) §4.1, §5.2; [C2a plan](PHASE-7-SUPPORT-NOTICES-C2A-PLAN.md) §2.2 group 4; [scope-freeze proposal](PHASE-7-SCOPE-FREEZE-PROPOSAL.md) MR-8, MR-9, M2, PD-5; the live matcher definitions listed in §1.
@@ -224,7 +224,7 @@ Unit: the two presentation entries (recognized, nothing interpolated) and the de
 
 ## 13. Owner decisions — K-3, K-5, K-6, K-7 together
 
-Codex recommends each line as stated in "Recommendation". **These are recommendations, not owner approvals.** Answer each by ID with approve, reject or amend; an unanswered line is not decided. The exact texts below refine the register's card lines to what M2 would implement.
+**Approved 2026-12-06 ET:** Josh, "I approve K-3 (a), K-5, K-6 and K-7" — recorded as DEC-2026-078 (K-3), DEC-2026-079 (K-5), DEC-2026-080 (K-6), DEC-2026-081 (K-7). The table is kept as presented. *As first written:* Codex recommends each line as stated in "Recommendation". **These are recommendations, not owner approvals.** Answer each by ID with approve, reject or amend; an unanswered line is not decided. The exact texts below refine the register's card lines to what M2 would implement.
 
 | ID | Decision to approve | Recommendation | If approved | If not |
 |---|---|---|---|---|
