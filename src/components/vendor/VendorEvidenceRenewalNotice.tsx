@@ -1,16 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CalendarClock } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/client";
-import {
-  kindLabel,
-  renewalTiming,
-  type RenewalState,
-} from "@/lib/evidenceRenewal";
-import { formatEasternDate } from "@/lib/vendorCompliance";
+import { useVendorRenewal } from "@/components/vendor/VendorRenewalContext";
+import { summarizeRenewalNotice } from "@/lib/renewalNotice";
 import { cn } from "@/lib/utils";
 
 // TRACE-072: tells a vendor which of its own compliance evidence expires within the
@@ -19,34 +14,19 @@ import { cn } from "@/lib/utils";
 // nothing is shown rather than an unrelated error on every vendor page.
 // TRACE-135: a temporary exception is documentation pending, never a document on file being
 // renewed (DEC-2026-047); it is worded by its Eastern follow-up date. Dates are Eastern.
-
-type Notice = {
-  evaluated_at: string;
-  notice_days: number;
-  items: { kind: string; expires_at: string; state: RenewalState; exception?: boolean; follow_up_due?: string | null }[];
-};
+// TRACE-166: on the Vendor Overview the same warning, with the same wording and actions, is
+// the first "Needs attention" item, read from the same response. The notice stands down there
+// only while the Overview reports it is showing it; if the Overview cannot (it failed to load,
+// or no business is linked), the notice is shown as on every other vendor page.
 
 export function VendorEvidenceRenewalNotice() {
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const { notice, overview } = useVendorRenewal();
+  const onOverview = usePathname() === "/vendor";
+  const summary = summarizeRenewalNotice(notice);
 
-  useEffect(() => {
-    let active = true;
-    void (async () => {
-      const { data, error } = await createClient().rpc("vendor_own_evidence_renewal");
-      if (active && !error && data) setNotice(data as unknown as Notice);
-    })();
-    return () => { active = false; };
-  }, []);
-
-  if (!notice || notice.items.length === 0) return null;
-  const lapsed = notice.items.some((item) => item.state === "lapsed");
-  // Owner decision 2026-09-13: only lapsed payout onboarding holds payouts.
-  const payoutHeld = notice.items.some((item) => item.state === "lapsed" && item.kind === "bank_authorization");
-  // TRACE-073: license and insurance renewals can be uploaded in the portal.
-  const uploadable = notice.items.some((item) => item.kind === "license" || item.kind === "insurance");
-  // An exception has no document to renew, so the request is for the document itself.
-  const pending = notice.items.some((item) => item.exception);
-  const uploadText = pending ? "Upload your documents" : "Upload your renewed documents";
+  if (!summary) return null;
+  if (onOverview && overview !== "cannot") return null;
+  const { lapsed } = summary;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6 sm:pt-6 md:px-8">
@@ -61,37 +41,27 @@ export function VendorEvidenceRenewalNotice() {
           <div className="flex min-w-0 items-start gap-3">
             <CalendarClock aria-hidden="true" className={cn("mt-0.5 h-5 w-5 shrink-0", lapsed ? "text-status-danger" : "text-status-warning")} />
             <div className="min-w-0 space-y-1.5">
-              <h2 id="evidence-renewal-title" className="font-medium text-foreground">
-                {lapsed ? "Compliance documents have lapsed" : "Compliance documents need renewal"}
-              </h2>
+              <h2 id="evidence-renewal-title" className="font-medium text-foreground">{summary.title}</h2>
               <ul className="space-y-0.5 text-foreground">
-                {notice.items.map((item) => (
-                  <li key={`${item.kind}:${item.expires_at}`} className="break-words">
-                    <span className="font-medium">{kindLabel(item.kind)}</span>
+                {summary.lines.map((line) => (
+                  <li key={line.key} className="break-words">
+                    <span className="font-medium">{line.label}</span>
                     {" · "}
-                    {item.exception
-                      ? item.state === "lapsed"
-                        ? `Exception ended after ${formatEasternDate(item.follow_up_due ?? null)}; no verified document is on file`
-                        : `Exception: document pending, ends after ${formatEasternDate(item.follow_up_due ?? null)}`
-                      : `${renewalTiming(item.state, item.expires_at, notice.evaluated_at)} (${formatEasternDate(item.expires_at)})`}
+                    {line.text}
                   </li>
                 ))}
               </ul>
-              <p className="text-xs leading-5 text-foreground">
-                {lapsed
-                  ? `While required evidence has lapsed, Mercurius cannot send you new job requests.${payoutHeld ? " Payouts are held until your payout onboarding is renewed." : ""} ${uploadable ? `${uploadText} for review.` : "Send your renewed documents to Mercurius."}`
-                  : `${uploadable ? uploadText : "Send your renewed documents to Mercurius"} before ${pending ? "the dates shown" : "they expire"} to keep receiving new job requests.`}
-              </p>
+              <p className="text-xs leading-5 text-foreground">{summary.body}</p>
             </div>
           </div>
           <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto">
-            {uploadable && (
-              <Link href="/vendor/compliance" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 w-full bg-background sm:w-auto")}>
-                {pending ? "Upload documents" : "Upload renewed documents"}
+            {summary.upload && (
+              <Link href={summary.upload.href} className={cn(buttonVariants({ variant: "outline" }), "min-h-11 w-full bg-background sm:w-auto")}>
+                {summary.upload.label}
               </Link>
             )}
-            <Link href="/contact" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 w-full bg-background sm:w-auto")}>
-              Contact Mercurius
+            <Link href={summary.contact.href} className={cn(buttonVariants({ variant: "outline" }), "min-h-11 w-full bg-background sm:w-auto")}>
+              {summary.contact.label}
             </Link>
           </div>
         </div>

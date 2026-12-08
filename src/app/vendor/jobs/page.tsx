@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { JobOperations } from "@/components/dashboard/JobOperations";
 import { AppointmentPanel } from "@/components/dashboard/AppointmentPanel";
 import { RecurringVisitsPanel } from "@/components/dashboard/RecurringVisitsPanel";
@@ -25,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatAppointment, formatEastern, isOpenVendorOffer, isQuoteWork, offerTimeLeft, vendorOfferOutcome } from "@/lib/offerStatus";
+import { CLOSED_WORK_STATUSES, parseVendorQueue, vendorQueueOf, type VendorQueueKey } from "@/lib/vendorJobQueues";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { VendorRecruitingNotice } from "@/components/vendor/VendorRecruitingStatus";
@@ -82,9 +84,12 @@ async function boundTermRequests(supabase: ReturnType<typeof createClient>, cont
   return new Set((terms.data ?? []).filter((row) => current.has(row.offer_id)).map((row) => row.request_id));
 }
 
-const isIncoming = (job: Job) => isOpenVendorOffer(job) || job.status === "pending";
+// Prototype: the queue rules live in vendorJobQueues so the Overview tiles count the same records.
+const isIncoming = (job: Job) => vendorQueueOf(job) === "offers";
+const queueTab: Record<VendorQueueKey, string> = { offers: "requests", active: "active", closed: "completed" };
+const tabQueue: Record<string, VendorQueueKey> = { requests: "offers", active: "active", completed: "closed" };
 const readbackColumns = "status, matching_status, contractor_id, pricing_mode, quote_only, scheduled_start_at";
-const finished = new Set(["completed", "closed", "reviewed", "resolved", "homeowner_confirmed", "cancelled"]);
+const finished = new Set<string>(CLOSED_WORK_STATUSES);
 const statusConfig: Record<string, [string, string]> = {
   matched: ["New offer", "border-status-info bg-status-info-bg text-status-info"],
   pending: ["Preparing match", "border-status-info bg-status-info-bg text-status-info"],
@@ -104,8 +109,24 @@ const statusConfig: Record<string, [string, string]> = {
 };
 
 export default function VendorJobsPage() {
+  // useSearchParams needs a Suspense boundary on a prerendered route.
+  return <Suspense fallback={null}><VendorJobs /></Suspense>;
+}
+
+function VendorJobs() {
   const { user } = useAuth();
   const [jobs, setJobs] = useState<Job[]>([]);
+  // An Overview tile opens its queue with ?queue=offers|active|closed. The URL is the single
+  // source of the selected tab, so a direct link, a sidebar click (no queue: Offers), Back and
+  // Forward all show the queue the address names. Choosing a tab replaces the entry: Back
+  // leaves Jobs & Requests instead of stepping through tabs.
+  const tab = queueTab[parseVendorQueue(useSearchParams().get("queue")) ?? "offers"];
+  const selectTab = useCallback((value: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("queue", tabQueue[value] ?? "offers");
+    // `null` lets the Next.js router record the new address, so Back and Forward restore it.
+    window.history.replaceState(null, "", url);
+  }, []);
   const [mode, setMode] = useState<Mode>("loading");
   const [error, setError] = useState("");
   const [action, setAction] = useState<Action>(null);
@@ -327,7 +348,7 @@ const named = liveJobs.map((job) => ({ ...job, homeowner_name: names.get(job.cus
       ) : mode === "error" ? (
         <ErrorState message={error} retry={() => void load()} />
       ) : (
-        <Tabs defaultValue="requests">
+        <Tabs value={tab} onValueChange={(value) => selectTab(String(value))}>
           {notice && <div ref={noticeRef} tabIndex={-1} role={notice.tone === "error" ? "alert" : "status"} className={cn("mb-6 rounded-lg border p-4 text-sm",
             notice.tone === "success" ? "border-status-success bg-status-success-bg text-status-success" : "border-status-warning bg-status-warning-bg text-status-warning")}>
             <p className="font-semibold">{notice.title}</p><p className="mt-1">{notice.text}</p>
@@ -336,7 +357,7 @@ const named = liveJobs.map((job) => ({ ...job, homeowner_name: names.get(job.cus
             <TabsList variant="line" className="min-h-11 w-full flex-wrap gap-2 p-0 sm:w-auto sm:gap-5">
               <TabsTrigger value="requests" className="px-1">Offers <Count n={queues.requests.length} /></TabsTrigger>
               <TabsTrigger value="active" className="px-1">Active Jobs <Count n={queues.active.length} /></TabsTrigger>
-              <TabsTrigger value="completed" className="px-1">Completed <Count n={queues.completed.length} /></TabsTrigger>
+              <TabsTrigger value="completed" className="px-1">Closed work <Count n={queues.completed.length} /></TabsTrigger>
             </TabsList>
           </div>
           <TabsContent value="requests">
@@ -355,10 +376,10 @@ const named = liveJobs.map((job) => ({ ...job, homeowner_name: names.get(job.cus
             ))}</div> : <Empty icon={Briefcase} title="No active jobs" copy="Accepted requests will move into this queue." />}
           </TabsContent>
           <TabsContent value="completed">
-            <Heading title="Completed Jobs" copy="Your completed and closed Mercurius work history." />
+            <Heading title="Closed work" copy="Completed, resolved and cancelled Mercurius work, kept for your records." />
             {queues.completed.length ? <div className="space-y-4">{queues.completed.map((job) => (
               <JobCard key={job.id} job={job} busy={false} view={() => setSelected(job)} />
-            ))}</div> : <Empty icon={CheckCircle2} title="No completed jobs yet" copy="Finished work will remain here for your records." />}
+            ))}</div> : <Empty icon={CheckCircle2} title="No closed work yet" copy="Finished and cancelled work will remain here for your records." />}
           </TabsContent>
         </Tabs>
       )}

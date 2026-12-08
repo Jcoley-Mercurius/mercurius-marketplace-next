@@ -20,6 +20,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/client";
+import type { MyProviderListing } from "@/lib/recruitingReadiness";
+import { listingPresentation, type ListingPresentation } from "@/lib/vendorPortalStatus";
 
 type Contractor = {
   id: string;
@@ -34,6 +36,9 @@ export default function VendorMarketingPage() {
   const [contractor, setContractor] = useState<Contractor | null>(null);
   const [mode, setMode] = useState<Mode>("loading");
   const [error, setError] = useState("");
+  // TRACE-166: sharing follows the server's confirmed listing readback (TRACE-104), the same
+  // fact the Profile and Overview show. A failed read withholds sharing; it is never guessed.
+  const [listing, setListing] = useState<ListingPresentation | null>(null);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -50,6 +55,8 @@ export default function VendorMarketingPage() {
         setMode("unlinked");
         return;
       }
+      const listingResult = await createClient().rpc("r0_my_provider_listing");
+      setListing(listingPresentation(listingResult.error ? null : (listingResult.data as MyProviderListing), Boolean(listingResult.error)));
       setContractor(result.data as Contractor);
       setMode("ready");
     } catch (reason) {
@@ -79,16 +86,17 @@ export default function VendorMarketingPage() {
       </header>
 
       <div className="flex flex-col gap-3 rounded-xl border border-accent-border bg-accent-subtle px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3"><Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-sage-dark" /><div><p className="text-sm font-medium">Soft-launch marketing access</p><p className="mt-0.5 text-xs leading-5 text-muted-foreground">Listing sharing, review-request guidance, and the launch checklist remain free and available.</p></div></div>
+        <div className="flex items-start gap-3"><Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-sage-dark" /><div><p className="text-sm font-medium">Soft-launch marketing access</p><p className="mt-0.5 text-xs leading-5 text-foreground/80">Listing sharing, review-request guidance, and the launch checklist remain free and available.</p></div></div>
         <Badge variant="outline" className="w-fit border-accent-border bg-background text-sage-dark">Available now</Badge>
       </div>
 
-      <FreeTools contractor={contractor} />
+      <FreeTools contractor={contractor} listing={listing} recheck={() => void load()} />
     </div>
   );
 }
 
-function FreeTools({ contractor }: { contractor: Contractor }) {
+function FreeTools({ contractor, listing, recheck }: { contractor: Contractor; listing: ListingPresentation | null; recheck: () => void }) {
+  const shareable = Boolean(listing?.shareable);
   const listingPath = `/providers/${contractor.id}`;
 
   const copy = async (value: string, title: string) => {
@@ -109,9 +117,19 @@ function FreeTools({ contractor }: { contractor: Contractor }) {
   return <section className="space-y-4">
     <div><h2 className="font-heading text-xl font-semibold">Available now</h2><p className="mt-1 text-sm text-muted-foreground">Free tools for every linked Mercurius vendor.</p></div>
     <div className="grid gap-4 md:grid-cols-3">
-      <ToolCard icon={Share2} title="Share your public listing" copy={contractor.is_active === false ? "Your listing link is ready to copy, but your storefront will remain marked as not publicly listed until the vendor profile is activated." : "Copy your directory listing link and share it with customers or on social media."}><Button variant="outline" size="sm" className="w-full" onClick={copyListing}><Copy />Copy listing link</Button></ToolCard>
+      <ToolCard icon={Share2} title="Share your public listing" copy={shareable
+        ? "Your listing is public. Copy your directory listing link and share it with customers or on social media."
+        : listing?.state === "unavailable"
+          ? "Your listing status couldn’t be checked, so sharing is off until public visibility is confirmed."
+          : "Sharing becomes available when Mercurius confirms the listing is public. A link shared before then would not open your profile."}>
+        {shareable
+          ? <Button variant="outline" size="sm" className="w-full" onClick={copyListing}><Copy />Copy listing link</Button>
+          : listing?.state === "unavailable"
+            ? <Button variant="outline" size="sm" className="w-full" onClick={recheck}><RefreshCw />Check again</Button>
+            : <p role="status" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs font-medium text-foreground">{listing ? `${listing.label} · ${listing.heading}` : "Not listed yet"}</p>}
+      </ToolCard>
       <ToolCard icon={MessageSquareQuote} title="Review request guidance" copy="Copy a professional follow-up note for a customer after a completed Mercurius job. Reviews still follow the verified Mercurius invitation flow."><Button variant="outline" size="sm" className="w-full" onClick={copyReviewRequest}><Star />Copy guidance</Button></ToolCard>
-      <Card className="rounded-2xl border-accent-border bg-accent-subtle"><CardHeader className="pb-3"><IconBox icon={ListChecks} /><CardTitle className="text-base">Launch checklist</CardTitle></CardHeader><CardContent><ul className="space-y-3"><ChecklistItem href="/vendor/profile">Complete and strengthen your profile</ChecklistItem><ChecklistItem href="/vendor/packages">Publish at least one live fixed price</ChecklistItem><ChecklistItem href={listingPath}>Review your public listing</ChecklistItem></ul></CardContent></Card>
+      <Card className="rounded-2xl border-accent-border bg-accent-subtle"><CardHeader className="pb-3"><IconBox icon={ListChecks} /><CardTitle className="text-base">Launch checklist</CardTitle></CardHeader><CardContent><ul className="space-y-3"><ChecklistItem href="/vendor/profile">Complete and strengthen your profile</ChecklistItem><ChecklistItem href="/vendor/packages">Publish a fixed price or a quote option</ChecklistItem>{shareable ? <ChecklistItem href={listingPath}>Review your public listing</ChecklistItem> : <ChecklistItem href="/vendor/profile">Preview your listing before it is public</ChecklistItem>}</ul></CardContent></Card>
     </div>
   </section>;
 }

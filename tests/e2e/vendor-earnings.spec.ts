@@ -147,7 +147,11 @@ test("vendor dashboard shows the canonical earnings summary, not released earnin
   await expect(page.getByText("Paid to you")).toBeVisible();
   await expect(page.getByText("1 transfer was not paid or returned.", { exact: false })).toHaveCount(0);
   await expect(page.getByText("2 transfers were not paid or returned. See your earnings for details.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "View earnings" })).toHaveAttribute("href", "/vendor/earnings");
+  // TRACE-166: the summary sits in the Overview's Earnings card with the four canonical amounts.
+  const card = page.getByRole("region", { name: "Earnings" });
+  for (const label of ["Paid to you", "Eligible", "On the way", "On hold"]) await expect(card.getByText(label, { exact: true })).toBeVisible();
+  await expect(card.getByText("2 transfers were not paid or returned. See your earnings for details.")).toBeVisible();
+  await expect(card.getByRole("link", { name: "View earnings" })).toHaveAttribute("href", "/vendor/earnings");
   await expect(page.getByRole("navigation", { name: "vendor navigation" }).getByRole("link", { name: "Earnings & Payouts" })).toHaveAttribute("href", "/vendor/earnings");
 });
 

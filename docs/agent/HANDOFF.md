@@ -1,3 +1,18 @@
+# Vendor Overview "Upcoming work" panel prototype, in review (TRACE-167) — 2026-12-08 ET
+
+- **Base:** `9f785e4` on `claude/blissful-mayer-srl2i7` (PR #271). Separate slice from TRACE-166; independent of Phase 7.
+- **Done:** panel beside the work queues with confirmed, proposed-time and not-scheduled states from the vendor's own job rows and the existing `job_schedule` readback. Notes: [prototype README](../prototypes/vendor-portal/README.md).
+- **Evidence:** typecheck, lint, secret scan, 1,776 unit tests; 53/53 in the three target browser specs (local Chromium, not the pinned build).
+- **Blocked:** the approved "Last 30 days" design file could not be opened, so those cards are not built. Metric findings are in the README; a 30-day version needs a new server read.
+- **Unchanged:** no migration, no hosted action, no policy change.
+
+# Vendor portal visual prototype, revision 2, in review (TRACE-166) — 2026-12-08 ET
+
+- **Base:** `4d887cb`. Branch `claude/blissful-mayer-srl2i7` (cloud session; no PR opened). Independent of Phase 7.
+- **Scope:** Overview (`/vendor`) and Profile (`/vendor/profile`) visual prototype with the owner's four review corrections (offers the vendor can answer, compliance warnings preserved, listing and sharing readback, tighter Needs attention and Documents card). Notes and differences: [prototype README](../prototypes/vendor-portal/README.md).
+- **Evidence:** typecheck, lint, secret scan, 1,769 unit tests pass; 49/49 in the three target browser specs; 440/442 across all vendor-page specs (one failure reproduces on the base commit, one admin flake). Local Chromium 1243, not the pinned build; `@visual` not run.
+- **Open:** owner visual review; Codex diff review; CI on the pinned browser; W-9, agreement signing and Performance stay sample data.
+- **Unchanged:** no migration, no hosted action, no policy change. Phase 7 not accepted.
 # Phase 7 M1-B dispute decision money context, implemented for money review (TRACE-162) — 2026-12-07 ET
 
 - **Base:** `main` `1dbd70f` (#269, M1-A, merged) verified as Codex observed; rebased onto `c89485d` (#270, homepage only). Branch `claude/phase7-m1b-implementation`, worktree `../mm-m1b-impl`. The main checkout's uncommitted O2 files were not touched.
