@@ -4,6 +4,8 @@
 -- states what the current schema and commands record, including fields they do not record. A failure
 -- means the audit shape changed, and governance/PHASE-7-AUDIT-COMPLETENESS-M1.md must be updated with
 -- it. Nothing here asserts that an absent field is correct. Synthetic data only; rolled back.
+-- Phase 7 M1-A (20261215001000) records the affected user communication of eight commands in private
+-- capture tables; that is tested in SQL 143, and this characterization is kept as it was (plan revision 3 §3.11).
 begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();

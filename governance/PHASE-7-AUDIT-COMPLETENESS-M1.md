@@ -2,6 +2,7 @@
 
 **Status:** **CHARACTERIZATION FOR REVIEW (Codex).** Tests and documentation only. No application or database change, no migration, no audit-record change, no hosted query or traffic. Not merged or deployed. No email activation, scheduler, booking or payment change. Not Phase 7 acceptance. It approves no deferral and decides no policy.
 **Repair plan (added 2026-12-07 ET; the record below is unchanged):** [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md), from `main` `273d372`, for Codex review. D-1 and D-2 still hold; nothing is repaired yet. This record's Codex review is not recorded.
+**M1-A (added 2026-12-07 ET; the characterization below is unchanged):** D-1 is implemented for Codex review in [M1-A](PHASE-7-AUDIT-COMPLETENESS-M1A.md) (migration `20261215001000`, DEC-2026-082/083). From the migration onward, each of P-01, P-03, P-04, P-05, P-07, P-08, P-13 and P-23 binds the messages it causes (or "none sent") to its audit row in private capture records (SQL 143). Earlier messages stay unlinked. D-2 (M1-B) is not repaired.
 **Base:** work started on `main` `3988989` (#223 O1 merged), fetched 2026-11-29 ET. #224 (C1) was open then and was not touched by this package. It merged as `85715cf` (16:17 ET) during the session. The work was then moved onto `85715cf`: no M1 file overlaps C1's, apart from appends to the TRACE-162 row and the handoff. The full suite was rerun on that base (§6).
 **Branch:** `claude/phase7-m1-audit-completeness`.
 **Date:** 2026-11-29 (America/New_York).
@@ -149,6 +150,8 @@ Each cell gives the status, then the evidence. "Not linked" means the message ex
 
 P-01 is counted in both communication groups, because its behavior depends on the target status.
 
+*M1-A (2026-12-07 ET):* the "not linked" communication cells above describe the characterized behaviour. After migration `20261215001000` the eight paths record their communication, including "none sent", in the private capture records ([M1-A](PHASE-7-AUDIT-COMPLETENESS-M1A.md) §1); the table is kept as characterized.
+
 ## 5. Findings
 
 Nothing here is repaired. IDs are stable.
@@ -157,7 +160,7 @@ Nothing here is repaired. IDs are stable.
 
 | ID | Finding | Paths | Evidence | Governing requirement |
 |---|---|---|---|---|
-| **D-1** | **No audit record identifies the communication it caused, and no message can identify its audit record.** `notifications` carries only a request ID and a provider ID (S26). No foreign key joins it to any audit table (S27). The audit rows' payload and result keys hold no message reference (T C1, C10). The only link is a weak one: the same request or provider, plus the transaction timestamp | P-01, P-03, P-04, P-05, P-07, P-08, P-13, P-23 | S26, S27; T C1b, C3, C6, C9, C10; C | MPS §9 ("affected user communication"); MPS §10 ("auditable"). Overlaps P8-1 (notification hardening; PD-10 proposes Phase 8). The form of the link (key on the message, or message IDs on the record) is a design choice for the repair package |
+| **D-1** | **No audit record identifies the communication it caused, and no message can identify its audit record.** `notifications` carries only a request ID and a provider ID (S26). No foreign key joins it to any audit table (S27). The audit rows' payload and result keys hold no message reference (T C1, C10). The only link is a weak one: the same request or provider, plus the transaction timestamp | P-01, P-03, P-04, P-05, P-07, P-08, P-13, P-23 | S26, S27; T C1b, C3, C6, C9, C10; C. *Repair implemented for review: [M1-A](PHASE-7-AUDIT-COMPLETENESS-M1A.md), 2026-12-07 ET* | MPS §9 ("affected user communication"); MPS §10 ("auditable"). Overlaps P8-1 (notification hardening; PD-10 proposes Phase 8). The form of the link (key on the message, or message IDs on the record) is a design choice for the repair package |
 | **D-2** | **A dispute decision changes payout eligibility without naming the financial record.** `money_payable` refuses payout while a dispute on the job is not `resolved` (C), so moving a dispute to `resolved` releases the dispute hold on payout. `dispute_decisions` names no obligation, hold or money event | P-07 | T C3; C (`money_payable` lines 12–16) | MPS §9 ("related financial event"); AGENTS approved configuration ("disputes held") |
 
 ### 5.2 Policy questions (the owner decides; M1 does not choose)
