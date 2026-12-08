@@ -248,6 +248,20 @@ On 2026-12-07 ET, with #266 open at head `0448ef3`, Josh authorized the hosted m
 
 Readback, dry run (only `20261214001000`), push and readback were done; evidence in the [M2 record](PHASE-7-MATCHING-MEASUREMENT-M2.md) §5.1. It does not authorize the merge or any activation.
 
+## Phase 7 M1-A audit communications — 2026-12-07
+
+Josh approved Q-6 option A and authorized K-8 for M1-A on 2026-12-07 (America/New_York), after #268 (the [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3) merged as `4d887cb`. Recorded as [DEC-2026-082](DECISION-LOG.md) (Q-6) and DEC-2026-083 (K-8). The decisions, verbatim:
+
+> I approve Q-6 option A in the M1 repair plan revision 3: retain RC-1, RC-2 and RC-3 together for seven years from RC-3.closed_at. Existing notifications retain their separate policy. This approves no purge or scheduler.
+>
+> I authorize K-8 for M1-A implementation only, as one bounded Phase 7 PR.
+
+The same instruction set the limits, verbatim:
+
+> Do not implement M1-B or decide Q-1–Q-5. No hosted query/push, merge, deployment, purge, email, scheduler, booking or payment activation. O3b remains postponed and Sentry dormant.
+
+It also directed what M1-A must preserve and prove (private append-only capture records; completion checks including zero-message actions; nesting, rollback and replay; independent expected counts covering nested matching and cancellation notices; participant-visible behaviour and access rules; expected counts under concurrent recipient and account changes; unchanged money and matcher fingerprints), and the records and PR to produce. Implemented as recorded in [PHASE-7-AUDIT-COMPLETENESS-M1A](PHASE-7-AUDIT-COMPLETENESS-M1A.md). It does not authorize the hosted migration push before merge (DEC-2026-037), the merge, M1-B, Q-1..Q-5, any purge or any new message or reason code.
+
 ## Phase 7 vendor pricing-notice reasons — 2026-12-06
 
 Josh approved line K-2 of the [Phase 7 closeout decision card](PHASE-7-FOLLOW-UP-REGISTER.md#owner-decision-card--closeout-blockers-2026-12-06-et) (PR #262, head `f05f898`) on 2026-12-06 (America/New_York), recorded as [DEC-2026-077](DECISION-LOG.md). The instruction, verbatim:

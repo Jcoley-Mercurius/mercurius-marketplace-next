@@ -1,3 +1,13 @@
+# Phase 7 M1-A audit communication capture, implemented for review (TRACE-162) — 2026-12-07 ET
+
+- **Base:** `main` `4d887cb` (#268 merged by the owner 23:17:29 UTC; `main` CI 47942899803 success; no open PRs). Branch `claude/phase7-m1a-implementation`, worktree `../mm-m1a-impl`. The main checkout's uncommitted O2 files were not touched.
+- **Scope (owner, verbatim in OWNER-APPROVALS):** Q-6 option A (DEC-2026-082) and K-8 for M1-A only (DEC-2026-083). Record: [M1-A](../../governance/PHASE-7-AUDIT-COMPLETENESS-M1A.md).
+- **Done:** migration `20261215001000` (RC-1..RC-3 private append-only tables, seven private helpers, notifications trigger, deferred commit check, eight commands restated with capture lines only); SQL 143 (173 checks, incl. old-against-new participant output); SQL 138/140/141 pins; SQL 136 header pointer; `scripts/m1a-audit-capture-concurrency.mjs` plus its CI step; register, TRACE-162, M1 record.
+- **Evidence (local):** SQL 143 173/173; full suite PASS (136 files, before fixtures were committed); concurrency script all cases; 13 mutations each caught. Deviations listed in the record §6 (text audit-row key, P-04 provider `FOR SHARE`, W-8 via admin, SQL 138 pin, P-01 start-guard step, plan-visit helper check).
+- **Local stack note:** the concurrency script commits synthetic fixtures (as O2's does) and runs last in CI, before the reset. The local `phase5-isolated` stack now holds them, so SQL 010, 012, 127 and 128 (which need an empty database) fail there until a local reset (not run). Earlier local runs' rows were adjusted: category moved to `synthetic-m1a-cat-local`, `9xxxx` ZIPs and their providers deactivated.
+- **Open:** Codex review; Josh's instruction for the hosted dry run and push before merge (DEC-2026-037); merge. M1-B, Q-1..Q-5, final-code reviews in register item 1.
+- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted action, rerun, merge, deployment, purge, email, scheduler, booking or payment activation.
+
 # Phase 7 M1-A prepared for implementation, plan revision 3 (TRACE-162) — 2026-12-07 ET
 
 - **Base:** `main` `463e7e6` (#267 merged by the owner 18:39:32 UTC; `main` CI 47893235085 success; no open PRs). Branch `claude/phase7-m1a-implementation-prep`, worktree `../mm-m1a-prep`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) are not part of it.

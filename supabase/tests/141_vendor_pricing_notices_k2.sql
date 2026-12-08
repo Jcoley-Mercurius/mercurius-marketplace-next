@@ -255,8 +255,10 @@ select is((select array_agg(p.proname || '(' || pg_get_function_identity_argumen
   where n.nspname = 'public' and p.proname in ('admin_publish_package_draft', 'admin_suspend_package')),
   array[
     'admin_publish_package_draft(p_draft uuid, p_expected_updated_at timestamp with time zone, p_reason text)=31cc3d179dd11cd3e6c07d7994070d4f|{postgres=X/postgres,authenticated=X/postgres}',
-    'admin_suspend_package(p_package uuid, p_expected_updated_at timestamp with time zone, p_reason text)=0fd6b6619278c0b02ac00c99d34854ea|{postgres=X/postgres,authenticated=X/postgres}'],
+    'admin_suspend_package(p_package uuid, p_expected_updated_at timestamp with time zone, p_reason text)=a6718123b84331f60d8710ab448ffc40|{postgres=X/postgres,authenticated=X/postgres}'],
   'Z: the two restated functions match the reviewed migration, one overload each, with their grants unchanged');
+-- admin_suspend_package is pinned at its Phase 7 M1-A definition (20261215001000, TRACE-162: capture lines only;
+-- SQL 143 compares its output old against new).
 -- Copied from scripts/promotion-money-fingerprint.sql (as SQL 140 Z): K-2 restates no money function.
 select is((select count(*)::text || '|' || md5(string_agg(pg_get_functiondef(p.oid), E'\n' order by n.nspname, p.proname, pg_get_function_identity_arguments(p.oid)))
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
