@@ -66,6 +66,18 @@ import {
 } from "@/lib/vendorMedia";
 import { calculateVendorProfileStrength, VENDOR_PROFILE_STRENGTH_MAX, vendorBioPoints } from "@/lib/vendorProfileStrength";
 import { VendorCoverageReadback } from "@/components/vendor/VendorCoverageReadback";
+import { StatusPill } from "@/components/vendor/portal/PortalPrimitives";
+import {
+  HomeownerPreview,
+  ListingStatusCard,
+  PerformancePanel,
+  profileServiceRows,
+  ServicesOffersCard,
+  SharePanel,
+  useVendorProfileContext,
+  type PreviewBusiness,
+} from "@/components/vendor/portal/VendorProfilePanels";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   NewPhotoServicePicker,
   usePhotoServiceOptions,
@@ -151,6 +163,12 @@ export default function VendorProfilePage() {
   const logoInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const photoServices = usePhotoServiceOptions(profile?.id ?? null);
+  // Prototype: listing status, per-service offers and coverage for the status card, the service
+  // rows and the homeowner preview. `published` is the profile as last loaded or saved.
+  const portal = useVendorProfileContext(profile?.id ?? null);
+  const [published, setPublished] = useState<PreviewBusiness>({ name: "", location: null, bio: null });
+  const [selectedService, setSelectedService] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const loadProfile = useCallback(async () => {
     if (!user) return;
@@ -203,6 +221,7 @@ export default function VendorProfilePage() {
         email: contact?.email ?? null,
         phone: contact?.phone ?? null,
       });
+      setPublished({ name: data.name, location: data.location, bio: data.bio });
       setMode("live");
     } catch (error) {
       console.error("Unable to load vendor profile", error);
@@ -542,6 +561,7 @@ export default function VendorProfilePage() {
       setProfile((current) =>
         current ? { ...current, ...payload } : current,
       );
+      setPublished({ name: payload.name, location: payload.location, bio: payload.bio });
       photoServices.reload();
       toast.success("Profile saved", {
         description: "Your vendor listing details have been updated.",
@@ -644,29 +664,59 @@ export default function VendorProfilePage() {
 
   if (!profile) return null;
 
+  const serviceRows = profileServiceRows(profile.services, portal);
+  const activeService = serviceRows.find((row) => row.key === selectedService) ?? serviceRows[0] ?? null;
+  const draft: PreviewBusiness = { name: profile.name, location: profile.location, bio: profile.bio };
+  const preview = (idPrefix: string) => (
+    <HomeownerPreview
+      idPrefix={idPrefix}
+      draft={draft}
+      published={published}
+      rows={serviceRows}
+      selected={activeService?.key ?? null}
+      onSelect={setSelectedService}
+      photos={gallery}
+      context={portal}
+    />
+  );
+
   return (
-    <div className="mx-auto w-full max-w-3xl p-4 sm:p-6 md:p-8">
-      <header className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-            Public presence
-          </p>
-          <h1 className="font-heading text-2xl font-semibold">Your Profile</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Essentials appear on your public listing. Optional fields help you
-            stand out.
-          </p>
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 md:px-8">
+      <header className="mb-5 sm:mb-6">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-sage-dark">
+          Business profile
+        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="break-words font-heading text-3xl font-semibold tracking-tight sm:text-4xl">{profile.name.trim() || "Your profile"}</h1>
+          {portal.presentation && <StatusPill tone={portal.presentation.tone} className="text-sm">{portal.presentation.label}</StatusPill>}
         </div>
-        <Link
-          href={`/providers/${profile.id}`}
-          className={cn(buttonVariants(), "min-h-11 w-full shrink-0 sm:w-auto")}
-        >
-          <ExternalLink />
-          View public storefront
-        </Link>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Manage how your business and services appear to homeowners on Mercurius.
+        </p>
       </header>
 
-      <div className="space-y-6">
+      <div className="mb-6 sm:mb-8">
+        <ListingStatusCard context={portal} onPreview={() => setPreviewOpen(true)} />
+      </div>
+
+      <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
+        <SheetContent side="bottom" className="max-h-[92dvh] gap-0 rounded-t-2xl p-0 lg:hidden">
+          <SheetHeader>
+            <SheetTitle>Homeowner preview</SheetTitle>
+            <SheetDescription>How the selected service would appear to a homeowner.</SheetDescription>
+          </SheetHeader>
+          <div className="px-3 pb-[max(1rem,env(safe-area-inset-bottom))]">{preview("sheet-preview")}</div>
+        </SheetContent>
+      </Sheet>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
+      <aside aria-label="Homeowner preview" className="hidden lg:sticky lg:top-24 lg:order-2 lg:block">
+        {preview("side-preview")}
+      </aside>
+
+      <div className="min-w-0 space-y-6 lg:order-1">
+        <ServicesOffersCard rows={serviceRows} selected={activeService?.key ?? null} onSelect={setSelectedService} photos={gallery} context={portal} />
+
         <ProfileStrengthCard
           model={strength}
           onFocus={focusField}
@@ -1005,6 +1055,10 @@ export default function VendorProfilePage() {
           </CardContent>
         </Card>
 
+        <SharePanel context={portal} contractorId={profile.id} row={activeService} />
+
+        <PerformancePanel context={portal} rows={serviceRows} />
+
         <Card id="password" className="scroll-mt-24 overflow-hidden">
           <CardHeader className="border-b border-border bg-muted/20">
             <div className="flex items-start gap-3">
@@ -1090,16 +1144,18 @@ export default function VendorProfilePage() {
 
         <p className="text-xs text-muted-foreground sm:text-right">Saving your profile does not publish prices, change your visibility or turn Marketing on or off.</p>
         <div className="flex flex-col-reverse gap-2 pb-[env(safe-area-inset-bottom)] sm:flex-row sm:justify-end">
-          <Link
-            href={`/providers/${profile.id}`}
-            className={cn(
-              buttonVariants({ variant: "outline" }),
-              "min-h-11 w-full sm:w-auto",
-            )}
-          >
-            <ExternalLink />
-            View public storefront
-          </Link>
+          {portal.presentation?.shareable && (
+            <Link
+              href={`/providers/${profile.id}`}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "min-h-11 w-full sm:w-auto",
+              )}
+            >
+              <ExternalLink />
+              View public profile
+            </Link>
+          )}
           <Button
             className="min-h-12 w-full bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-active sm:w-auto"
             onClick={() => void saveProfile()}
@@ -1109,6 +1165,7 @@ export default function VendorProfilePage() {
             {saving ? "Saving..." : "Save Changes"}
           </Button>
         </div>
+      </div>
       </div>
     </div>
   );

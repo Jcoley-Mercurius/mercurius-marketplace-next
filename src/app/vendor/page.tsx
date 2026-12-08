@@ -3,58 +3,50 @@
 import { useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import Link from "next/link";
 import {
-  Activity,
   AlertCircle,
   ArrowRight,
-  BarChart3,
-  BriefcaseBusiness,
   CheckCircle2,
-  Clock3,
-  DollarSign,
+  Circle,
   ExternalLink,
-  Eye,
-  Gauge,
   Loader2,
-  PackageCheck,
+  LockKeyhole,
   RefreshCw,
-  Sparkles,
-  Timer,
+  Store,
   UserRound,
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { VendorEarningsSummary } from "@/components/vendor/VendorEarningsSummary";
+import { useVendorEarnings } from "@/components/vendor/VendorEarningsSummary";
 import { VendorPasswordNudge } from "@/components/vendor/VendorPasswordNudge";
-import { VendorListingStatus, VendorRecruitingNotice } from "@/components/vendor/VendorRecruitingStatus";
-import type { MyProviderListing } from "@/lib/recruitingReadiness";
-import { Badge } from "@/components/ui/badge";
+import { OwnerChip, QuietCard, SectionHeading, StatusPill } from "@/components/vendor/portal/PortalPrimitives";
+import { VendorDocumentsCard } from "@/components/vendor/portal/VendorDocumentsCard";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { COMPLETED_JOB_STATUSES, completionRateFromStatuses } from "@/lib/completedJobs";
+import { completionRateFromStatuses } from "@/lib/completedJobs";
 import { STANDARD_COMMISSION_LABEL } from "@/lib/commission";
+import { PUBLIC_BOOKING_OPEN } from "@/lib/planBuilder";
+import type { MyProviderListing } from "@/lib/recruitingReadiness";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { calculateVendorProfileStrength, VENDOR_PROFILE_STRENGTH_MAX } from "@/lib/vendorProfileStrength";
-import { isPubliclyEligibleFixedPackage, isPubliclyEligibleQuotePackage } from "@/lib/vendorPricing";
+import type { ComplianceStatus } from "@/lib/vendorCompliance";
+import { formatCents, summarizeEarnings } from "@/lib/vendorEarnings";
+import { countVendorQueues, vendorQueueHref, vendorQueueKeys, vendorQueueLabel, waitingOnHomeowner, type VendorQueueKey } from "@/lib/vendorJobQueues";
+import { buildAttention, listingPresentation, offerGuidance, type AttentionItem } from "@/lib/vendorPortalStatus";
+import { offerCoverage, serviceOfferRows, type CatalogServiceRef, type ServiceOfferPackage } from "@/lib/vendorServiceOffers";
+
+// Vendor portal prototype (local review slice). The first screen answers three questions:
+// what needs my attention, can homeowners see my listing, and what work do I have right now.
+// Every figure is read from the same records as before; the queue counts now use the rules of
+// Jobs & Requests (vendorJobQueues) so each tile matches the queue it opens.
 
 type Contractor = {
   id: string;
   name: string;
-  logo_url: string | null;
   is_active: boolean | null;
-  marketing_enabled: boolean | null;
   bio: string | null;
   location: string | null;
   services: string[] | null;
-  our_promise: string | null;
-  years_experience: number | null;
-  verified_specialty: string | null;
 };
 
-type ServiceRequest = {
-  id: string;
-  status: string;
-  created_at: string;
-};
+type ServiceRequest = { id: string; status: string; matching_status: string | null; created_at: string };
 
 type OperationalMetrics = {
   accepted_opportunities: number | string;
@@ -64,77 +56,27 @@ type OperationalMetrics = {
   response_sample_size: number | string;
 };
 
-type VendorPackage = {
-  id: string;
-  service_id: string;
-  is_active: boolean;
-  pricing_mode: string;
-  needs_review: boolean | null;
-  deposit_amount: number | null;
-  tiers: Array<{ price: number }>;
-};
-
-type CatalogService = {
-  id: string;
-  name: string;
-};
-
-type PricingGap = {
-  key: string;
-  label: string;
-};
-
-type ContactDetails = {
-  email: string | null;
-  phone: string | null;
-};
-
 type Mode = "loading" | "live" | "unlinked" | "error";
 
-type OverviewData = {
-  openRequests: number;
-  activeJobs: number;
-  completedJobs: number;
-  actionableJobs: number;
-  completionRate: number | null;
-  acceptedOpportunities: number;
-  decidedOpportunities: number;
-  winRate: number | null;
-  operationalMetricsAvailable: boolean;
-  medianResponseMinutes: number | null;
-  responseSampleSize: number;
-  profileComplete: boolean;
-  profileStrength: number;
-  livePackageCount: number;
-  hasLivePrice: boolean;
-  isActive: boolean;
-  isPublic: boolean;
-  readyForJobs: boolean;
-  requestsLast30Days: number;
-  totalRequests: number;
-  profileServiceCount: number;
-  pricedServiceCount: number;
-  servicesNeedingPricing: PricingGap[];
+const queueNote: Record<VendorQueueKey, string> = {
+  offers: "Awaiting your response",
+  active: "Accepted, scheduled or in progress",
+  closed: "Completed, resolved or cancelled",
 };
-
-const incomingStatuses = new Set(["matched", "pending"]);
-const completedStatuses = new Set<string>(COMPLETED_JOB_STATUSES);
-const inactiveStatuses = new Set([...completedStatuses, "resolved", "cancelled"]);
 
 export default function VendorOverviewPage() {
   const { user } = useAuth();
   const [contractor, setContractor] = useState<Contractor | null>(null);
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [operationalMetrics, setOperationalMetrics] = useState<OperationalMetrics | null>(null);
-  const [packages, setPackages] = useState<VendorPackage[]>([]);
-  const [catalogServices, setCatalogServices] = useState<CatalogService[]>([]);
-  const [contact, setContact] = useState<ContactDetails | null>(null);
-  const [galleryCount, setGalleryCount] = useState<number | null>(null);
-  const [loadedAt, setLoadedAt] = useState(0);
+  const [packages, setPackages] = useState<ServiceOfferPackage[]>([]);
+  const [catalogServices, setCatalogServices] = useState<CatalogServiceRef[]>([]);
   const [mode, setMode] = useState<Mode>("loading");
   const [errorMessage, setErrorMessage] = useState("");
   const [listing, setListing] = useState<MyProviderListing | null>(null);
   const [listingUnavailable, setListingUnavailable] = useState(false);
+  const [compliance, setCompliance] = useState<ComplianceStatus | null>(null);
+  const [complianceUnavailable, setComplianceUnavailable] = useState(false);
 
   const loadOverview = useCallback(async () => {
     if (!user) return;
@@ -145,7 +87,7 @@ export default function VendorOverviewPage() {
       const supabase = createClient();
       const contractorResult = await supabase
         .from("contractors")
-        .select("id, name, logo_url, is_active, marketing_enabled, bio, location, services, our_promise, years_experience, verified_specialty")
+        .select("id, name, is_active, bio, location, services")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -159,15 +101,21 @@ export default function VendorOverviewPage() {
       }
 
       const contractorData = contractorResult.data as Contractor;
-      // TRACE-104: the server decides public listing; a failed read hides the storefront
-      // link rather than guessing.
-      const listingResult = await supabase.rpc("r0_my_provider_listing");
+      // TRACE-104: the server decides public listing; a failed read is shown as unavailable
+      // rather than guessed. TRACE-135: the same for the provider's own checklist.
+      const [listingResult, complianceResult] = await Promise.all([
+        supabase.rpc("r0_my_provider_listing"),
+        supabase.rpc("vendor_own_compliance_status"),
+      ]);
       setListing(listingResult.error ? null : (listingResult.data as MyProviderListing));
       setListingUnavailable(Boolean(listingResult.error));
-      const [requestsResult, operationalResult, packagesResult, catalogResult, contactResult, galleryResult] = await Promise.all([
+      setCompliance(complianceResult.error ? null : (complianceResult.data as unknown as ComplianceStatus));
+      setComplianceUnavailable(Boolean(complianceResult.error));
+
+      const [requestsResult, operationalResult, packagesResult, catalogResult] = await Promise.all([
         supabase
           .from("service_requests")
-          .select("id, status, created_at")
+          .select("id, status, matching_status, created_at")
           .eq("contractor_id", contractorData.id)
           .order("created_at", { ascending: false }),
         supabase.rpc("get_vendor_operational_metrics", { _contractor_id: contractorData.id }).maybeSingle(),
@@ -175,37 +123,20 @@ export default function VendorOverviewPage() {
           .from("vendor_packages")
           .select("id, service_id, is_active, pricing_mode, needs_review, deposit_amount")
           .eq("contractor_id", contractorData.id),
-        supabase
-          .from("services_catalog")
-          .select("id, name")
-          .eq("is_active", true)
-          .order("name"),
-        supabase.rpc("get_contractor_contact", { _contractor_id: contractorData.id }),
-        supabase
-          .from("contractor_gallery")
-          .select("id", { count: "exact", head: true })
-          .eq("contractor_id", contractorData.id),
+        supabase.from("services_catalog").select("id, name").eq("is_active", true).order("name"),
       ]);
 
       if (requestsResult.error) throw requestsResult.error;
       if (packagesResult.error) throw packagesResult.error;
       if (catalogResult.error) throw catalogResult.error;
 
-      if (contactResult.error) throw contactResult.error;
-      if (galleryResult.error) throw galleryResult.error;
-      const packageRows = (packagesResult.data ?? []) as Omit<VendorPackage, "tiers">[];
+      const packageRows = (packagesResult.data ?? []) as Omit<ServiceOfferPackage, "tiers">[];
       const packageIds = packageRows.map((item) => item.id);
       const tiersResult = packageIds.length
-        ? await supabase
-            .from("package_tiers")
-            .select("package_id, price")
-            .in("package_id", packageIds)
+        ? await supabase.from("package_tiers").select("package_id, price").in("package_id", packageIds)
         : { data: [] as Array<{ package_id: string; price: number }>, error: null };
       if (tiersResult.error) throw tiersResult.error;
       const tiers = (tiersResult.data ?? []) as Array<{ package_id: string; price: number }>;
-      const value = contactResult.data as unknown;
-      setContact((Array.isArray(value) ? value[0] : value) as ContactDetails | null);
-      setGalleryCount(galleryResult.count ?? 0);
 
       setContractor(contractorData);
       setRequests((requestsResult.data ?? []) as ServiceRequest[]);
@@ -218,12 +149,9 @@ export default function VendorOverviewPage() {
       setPackages(packageRows.map((item) => ({
         ...item,
         deposit_amount: item.deposit_amount === null ? null : Number(item.deposit_amount),
-        tiers: tiers
-          .filter((tier) => tier.package_id === item.id)
-          .map((tier) => ({ price: Number(tier.price) })),
+        tiers: tiers.filter((tier) => tier.package_id === item.id).map((tier) => ({ price: Number(tier.price) })),
       })));
-      setCatalogServices((catalogResult.data ?? []) as CatalogService[]);
-      setLoadedAt(Date.now());
+      setCatalogServices((catalogResult.data ?? []) as CatalogServiceRef[]);
       setMode("live");
     } catch (error) {
       console.error("Unable to load vendor overview", error);
@@ -239,396 +167,360 @@ export default function VendorOverviewPage() {
 
   useEffect(() => {
     if (!user) return;
-    // Refresh all scorecard inputs when the authenticated vendor changes.
+    // Refresh every input when the authenticated vendor changes.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadOverview();
   }, [loadOverview, user]);
 
-  const overview = useMemo<OverviewData | null>(() => {
+  const model = useMemo(() => {
     if (!contractor) return null;
-
-    const openRequests = requests.filter((request) => incomingStatuses.has(request.status)).length;
-    const activeJobs = requests.filter((request) => !incomingStatuses.has(request.status) && !inactiveStatuses.has(request.status)).length;
+    const queues = countVendorQueues(requests);
+    const services = serviceOfferRows(contractor.services ?? [], catalogServices, packages);
+    const offer = offerGuidance(offerCoverage(packages));
+    const presentation = listingPresentation(listing, listingUnavailable);
+    const attention = buildAttention({
+      offers: queues.offers,
+      waitingOnHomeowner: requests.filter(waitingOnHomeowner).length,
+      listing: presentation,
+      compliance,
+      offer,
+      servicesNeedingOffer: services.filter((service) => !service.isCovered).map((service) => service.label),
+    });
+    const linked = listing?.linked ? listing : null;
+    // A renewal that is coming due is not an unfinished setup step: the document was submitted.
+    const renewing = new Set((compliance?.items ?? []).filter((item) => item.state === "expiring").map((item) => `doc-${item.kind}`));
+    const documentsOutstanding = attention.filter((item) => item.id.startsWith("doc-") && item.owner === "you" && !renewing.has(item.id)).length;
+    const setup = [
+      {
+        id: "description", label: "Business name and description", href: "/vendor/profile",
+        done: linked ? linked.has_name && linked.has_description : Boolean(contractor.name.trim() && contractor.bio?.trim()),
+      },
+      {
+        id: "services", label: "A service from the Mercurius catalog", href: "/vendor/profile",
+        done: linked ? linked.has_catalog_service : (contractor.services?.length ?? 0) > 0,
+      },
+      { id: "offer", label: "A fixed price or quote option for homeowners", href: "/vendor/packages", done: offer.done },
+      {
+        id: "documents", label: complianceUnavailable ? "Documents (status could not be checked)" : "Documents submitted", href: "/vendor/compliance",
+        done: !complianceUnavailable && compliance !== null && documentsOutstanding === 0,
+      },
+    ];
     const completion = completionRateFromStatuses(requests.map((request) => request.status));
-    const acceptedOpportunities = safeCount(operationalMetrics?.accepted_opportunities);
-    const decidedOpportunities = safeCount(operationalMetrics?.decided_opportunities);
-    const winRate = safeNullableNumber(operationalMetrics?.win_rate);
-    const medianResponseMinutes = safeNullableNumber(operationalMetrics?.median_response_minutes);
-    const responseSampleSize = safeCount(operationalMetrics?.response_sample_size);
-    const serviceCoverage = profileServicePricingCoverage(contractor.services ?? [], catalogServices, packages);
-    const strength = calculateVendorProfileStrength({
-      ...contractor,
-      email: contact?.email ?? null,
-      phone: contact?.phone ?? null,
-    }, galleryCount ?? 0);
-    const profileComplete = strength.essentials === 40;
-    const livePackageCount = packages.filter(isPubliclyEligibleFixedPackage).length;
-    const hasLivePrice = livePackageCount > 0;
-    const isActive = contractor.is_active !== false;
-    const isPublic = listing?.linked === true && listing.listed;
-    const readyForJobs = isActive && profileComplete && hasLivePrice;
-    const profileStrength = Math.round((strength.score / VENDOR_PROFILE_STRENGTH_MAX) * 100);
-    const thirtyDaysAgo = loadedAt - 30 * 24 * 60 * 60 * 1000;
-    const requestsLast30Days = requests.filter((request) => Date.parse(request.created_at) >= thirtyDaysAgo).length;
-
-    return {
-      openRequests,
-      activeJobs,
-      completedJobs: completion.completedJobs,
-      actionableJobs: completion.actionableJobs,
-      completionRate: completion.completionRate,
-      acceptedOpportunities,
-      decidedOpportunities,
-      winRate,
-      operationalMetricsAvailable: operationalMetrics !== null,
-      medianResponseMinutes,
-      responseSampleSize,
-      profileComplete,
-      profileStrength,
-      livePackageCount,
-      hasLivePrice,
-      isActive,
-      isPublic,
-      readyForJobs,
-      requestsLast30Days,
-      totalRequests: requests.length,
-      profileServiceCount: serviceCoverage.length,
-      pricedServiceCount: serviceCoverage.filter((service) => service.isCovered).length,
-      servicesNeedingPricing: serviceCoverage
-        .filter((service) => !service.isCovered)
-        .map(({ key, label }) => ({ key, label })),
-    };
-  }, [catalogServices, contact, contractor, galleryCount, listing, loadedAt, operationalMetrics, packages, requests]);
+    return { queues, services, offer, presentation, attention, setup, completion };
+  }, [catalogServices, compliance, complianceUnavailable, contractor, listing, listingUnavailable, packages, requests]);
 
   if (mode === "loading") return <PageLoading />;
   if (mode === "unlinked") return <UnlinkedState />;
   if (mode === "error") return <ErrorState message={errorMessage} retry={() => void loadOverview()} />;
-  if (!contractor || !overview) return null;
+  if (!contractor || !model) return null;
 
-  const checklist = [
-    {
-      id: "profile",
-      done: overview.profileComplete,
-      title: "Complete your profile",
-      description: overview.profileComplete
-        ? `Your essential profile fields are complete. Profile strength is ${overview.profileStrength}%.`
-        : "Add your business name, service area, services, email, and phone.",
-      href: "/vendor/profile",
-      cta: overview.profileComplete ? "Review profile" : "Complete profile",
-      icon: UserRound,
-    },
-    {
-      id: "pricing",
-      done: overview.hasLivePrice,
-      title: "Add at least one live price",
-      description: overview.hasLivePrice
-        ? `${overview.livePackageCount} fixed-price ${overview.livePackageCount === 1 ? "package is" : "packages are"} currently live.`
-        : "Publish a fixed-price package so eligible homeowners can move directly toward booking.",
-      href: "/vendor/packages",
-      cta: overview.hasLivePrice ? "Manage pricing" : "Add a live price",
-      icon: PackageCheck,
-    },
-    {
-      id: "ready",
-      done: overview.readyForJobs,
-      title: "Be ready for jobs",
-      description: !overview.isActive
-        ? "Your contractor account is not active. Mercurius onboarding can confirm what remains."
-        : overview.readyForJobs
-          ? "Your active account, essential profile, and live pricing are ready for matched work."
-          : "Finish the profile and pricing steps above so your active account is ready for matched work.",
-      href: overview.isActive ? "/vendor/jobs" : "/contact",
-      cta: overview.isActive ? "Open jobs queue" : "Contact onboarding",
-      icon: BriefcaseBusiness,
-    },
-  ];
-
-  const completedSteps = checklist.filter((item) => item.done).length;
-  const readiness = Math.round((completedSteps / checklist.length) * 100);
-
-  const recommendations = buildRecommendations(contractor, overview);
+  const { queues, services, offer, presentation, attention, setup, completion } = model;
+  const mine = attention.filter((item) => item.owner === "you");
+  const waiting = attention.filter((item) => item.owner !== "you");
+  const [primary, ...secondary] = mine;
+  const setupDone = setup.filter((step) => step.done);
+  const setupOpen = setup.filter((step) => !step.done);
+  const covered = services.filter((service) => service.isCovered).length;
 
   return (
-    <div className="mx-auto w-full max-w-6xl p-4 sm:p-6 md:p-8">
-      <header className="mb-7 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6 sm:space-y-10 sm:px-6 sm:py-8 md:px-8">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent">Vendor overview</p>
-          <h1 className="break-words font-heading text-2xl font-semibold tracking-tight sm:text-3xl">{contractor.name}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-            {overview.readyForJobs
-              ? "Your launch essentials are in place. Stay responsive and keep your profile and pricing current."
-              : "Finish the essentials below so Mercurius can confidently match homeowners with your business."}
-          </p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-sage-dark">Vendor overview</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 className="break-words font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{contractor.name}</h1>
+            {presentation && <StatusPill tone={presentation.tone} className="text-sm">{presentation.label}</StatusPill>}
+          </div>
+          {contractor.location && <p className="mt-2 text-sm text-muted-foreground">{contractor.location}</p>}
         </div>
-        {overview.isPublic && (
-          <Link href={`/providers/${contractor.id}`} className={cn(buttonVariants({ variant: "outline" }), "min-h-11 w-full shrink-0 sm:w-auto")}>
-            <ExternalLink />View storefront
+        {presentation?.shareable && presentation.action && (
+          <Link href={presentation.action.href} className={cn(buttonVariants({ variant: "outline" }), "hidden shrink-0 sm:inline-flex")}>
+            <ExternalLink />View public profile
           </Link>
         )}
       </header>
 
       <VendorPasswordNudge />
 
-      <VendorRecruitingNotice />
-
-      <div className="mb-6 flex flex-col gap-3 rounded-xl border border-accent-border bg-accent-subtle [&_.text-muted-foreground]:text-foreground/75 px-4 py-3.5 text-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <DollarSign className="mt-0.5 h-5 w-5 shrink-0 text-sage-dark" />
-          <div>
-            <p className="font-medium text-foreground">Soft-launch vendor terms</p>
-            <p className="mt-0.5 text-xs leading-5 text-muted-foreground">No vendor subscriptions during soft launch. Mercurius charges {STANDARD_COMMISSION_LABEL} commission on completed jobs.</p>
-          </div>
+      {/* 1. What needs my attention? */}
+      <section aria-labelledby="needs-attention" className="rounded-2xl border border-accent-border bg-accent-subtle p-4 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="needs-attention" className="font-heading text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Needs attention</h2>
+          <StatusPill tone={mine.length ? "warning" : "success"}>
+            {mine.length ? `${mine.length} for you` : "Nothing for you right now"}
+          </StatusPill>
         </div>
-        <Badge variant="outline" className="w-fit border-accent-border bg-background text-sage-dark">No subscriptions · {STANDARD_COMMISSION_LABEL} commission</Badge>
-      </div>
 
-      <Card className="mb-8 overflow-hidden border-accent-border bg-card shadow-sm">
-        <CardHeader className="border-b border-accent-border bg-accent-subtle [&_.text-muted-foreground]:text-foreground/75">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-lg"><Gauge className="h-5 w-5 text-accent" />Launch readiness</CardTitle>
-              <CardDescription className="mt-1">Three practical steps to become ready for homeowner requests.</CardDescription>
+        {primary ? (
+          <div className="mt-4 flex flex-col gap-4 rounded-xl bg-card p-4 ring-1 ring-accent-border sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="min-w-0">
+              <p className="text-lg font-semibold leading-snug text-foreground">{primary.title}</p>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-foreground/75">{primary.detail}</p>
             </div>
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground">{completedSteps} of {checklist.length}</span>
-              <span className="text-2xl font-semibold tabular-nums text-sage-dark">{readiness}%</span>
-            </div>
+            {primary.action && (
+              <Link href={primary.action.href} className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "min-h-12 w-full shrink-0 px-5 text-base sm:w-auto")}>
+                {primary.action.label}<ArrowRight />
+              </Link>
+            )}
           </div>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-background ring-1 ring-accent-border" role="progressbar" aria-label="Launch readiness" aria-valuemin={0} aria-valuemax={100} aria-valuenow={readiness}>
-            <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${readiness}%` }} />
-          </div>
-        </CardHeader>
-        <CardContent className="divide-y divide-border p-0">
-          {checklist.map((item, index) => (
-            <div key={item.id} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
-              <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border", item.done ? "border-accent-border bg-accent-soft text-sage-dark" : "border-border bg-muted text-muted-foreground")}>
-                {item.done ? <CheckCircle2 className="h-5 w-5" /> : <item.icon className="h-5 w-5" />}
+        ) : (
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-foreground/80">
+            {waiting.length
+              ? "You have no open steps. The items below are with someone else; they are listed so you know who acts next."
+              : "You’re caught up. New offers and document requests appear here first."}
+          </p>
+        )}
+
+        {(secondary.length > 0 || waiting.length > 0) && (
+          <ul className="mt-2 divide-y divide-accent-border" aria-label="More items">
+            {[...secondary, ...waiting].map((item) => <AttentionRow key={item.id} item={item} />)}
+          </ul>
+        )}
+      </section>
+
+      {/* 3. What work do I have right now? */}
+      <section aria-labelledby="work-now">
+        <SectionHeading id="work-now" title="Work right now" description="Each tile opens its queue in Jobs & Requests and counts the same records." />
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+          {vendorQueueKeys.map((key) => (
+            <Link
+              key={key}
+              href={vendorQueueHref(key)}
+              aria-label={`${vendorQueueLabel[key]}: ${queues[key]}. Open queue.`}
+              className={cn(
+                "group flex min-h-24 flex-col justify-between rounded-2xl border bg-card p-3 transition-colors hover:border-accent-border hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring sm:p-5",
+                key === "offers" && queues.offers > 0 ? "border-accent-border" : "border-border",
+              )}
+            >
+              <span className="flex items-start justify-between gap-1 text-[13px] font-medium leading-5 text-foreground sm:text-sm">
+                {vendorQueueLabel[key]}
+                <ArrowRight className="mt-0.5 hidden h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block" aria-hidden="true" />
               </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-semibold text-foreground">{index + 1}. {item.title}</p>
-                  <Badge variant={item.done ? "secondary" : "outline"} className={cn("text-[10px]", item.done && "border-accent-border bg-accent-soft text-sage-dark")}>{item.done ? "Complete" : "Next action"}</Badge>
-                </div>
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.description}</p>
-              </div>
-              <Link href={item.href} className={cn(buttonVariants({ variant: item.done ? "outline" : "default" }), "min-h-11 w-full shrink-0 sm:w-auto", !item.done && "bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-active")}>
-                {item.cta}<ArrowRight />
-              </Link>
-            </div>
+              <span className="mt-2 block text-3xl font-semibold tabular-nums tracking-tight text-foreground sm:text-4xl">{queues[key]}</span>
+              <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block">{queueNote[key]}</span>
+            </Link>
           ))}
-        </CardContent>
-      </Card>
-
-      <VendorListingStatus listing={listing} unavailable={listingUnavailable} />
-
-      <SectionHeading title="Operational scorecard" description="Live records from your Mercurius vendor account and assigned work." />
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <MetricCard icon={Clock3} label="Awaiting response" value={String(overview.openRequests)} note={overview.openRequests ? "Open Jobs & Requests" : "No open requests"} href="/vendor/jobs" emphasize={overview.openRequests > 0} />
-        <MetricCard icon={Activity} label="Active jobs" value={String(overview.activeJobs)} note="Scheduled or in progress" href="/vendor/jobs" />
-        <MetricCard icon={CheckCircle2} label="Completed jobs" value={String(overview.completedJobs)} note="Completed through Mercurius" />
-        <MetricCard icon={Gauge} label="Completion rate" value={overview.completionRate === null ? "—" : `${overview.completionRate}%`} note={overview.completionRate === null ? "No actionable job history yet" : `${overview.completedJobs} of ${overview.actionableJobs} actionable ${overview.actionableJobs === 1 ? "request" : "requests"} completed`} />
-        <MetricCard icon={BriefcaseBusiness} label="Recorded win rate" value={overview.winRate === null ? "—" : `${overview.winRate}%`} note={!overview.operationalMetricsAvailable ? "Operational history is unavailable, so no rate is estimated" : overview.decidedOpportunities === 0 ? "No accepted, declined, or expired opportunities yet" : `${overview.acceptedOpportunities} of ${overview.decidedOpportunities} decided ${overview.decidedOpportunities === 1 ? "opportunity" : "opportunities"} accepted`} />
-        <MetricCard icon={Timer} label="Median response" value={overview.medianResponseMinutes === null ? "—" : formatResponseDuration(overview.medianResponseMinutes)} note={!overview.operationalMetricsAvailable ? "Response history is unavailable, so no time is estimated" : overview.responseSampleSize === 0 ? "No reliable first-action timestamps yet" : `Partial signal from ${overview.responseSampleSize} measurable scheduled/quoted ${overview.responseSampleSize === 1 ? "record" : "records"}`} />
-        <MetricCard icon={Sparkles} label="Profile strength" value={`${overview.profileStrength}%`} note="Based on saved profile fields" href="/vendor/profile" emphasize={overview.profileStrength < 80} />
-      </div>
-
-      <VendorEarningsSummary />
-
-      <Card className="mb-8 overflow-hidden">
-        <CardHeader className="border-b bg-muted/20">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-base"><DollarSign className="h-4 w-4 text-accent" />Services that still need pricing</CardTitle>
-              <CardDescription className="mt-1">A service is covered when it has an active, review-cleared fixed price or valid public quote option.</CardDescription>
-            </div>
-            {overview.profileServiceCount > 0 && <Badge variant="outline" className="w-fit bg-background">{overview.pricedServiceCount} of {overview.profileServiceCount} covered</Badge>}
-          </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          {overview.profileServiceCount === 0 ? (
-            <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground"><PackageCheck className="h-5 w-5" /></span><div><p className="text-sm font-medium">Add services to your profile first</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Once your services are listed, Mercurius can show which ones still need a public pricing or quote path.</p></div></div>
-              <Link href="/vendor/profile" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 w-full shrink-0 sm:w-auto")}>Edit profile<ArrowRight /></Link>
-            </div>
-          ) : overview.servicesNeedingPricing.length === 0 ? (
-            <div className="flex items-start gap-3 bg-accent-subtle [&_.text-muted-foreground]:text-foreground/75 p-5"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-sage-dark"><CheckCircle2 className="h-5 w-5" /></span><div><p className="text-sm font-medium">Every listed service is covered</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Each profile service currently has an eligible live fixed price or public quote option. Keep rates and availability current as your services change.</p></div><Link href="/vendor/packages" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "ml-auto hidden shrink-0 sm:inline-flex")}>Review pricing</Link></div>
-          ) : (
-            <div className="divide-y">
-              {overview.servicesNeedingPricing.map((service) => (
-                <Link key={service.key} href="/vendor/packages" className="group flex flex-col gap-3 p-4 transition-colors hover:bg-surface-hover sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                  <span className="flex min-w-0 items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-muted text-muted-foreground"><DollarSign className="h-4 w-4" /></span><span><span className="block text-sm font-medium text-foreground">{service.label}</span><span className="mt-0.5 block text-xs text-muted-foreground">No active public-eligible package covers this service yet.</span></span></span>
-                  <span className="inline-flex items-center gap-1 text-sm font-medium text-accent">Set or review pricing<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <div className="mb-8 grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-base">Workload right now</CardTitle>
-            <CardDescription>Live assignment counts, without forecast or sample activity.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-1">
-            <ScoreRow label="Requests assigned in the last 30 days" value={overview.requestsLast30Days} />
-            <ScoreRow label="All assigned request records" value={overview.totalRequests} />
-            <ScoreRow label="Live fixed-price packages" value={overview.livePackageCount} />
-            <ScoreRow label="Public storefront" value={overview.isPublic ? "Visible" : "Not visible"} />
-            <ScoreRow label="Vendor account" value={overview.isActive ? "Active" : "Inactive"} last />
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle className="text-base">Next best actions</CardTitle>
-            <CardDescription>Recommendations tied directly to your current profile, pricing, and job queue.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {recommendations.map((recommendation, index) => (
-              <Link key={recommendation.title} href={recommendation.href} className={cn("group flex items-start gap-3 rounded-xl border p-3.5 transition-colors hover:bg-surface-hover", index === 0 ? "border-accent-border bg-accent-subtle [&_.text-muted-foreground]:text-foreground/75" : "border-border bg-background")}>
-                <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", index === 0 ? "bg-accent-soft text-sage-dark" : "bg-muted text-muted-foreground")}><recommendation.icon className="h-4 w-4" /></span>
-                <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{recommendation.title}</span><span className="mt-0.5 block text-xs leading-5 text-muted-foreground">{recommendation.description}</span></span>
-                <ArrowRight className="mt-2 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="flex flex-col gap-4 rounded-xl border border-dashed border-border bg-muted/30 p-5 sm:flex-row sm:items-center">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border bg-card text-muted-foreground"><BarChart3 className="h-5 w-5" /></span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-medium text-foreground">Growth analytics are coming soon</p><Badge variant="outline" className="gap-1 text-[10px]"><Eye className="h-3 w-3" />Deferred</Badge></div>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">Profile views, search impressions, click-through rate, and market benchmarks remain hidden until Mercurius has reliable event tracking. Operational rates above use only recorded request history.</p>
         </div>
-      </div>
+      </section>
+
+      {/* 2. Can homeowners see my listing? Three separate facts. */}
+      <section aria-labelledby="account-status">
+        <SectionHeading id="account-status" title="Listing and access" description="Setup, public visibility and booking are separate. One does not imply another." />
+        <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+          <Fact icon={CheckCircle2} label="Setup" value={`${setupDone.length} of ${setup.length} complete`} tone={setupOpen.length ? "warning" : "success"}>
+            {setupOpen.length > 0 && (
+              <ul className="mt-2 space-y-1" aria-label="Setup steps to finish">
+                {setupOpen.map((step) => (
+                  <li key={step.id} className="flex items-start gap-2 text-sm text-foreground">
+                    <Circle className="mt-1 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <Link href={step.href} className="underline decoration-border-strong underline-offset-4 hover:decoration-foreground">{step.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {setupDone.length > 0 && (
+              <details className="group mt-2 text-sm">
+                <summary className="flex min-h-11 cursor-pointer items-center gap-1 font-medium text-sage-dark marker:content-none [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">Show {setupDone.length} completed {setupDone.length === 1 ? "step" : "steps"}</span>
+                  <span className="hidden group-open:inline">Hide completed steps</span>
+                </summary>
+                <ul className="space-y-1.5 pb-1">
+                  {setupDone.map((step) => (
+                    <li key={step.id} className="flex items-start gap-2 text-muted-foreground">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-success" aria-hidden="true" />
+                      <span>{step.label}<span className="sr-only"> — complete</span></span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">Setup is your part. It does not approve or list your business.</p>
+          </Fact>
+
+          <Fact icon={Store} label="Public listing" value={presentation?.label ?? "No business linked"} tone={presentation?.tone ?? "neutral"}>
+            {presentation && (
+              <>
+                <p className="mt-2 text-sm leading-6 text-foreground/80">{presentation.heading}. {presentation.description}</p>
+                {presentation.owner && presentation.owner !== "you" && <OwnerChip owner={presentation.owner} className="mt-2" />}
+                {presentation.state === "unavailable" && <Button variant="outline" size="sm" className="mt-2" onClick={() => void loadOverview()}><RefreshCw />Check again</Button>}
+                {presentation.shareable && presentation.action && (
+                  <Link href={presentation.action.href} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sage-dark hover:underline sm:hidden">
+                    View public profile<ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                )}
+              </>
+            )}
+          </Fact>
+
+          <Fact icon={LockKeyhole} label="Marketplace booking" value={PUBLIC_BOOKING_OPEN ? "Open to homeowners" : "By invitation"} tone="info">
+            <p className="mt-2 text-sm leading-6 text-foreground/80">
+              {PUBLIC_BOOKING_OPEN
+                ? "Homeowners in your service area can request your published services."
+                : "Homeowner booking has not opened to the public. Only homeowners Mercurius invites can book, so offers are rare for now and may not arrive at all."}
+            </p>
+          </Fact>
+        </div>
+      </section>
+
+      {/* Supporting information, in quieter cards. */}
+      <section aria-labelledby="your-account">
+        <SectionHeading id="your-account" title="Your account" />
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2 [&>*]:h-full">
+            <VendorDocumentsCard status={compliance} unavailable={complianceUnavailable} />
+          </div>
+          <div className="grid gap-4">
+          <EarningsCard />
+          <QuietCard aria-labelledby="overview-profile">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <h3 id="overview-profile" className="font-heading text-base font-semibold">Business profile</h3>
+              {presentation && <StatusPill tone={presentation.tone}>{presentation.label}</StatusPill>}
+            </div>
+            <p className="mt-3 text-sm font-medium text-foreground">{offer.title}</p>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">{offer.detail}</p>
+            {services.length > 0 && (
+              <p className="mt-3 text-sm text-foreground">
+                <span className="font-semibold tabular-nums">{covered} of {services.length}</span> listed {services.length === 1 ? "service has" : "services have"} an offer homeowners can use.
+              </p>
+            )}
+            <div className="mt-auto flex flex-col pt-3">
+              <Link href="/vendor/profile" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sage-dark hover:underline">
+                Open business profile<ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link href="/vendor/packages" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sage-dark hover:underline">
+                {offer.cta}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </QuietCard>
+          </div>
+        </div>
+      </section>
+
+      <TrackRecord metrics={operationalMetrics} completion={completion} />
     </div>
   );
 }
 
-function profileServicePricingCoverage(
-  profileServices: string[],
-  catalogServices: CatalogService[],
-  packages: VendorPackage[],
-) {
-  const normalize = (value: string) => value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  const displayService = (value: string) => value
-    .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
-  const catalogById = new Map(catalogServices.map((service) => [service.id, service]));
-  const uniqueServices = [...new Map(
-    profileServices
-      .filter(Boolean)
-      .map((raw) => [normalize(raw), raw] as const),
-  ).values()];
-
-  return uniqueServices.map((raw) => {
-    const normalized = normalize(raw);
-    const catalogService = catalogServices.find((service) =>
-      normalize(service.id) === normalized || normalize(service.name) === normalized,
-    );
-    const matchingKeys = new Set([
-      normalized,
-      catalogService ? normalize(catalogService.id) : "",
-      catalogService ? normalize(catalogService.name) : "",
-    ].filter(Boolean));
-    const matchingPackages = packages.filter((item) => {
-      const packageService = catalogById.get(item.service_id);
-      return matchingKeys.has(normalize(item.service_id))
-        || Boolean(packageService && matchingKeys.has(normalize(packageService.name)));
-    });
-    const isCovered = matchingPackages.some((item) => item.pricing_mode === "fixed"
-      ? isPubliclyEligibleFixedPackage(item)
-      : isPubliclyEligibleQuotePackage(item));
-
-    return {
-      key: normalized,
-      label: catalogService?.name ?? displayService(raw),
-      isCovered,
-    };
-  });
-}
-
-function buildRecommendations(contractor: Contractor, overview: OverviewData) {
-  const actions: Array<{ title: string; description: string; href: string; icon: typeof Sparkles }> = [];
-
-  if (!overview.profileComplete || overview.profileStrength < 80) {
-    actions.push({
-      title: overview.profileComplete ? `Raise profile strength above ${overview.profileStrength}%` : "Complete your essential profile",
-      description: overview.profileComplete
-        ? "Add useful business details and project proof so homeowners can evaluate your business confidently."
-        : "Business name, location, bio, and services are the foundation of your public storefront.",
-      href: "/vendor/profile",
-      icon: UserRound,
-    });
-  }
-
-  if (!overview.hasLivePrice) {
-    actions.push({
-      title: "Publish your first fixed price",
-      description: "A live provider-backed price gives eligible homeowners a shorter, clearer path to booking.",
-      href: "/vendor/packages",
-      icon: PackageCheck,
-    });
-  } else {
-    actions.push({
-      title: "Keep pricing complete and current",
-      description: `${overview.livePackageCount} live ${overview.livePackageCount === 1 ? "package is" : "packages are"} published across ${contractor.services?.length ?? 0} listed ${contractor.services?.length === 1 ? "service" : "services"}. Review gaps and outdated rates.`,
-      href: "/vendor/packages",
-      icon: DollarSign,
-    });
-  }
-
-  if (overview.openRequests > 0) {
-    actions.push({
-      title: `Respond to ${overview.openRequests} open ${overview.openRequests === 1 ? "request" : "requests"}`,
-      description: "Review scope and timing promptly so Mercurius can keep the homeowner informed.",
-      href: "/vendor/jobs",
-      icon: Clock3,
-    });
-  } else if (!overview.isActive) {
-    actions.push({
-      title: "Confirm your vendor activation",
-      description: "Your contractor record is inactive. Contact Mercurius onboarding before expecting new matches.",
-      href: "/contact",
-      icon: AlertCircle,
-    });
-  } else {
-    actions.push({
-      title: "Stay ready for the next match",
-      description: "There are no requests awaiting a response. New matched work will appear in Jobs & Requests.",
-      href: "/vendor/jobs",
-      icon: BriefcaseBusiness,
-    });
-  }
-
-  return actions.slice(0, 3);
-}
-
-function MetricCard({ icon: Icon, label, value, note, href, emphasize = false }: { icon: ComponentType<{ className?: string }>; label: string; value: string; note: string; href?: string; emphasize?: boolean }) {
-  const content = (
-    <Card className={cn("h-full transition-colors", emphasize && "border-accent-border bg-accent-subtle [&_.text-muted-foreground]:text-foreground/75", href && "group-hover:border-accent-border group-hover:bg-surface-hover")}>
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground"><span className="flex items-center gap-2"><Icon className="h-4 w-4 text-accent" />{label}</span>{href && <ArrowRight className="h-3.5 w-3.5 opacity-50" />}</div>
-        <p className="mt-3 text-2xl font-semibold tabular-nums text-foreground">{value}</p>
-        <p className="mt-1 text-xs leading-5 text-muted-foreground">{note}</p>
-      </CardContent>
-    </Card>
+function AttentionRow({ item }: { item: AttentionItem }) {
+  return (
+    <li className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div className="min-w-0">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-foreground">
+          {item.title}
+          {item.owner !== "you" && <OwnerChip owner={item.owner} />}
+        </p>
+        <p className="mt-0.5 max-w-2xl text-sm leading-6 text-foreground/75">{item.detail}</p>
+      </div>
+      {item.action && (
+        <Link href={item.action.href} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-full shrink-0 bg-card sm:w-auto")}>
+          {item.action.label}
+        </Link>
+      )}
+    </li>
   );
-  return href ? <Link href={href} className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{content}</Link> : content;
 }
 
-function ScoreRow({ label, value, last = false }: { label: string; value: ReactNode; last?: boolean }) {
-  return <div className={cn("flex items-center justify-between gap-4 border-b border-border py-3", last && "border-b-0 pb-0")}><span className="text-sm text-muted-foreground">{label}</span><span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{value}</span></div>;
+const factTone = {
+  success: "text-status-success",
+  info: "text-status-info",
+  warning: "text-status-warning",
+  danger: "text-status-danger",
+  neutral: "text-muted-foreground",
+} as const;
+
+function Fact({ icon: Icon, label, value, tone, children }: { icon: ComponentType<{ className?: string }>; label: string; value: string; tone: keyof typeof factTone; children?: ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
+      <p className="mt-1.5 flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground">
+        <Icon className={cn("h-5 w-5 shrink-0", factTone[tone])} aria-hidden="true" />{value}
+      </p>
+      {children}
+    </div>
+  );
 }
 
-function SectionHeading({ title, description }: { title: string; description: string }) {
-  return <div className="mb-4"><h2 className="font-heading text-lg font-semibold text-foreground">{title}</h2><p className="mt-1 text-sm text-muted-foreground">{description}</p></div>;
+function EarningsCard() {
+  const { earnings, error, loading, load } = useVendorEarnings();
+  const summary = earnings ? summarizeEarnings(earnings.totals) : null;
+  const tiles = summary ? [
+    ["Paid to you", summary.paid], ["Eligible", summary.eligible], ["On the way", summary.onTheWay], ["On hold", summary.held],
+  ] as const : [];
+
+  return (
+    <QuietCard aria-labelledby="overview-earnings">
+      <h3 id="overview-earnings" className="font-heading text-base font-semibold">Earnings</h3>
+      <p className="mt-1 text-sm text-muted-foreground">From payments Mercurius has collected for your jobs.</p>
+      <div className="mt-4">
+        {!earnings || !summary ? (
+          error && !loading ? (
+            <div className="space-y-3">
+              <p role="alert" className="text-sm text-foreground">Your earnings could not be loaded. No amount is estimated.</p>
+              <Button variant="outline" size="sm" onClick={() => void load()}><RefreshCw />Try again</Button>
+            </div>
+          ) : <p role="status" className="text-sm text-muted-foreground">Loading your earnings…</p>
+        ) : earnings.jobs.length === 0 ? (
+          <p className="text-sm leading-6 text-muted-foreground">No payouts yet. Jobs appear here once a homeowner pays for work assigned to you.</p>
+        ) : (
+          <>
+            <dl className="grid grid-cols-2 gap-2.5">
+              {tiles.map(([label, amount]) => (
+                <div key={label} className="rounded-xl bg-muted/50 p-3">
+                  <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+                  <dd className="mt-1 text-lg font-semibold tabular-nums tracking-tight text-foreground">{formatCents(amount)}</dd>
+                </div>
+              ))}
+            </dl>
+            {summary.attention > 0 && (
+              <p className="mt-3 rounded-lg border border-status-danger bg-status-danger-bg p-3 text-sm text-status-danger">
+                {summary.attention} {summary.attention === 1 ? "transfer was" : "transfers were"} not paid or returned. See your earnings for details.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+      <p className="mt-3 text-xs leading-5 text-muted-foreground">Weekly direct deposit. No vendor subscriptions during soft launch. Mercurius charges {STANDARD_COMMISSION_LABEL} commission on completed jobs.</p>
+      <Link href="/vendor/earnings" className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-2 text-sm font-semibold text-sage-dark hover:underline">
+        View earnings<ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Link>
+    </QuietCard>
+  );
+}
+
+function TrackRecord({ metrics, completion }: { metrics: OperationalMetrics | null; completion: ReturnType<typeof completionRateFromStatuses> }) {
+  const winRate = safeNullableNumber(metrics?.win_rate);
+  const decided = safeCount(metrics?.decided_opportunities);
+  const accepted = safeCount(metrics?.accepted_opportunities);
+  const median = safeNullableNumber(metrics?.median_response_minutes);
+  const sample = safeCount(metrics?.response_sample_size);
+  const rows = [
+    {
+      label: "Completion rate", value: completion.completionRate === null ? "—" : `${completion.completionRate}%`,
+      note: completion.completionRate === null ? "No job history yet" : `${completion.completedJobs} of ${completion.actionableJobs} accepted ${completion.actionableJobs === 1 ? "request" : "requests"} completed`,
+    },
+    {
+      label: "Offers accepted", value: winRate === null ? "—" : `${winRate}%`,
+      note: !metrics ? "History unavailable; no rate is estimated" : decided === 0 ? "No decided offers yet" : `${accepted} of ${decided} decided ${decided === 1 ? "offer" : "offers"}`,
+    },
+    {
+      label: "Median response", value: median === null ? "—" : formatResponseDuration(median),
+      note: !metrics ? "History unavailable; no time is estimated" : sample === 0 ? "No measurable responses yet" : `From ${sample} measurable ${sample === 1 ? "record" : "records"}`,
+    },
+  ];
+  return (
+    <section aria-labelledby="track-record" className="border-t border-border pt-6">
+      <SectionHeading id="track-record" title="Track record" description="From your recorded Mercurius request history. Nothing here is estimated." />
+      <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-3">
+        {rows.map((row) => (
+          <div key={row.label}>
+            <dt className="text-sm text-muted-foreground">{row.label}</dt>
+            <dd className="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-foreground">{row.value}</dd>
+            <dd className="text-xs leading-5 text-muted-foreground">{row.note}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
 }
 
 function safeCount(value: unknown) {
@@ -653,7 +545,7 @@ function formatResponseDuration(minutes: number) {
 }
 
 function PageLoading() {
-  return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="mr-3 h-6 w-6 animate-spin text-accent" /><span className="text-muted-foreground">Loading your live vendor overview...</span></div>;
+  return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="mr-3 h-6 w-6 animate-spin text-accent" /><span className="text-muted-foreground">Loading your vendor overview...</span></div>;
 }
 
 function UnlinkedState() {
@@ -662,7 +554,7 @@ function UnlinkedState() {
 
 function ErrorState({ message, retry }: { message: string; retry: () => void }) {
   return (
-    <PortalState icon={AlertCircle} title="We couldn’t load your overview" description={`No preview metrics have been substituted. ${message || "Please try again."}`}>
+    <PortalState icon={AlertCircle} title="We couldn’t load your overview" description={`No preview figures have been substituted. ${message || "Please try again."}`}>
       <Button variant="outline" onClick={retry}><RefreshCw />Try again</Button>
     </PortalState>
   );

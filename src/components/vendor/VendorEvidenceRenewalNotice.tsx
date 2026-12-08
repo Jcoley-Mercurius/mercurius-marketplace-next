@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CalendarClock } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
@@ -28,6 +29,9 @@ type Notice = {
 
 export function VendorEvidenceRenewalNotice() {
   const [notice, setNotice] = useState<Notice | null>(null);
+  // Prototype: Vendor Overview lists the same renewal under "Needs attention" with its own
+  // action, so the page-level notice is not repeated there.
+  const onOverview = usePathname() === "/vendor";
 
   useEffect(() => {
     let active = true;
@@ -38,7 +42,7 @@ export function VendorEvidenceRenewalNotice() {
     return () => { active = false; };
   }, []);
 
-  if (!notice || notice.items.length === 0) return null;
+  if (onOverview || !notice || notice.items.length === 0) return null;
   const lapsed = notice.items.some((item) => item.state === "lapsed");
   // Owner decision 2026-09-13: only lapsed payout onboarding holds payouts.
   const payoutHeld = notice.items.some((item) => item.state === "lapsed" && item.kind === "bank_authorization");
