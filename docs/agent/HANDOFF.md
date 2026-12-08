@@ -1,3 +1,14 @@
+# Phase 7 M1-B review packet (TRACE-162) — 2026-12-08 ET
+
+- **Base:** `main` `dd61ddb` (#273; `main` CI 48160844064 success, not rerun). Branch `claude/phase7-m1b-review-packet` (records only), worktree `../mm-m1b-review`.
+- **Done:** [M1-B](../../governance/PHASE-7-AUDIT-COMPLETENESS-M1B.md) §11:
+  - the merged code is identified (`8c28708` = #272 head `18573a7`; code blobs unchanged through `dd61ddb`);
+  - the CI logs are recorded;
+  - the Codex packet: B-1, B-5, the deviations, the `REPEATABLE READ` residual, the lock and participant evidence, and the pins;
+  - the finance checklist F-1..F-9.
+- **Open:** Codex money review; B-1/B-5 rulings; Josh designates the finance reviewer; finance sign-off; Q-1..Q-5.
+- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted action or activation.
+
 # Phase 7 M1-B merged and on hosted (TRACE-162) — 2026-12-08 ET
 
 - **Base:** `main` `8c28708` (#272 merged by the owner 11:46:59 UTC; `main` CI 48053088344 success). Branch `claude/phase7-m1b-hosted-evidence` (records only; rebased onto `c59a61a`, #271), worktree `../mm-m1b-impl`.

@@ -1,6 +1,6 @@
 # Phase 7 M1-B — financial context of a dispute decision (TRACE-162, closeout checklist item 6, M1 defect D-2)
 
-**Status:** **MERGED (#272 as `8c28708`, 2026-12-08 11:46:59 UTC) AND ON HOSTED (§10.1).** Not Phase 7 acceptance. **The finance review is not waived** (§9). It and Codex's money review were not done before the hosted apply and the merge; both remain outstanding (§10.1). Retention of the new record: M1 Q-7 option A approved 2026-12-07 ET (DEC-2026-085, §8).
+**Status:** **MERGED (#272 as `8c28708`, 2026-12-08 11:46:59 UTC) AND ON HOSTED (§10.1).** Not Phase 7 acceptance. **The finance review is not waived** (§9). It and Codex's money review were not done before the hosted apply and the merge; both remain outstanding (§10.1). Retention of the new record: M1 Q-7 option A approved 2026-12-07 ET (DEC-2026-085, §8). **Review packet for both reviews prepared 2026-12-08 ET (§11); neither review is done.**
 **Authority:** owner instruction of 2026-12-07 ET, verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 M1-B dispute money context — 2026-12-07"), recorded as [DEC-2026-084](DECISION-LOG.md) (K-8, M1-B part). Design: [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3 §4. Defect: [M1 record](PHASE-7-AUDIT-COMPLETENESS-M1.md) §5.1 D-2. Builds on [M1-A](PHASE-7-AUDIT-COMPLETENESS-M1A.md) (#269, merged as `1dbd70f`; migration `20261215001000` on hosted). Governs: MPS §9 ("related financial event"), MPS §6.5, AGENTS approved configuration ("disputes held").
 **Base:** `main` `1dbd70f` (#269 merged), as Codex observed, verified before branching; rebased onto `c89485d` (#270, homepage only, no database file) before the PR. **Branch:** `claude/phase7-m1b-implementation`. **Date:** 2026-12-07 (America/New_York).
 
@@ -180,3 +180,133 @@ Josh, 2026-12-07 ET, with #272 open at head `18573a7`, verbatim:
 - **Readback after** (read-only, 2026-12-08 20:19 UTC): 252 migrations, latest `20261216001000` (`phase7_m1b_dispute_decision_money_context`); the table owner-only (`{postgres=arwdDxtm/postgres}`), RLS on, no policies, 0 rows, both append-only triggers enabled; the helper `c1d9e851…` with `{postgres=X/postgres}`; the table comment equals the merged migration's (md5 `a5ec3434…`, the text carrying DEC-2026-085); `admin_decide_dispute` at the T-B8 hash `c6670054…` with grants unchanged; `public.money_payable`, the two dispute functions, the writer set, the matcher pin and the money fingerprint unchanged.
 
 **Order against §9.** The plan's order (Codex money review and finance sign-off before the hosted push) was not followed: the migration was applied and merged on the owner's instruction and merge before either review. Neither is waived; both remain due on the merged code (`8c28708`), and any finding is a forward fix. The change writes no money record and changes no payout rule (T-B3, T-B8).
+
+## 11. Review packet: Codex money review and finance sign-off (2026-12-08 ET)
+
+This section prepares both reviews. It is not either review, not a sign-off, not a ruling on B-1 or B-5, and not Phase 7 acceptance. Nothing hosted was read for it, no CI was rerun, and no code changed. GitHub and git facts below are fresh observations (2026-12-08 ET). Hosted facts are those in §10.1 and were not re-read.
+
+### 11.1 The exact code to review
+
+- **`main`:** `dd61ddb` (#273, records only, merged 2026-12-08 21:03:35 UTC), as Codex observed. #272 and #273 are merged. No PR is open.
+- **#272:** base `c89485d`, head `18573a7`. Its three commits are `4323111` (implementation), `ad970ec` (handoff) and `18573a7` (retention, DEC-2026-085). The owner merged it as `8c28708` (2026-12-08 11:46:59 UTC).
+- **No review is recorded on any head.** There is no GitHub review on #272, and no Codex review appears in any record. The range for review is therefore the PR's full range, `c89485d..18573a7`.
+- **Merged code equals that range:**
+  - `git diff 18573a7 8c28708` is empty: the trees are identical.
+  - The first-parent diff of the merge (`8c28708^1..8c28708`) has the same stable patch-id as `c89485d..18573a7`: `a1390fa2…`.
+- **Nothing since the merge touches it.**
+  - #271 (`c59a61a`) changes only the vendor portal under `src/`, `tests/` and `docs/`.
+  - #273 (`dd61ddb`) changes records only.
+  - Neither touches `supabase/`, `scripts/` or `.github/`.
+- **The code files under review** (blob prefixes are equal at `18573a7` and `dd61ddb`):
+
+| File | Blob |
+|---|---|
+| `supabase/migrations/20261216001000_phase7_m1b_dispute_decision_money_context.sql` | `f9ea37d5a26e` |
+| `supabase/tests/144_dispute_decision_money_context.sql` | `03e38c3c2d3b` |
+| `scripts/m1b-dispute-context-concurrency.mjs` | `2d002395c486` |
+| `supabase/tests/143_audit_communication_capture.sql` (one pin moved) | `fc462781875c` |
+| `.github/workflows/ci.yml` (one backend step added after M1-A's script, before the clean reset) | `987a566066d4` |
+
+- **Review command:** `git diff c89485d 8c28708 -- supabase/ scripts/ .github/`. The governance records in the same range are §1's "Records" row.
+- **Hosted copy:** the §10.1 readback found `admin_decide_dispute` at the T-B8 hash `c6670054…` and the helper at `c1d9e851…`. These are the hashes SQL 144 pins for this migration.
+
+### 11.2 CI on the merged code (read from GitHub, not rerun)
+
+| Run | Commit | Event | Result | From the run log |
+|---|---|---|---|---|
+| 47980700234 | `18573a7` (PR head) | `pull_request` | success, 03:40–04:05 UTC | SQL 143 `ok`, SQL 144 `ok`; C-B1..C-B6 each `ok`, then "m1b-dispute-context concurrency: all cases passed"; both SQL passes `Files=137, Tests=10401` |
+| 48053088344 | `8c28708` (merge) | `push` | success, 11:47–12:16 UTC | the same lines |
+| 48160844064 | `dd61ddb` (`main`) | `push` | success, 21:03–21:31 UTC (attempt 1; `backend`, `lifecycle`, `application`, browser shards 1–3) | the same lines |
+
+SQL 144 uses `no_plan()`. Its count, 73, is from the local run (§3); the CI log reports the file `ok`, not the count.
+
+### 11.3 For Codex: what to review and rule on
+
+**Ruling B-1: which decisions get context.**
+- **Implemented as the plan recommends:** every admin decision gets a row (`vendor_contacted`, `escalated`, `resolved`); homeowner appeals get none.
+- **Evidence:** T-B1 and T-B2 for each admin decision; T-B7 checks `admin_decide_dispute` is the only writer.
+- **Effect, for Codex to weigh:** a homeowner appeal is not an admin decision, but it can move the copied blocker. An appeal whose ticket is missing or unresolved is one of its conditions (§1). Under B-1 that change gets no context row.
+  - A later admin decision on the dispute records the blocker with the appeal in it: T-B2's appeal world, `resolved` with an earlier appeal ticket still open, records true/true.
+  - The appeal's own transition is not recorded by M1-B.
+  - Whether D-2 ("a dispute decision changes payout eligibility without naming the financial record") reaches appeals is the B-1 question.
+- **No ruling recorded.**
+
+**Ruling B-5: how strongly L4 locks the obligation.**
+- **Implemented as the plan recommends:** `FOR SHARE`. It conflicts with every obligation writer that takes `FOR UPDATE` (§2), and nothing in the decision path upgrades it.
+- **Evidence:**
+  - T-B9 asserts that L4 is not `FOR UPDATE`;
+  - C-B2, C-B3 and C-B4 observe the writer waiting at L4 (`Lock:transactionid`) in both orders;
+  - the "L4 removed" mutation is caught by C-B2, T-B8 and T-B9 (§5).
+- **No ruling recorded.**
+
+**Deviations from the plan (§7):**
+- items 1–3 are test-driver substitutions forced by current code: execute-review meets the recorder at L4, hold resolution is no longer a review operation, and payout preparation goes through `public.money_prepare_ach`;
+- item 4 adds two drift pins;
+- item 5 keeps the reads inline;
+- item 6 is B-1 and B-5 as above;
+- item 7 adds the static order check and a guarded replay call;
+- item 8 is the isolation residual below;
+- item 9 moves SQL 143's pin.
+
+Correction for review: plan §4.2's "execute-review takes the request lock" holds only for some operations (§2, "Correction to plan §4.2").
+
+**The `REPEATABLE READ` residual (§7.8): accept it, or require a fix.**
+- **The risk:** under `REPEATABLE READ` or `SERIALIZABLE`, S1 and S3 read the transaction's first snapshot. A hold committed between that snapshot and L4 could be missed, and S3 would not notice.
+- **Fresh check at `dd61ddb`:**
+  - the only application caller is `src/app/admin/disputes/page.tsx:67`, a `supabase.rpc` call through PostgREST;
+  - no file under `src/` or `supabase/functions/` sets an isolation level;
+  - the other caller is the CI script `scripts/support-concurrency.mjs`.
+- **Not checked:** hosted `default_transaction_isolation` for the PostgREST roles. That is a read-only hosted query; it can go in the read-only production check (§10 item 3) or current-release verification if Codex wants it.
+- **Precedent, if Codex requires a guard:** the SLA detector and purge (`20261203001000`, `20261204001000`) and four O2 functions (`20261207001000`) already refuse any isolation other than READ COMMITTED with `55000`. Adding that guard to `admin_decide_dispute` would be a forward-fix migration and SQL 144 change, with its own review and a new finance sign-off head. None is proposed or authorized here.
+
+**Lock order and concurrency evidence:**
+- the §2 trace of 8 tables and their writers, pinned by T-B8 (the writer and lock-helper set `14|490aa31f…`);
+- §4 (C-B1..C-B6), run in CI on both the PR head and the merge (§11.2);
+- the order check T-B9.
+
+**Participant-output equivalence:**
+- **T-B6** compares M1-A's text (C0, md5 `dbc768aa…`) against the new text on equivalent worlds: `dispute_detail` (homeowner and provider), participant notifications, participant-readable job events, request participant fields, support ticket state and the return value. It runs all three decisions, with and without an obligation, and with a payout item.
+- **T-B7 N-1..N-7:** no reader, grant, view, publication or foreign key exposes the table.
+- **§5:** the "command returns the context" mutation fails all 9 comparisons.
+
+**Unchanged money and matcher pins** (SQL 144 T-B8, and hosted §10.1):
+
+| Pin | Value |
+|---|---|
+| `public.money_payable` | `93afc272a3e52fc285a0410f9a041fa0` (never called by the recorder) |
+| Money fingerprint | `61\|eb3f9702d45f9f22e61f6a7da17349c4` |
+| Matcher pin | `11\|4d495843117f4e713bd914acb55d589c` |
+| `admin_resolve_dispute`, `private.dispute_record_decision` | `c5572fbd…`, `57fc2f71…` |
+| Any `money_*` table | no write (T-B3 row counts before and after) |
+
+**Out of this review's scope, recorded elsewhere:** M1-A's Codex review (#269); the M1 characterization review (#225); Q-1..Q-5; E-1 and E-3; the hosted apply mechanism (§10.1).
+
+### 11.4 Finance sign-off checklist (for the reviewer the owner designates)
+
+**Reviewer: not designated.**
+- DEC-2026-084 says only that the finance review is not waived.
+- DEC-2026-060 named two finance reviewers (Josh and the accountant) for the Phase 6 money-path repairs.
+- DEC-2026-064's sole-owner exception covers CS-4, CS-3 and O-10 only.
+- No record names M1-B's reviewer or says whether the review is one-person or two-person. Josh decides; this record does not assume either.
+
+**Covers:** `8c28708`, the same code as `18573a7` (§11.1). A later change to any §11.1 file, including a fix from Codex's review, needs a new sign-off on the new head.
+
+**Suggested order:** Codex money review → any finding fixed forward (new head) → finance sign-off on the final head → both recorded.
+
+The reviewer confirms each line below in writing, or records a finding:
+
+| # | Confirm | Where to look |
+|---|---|---|
+| F-1 | `copied_lifecycle_blocker_before/_after` records the copied dispute/completion condition of `public.money_payable`. It is **not** payout eligibility, a hold, a release, a journal entry or a payout decision | §1 "The copied blocker is not payout eligibility"; table and column comments in the migration; T-B5 equivalence |
+| F-2 | The reference definitions: open hold = a hold with no resolution; pending refund authorization = no refund and no release (as `private.money_payable`); payout items = every ACH item on the obligation | §1 column table; T-B2; the "pending refunds ignore releases" and "payout items not read" mutations (§5) |
+| F-3 | No money change: `public.money_payable`, the money fingerprint and the matcher pin are unchanged, no `money_*` table is written, and no payout rule changes | §11.3 pins; T-B3; T-B8; §10.1 hosted readback |
+| F-4 | The lock order, and that the concurrency evidence covers snapshot publication, hold placement and release, refund authorization and payout preparation | §2; §4; §11.2 CI logs |
+| F-5 | The `REPEATABLE READ` residual: accept it as recorded, or require a guard (§11.3) | §7.8; §11.3 |
+| F-6 | Retention: CFG-011 financial class, 7 years from `read_at`, kept at least as long as the decision row; no purge exists | §8; DEC-2026-085 |
+| F-7 | What a row holds: IDs, two booleans, two fixed texts and a time. No amount, name, message text or bank data | §8 "What one row holds"; T-B7 |
+| F-8 | The order: applied on hosted and merged before this review. The reviewer records whether that is acceptable after the fact; any finding is a forward fix | §10.1 "Order against §9" |
+| F-9 | Coverage limit: D-2 is closed only for decisions made after the migration. Earlier decisions have no context row | §10 "Not done or decided" |
+
+**How recorded:** the reviewer's statement goes verbatim into OWNER-APPROVALS and this record. It names the reviewer as Josh designates them, the head (`8c28708`), and each of F-1..F-9 as confirmed or a finding. Nothing is marked complete before that statement exists.
+
+**State at this writing:** Codex money review not done; B-1 and B-5 not ruled; reviewer not designated; finance sign-off not done.
