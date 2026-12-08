@@ -29,6 +29,7 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import type { ComplianceStatus } from "@/lib/vendorCompliance";
 import { formatCents, summarizeEarnings } from "@/lib/vendorEarnings";
+import { summarizeUpcomingWork, upcomingCandidates, upcomingStateLabel, type UpcomingRow, type UpcomingSchedule, type UpcomingSchedules, type UpcomingState, type UpcomingWork } from "@/lib/vendorUpcomingWork";
 import { summarizeRenewalNotice } from "@/lib/renewalNotice";
 import { countVendorQueues, offerQueueNote, summarizeOffers, vendorQueueHref, vendorQueueKeys, vendorQueueLabel, waitingOnHomeowner, type VendorQueueKey } from "@/lib/vendorJobQueues";
 import { buildAttention, listingPresentation, offerGuidance, offerVisibility, type AttentionItem } from "@/lib/vendorPortalStatus";
@@ -48,7 +49,7 @@ type Contractor = {
   services: string[] | null;
 };
 
-type ServiceRequest = { id: string; status: string; matching_status: string | null; match_expires_at: string | null; created_at: string };
+type ServiceRequest = UpcomingRow & { match_expires_at: string | null; created_at: string };
 
 type OperationalMetrics = {
   accepted_opportunities: number | string;
@@ -60,6 +61,9 @@ type OperationalMetrics = {
 
 type Mode = "loading" | "live" | "unlinked" | "error";
 
+const UPCOMING_READ_LIMIT = 12;
+const UPCOMING_SHOWN = 4;
+
 const queueNote: Record<Exclude<VendorQueueKey, "offers">, string> = {
   active: "Accepted, scheduled or in progress",
   closed: "Completed, resolved or cancelled",
@@ -69,6 +73,7 @@ export default function VendorOverviewPage() {
   const { user } = useAuth();
   const [contractor, setContractor] = useState<Contractor | null>(null);
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
+  const [schedules, setSchedules] = useState<UpcomingSchedules>({});
   const [operationalMetrics, setOperationalMetrics] = useState<OperationalMetrics | null>(null);
   const [packages, setPackages] = useState<ServiceOfferPackage[]>([]);
   const [catalogServices, setCatalogServices] = useState<CatalogServiceRef[]>([]);
@@ -124,7 +129,7 @@ export default function VendorOverviewPage() {
       const [requestsResult, operationalResult, packagesResult, catalogResult] = await Promise.all([
         supabase
           .from("service_requests")
-          .select("id, status, matching_status, match_expires_at, created_at")
+          .select("id, status, matching_status, match_expires_at, created_at, service_type, scheduled_start_at, frequency, recurrence_parent_id")
           .eq("contractor_id", contractorData.id)
           .order("created_at", { ascending: false }),
         supabase.rpc("get_vendor_operational_metrics", { _contractor_id: contractorData.id }).maybeSingle(),
@@ -147,8 +152,17 @@ export default function VendorOverviewPage() {
       if (tiersResult.error) throw tiersResult.error;
       const tiers = (tiersResult.data ?? []) as Array<{ package_id: string; price: number }>;
 
+      // TRACE-167: an open request for a different time is only in the per-job schedule readback.
+      // A failed read is kept as null so the panel says it could not check, not "no proposal".
+      const requestRows = (requestsResult.data ?? []) as ServiceRequest[];
+      const scheduleReads = await Promise.all(upcomingCandidates(requestRows).slice(0, UPCOMING_READ_LIMIT).map(async (row) => {
+        const read = await supabase.rpc("job_schedule", { _job_id: row.id });
+        return [row.id, read.error ? null : (read.data as unknown as UpcomingSchedule)] as const;
+      }));
+      setSchedules(Object.fromEntries(scheduleReads));
+
       setContractor(contractorData);
-      setRequests((requestsResult.data ?? []) as ServiceRequest[]);
+      setRequests(requestRows);
       if (operationalResult.error) {
         console.warn("Vendor operational metrics are unavailable", operationalResult.error);
         setOperationalMetrics(null);
@@ -195,6 +209,7 @@ export default function VendorOverviewPage() {
     if (!contractor) return null;
     const queues = countVendorQueues(requests);
     const offers = summarizeOffers(requests, now);
+    const upcoming = summarizeUpcomingWork(requests, schedules, now);
     const presentation = listingPresentation(listing, listingUnavailable);
     const services = serviceOfferRows(contractor.services ?? [], catalogServices, packages, Boolean(presentation?.shareable));
     const offer = offerGuidance(offerCoverage(packages), offerVisibility(presentation));
@@ -228,15 +243,15 @@ export default function VendorOverviewPage() {
       },
     ];
     const completion = completionRateFromStatuses(requests.map((request) => request.status));
-    return { queues, offers, services, offer, presentation, attention, setup, completion };
-  }, [catalogServices, compliance, complianceUnavailable, contractor, listing, listingUnavailable, now, packages, renewalSummary, requests]);
+    return { queues, offers, upcoming, services, offer, presentation, attention, setup, completion };
+  }, [catalogServices, compliance, complianceUnavailable, contractor, listing, listingUnavailable, now, packages, renewalSummary, requests, schedules]);
 
   if (mode === "loading") return <PageLoading />;
   if (mode === "unlinked") return <UnlinkedState />;
   if (mode === "error") return <ErrorState message={errorMessage} retry={() => void loadOverview()} />;
   if (!contractor || !model) return null;
 
-  const { queues, offers, services, offer, presentation, attention, setup, completion } = model;
+  const { queues, offers, upcoming, services, offer, presentation, attention, setup, completion } = model;
   const mine = attention.filter((item) => item.owner === "you");
   const waiting = attention.filter((item) => item.owner !== "you");
   const [primary, ...secondary] = mine;
@@ -307,23 +322,25 @@ export default function VendorOverviewPage() {
       {/* 3. What work do I have right now? */}
       <section aria-labelledby="work-now">
         <SectionHeading id="work-now" title="Work right now" description="Each tile opens its queue in Jobs & Requests and counts the same records." />
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div>
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:grid-cols-1 lg:gap-3">
           {vendorQueueKeys.map((key) => (
             <Link
               key={key}
               href={vendorQueueHref(key)}
               aria-label={`${vendorQueueLabel[key]}: ${queues[key]}. ${key === "offers" ? offerQueueNote(offers) : queueNote[key]}. Open queue.`}
               className={cn(
-                "group flex min-h-24 flex-col justify-between rounded-2xl border bg-card p-3 transition-colors hover:border-accent-border hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring sm:p-5",
+                "group flex min-h-24 flex-col justify-between rounded-2xl border bg-card p-3 transition-colors hover:border-accent-border hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring sm:p-5 lg:min-h-0 lg:grid lg:grid-cols-[3.5rem_minmax(0,1fr)] lg:items-center lg:gap-x-4 lg:px-5 lg:py-4",
                 key === "offers" && offers.respondable > 0 ? "border-accent-border" : "border-border",
               )}
             >
-              <span className="flex items-start justify-between gap-1 text-[13px] font-medium leading-5 text-foreground sm:text-sm">
+              <span className="flex items-start justify-between gap-1 text-[13px] font-medium leading-5 text-foreground sm:text-sm lg:col-start-2 lg:row-start-1">
                 {vendorQueueLabel[key]}
                 <ArrowRight className="mt-0.5 hidden h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block" aria-hidden="true" />
               </span>
-              <span className="mt-2 block text-3xl font-semibold tabular-nums tracking-tight text-foreground sm:text-4xl">{queues[key]}</span>
-              <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block">{key === "offers" ? offerQueueNote(offers) : queueNote[key]}</span>
+              <span className="mt-2 block text-3xl font-semibold tabular-nums tracking-tight text-foreground sm:text-4xl lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0">{queues[key]}</span>
+              <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block lg:col-start-2 lg:row-start-2 lg:mt-0">{key === "offers" ? offerQueueNote(offers) : queueNote[key]}</span>
             </Link>
           ))}
         </div>
@@ -331,6 +348,9 @@ export default function VendorOverviewPage() {
         {offers.queue > 0 && offers.respondable !== offers.queue && (
           <p className="mt-2 text-xs leading-5 text-muted-foreground sm:hidden">Offers: {offerQueueNote(offers)}.</p>
         )}
+        </div>
+        <UpcomingWorkPanel work={upcoming} />
+        </div>
       </section>
 
       {/* 2. Can homeowners see my listing? Three separate facts. */}
@@ -442,6 +462,58 @@ function AttentionLines({ item }: { item: AttentionItem }) {
     <ul className="mt-1 space-y-0.5 text-sm text-foreground">
       {item.lines.map((line) => <li key={line.key} className="break-words"><span className="font-medium">{line.label}</span>{" · "}{line.text}</li>)}
     </ul>
+  );
+}
+
+const upcomingTone: Record<UpcomingState, string> = {
+  confirmed: "border-status-success bg-status-success-bg text-status-success",
+  proposed: "border-status-warning bg-status-warning-bg text-status-warning",
+  unscheduled: "border-border bg-muted text-foreground",
+};
+
+// TRACE-167 (prototype): a confirmed appointment, a proposed time and work without a date are
+// three different facts and are never merged. No homeowner name or address is shown here.
+function UpcomingWorkPanel({ work }: { work: UpcomingWork }) {
+  const shown = work.items.slice(0, UPCOMING_SHOWN);
+  const more = work.items.length - shown.length;
+  const summary = (["confirmed", "proposed", "unscheduled"] as const)
+    .filter((state) => work.counts[state] > 0)
+    .map((state) => `${work.counts[state]} ${upcomingStateLabel[state].toLowerCase()}`)
+    .join(" · ");
+  return (
+    <section aria-labelledby="upcoming-work" className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 id="upcoming-work" className="font-heading text-base font-semibold">Upcoming work</h3>
+        {summary && <p className="text-xs text-muted-foreground">{summary}</p>}
+      </div>
+      {work.items.length === 0 ? (
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          No accepted work is waiting to start. Visits appear here after you accept an offer. Times are shown in Eastern Time.
+        </p>
+      ) : (
+        <>
+          <ul className="mt-2 divide-y divide-border" aria-label="Accepted work that has not started">
+            {shown.map((item) => (
+              <li key={item.id} className="py-2.5">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className={cn("rounded-full border px-2 py-0.5 text-xs font-medium", upcomingTone[item.state])}>{upcomingStateLabel[item.state]}</span>
+                  <span className="text-sm font-medium text-foreground">{item.when ?? (item.state === "proposed" ? "Waiting for the homeowner" : "No time yet")}</span>
+                </div>
+                <p className="mt-1 text-sm text-foreground">
+                  {item.service}{item.recurringVisit && <span className="text-muted-foreground"> · recurring visit</span>}
+                </p>
+                <p className="text-xs leading-5 text-muted-foreground">{item.detail}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            {more > 0 ? `${more} more in Active jobs. ` : ""}Times are Eastern Time.
+            {work.unchecked > 0 ? ` Proposed times couldn’t be checked for ${work.unchecked} ${work.unchecked === 1 ? "job" : "jobs"}.` : ""}
+          </p>
+        </>
+      )}
+      {work.items.length > 0 && <QuietLink action={{ label: "Open active jobs", href: vendorQueueHref("active") }} />}
+    </section>
   );
 }
 

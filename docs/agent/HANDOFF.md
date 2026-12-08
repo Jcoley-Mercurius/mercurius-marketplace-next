@@ -1,3 +1,11 @@
+# Vendor Overview "Upcoming work" panel prototype, in review (TRACE-167) — 2026-12-08 ET
+
+- **Base:** `9f785e4` on `claude/blissful-mayer-srl2i7` (PR #271). Separate slice from TRACE-166; independent of Phase 7.
+- **Done:** panel beside the work queues with confirmed, proposed-time and not-scheduled states from the vendor's own job rows and the existing `job_schedule` readback. Notes: [prototype README](../prototypes/vendor-portal/README.md).
+- **Evidence:** typecheck, lint, secret scan, 1,776 unit tests; 53/53 in the three target browser specs (local Chromium, not the pinned build).
+- **Blocked:** the approved "Last 30 days" design file could not be opened, so those cards are not built. Metric findings are in the README; a 30-day version needs a new server read.
+- **Unchanged:** no migration, no hosted action, no policy change.
+
 # Vendor portal visual prototype, revision 2, in review (TRACE-166) — 2026-12-08 ET
 
 - **Base:** `4d887cb`. Branch `claude/blissful-mayer-srl2i7` (cloud session; no PR opened). Independent of Phase 7.

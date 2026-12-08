@@ -102,6 +102,42 @@ used through a local, uncommitted config. CI on the pinned browser has not run.
   - `phase4.spec.ts:11` dark (admin dialog contrast) failed once and passed 3 of 3 reruns.
 - Capture: 37 screenshots, no horizontal overflow, no unmatched fixture routes.
 
+## Upcoming work panel (separate slice, TRACE-167)
+
+`upcoming-work.html` shows a booked and a quiet synthetic vendor at 1440 and 390 px
+(`node tests/prototype/capture-upcoming-work.mjs <outDir>`, fixture scenario `booked`).
+
+- Lists accepted work that has not started (status matched, quoted or scheduled; not an open
+  offer, not in progress). At most four rows, then "N more in Active jobs".
+- **Confirmed:** the job has a recorded appointment (`scheduled_start_at`). An open request
+  for another time is mentioned but does not replace it.
+- **Proposed time:** no appointment, and an open request for a time (from the per-job
+  `job_schedule` readback), or a replacement waiting for the homeowner.
+- **Not scheduled:** no appointment and no open request. If the schedule read failed, the
+  row says proposed times could not be checked.
+- A recurring visit is its own job row. A recurring plan is listed only when it has no
+  upcoming visit. The homeowner's preferred date is not shown as a time.
+- Differences from today: on desktop the three queue tiles stack beside the panel; one
+  `job_schedule` read per listed job (up to 12) is added to the Overview load.
+- Not decided: per-job deep links (rows are not links; the panel opens Active jobs), and
+  whether in-progress work belongs here.
+
+## Last 30 days (not implemented)
+
+The approved design file could not be opened from the build environment, so no cards were
+built. What was verified about the current "Track record" figures
+(`get_vendor_operational_metrics`):
+
+- They are all-time. The function takes no date range and returns no dates.
+- "Offers accepted" counts requests assigned to the vendor by current status (quoted
+  through resolved); losses are requests the vendor declined or that expired while
+  assigned. No acceptance date is used, and a quote-only offer still open counts as accepted.
+- "Median response" is `updated_at - assigned_at` for requests currently scheduled or
+  quoted, so any later edit to the row changes it and finished jobs drop out.
+- Declined requests are not readable by the vendor afterwards, so a 30-day version of these
+  figures, and any link to "matching records", needs a new reviewed server read (migration).
+- Jobs & Requests has no date filter; a card can only link to a whole queue today.
+
 ## Open items
 
 - Owner visual review of revision 2; Codex review of the diff. No PR is open.

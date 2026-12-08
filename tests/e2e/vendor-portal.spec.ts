@@ -425,6 +425,85 @@ test("a failed listing readback withholds sharing everywhere instead of guessing
 
 // ------------------------------------------------------------------ 4. layout and accessibility
 
+// TRACE-167 (prototype): Upcoming work beside the queues.
+async function schedules(page: Page, open: Record<string, unknown> = {}, fail: string[] = []) {
+  const calls: string[] = [];
+  await page.route("**/rpc/job_schedule", route => {
+    const id = route.request().postDataJSON()._job_id as string;
+    calls.push(id);
+    if (fail.includes(id)) return route.fulfill({ status: 500, json: { message: "Synthetic failure" } });
+    return route.fulfill({ json: { timezone: "America/New_York", status: "scheduled", matching_status: "accepted", has_provider: true, recurring: false,
+      appointment: null, open_request: open[id] ?? null, history: [], replacement: null } });
+  });
+  return calls;
+}
+
+test("upcoming work shows confirmed visits, proposed times and unscheduled work as distinct states", async ({ page }) => {
+  const jobs = [
+    openOffer(41, "Window cleaning"),
+    job(42, "Exterior wash", "scheduled", { matching_status: "accepted", scheduled_start_at: hours(26) }),
+    job(43, "Lawn care", "scheduled", { matching_status: "accepted", scheduled_start_at: hours(74), frequency: "weekly", recurrence_parent_id: job(49, "", "").id }),
+    job(44, "Pressure washing", "scheduled", { matching_status: "accepted" }),
+    job(45, "Gutter cleaning", "scheduled", { matching_status: "accepted" }),
+    job(49, "Lawn care", "scheduled", { matching_status: "accepted", frequency: "weekly" }),
+    job(46, "Driveway wash", "in_progress", { matching_status: "accepted", scheduled_start_at: hours(-1) }),
+  ];
+  await vendor(page, { jobs: () => jobs });
+  const calls = await schedules(page, { [job(44, "", "").id]: { id: "r", actor: "provider", initiator: "provider", at: hours(-2), reason: "Synthetic", requested_start: hours(120), requires_homeowner_acceptance: true } });
+  await syntheticSession(page.context(), "vendor");
+  await page.goto("/vendor");
+  const panel = page.getByRole("region", { name: "Upcoming work" });
+  const items = panel.getByRole("list", { name: "Accepted work that has not started" }).getByRole("listitem");
+  await expect(items).toHaveCount(4);
+  await expect(panel.getByText("2 confirmed · 1 proposed time · 1 not scheduled")).toBeVisible();
+  await expect(items.nth(0)).toContainText("Confirmed");
+  await expect(items.nth(0)).toContainText("Exterior wash");
+  await expect(items.nth(1)).toContainText("Lawn care · recurring visit");
+  await expect(items.nth(2)).toContainText("Proposed time");
+  await expect(items.nth(2)).toContainText("You proposed this time. It is not an appointment until Mercurius records it.");
+  await expect(items.nth(3)).toContainText("Not scheduled");
+  await expect(items.nth(3)).toContainText("No appointment time is recorded yet.");
+  // No homeowner name or address; the offer, the plan and started work are not "upcoming".
+  await expect(panel).not.toContainText("Synthetic Test Lane");
+  await expect(panel).not.toContainText("Window cleaning");
+  await expect(panel).not.toContainText("Driveway wash");
+  expect([...new Set(calls)].sort()).toEqual([42, 43, 44, 45].map(n => job(n, "", "").id));
+  await panel.getByRole("link", { name: "Open active jobs" }).click();
+  await expect(page).toHaveURL(/\/vendor\/jobs\?queue=active$/);
+});
+
+test("upcoming work is honest when a schedule read fails and when there is nothing booked", async ({ page }) => {
+  const jobs = [job(44, "Pressure washing", "scheduled", { matching_status: "accepted" })];
+  await vendor(page, { jobs: () => jobs });
+  await schedules(page, {}, [jobs[0].id]);
+  await syntheticSession(page.context(), "vendor");
+  await page.goto("/vendor");
+  const panel = page.getByRole("region", { name: "Upcoming work" });
+  await expect(panel.getByText("No appointment is recorded. Proposed times couldn’t be checked.")).toBeVisible();
+  await expect(panel.getByText("Proposed times couldn’t be checked for 1 job.")).toBeVisible();
+  jobs.length = 0;
+  await page.reload();
+  await expect(panel.getByText("No accepted work is waiting to start.", { exact: false })).toBeVisible();
+  await expect(panel.getByRole("link")).toHaveCount(0);
+});
+
+for (const width of [390, 1440]) {
+  test(`upcoming work has no accessibility violations or overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const jobs = [
+      job(42, "Exterior wash", "scheduled", { matching_status: "accepted", scheduled_start_at: hours(26) }),
+      job(44, "Pressure washing", "scheduled", { matching_status: "accepted" }),
+    ];
+    await vendor(page, { jobs: () => jobs });
+    await schedules(page);
+    await syntheticSession(page.context(), "vendor");
+    await page.goto("/vendor");
+    await expect(page.getByRole("region", { name: "Upcoming work" }).getByRole("listitem")).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+  });
+}
+
 test("the booking disclosure is a compact labelled landmark", async ({ page }) => {
   await vendor(page);
   await open(page, "/vendor");

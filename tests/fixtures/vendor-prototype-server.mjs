@@ -179,6 +179,19 @@ Object.assign(scenarios, {
     ],
     earnings: { ...scenarios.listed.earnings, totals: { paid: { count: 5, amount: 84000 }, held: { count: 2, amount: 37000 } } },
   }),
+  // TRACE-167: a booked account. Accepted work in each schedule state, plus one open offer.
+  booked: variant({
+    jobs: [
+      job("30", "Window cleaning", "matched", { matching_status: "offered", payment_status: null, total_amount: 120, created_at: iso(-3) }),
+      job("31", "Exterior wash", "scheduled", { total_amount: 220, scheduled_start_at: iso(26) }),
+      job("32", "Lawn care", "scheduled", { total_amount: 85, scheduled_start_at: iso(24 * 3 + 2), frequency: "weekly", recurrence_parent_id: "00000000-0000-4000-8000-000000000039" }),
+      job("33", "Pressure washing", "scheduled", { total_amount: 180, scheduled_start_at: null }),
+      job("34", "Gutter cleaning", "scheduled", { total_amount: 140, scheduled_start_at: null }),
+      job("39", "Lawn care", "scheduled", { total_amount: 85, scheduled_start_at: null, frequency: "weekly" }),
+      job("12", "Driveway wash", "completed", { total_amount: 162, scheduled_start_at: iso(-24 * 9) }),
+    ],
+    schedules: { "00000000-0000-4000-8000-000000000033": { requested_start: iso(24 * 5), initiator: "provider", actor: "provider", requires_homeowner_acceptance: true } },
+  }),
   // Both compliance reads fail.
   docsfail: variant({ complianceFails: true }),
 });
@@ -237,6 +250,14 @@ const server = createServer(async (request, response) => {
         // Like the database: an offer past its deadline leaves this vendor (the row is no longer theirs).
         data.jobs = data.jobs.filter(row => !(row.matching_status === "offered" && row.match_expires_at && Date.parse(row.match_expires_at) <= Date.now()));
         return send(null);
+      case "job_schedule": {
+        const row = data.jobs.find(entry => entry.id === body._job_id);
+        if (!row) return send({ message: "Not a participant in this service", code: "42501" }, 403);
+        const open = data.schedules?.[row.id] ?? null;
+        return send({ timezone: "America/New_York", status: row.status, matching_status: row.matching_status ?? null, has_provider: true,
+          recurring: Boolean(row.frequency && row.frequency !== "one-time"), appointment: row.scheduled_start_at ?? null,
+          open_request: open && { id: "synthetic-request", at: iso(-2), reason: "Synthetic request", ...open }, history: [], replacement: null });
+      }
       case "get_contractor_contact": return send([{ email: "vendor@example.invalid", phone: "(239) 555-0100" }]);
       case "r0_my_provider_listing": return send(data.listing);
       case "get_vendor_operational_metrics": return send(single ? data.metrics : [data.metrics]);
