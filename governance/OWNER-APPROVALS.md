@@ -248,6 +248,48 @@ On 2026-12-07 ET, with #266 open at head `0448ef3`, Josh authorized the hosted m
 
 Readback, dry run (only `20261214001000`), push and readback were done; evidence in the [M2 record](PHASE-7-MATCHING-MEASUREMENT-M2.md) §5.1. It does not authorize the merge or any activation.
 
+## Phase 7 M1-B dispute money context — 2026-12-07
+
+Josh authorized M1-B implementation on 2026-12-07 (America/New_York), after #269 (M1-A) merged as `1dbd70f`. Recorded as [DEC-2026-084](DECISION-LOG.md) (K-8, M1-B part). The authorization, verbatim:
+
+> I authorize local implementation of Phase 7 M1-B as one separate PR for Codex money review. This does not waive finance review or authorize production changes.
+
+On retention, verbatim:
+
+> Identify M1-B's retention decision separately: M1-A's seven-year approval must not be silently extended to it. Present the recommended financial-record classification for owner approval before hosted rollout.
+
+The limits, verbatim:
+
+> No hosted query/push, merge, deployment, payment activation or other activation. Q-1–Q-5 remain unresolved. O3b stays postponed and Sentry dormant.
+
+It also directed what M1-B must record and preserve (private append-only financial context for admin dispute decisions; the obligation and hold, refund and payout references; before/after values labelled as the copied lifecycle dispute/completion blocker, not payout eligibility; payout rules, participant-visible output, permissions, replay and rollback; snapshot consistency and lock order proven by the planned concurrency tests; `public.money_payable` unchanged and pinned; money fingerprint and matcher pin preserved), and the checks, records and PR to produce. Implemented as recorded in [PHASE-7-AUDIT-COMPLETENESS-M1B](PHASE-7-AUDIT-COMPLETENESS-M1B.md). It decides no retention class (M1 Q-7 is presented there, §8, unapproved) and does not authorize the finance sign-off, the hosted migration push before merge (DEC-2026-037), the merge, Q-1..Q-5 or any activation.
+
+On 2026-12-07 ET, with #272 open at head `ad970ec`, Josh answered M1 Q-7 ([M1-B record](PHASE-7-AUDIT-COMPLETENESS-M1B.md) §8). Recorded as [DEC-2026-085](DECISION-LOG.md). The decision, verbatim:
+
+> I approve M1 Q-7 option A
+
+Option A as presented: the CFG-011 class "Financial and completed-service records: 7 years" for `private.dispute_decision_money_context`, clocked from the row's `read_at`, kept at least as long as the dispute decision it names. It does not authorize a purge or scheduler, the finance sign-off, the hosted push, the merge or any activation.
+
+## Phase 7 M1-A audit communications — 2026-12-07
+
+Josh approved Q-6 option A and authorized K-8 for M1-A on 2026-12-07 (America/New_York), after #268 (the [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3) merged as `4d887cb`. Recorded as [DEC-2026-082](DECISION-LOG.md) (Q-6) and DEC-2026-083 (K-8). The decisions, verbatim:
+
+> I approve Q-6 option A in the M1 repair plan revision 3: retain RC-1, RC-2 and RC-3 together for seven years from RC-3.closed_at. Existing notifications retain their separate policy. This approves no purge or scheduler.
+>
+> I authorize K-8 for M1-A implementation only, as one bounded Phase 7 PR.
+
+The same instruction set the limits, verbatim:
+
+> Do not implement M1-B or decide Q-1–Q-5. No hosted query/push, merge, deployment, purge, email, scheduler, booking or payment activation. O3b remains postponed and Sentry dormant.
+
+It also directed what M1-A must preserve and prove (private append-only capture records; completion checks including zero-message actions; nesting, rollback and replay; independent expected counts covering nested matching and cancellation notices; participant-visible behaviour and access rules; expected counts under concurrent recipient and account changes; unchanged money and matcher fingerprints), and the records and PR to produce. Implemented as recorded in [PHASE-7-AUDIT-COMPLETENESS-M1A](PHASE-7-AUDIT-COMPLETENESS-M1A.md). It does not authorize the hosted migration push before merge (DEC-2026-037), the merge, M1-B, Q-1..Q-5, any purge or any new message or reason code.
+
+On 2026-12-07 ET, with #269 open at head `3dbd1fd`, Josh authorized the hosted migration push before merge (DEC-2026-037). The instruction, verbatim:
+
+> Please run migration
+
+Readback, dry run (only `20261215001000`), push and readback were done; evidence in the [M1-A record](PHASE-7-AUDIT-COMPLETENESS-M1A.md) §7.1. It does not authorize the merge or any activation.
+
 ## Phase 7 vendor pricing-notice reasons — 2026-12-06
 
 Josh approved line K-2 of the [Phase 7 closeout decision card](PHASE-7-FOLLOW-UP-REGISTER.md#owner-decision-card--closeout-blockers-2026-12-06-et) (PR #262, head `f05f898`) on 2026-12-06 (America/New_York), recorded as [DEC-2026-077](DECISION-LOG.md). The instruction, verbatim:

@@ -89,7 +89,7 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.75 }}
-              className="flex flex-col gap-4 sm:flex-row"
+              className="flex flex-col gap-x-4 gap-y-3 sm:flex-row sm:flex-wrap"
             >
               <Link
                 href={EARLY_ACCESS_PATH}
@@ -101,13 +101,19 @@ export function HeroSection() {
                 {EARLY_ACCESS_CTA} <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
               <Link
-                href="/services"
+                href="/plan-builder"
                 className={cn(
                   buttonVariants({ size: "lg", variant: "outline" }),
                   "h-11 gap-2 rounded-md border-border bg-card px-8 text-base text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-md",
                 )}
               >
-                Browse Services
+                Build my home plan
+              </Link>
+              <Link
+                href="/services"
+                className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-md text-base font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:basis-full"
+              >
+                Browse Services <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             </motion.div>
 

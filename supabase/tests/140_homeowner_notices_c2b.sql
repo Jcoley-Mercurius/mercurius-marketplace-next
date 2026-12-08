@@ -238,13 +238,15 @@ select is((select array_agg(p.oid::regprocedure::text || '=' || md5(pg_get_funct
   array[
     'admin_close_plan_stop_request(uuid,text)=054b9dc00697395ded851e2a810ff7b5|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
     'admin_record_appointment(uuid,uuid,timestamp with time zone,timestamp without time zone,timestamp with time zone,text)=c7701a8ffd99dd7fa2a25a73c62bc919|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
-    'admin_record_waiver_adjustment(uuid,uuid,text,jsonb)=8bd20a56a9fd6e4e380c4146aaa24f9c|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
+    'admin_record_waiver_adjustment(uuid,uuid,text,jsonb)=97317874c10d7448090d6ce8a0adb03d|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
     'admin_resolve_dispute(uuid,dispute_status,text)=c5572fbd1c5ffae7bb79cfbd23b36011|{postgres=X/postgres,service_role=X/postgres}',
     'job_cancellation_outcome(uuid)=65e758fd9be7480f2855f94c6202ee97|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
     'job_schedule(uuid)=043bd643a653dde95ea4380cd5debe93|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
-    'moderate_job_review(uuid,text,text,text,integer)=10e643ee8f40d0da87d491cedb1072ed|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
-    'record_job_operation(uuid,uuid,text,text,timestamp with time zone,boolean,jsonb,text)=eb77ad30050ba480a15c38bd84f1b4f4|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}'],
+    'moderate_job_review(uuid,text,text,text,integer)=e2e5cd005a8985026d38fd1a558ab003|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
+    'record_job_operation(uuid,uuid,text,text,timestamp with time zone,boolean,jsonb,text)=615ad581c95a9454b5647d857ab63e27|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}'],
   'Z: the eight restated functions match the reviewed migrations, one overload each, with their grants unchanged');
+-- admin_record_waiver_adjustment, moderate_job_review and record_job_operation are pinned at their Phase 7 M1-A
+-- definitions (20261215001000, TRACE-162: capture lines only; SQL 143 compares their output old against new).
 -- Copied from scripts/promotion-money-fingerprint.sql (as SQL 138 Z): C2b restates no money function.
 select is((select count(*)::text || '|' || md5(string_agg(pg_get_functiondef(p.oid), E'\n' order by n.nspname, p.proname, pg_get_function_identity_arguments(p.oid)))
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

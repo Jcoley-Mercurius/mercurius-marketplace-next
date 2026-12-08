@@ -90,3 +90,13 @@ Owner instruction: the cream page did not stand out; build the "navy band and pa
 - **Launch theme.** Light only (DEC-2026-026). The band is a fixed colour, not the dark theme.
 
 Evidence: `tests/e2e/plan-builder.spec.ts` 13/13 on the container Chromium (including axe WCAG 2.2 AA and 320/390/1280 reflow), lint, typecheck and unit suite (1,746) pass. axe cannot compute contrast for text over a photo; the white text sits on the navy gradient, which was checked by eye on desktop and mobile screenshots.
+
+## 10. Revision 3 — homepage callout and hero entry (2026-12-08 ET)
+
+Owner instruction: present the homepage callout in the builder's own look, and add the builder to the hero now.
+
+- **Callout.** `PlanBuilderCallout` keeps its place (third section, after "How it works") and the `bundle-builder` anchor. It is now a full-width navy section with the same toned home photo (decorative; same licence record as §9): heading, one sentence and **Build my home plan** on the left, an **Example plan** sheet on the right.
+- **Example sheet states no amount.** It names three kinds of service with a cadence and says "Price shown" or "Quote required". No dollar figure appears, so nothing on the homepage reads as an offer; prices come only from the live catalog on `/plan-builder` (§2). The e2e test asserts the callout contains no "$".
+- **Hero.** The hero's actions are now **Join early access** (primary, unchanged), **Build my home plan** (outline, to `/plan-builder`) and **Browse Services**, which became a text link on its own line so three actions fit. The early-access action stays first while public booking is closed (§4).
+
+Evidence: `plan-builder.spec.ts` 13/13 and the early-access specs (72 tests in the run) on the container Chromium; lint, typecheck and unit suite (1,746) pass.
