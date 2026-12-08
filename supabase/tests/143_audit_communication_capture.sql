@@ -1472,7 +1472,8 @@ set constraints all deferred;
 -- ===================================================================================================
 select is((select string_agg(p.proname || '=' || md5(pg_get_functiondef(p.oid)) || '|' || coalesce(p.proacl::text, 'null'), E'\n' order by p.proname)
     from pg_proc p where p.pronamespace = 'public'::regnamespace and 'public.' || p.proname = any(string_to_array(pg_temp.eight(), ','))),
-  E'admin_decide_dispute=dbc768aac3507351accce9fd5e0894fd|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}\n'
+  -- admin_decide_dispute: M1-B (20261216001000) adds its dispute money context; SQL 144 C0 keeps the M1-A text (dbc768aa…).
+  E'admin_decide_dispute=c667005495e34c4f3069b7f6c6825a82|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}\n'
   || E'admin_propose_replacement=907bc61049d80dcf734f365f492be2e2|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}\n'
   || E'admin_record_waiver_adjustment=97317874c10d7448090d6ce8a0adb03d|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}\n'
   || E'admin_suspend_package=a6718123b84331f60d8710ab448ffc40|{postgres=X/postgres,authenticated=X/postgres}\n'
