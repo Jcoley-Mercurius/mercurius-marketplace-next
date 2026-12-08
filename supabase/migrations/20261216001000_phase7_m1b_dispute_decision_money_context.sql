@@ -23,8 +23,10 @@
 -- matcher pin are unchanged. Nothing is written to any money_* table. No reader, view, grant, purge or
 -- scheduler is added; participants see exactly what they saw before (SQL 144 T-B6).
 --
--- Retention of this table is an owner decision not yet made (M1 Q-7, record §8). M1-A's seven-year
--- approval (DEC-2026-082) covers RC-1..RC-3 only and does not extend to this table. Nothing deletes rows.
+-- Retention (DEC-2026-085, M1 Q-7 option A, record §8): CFG-011 "Financial and completed-service records:
+-- 7 years", clocked from read_at, and kept at least as long as the dispute decision it names (the foreign
+-- key already requires this row to go first). Decided separately: M1-A's DEC-2026-082 covers RC-1..RC-3
+-- only. Nothing deletes rows; no purge or scheduler exists.
 
 -- 1. Table (plan §4.1). Private, RLS on, no policies, no grants to API roles. Append-only. ----------------
 create table private.dispute_decision_money_context (
@@ -53,7 +55,7 @@ create table private.dispute_decision_money_context (
 );
 
 comment on table private.dispute_decision_money_context is
-  'M1-B financial context of an admin dispute decision. The copied_lifecycle_blocker_* columns copy the first condition of public.money_payable; they are not payout eligibility. Retention: owner decision pending (M1 Q-7); DEC-2026-082 does not apply. Append-only; no purge exists.';
+  'M1-B financial context of an admin dispute decision. The copied_lifecycle_blocker_* columns copy the first condition of public.money_payable; they are not payout eligibility. Retention (DEC-2026-085, M1 Q-7 option A): CFG-011 financial and completed-service records, 7 years from read_at, and no shorter than the dispute decision it names. Append-only; no purge exists.';
 comment on column private.dispute_decision_money_context.copied_lifecycle_blocker_before is
   'Copied lifecycle dispute/completion blocker before the decision (public.money_payable first clause). Not payout eligibility.';
 comment on column private.dispute_decision_money_context.copied_lifecycle_blocker_after is

@@ -6,7 +6,8 @@
 - **Evidence (local):** SQL 144 73/73; SQL 143 173/173; full suite 137 files, failures only in the known local-fixture files (010, 012, 030, 127, 128); concurrency C-B1..C-B6 all pass; 9 mutations each caught. `public.money_payable`, money fingerprint and matcher pin unchanged.
 - **Deviation to note:** execute-review refund authorization and release meet the recorder at L4 (obligation), not L1 as plan §4.2 says; still no cycle (record §2, §7).
 - **Local stack note:** the stack ran without a reset (not authorized); the script's committed fixtures stay there like M1-A's. A failed statement releases its locks at the error, so "payout preparation first" under an open dispute has no wait to force.
-- **Open:** Codex money review; finance sign-off (record §9); Josh's M1 Q-7 (retention; DEC-2026-082 does not extend to it; record §8); then hosted push on instruction and merge. B-1/B-5 rulings; Q-1..Q-5.
+- **Retention:** Josh approved M1 Q-7 option A (DEC-2026-085): seven years from `read_at`, CFG-011 financial class, separate from DEC-2026-082; in the migration's table comment.
+- **Open:** Codex money review; finance sign-off (record §9); then hosted push on instruction and merge. B-1/B-5 rulings; Q-1..Q-5.
 - **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted query or push, rerun, merge, deployment, payment activation or other activation.
 
 # Phase 7 M1-A audit communication capture, implemented for review (TRACE-162) — 2026-12-07 ET

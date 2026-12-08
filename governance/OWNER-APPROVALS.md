@@ -264,6 +264,12 @@ The limits, verbatim:
 
 It also directed what M1-B must record and preserve (private append-only financial context for admin dispute decisions; the obligation and hold, refund and payout references; before/after values labelled as the copied lifecycle dispute/completion blocker, not payout eligibility; payout rules, participant-visible output, permissions, replay and rollback; snapshot consistency and lock order proven by the planned concurrency tests; `public.money_payable` unchanged and pinned; money fingerprint and matcher pin preserved), and the checks, records and PR to produce. Implemented as recorded in [PHASE-7-AUDIT-COMPLETENESS-M1B](PHASE-7-AUDIT-COMPLETENESS-M1B.md). It decides no retention class (M1 Q-7 is presented there, §8, unapproved) and does not authorize the finance sign-off, the hosted migration push before merge (DEC-2026-037), the merge, Q-1..Q-5 or any activation.
 
+On 2026-12-07 ET, with #272 open at head `ad970ec`, Josh answered M1 Q-7 ([M1-B record](PHASE-7-AUDIT-COMPLETENESS-M1B.md) §8). Recorded as [DEC-2026-085](DECISION-LOG.md). The decision, verbatim:
+
+> I approve M1 Q-7 option A
+
+Option A as presented: the CFG-011 class "Financial and completed-service records: 7 years" for `private.dispute_decision_money_context`, clocked from the row's `read_at`, kept at least as long as the dispute decision it names. It does not authorize a purge or scheduler, the finance sign-off, the hosted push, the merge or any activation.
+
 ## Phase 7 M1-A audit communications — 2026-12-07
 
 Josh approved Q-6 option A and authorized K-8 for M1-A on 2026-12-07 (America/New_York), after #268 (the [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3) merged as `4d887cb`. Recorded as [DEC-2026-082](DECISION-LOG.md) (Q-6) and DEC-2026-083 (K-8). The decisions, verbatim:

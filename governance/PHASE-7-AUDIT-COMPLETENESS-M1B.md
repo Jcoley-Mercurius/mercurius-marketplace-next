@@ -1,6 +1,6 @@
 # Phase 7 M1-B — financial context of a dispute decision (TRACE-162, closeout checklist item 6, M1 defect D-2)
 
-**Status:** **IMPLEMENTED FOR CODEX MONEY REVIEW.** One PR. Not merged, not pushed to hosted, not deployed. Not Phase 7 acceptance. **The finance review is not waived** (§9), and the retention of the new record is an owner decision not yet made (M1 Q-7, §8). Both are needed before the hosted push.
+**Status:** **IMPLEMENTED FOR CODEX MONEY REVIEW.** One PR. Not merged, not pushed to hosted, not deployed. Not Phase 7 acceptance. **The finance review is not waived** (§9) and is needed before the hosted push. Retention of the new record: M1 Q-7 option A approved 2026-12-07 ET (DEC-2026-085, §8).
 **Authority:** owner instruction of 2026-12-07 ET, verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 M1-B dispute money context — 2026-12-07"), recorded as [DEC-2026-084](DECISION-LOG.md) (K-8, M1-B part). Design: [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3 §4. Defect: [M1 record](PHASE-7-AUDIT-COMPLETENESS-M1.md) §5.1 D-2. Builds on [M1-A](PHASE-7-AUDIT-COMPLETENESS-M1A.md) (#269, merged as `1dbd70f`; migration `20261215001000` on hosted). Governs: MPS §9 ("related financial event"), MPS §6.5, AGENTS approved configuration ("disputes held").
 **Base:** `main` `1dbd70f` (#269 merged), as Codex observed, verified before branching; rebased onto `c89485d` (#270, homepage only, no database file) before the PR. **Branch:** `claude/phase7-m1b-implementation`. **Date:** 2026-12-07 (America/New_York).
 
@@ -124,9 +124,11 @@ Two sessions. Order is forced, never slept: the first holds its transaction open
 8. **Residual: a caller in `REPEATABLE READ` or `SERIALIZABLE`.** There, S1 reads the transaction's first snapshot, which can predate L1–L4. A hold placed and committed in between would be missed, and S3 (same snapshot) would not notice. Every application path calls the command through PostgREST in the default `READ COMMITTED`, where each statement reads after the locks before it. Not guarded in SQL; recorded for Codex and the finance review.
 9. **SQL 143's pin** of `admin_decide_dispute` moves to the M1-B hash (the plan's §5 list did not name it).
 
-## 8. Retention — M1 Q-7, for the owner (recommendation, not approval)
+## 8. Retention — M1 Q-7: option A approved
 
-Called **M1 Q-7** to keep it apart from the scope-freeze proposal's Q-7. **Not decided.** DEC-2026-082 (Q-6 option A) covers RC-1..RC-3 only, M1-A's capture records. **It does not extend to this table**, and nothing here applies it. The migration states the retention as pending, in the table comment. Nothing deletes rows; no purge or scheduler exists.
+**Decided 2026-12-07 ET** (with #272 at `ad970ec`): Josh, verbatim, "I approve M1 Q-7 option A" ([DEC-2026-085](DECISION-LOG.md), OWNER-APPROVALS). The table takes CFG-011 "Financial and completed-service records: 7 years", clocked from `read_at`, kept at least as long as the dispute decision it names. The migration's header and table comment state it (amended in place, as the migration is not yet pushed; SQL 144 still 73/73). Nothing deletes rows; no purge or scheduler exists.
+
+The question as presented, kept for the record: called **M1 Q-7** to keep it apart from the scope-freeze proposal's Q-7. DEC-2026-082 (Q-6 option A) covers RC-1..RC-3 only, M1-A's capture records, and does not extend to this table; this is a separate decision.
 
 **What one row holds:** IDs only: the decision, dispute and job; the obligation, open holds, pending refund authorizations and payout items; two booleans; two fixed texts; `read_at`. No amount, name, message text or bank data.
 
@@ -140,7 +142,7 @@ Called **M1 Q-7** to keep it apart from the scope-freeze proposal's Q-7. **Not d
 
 **In every option:** no purge, scheduler or deletion path is built here; any purge is a separate, reviewed package (PD-9). CFG-011's legal-hold wording, which applies to vendor documents, is not extended.
 
-**What follows:** the answer is recorded verbatim in OWNER-APPROVALS, in this record and in the table comment (a forward migration if the comment changes) **before the hosted push**.
+**What followed:** the answer is recorded verbatim in OWNER-APPROVALS, in this record and in the table comment, before the hosted push.
 
 ## 9. Finance sign-off — required before the hosted push
 
@@ -152,16 +154,16 @@ The owner's instruction does not waive the finance review. Proposed arrangement,
    - the reference definitions: open hold = no resolution; pending refund authorization = no refund and no release (as `private.money_payable`); payout items = all ACH items on the obligation;
    - no money change: `public.money_payable` and the money fingerprint unchanged; T-B3 no side effect;
    - the lock order and its evidence (§2, §4), and the `REPEATABLE READ` residual (§7.8);
-   - the retention class, once the owner answers M1 Q-7 (§8).
+   - the retention class approved by the owner (DEC-2026-085, §8).
 3. **How recorded:** each sign-off verbatim in OWNER-APPROVALS and in this record, naming the PR head it covers. A later code change needs a new sign-off on the new head.
-4. **Order:** Codex money review → finance sign-off and M1 Q-7 → the owner's instruction for the hosted push (DEC-2026-037) → readback, dry run, push, readback → the owner's merge.
+4. **Order:** Codex money review → finance sign-off → the owner's instruction for the hosted push (DEC-2026-037) → readback, dry run, push, readback → the owner's merge.
 
 ## 10. Rollout and what stays open
 
-1. Codex money review; finance sign-off; M1 Q-7 (above); exact-head CI.
+1. Codex money review; finance sign-off; exact-head CI. (M1 Q-7 answered, §8.)
 2. Hosted, with the owner's authorization, **before merge** (DEC-2026-037): readback of the `admin_decide_dispute` hash (M1-A `dbc768aa…` expected), `public.money_payable` `93afc272…` and the fingerprint; dry run (only `20261216001000`); push; readback: the table owner-only, RLS on, 0 rows; helper `{postgres=X/postgres}`; `admin_decide_dispute` at the T-B8 hash with grants unchanged; `public.money_payable`, the fingerprint and the matcher pin unchanged.
 3. Merge by the owner, then a separate read-only production check.
 
 K-8 placement (plan): before booking activation; never in the same PR as a payment activation.
 
-**Not done or decided:** M1 Q-7; the finance sign-off; Codex rulings B-1 and B-5; Q-1..Q-5; any hosted query or push, merge, deployment, payment activation or other activation. O3b stays postponed; Sentry stays dormant. D-2 is closed for admin decisions **from the migration onward** once merged; earlier decisions keep no context.
+**Not done or decided:** the finance sign-off; Codex rulings B-1 and B-5; Q-1..Q-5; any hosted query or push, merge, deployment, payment activation or other activation. O3b stays postponed; Sentry stays dormant. D-2 is closed for admin decisions **from the migration onward** once merged; earlier decisions keep no context.

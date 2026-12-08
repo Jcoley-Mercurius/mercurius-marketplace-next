@@ -271,6 +271,16 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-085 — M1-B dispute money context kept seven years (M1 Q-7 option A)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-07 (America/New_York). **Date:** 2026-12-07.
+
+**Source of approval.** The owner's instruction of 2026-12-07 ET, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 M1-B dispute money context — 2026-12-07"): "I approve M1 Q-7 option A". It answers §8 of the [M1-B record](PHASE-7-AUDIT-COMPLETENESS-M1B.md) at PR #272 head `ad970ec`.
+
+**What it settles:** `private.dispute_decision_money_context` takes the CFG-011 class "Financial and completed-service records: 7 years", clocked from the row's `read_at`, and is kept at least as long as the `dispute_decisions` row it names (its foreign key already requires the context row to be deleted first). Decided separately from DEC-2026-082, which covers M1-A's RC-1..RC-3 only.
+
+**What it is not.** Not a purge, scheduler or deletion path (any purge is a separate, reviewed package, PD-9). Not a change to CFG-011's legal-hold wording. Not the finance sign-off, the hosted push, the merge or any activation. **Implementation:** the class is stated in the table comment and header of migration `20261216001000` (not yet pushed, so amended in place) and in the M1-B record; nothing deletes rows.
+
 ### DEC-2026-084 — M1-B (dispute decision money context, D-2) implemented in Phase 7 as one separate PR for Codex money review (closeout K-8, M1-B part)
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-07 (America/New_York). **Date:** 2026-12-07.
