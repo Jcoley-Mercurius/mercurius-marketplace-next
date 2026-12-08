@@ -248,6 +248,28 @@ On 2026-12-07 ET, with #266 open at head `0448ef3`, Josh authorized the hosted m
 
 Readback, dry run (only `20261214001000`), push and readback were done; evidence in the [M2 record](PHASE-7-MATCHING-MEASUREMENT-M2.md) §5.1. It does not authorize the merge or any activation.
 
+## Phase 7 M1-B dispute money context — 2026-12-07
+
+Josh authorized M1-B implementation on 2026-12-07 (America/New_York), after #269 (M1-A) merged as `1dbd70f`. Recorded as [DEC-2026-084](DECISION-LOG.md) (K-8, M1-B part). The authorization, verbatim:
+
+> I authorize local implementation of Phase 7 M1-B as one separate PR for Codex money review. This does not waive finance review or authorize production changes.
+
+On retention, verbatim:
+
+> Identify M1-B's retention decision separately: M1-A's seven-year approval must not be silently extended to it. Present the recommended financial-record classification for owner approval before hosted rollout.
+
+The limits, verbatim:
+
+> No hosted query/push, merge, deployment, payment activation or other activation. Q-1–Q-5 remain unresolved. O3b stays postponed and Sentry dormant.
+
+It also directed what M1-B must record and preserve (private append-only financial context for admin dispute decisions; the obligation and hold, refund and payout references; before/after values labelled as the copied lifecycle dispute/completion blocker, not payout eligibility; payout rules, participant-visible output, permissions, replay and rollback; snapshot consistency and lock order proven by the planned concurrency tests; `public.money_payable` unchanged and pinned; money fingerprint and matcher pin preserved), and the checks, records and PR to produce. Implemented as recorded in [PHASE-7-AUDIT-COMPLETENESS-M1B](PHASE-7-AUDIT-COMPLETENESS-M1B.md). It decides no retention class (M1 Q-7 is presented there, §8, unapproved) and does not authorize the finance sign-off, the hosted migration push before merge (DEC-2026-037), the merge, Q-1..Q-5 or any activation.
+
+On 2026-12-07 ET, with #272 open at head `ad970ec`, Josh answered M1 Q-7 ([M1-B record](PHASE-7-AUDIT-COMPLETENESS-M1B.md) §8). Recorded as [DEC-2026-085](DECISION-LOG.md). The decision, verbatim:
+
+> I approve M1 Q-7 option A
+
+Option A as presented: the CFG-011 class "Financial and completed-service records: 7 years" for `private.dispute_decision_money_context`, clocked from the row's `read_at`, kept at least as long as the dispute decision it names. It does not authorize a purge or scheduler, the finance sign-off, the hosted push, the merge or any activation.
+
 ## Phase 7 M1-A audit communications — 2026-12-07
 
 Josh approved Q-6 option A and authorized K-8 for M1-A on 2026-12-07 (America/New_York), after #268 (the [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3) merged as `4d887cb`. Recorded as [DEC-2026-082](DECISION-LOG.md) (Q-6) and DEC-2026-083 (K-8). The decisions, verbatim:
