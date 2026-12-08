@@ -5,8 +5,9 @@
 - **Done:** migration `20261215001000` (RC-1..RC-3 private append-only tables, seven private helpers, notifications trigger, deferred commit check, eight commands restated with capture lines only); SQL 143 (173 checks, incl. old-against-new participant output); SQL 138/140/141 pins; SQL 136 header pointer; `scripts/m1a-audit-capture-concurrency.mjs` plus its CI step; register, TRACE-162, M1 record.
 - **Evidence (local):** SQL 143 173/173; full suite PASS (136 files, before fixtures were committed); concurrency script all cases; 13 mutations each caught. Deviations listed in the record §6 (text audit-row key, P-04 provider `FOR SHARE`, W-8 via admin, SQL 138 pin, P-01 start-guard step, plan-visit helper check).
 - **Local stack note:** the concurrency script commits synthetic fixtures (as O2's does) and runs last in CI, before the reset. The local `phase5-isolated` stack now holds them, so SQL 010, 012, 127 and 128 (which need an empty database) fail there until a local reset (not run). Earlier local runs' rows were adjusted: category moved to `synthetic-m1a-cat-local`, `9xxxx` ZIPs and their providers deactivated.
-- **Open:** Codex review; Josh's instruction for the hosted dry run and push before merge (DEC-2026-037); merge. M1-B, Q-1..Q-5, final-code reviews in register item 1.
-- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted action, rerun, merge, deployment, purge, email, scheduler, booking or payment activation.
+- **PR / CI / hosted:** #269; exact-head CI 47960586254 success (clean replay PASS). Josh: "Please run migration": readback, dry run (only `20261215001000`), push 01:44 UTC, readback matched the SQL 143 pins (record §7.1).
+- **Open:** Codex review; merge. M1-B, Q-1..Q-5, final-code reviews in register item 1.
+- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No other hosted action; no rerun, merge, deployment, purge, email, scheduler, booking or payment activation.
 
 # Phase 7 M1-A prepared for implementation, plan revision 3 (TRACE-162) — 2026-12-07 ET
 

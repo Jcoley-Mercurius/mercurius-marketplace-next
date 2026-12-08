@@ -262,6 +262,12 @@ The same instruction set the limits, verbatim:
 
 It also directed what M1-A must preserve and prove (private append-only capture records; completion checks including zero-message actions; nesting, rollback and replay; independent expected counts covering nested matching and cancellation notices; participant-visible behaviour and access rules; expected counts under concurrent recipient and account changes; unchanged money and matcher fingerprints), and the records and PR to produce. Implemented as recorded in [PHASE-7-AUDIT-COMPLETENESS-M1A](PHASE-7-AUDIT-COMPLETENESS-M1A.md). It does not authorize the hosted migration push before merge (DEC-2026-037), the merge, M1-B, Q-1..Q-5, any purge or any new message or reason code.
 
+On 2026-12-07 ET, with #269 open at head `3dbd1fd`, Josh authorized the hosted migration push before merge (DEC-2026-037). The instruction, verbatim:
+
+> Please run migration
+
+Readback, dry run (only `20261215001000`), push and readback were done; evidence in the [M1-A record](PHASE-7-AUDIT-COMPLETENESS-M1A.md) §7.1. It does not authorize the merge or any activation.
+
 ## Phase 7 vendor pricing-notice reasons — 2026-12-06
 
 Josh approved line K-2 of the [Phase 7 closeout decision card](PHASE-7-FOLLOW-UP-REGISTER.md#owner-decision-card--closeout-blockers-2026-12-06-et) (PR #262, head `f05f898`) on 2026-12-06 (America/New_York), recorded as [DEC-2026-077](DECISION-LOG.md). The instruction, verbatim:

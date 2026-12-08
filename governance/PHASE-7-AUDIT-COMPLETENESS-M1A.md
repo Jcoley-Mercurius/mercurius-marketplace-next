@@ -1,6 +1,6 @@
 # Phase 7 M1-A — audit communication capture (TRACE-162, closeout checklist item 6, M1 defect D-1)
 
-**Status:** **IMPLEMENTED FOR CODEX REVIEW.** One PR. Not merged, not pushed to hosted, not deployed. Not Phase 7 acceptance. M1-B (D-2) is not part of it.
+**Status:** **IMPLEMENTED FOR CODEX REVIEW; MIGRATION PUSHED TO HOSTED (2026-12-07 ET, owner-authorized, §7.1).** One PR (#269). Not merged, not deployed. Not Phase 7 acceptance. M1-B (D-2) is not part of it.
 **Authority:** [DEC-2026-083](DECISION-LOG.md) (K-8, M1-A only) and [DEC-2026-082](DECISION-LOG.md) (Q-6 option A), owner instruction of 2026-12-07 ET, verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md). Design: [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3 §3. Defect: [M1 record](PHASE-7-AUDIT-COMPLETENESS-M1.md) §5.1 D-1. Governs: MPS §9 ("affected user communication").
 **Base:** `main` `4d887cb` (#268 merged 2026-12-07 18:17 ET), verified before branching. **Branch:** `claude/phase7-m1a-implementation`. **Date:** 2026-12-07 (America/New_York).
 
@@ -108,6 +108,14 @@ Each SQL mutation was applied inside SQL 143's own transaction; each was caught 
 
 - Exact-head CI, including the backend job's clean reset and replay, is reported in the PR.
 - Codex review of this PR is outstanding.
-- **Before merge:** the hosted push of `20261215001000` (dry run, then push) needs the owner's instruction (DEC-2026-037). Not done.
+- **Before merge:** the hosted push of `20261215001000` was done on the owner's instruction (§7.1).
 - Not done or decided: M1-B (D-2) and its timing; Q-1..Q-5; any purge; any new message or reason code; hosted query, merge, deployment, email, scheduler, booking or payment activation. O3b stays postponed; Sentry stays dormant.
 - D-1 is closed for the eight paths **from the migration onward**; earlier messages stay unlinked.
+
+### 7.1 Hosted migration (DEC-2026-037)
+
+Josh, 2026-12-07 ET, with #269 open at head `3dbd1fd` (exact-head CI 47960586254 success), verbatim:
+
+> Please run migration
+
+Readback before (read-only): 250 migrations, latest `20261214001000`; no M1-A table or function; the eight commands' hashes equal the SQL 143 baselines (`36185343…`, `2ba42d0f…`, `8bd20a56…`, `0fd6b661…`, `e267de2d…`, `f899c8d5…`, `10e643ee…`, `eb77ad30…`). Dry run: only `20261215001000`. Push applied 2026-12-08 01:44 UTC (2026-12-07 ET). Readback after: 251 migrations, latest `20261215001000`; the three tables owner-only (`{postgres=arwdDxtm/postgres}`), RLS on, 0 rows each; the seven helpers `{postgres=X/postgres}`; the eight commands at the SQL 143 T-A12 hashes with grants unchanged; the eight triggers enabled; matcher pin `11|4d495843…` and money fingerprint `61|eb3f9702…` unchanged; drift pins `transition_job_status` `6c992180…`, `record_matching_run` `c3c01c91…`, `notify_user` `8101eef8…` unchanged. It authorizes nothing further: not the merge or any activation.
