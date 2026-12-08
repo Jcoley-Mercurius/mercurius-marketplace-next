@@ -5,6 +5,28 @@
 - **Evidence:** typecheck, lint, secret scan, 1,769 unit tests pass; 49/49 in the three target browser specs; 440/442 across all vendor-page specs (one failure reproduces on the base commit, one admin flake). Local Chromium 1243, not the pinned build; `@visual` not run.
 - **Open:** owner visual review; Codex diff review; CI on the pinned browser; W-9, agreement signing and Performance stay sample data.
 - **Unchanged:** no migration, no hosted action, no policy change. Phase 7 not accepted.
+# Phase 7 M1-B dispute decision money context, implemented for money review (TRACE-162) — 2026-12-07 ET
+
+- **Base:** `main` `1dbd70f` (#269, M1-A, merged) verified as Codex observed; rebased onto `c89485d` (#270, homepage only). Branch `claude/phase7-m1b-implementation`, worktree `../mm-m1b-impl`. The main checkout's uncommitted O2 files were not touched.
+- **Scope (owner, verbatim in OWNER-APPROVALS):** K-8 for M1-B as one separate PR for Codex money review; finance review not waived (DEC-2026-084). Record: [M1-B](../../governance/PHASE-7-AUDIT-COMPLETENESS-M1B.md).
+- **Done:** migration `20261216001000` (private append-only `dispute_decision_money_context`; private copied-blocker helper; `admin_decide_dispute` restated from M1-A with context lines only); SQL 144 (73 checks); SQL 143 pin; `scripts/m1b-dispute-context-concurrency.mjs` in CI after M1-A's; records.
+- **Evidence (local):** SQL 144 73/73; SQL 143 173/173; full suite 137 files, failures only in the known local-fixture files (010, 012, 030, 127, 128); concurrency C-B1..C-B6 all pass; 9 mutations each caught. `public.money_payable`, money fingerprint and matcher pin unchanged.
+- **Deviation to note:** execute-review refund authorization and release meet the recorder at L4 (obligation), not L1 as plan §4.2 says; still no cycle (record §2, §7).
+- **Local stack note:** the stack ran without a reset (not authorized); the script's committed fixtures stay there like M1-A's. A failed statement releases its locks at the error, so "payout preparation first" under an open dispute has no wait to force.
+- **Retention:** Josh approved M1 Q-7 option A (DEC-2026-085): seven years from `read_at`, CFG-011 financial class, separate from DEC-2026-082; in the migration's table comment.
+- **Open:** Codex money review; finance sign-off (record §9); then hosted push on instruction and merge. B-1/B-5 rulings; Q-1..Q-5.
+- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted query or push, rerun, merge, deployment, payment activation or other activation.
+
+# Phase 7 M1-A audit communication capture, implemented for review (TRACE-162) — 2026-12-07 ET
+
+- **Base:** `main` `4d887cb` (#268 merged by the owner 23:17:29 UTC; `main` CI 47942899803 success; no open PRs). Branch `claude/phase7-m1a-implementation`, worktree `../mm-m1a-impl`. The main checkout's uncommitted O2 files were not touched.
+- **Scope (owner, verbatim in OWNER-APPROVALS):** Q-6 option A (DEC-2026-082) and K-8 for M1-A only (DEC-2026-083). Record: [M1-A](../../governance/PHASE-7-AUDIT-COMPLETENESS-M1A.md).
+- **Done:** migration `20261215001000` (RC-1..RC-3 private append-only tables, seven private helpers, notifications trigger, deferred commit check, eight commands restated with capture lines only); SQL 143 (173 checks, incl. old-against-new participant output); SQL 138/140/141 pins; SQL 136 header pointer; `scripts/m1a-audit-capture-concurrency.mjs` plus its CI step; register, TRACE-162, M1 record.
+- **Evidence (local):** SQL 143 173/173; full suite PASS (136 files, before fixtures were committed); concurrency script all cases; 13 mutations each caught. Deviations listed in the record §6 (text audit-row key, P-04 provider `FOR SHARE`, W-8 via admin, SQL 138 pin, P-01 start-guard step, plan-visit helper check).
+- **Local stack note:** the concurrency script commits synthetic fixtures (as O2's does) and runs last in CI, before the reset. The local `phase5-isolated` stack now holds them, so SQL 010, 012, 127 and 128 (which need an empty database) fail there until a local reset (not run). Earlier local runs' rows were adjusted: category moved to `synthetic-m1a-cat-local`, `9xxxx` ZIPs and their providers deactivated.
+- **PR / CI / hosted:** #269; exact-head CI 47960586254 success (clean replay PASS). Josh: "Please run migration": readback, dry run (only `20261215001000`), push 01:44 UTC, readback matched the SQL 143 pins (record §7.1).
+- **Open:** Codex review; merge. M1-B, Q-1..Q-5, final-code reviews in register item 1.
+- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No other hosted action; no rerun, merge, deployment, purge, email, scheduler, booking or payment activation.
 
 # Phase 7 M1-A prepared for implementation, plan revision 3 (TRACE-162) — 2026-12-07 ET
 
@@ -57,6 +79,7 @@
   - Neighbours (`request`, `early-access`, `light-only`): 182 passed, 5 failed. Four are `request.spec.ts` `@visual` baselines (different Chromium build); one is the early-access keyboard test, which passed when rerun alone. None was rerun on the pinned browser.
 - **Revision 1 (owner, same day):** header link "Plan Builder"; homepage section replaced by `PlanBuilderCallout` (old `PlanBuilderSection.tsx` and `EligibleProvidersRow.tsx` removed); cream ground; `/plan-builder` in the analytics page list and sitemap; contact link retargeted (record §8). Rerun after it: lint and typecheck clean; unit 105 files / 1,746 tests; build succeeded; `plan-builder.spec.ts` 13 / 13; `light-only`, `early-access`, `services-page` and `brand` 87 passed, 2 failed (`brand` `@visual`: the repo has no Linux baseline for it).
 - **Revision 2 (owner, same day):** owner rejected the cream look; built option 3: navy band (`#14223a`) with the `/services` hero photo toned in (decorative, existing licence record), heading and ZIP on the band, the plan and the first-screen choices on a white sheet overlapping it. Copy, behavior and `PUBLIC_BOOKING_OPEN = false` unchanged. Plan-builder e2e 13/13 (container Chromium), lint, typecheck, unit 1,746 pass. Record: `governance/PLAN-BUILDER-PAGE.md` §9.
+- **Revision 3 (owner, 2026-12-08 ET):** homepage callout rebuilt as a navy section with an "Example plan" sheet that states no amount (asserted in e2e); hero gains **Build my home plan** as the second action and **Browse Services** becomes a text link. Join early access stays primary. Record: `governance/PLAN-BUILDER-PAGE.md` §10.
 - **Removed behavior to review:** the homepage no longer shows eligible-provider cards or a provider choice to admitted accounts (record §8).
 - **Next:** Codex reviews the diff and record; the owner reviews the rendered page. No hosted action, merge or deploy is authorized.
 # Phase 7 M2 matching-measurement plan, in review (TRACE-162) — 2026-12-06 ET

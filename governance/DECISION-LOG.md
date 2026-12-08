@@ -271,6 +271,50 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-085 — M1-B dispute money context kept seven years (M1 Q-7 option A)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-07 (America/New_York). **Date:** 2026-12-07.
+
+**Source of approval.** The owner's instruction of 2026-12-07 ET, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 M1-B dispute money context — 2026-12-07"): "I approve M1 Q-7 option A". It answers §8 of the [M1-B record](PHASE-7-AUDIT-COMPLETENESS-M1B.md) at PR #272 head `ad970ec`.
+
+**What it settles:** `private.dispute_decision_money_context` takes the CFG-011 class "Financial and completed-service records: 7 years", clocked from the row's `read_at`, and is kept at least as long as the `dispute_decisions` row it names (its foreign key already requires the context row to be deleted first). Decided separately from DEC-2026-082, which covers M1-A's RC-1..RC-3 only.
+
+**What it is not.** Not a purge, scheduler or deletion path (any purge is a separate, reviewed package, PD-9). Not a change to CFG-011's legal-hold wording. Not the finance sign-off, the hosted push, the merge or any activation. **Implementation:** the class is stated in the table comment and header of migration `20261216001000` (not yet pushed, so amended in place) and in the M1-B record; nothing deletes rows.
+
+### DEC-2026-084 — M1-B (dispute decision money context, D-2) implemented in Phase 7 as one separate PR for Codex money review (closeout K-8, M1-B part)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-07 (America/New_York). **Date:** 2026-12-07.
+
+**Source of approval.** The owner's instruction of 2026-12-07 ET: "I authorize local implementation of Phase 7 M1-B as one separate PR for Codex money review. This does not waive finance review or authorize production changes." Recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 M1-B dispute money context — 2026-12-07").
+
+**What it settles:** Claude may implement M1-B as the [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3 §4 describes (migration, SQL 144, the concurrency script, pin and record updates), with local evidence, one implementation PR for Codex money review and exact-head CI.
+
+**What it is not.** Not the finance review or a waiver of it. Not a retention class for the new record (M1 Q-7, open; DEC-2026-082 does not extend to it). Not Codex's B-1 or B-5 ruling; not Q-1..Q-5. Not authorization for a hosted query, dry run or migration push (needed before merge under DEC-2026-037), merge, deployment, payment activation or any other activation. Not Phase 7 acceptance. O3b stays postponed; Sentry stays dormant.
+
+**Implementation:** TRACE-162, closeout checklist item 6; migration `20261216001000`; record [PHASE-7-AUDIT-COMPLETENESS-M1B](PHASE-7-AUDIT-COMPLETENESS-M1B.md). **Evidence:** SQL 144; `scripts/m1b-dispute-context-concurrency.mjs`.
+
+### DEC-2026-083 — M1-A (audit communication capture, D-1) implemented in Phase 7 as one bounded PR (closeout K-8, M1-A part)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-07 (America/New_York). **Date:** 2026-12-07.
+
+**Source of approval.** The owner's instruction of 2026-12-07 ET: "I authorize K-8 for M1-A implementation only, as one bounded Phase 7 PR." It answers §7.2 of the [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3 (#268, merged as `4d887cb`). Recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 M1-A audit communications — 2026-12-07").
+
+**What it settles:** Claude may implement M1-A as the plan's §3 describes (migration, SQL 143, the concurrency script, pin and record updates), with local evidence, an implementation PR for Codex review and exact-head CI.
+
+**What it is not.** Not M1-B (D-2) or its timing; not Q-1..Q-5. Not authorization for a hosted query, dry run or migration push (needed before merge under DEC-2026-037), merge, deployment, purge, email, scheduler, booking or payment activation, or any new message or reason code. Not Phase 7 acceptance. O3b stays postponed; Sentry stays dormant.
+
+**Implementation:** TRACE-162, closeout checklist item 6; migration `20261215001000`; record [PHASE-7-AUDIT-COMPLETENESS-M1A](PHASE-7-AUDIT-COMPLETENESS-M1A.md). **Evidence:** SQL 143; `scripts/m1a-audit-capture-concurrency.mjs`.
+
+### DEC-2026-082 — M1-A capture records kept seven years as one unit (Q-6 option A)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-07 (America/New_York). **Date:** 2026-12-07.
+
+**Source of approval.** The owner's instruction of 2026-12-07 ET, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 M1-A audit communications — 2026-12-07"): "I approve Q-6 option A in the M1 repair plan revision 3: retain RC-1, RC-2 and RC-3 together for seven years from RC-3.closed_at. Existing notifications retain their separate policy. This approves no purge or scheduler."
+
+**What it settles:** RC-1 (`private.audit_capture_sessions`), RC-2 (`private.audit_communications`) and RC-3 (`private.audit_communication_captures`) take the CFG-011 class "Financial and completed-service records: 7 years", clocked from RC-3 `closed_at`, and are deleted only together. `public.notifications` keeps its own class (platform messages, 3 years), unchanged.
+
+**What it is not.** Not a purge, scheduler or deletion path (any purge is a separate, reviewed package, PD-9). Not a change to the notifications policy or to CFG-011's legal-hold wording. **Implementation:** the class is stated in the table comments of migration `20261215001000` and in the M1-A record; nothing deletes rows.
+
 ### DEC-2026-081 — No "sourced" outcome in beta (OD-4b option (a)); AC-1 D-1 layer split confirmed (closeout K-7)
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-06 (America/New_York). **Date:** 2026-12-06.
