@@ -1,3 +1,10 @@
+# Phase 7 M1-B merged and on hosted (TRACE-162) — 2026-12-08 ET
+
+- **Base:** `main` `8c28708` (#272 merged by the owner 11:46:59 UTC; `main` CI 48053088344 success). Branch `claude/phase7-m1b-hosted-evidence` (records only; rebased onto `c59a61a`, #271), worktree `../mm-m1b-impl`.
+- **Hosted:** Josh: "Please run migration" (#272 at `18573a7`). Readback before and dry run (only `20261216001000`) done; push held for exact-head CI 47980700234 (success). The PR was merged before the push, and the migration was then found applied (mechanism not established; "Supabase Preview" ran on the merge commit). Claude did not push. Readback after matched every pin ([M1-B](../../governance/PHASE-7-AUDIT-COMPLETENESS-M1B.md) §10.1).
+- **Open:** Codex money review and finance sign-off on `8c28708`, after the fact (record §9); B-1/B-5 rulings; Q-1..Q-5.
+- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No payment or other activation.
+
 # Vendor Overview "Upcoming work" panel prototype, in review (TRACE-167) — 2026-12-08 ET
 
 - **Base:** `9f785e4` on `claude/blissful-mayer-srl2i7` (PR #271). Separate slice from TRACE-166; independent of Phase 7.
@@ -13,6 +20,7 @@
 - **Evidence:** typecheck, lint, secret scan, 1,769 unit tests pass; 49/49 in the three target browser specs; 440/442 across all vendor-page specs (one failure reproduces on the base commit, one admin flake). Local Chromium 1243, not the pinned build; `@visual` not run.
 - **Open:** owner visual review; Codex diff review; CI on the pinned browser; W-9, agreement signing and Performance stay sample data.
 - **Unchanged:** no migration, no hosted action, no policy change. Phase 7 not accepted.
+
 # Phase 7 M1-B dispute decision money context, implemented for money review (TRACE-162) — 2026-12-07 ET
 
 - **Base:** `main` `1dbd70f` (#269, M1-A, merged) verified as Codex observed; rebased onto `c89485d` (#270, homepage only). Branch `claude/phase7-m1b-implementation`, worktree `../mm-m1b-impl`. The main checkout's uncommitted O2 files were not touched.

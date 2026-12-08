@@ -1,6 +1,6 @@
 # Phase 7 M1-B — financial context of a dispute decision (TRACE-162, closeout checklist item 6, M1 defect D-2)
 
-**Status:** **IMPLEMENTED FOR CODEX MONEY REVIEW.** One PR. Not merged, not pushed to hosted, not deployed. Not Phase 7 acceptance. **The finance review is not waived** (§9) and is needed before the hosted push. Retention of the new record: M1 Q-7 option A approved 2026-12-07 ET (DEC-2026-085, §8).
+**Status:** **MERGED (#272 as `8c28708`, 2026-12-08 11:46:59 UTC) AND ON HOSTED (§10.1).** Not Phase 7 acceptance. **The finance review is not waived** (§9). It and Codex's money review were not done before the hosted apply and the merge; both remain outstanding (§10.1). Retention of the new record: M1 Q-7 option A approved 2026-12-07 ET (DEC-2026-085, §8).
 **Authority:** owner instruction of 2026-12-07 ET, verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 M1-B dispute money context — 2026-12-07"), recorded as [DEC-2026-084](DECISION-LOG.md) (K-8, M1-B part). Design: [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3 §4. Defect: [M1 record](PHASE-7-AUDIT-COMPLETENESS-M1.md) §5.1 D-2. Builds on [M1-A](PHASE-7-AUDIT-COMPLETENESS-M1A.md) (#269, merged as `1dbd70f`; migration `20261215001000` on hosted). Governs: MPS §9 ("related financial event"), MPS §6.5, AGENTS approved configuration ("disputes held").
 **Base:** `main` `1dbd70f` (#269 merged), as Codex observed, verified before branching; rebased onto `c89485d` (#270, homepage only, no database file) before the PR. **Branch:** `claude/phase7-m1b-implementation`. **Date:** 2026-12-07 (America/New_York).
 
@@ -166,4 +166,17 @@ The owner's instruction does not waive the finance review. Proposed arrangement,
 
 K-8 placement (plan): before booking activation; never in the same PR as a payment activation.
 
-**Not done or decided:** the finance sign-off; Codex rulings B-1 and B-5; Q-1..Q-5; any hosted query or push, merge, deployment, payment activation or other activation. O3b stays postponed; Sentry stays dormant. D-2 is closed for admin decisions **from the migration onward** once merged; earlier decisions keep no context.
+**Not done or decided:** Codex's money review; the finance sign-off; Codex rulings B-1 and B-5; Q-1..Q-5; payment activation or any other activation. O3b stays postponed; Sentry stays dormant. D-2 is closed for admin decisions **from the migration onward**; earlier decisions keep no context.
+
+### 10.1 Hosted migration (DEC-2026-037)
+
+Josh, 2026-12-07 ET, with #272 open at head `18573a7`, verbatim:
+
+> Please run migration
+
+- **Readback before** (read-only, while exact-head CI 47980700234 was running): 251 migrations, latest `20261215001000`; no M1-B table or helper; `admin_decide_dispute` at M1-A's `dbc768aa…` with grants `{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}`; `public.money_payable` `93afc272…`, `admin_resolve_dispute` `c5572fbd…`, `private.dispute_record_decision` `57fc2f71…`, the traced writer set `14|490aa31f…`, matcher pin `11|4d495843…` and money fingerprint `61|eb3f9702…`, all at their SQL 144 pins.
+- **Dry run:** only `20261216001000`.
+- **Push: not run by Claude.** Claude held the push until exact-head CI passed (47980700234: success). Before Claude resumed, the owner merged #272 as `8c28708` (2026-12-08 11:46:59 UTC; `main` CI 48053088344 success). A "Supabase Preview" check ran on the merge commit at 11:47:28–11:47:38 UTC. **How and when the migration reached hosted is not established** (the same open question as the M1-A predecessor #228 in the register); this record does not claim that merging applies migrations.
+- **Readback after** (read-only, 2026-12-08 20:19 UTC): 252 migrations, latest `20261216001000` (`phase7_m1b_dispute_decision_money_context`); the table owner-only (`{postgres=arwdDxtm/postgres}`), RLS on, no policies, 0 rows, both append-only triggers enabled; the helper `c1d9e851…` with `{postgres=X/postgres}`; the table comment equals the merged migration's (md5 `a5ec3434…`, the text carrying DEC-2026-085); `admin_decide_dispute` at the T-B8 hash `c6670054…` with grants unchanged; `public.money_payable`, the two dispute functions, the writer set, the matcher pin and the money fingerprint unchanged.
+
+**Order against §9.** The plan's order (Codex money review and finance sign-off before the hosted push) was not followed: the migration was applied and merged on the owner's instruction and merge before either review. Neither is waived; both remain due on the merged code (`8c28708`), and any finding is a forward fix. The change writes no money record and changes no payout rule (T-B3, T-B8).
