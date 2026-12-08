@@ -270,6 +270,12 @@ On 2026-12-07 ET, with #272 open at head `ad970ec`, Josh answered M1 Q-7 ([M1-B 
 
 Option A as presented: the CFG-011 class "Financial and completed-service records: 7 years" for `private.dispute_decision_money_context`, clocked from the row's `read_at`, kept at least as long as the dispute decision it names. It does not authorize a purge or scheduler, the finance sign-off, the hosted push, the merge or any activation.
 
+On 2026-12-07 ET, with #272 open at head `18573a7`, Josh authorized the hosted migration push before merge (DEC-2026-037). The instruction, verbatim:
+
+> Please run migration
+
+Readback and dry run (only `20261216001000`) were done; Claude held the push for exact-head CI. #272 was then merged by the owner as `8c28708`, and the migration was found already applied on hosted by an unestablished mechanism; Claude did not push. Evidence in the [M1-B record](PHASE-7-AUDIT-COMPLETENESS-M1B.md) §10.1. It does not waive Codex's money review or the finance review, and authorizes no activation.
+
 ## Phase 7 M1-A audit communications — 2026-12-07
 
 Josh approved Q-6 option A and authorized K-8 for M1-A on 2026-12-07 (America/New_York), after #268 (the [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3) merged as `4d887cb`. Recorded as [DEC-2026-082](DECISION-LOG.md) (Q-6) and DEC-2026-083 (K-8). The decisions, verbatim:
