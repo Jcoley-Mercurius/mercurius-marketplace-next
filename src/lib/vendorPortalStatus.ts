@@ -11,7 +11,8 @@ import {
   type ComplianceItem,
   type ComplianceStatus,
 } from "./vendorCompliance";
-import { vendorQueueHref } from "./vendorJobQueues";
+import type { RenewalSummary } from "./renewalNotice";
+import { vendorQueueHref, type OfferQueueSummary } from "./vendorJobQueues";
 
 export type StepOwner = "you" | "mercurius" | "homeowner";
 
@@ -93,8 +94,20 @@ export function listingPresentation(listing: MyProviderListing | null, unavailab
 
 export type OfferCoverage = { fixedCount: number; quoteCount: number };
 
-/** What the account offers homeowners, worded for fixed-price, mixed and quote-only businesses. */
-export function offerGuidance({ fixedCount, quoteCount }: OfferCoverage) {
+/**
+ * Whether saved offers are in front of homeowners. An eligible package is only "live" once the
+ * server confirms the listing is public; before that it is saved, and "ready for review" while
+ * Mercurius is reviewing the listing.
+ */
+export type OfferVisibility = "public" | "in_review" | "not_public";
+
+export function offerVisibility(listing: ListingPresentation | null): OfferVisibility {
+  if (listing?.state === "listed") return "public";
+  return listing?.state === "in_review" ? "in_review" : "not_public";
+}
+
+/** Guidance about the vendor's offers. A quote-only vendor is never told to add a fixed price. */
+export function offerGuidance({ fixedCount, quoteCount }: OfferCoverage, visibility: OfferVisibility = "public") {
   if (fixedCount === 0 && quoteCount === 0) {
     return {
       kind: "none" as const, done: false, title: "Add an offer for homeowners",
@@ -102,18 +115,22 @@ export function offerGuidance({ fixedCount, quoteCount }: OfferCoverage) {
       cta: "Add an offer",
     };
   }
+  const state = visibility === "public" ? "live" : visibility === "in_review" ? "saved and ready for Mercurius to review with your listing" : "saved";
+  const later = visibility === "public" ? "" : " Homeowners see them once your listing is public.";
   if (fixedCount === 0) {
     return {
-      kind: "quote_only" as const, done: true, title: "Your services are offered by quote",
-      detail: `${quoteCount} quote ${quoteCount === 1 ? "option is" : "options are"} live. Homeowners send a request, you confirm the scope, and the price is set only when they accept your quote. A fixed price is optional.`,
+      kind: "quote_only" as const, done: true,
+      title: visibility === "public" ? "Your services are offered by quote" : visibility === "in_review" ? "Your quote options are ready for review" : "Your quote options are saved",
+      detail: `${quoteCount} quote ${quoteCount === 1 ? "option is" : "options are"} ${state}.${later} ${visibility === "public" ? "Homeowners send" : "Homeowners will send"} a request, you confirm the scope, and the price is set only when they accept your quote. A fixed price is optional.`,
       cta: "Review quote options",
     };
   }
   return {
-    kind: quoteCount > 0 ? "mixed" as const : "fixed" as const, done: true, title: "Your offers are live",
-    detail: quoteCount > 0
-      ? `${fixedCount} fixed-price and ${quoteCount} quote ${quoteCount === 1 ? "option" : "options"} are live.`
-      : `${fixedCount} fixed-price ${fixedCount === 1 ? "package is" : "packages are"} live.`,
+    kind: quoteCount > 0 ? "mixed" as const : "fixed" as const, done: true,
+    title: visibility === "public" ? "Your offers are live" : visibility === "in_review" ? "Your offers are ready for review" : "Your offers are saved",
+    detail: (quoteCount > 0
+      ? `${fixedCount} fixed-price and ${quoteCount} quote ${quoteCount === 1 ? "option" : "options"} are ${state}.`
+      : `${fixedCount} fixed-price ${fixedCount === 1 ? "package is" : "packages are"} ${state}.`) + later,
     cta: "Manage pricing",
   };
 }
@@ -124,13 +141,23 @@ export type AttentionItem = {
   title: string;
   detail: string;
   action: { label: string; href: string } | null;
+  /** A second, quieter route for the same item (the renewal notice also offers "Contact Mercurius"). */
+  secondaryAction?: { label: string; href: string };
+  /** Itemized facts under the title, e.g. each document and when it expires or lapsed. */
+  lines?: { key: string; label: string; text: string }[];
+  /** "danger" marks lapsed evidence, which stops new job requests. */
+  tone?: "danger";
 };
 
 export type AttentionInput = {
-  offers: number;
+  offers: OfferQueueSummary;
   waitingOnHomeowner: number;
   listing: ListingPresentation | null;
   compliance: ComplianceStatus | null;
+  /** True when vendor_own_compliance_status could not be read. */
+  complianceUnavailable: boolean;
+  /** The renewal warning from vendor_own_evidence_renewal, or null (none, or that read failed). */
+  renewal: RenewalSummary | null;
   offer: ReturnType<typeof offerGuidance>;
   servicesNeedingOffer: string[];
 };
@@ -172,17 +199,61 @@ export function buildAttention(input: AttentionInput): AttentionItem[] {
   const mine: AttentionItem[] = [];
   const others: AttentionItem[] = [];
   const push = (item: AttentionItem | null) => { if (item) (item.owner === "you" ? mine : others).push(item); };
+  // The renewal warning carries the page-level notice's own title, lines, body and actions, so
+  // the notice can stand down on the Overview without losing anything. Lapsed evidence stops new
+  // job requests, so it comes before everything else; a renewal coming due follows open offers.
+  const renewal: AttentionItem | null = input.renewal && {
+    id: "renewal", owner: "you", title: input.renewal.title, detail: input.renewal.body, lines: input.renewal.lines,
+    action: input.renewal.upload ?? input.renewal.contact,
+    secondaryAction: input.renewal.upload ? input.renewal.contact : undefined,
+    tone: input.renewal.lapsed ? "danger" : undefined,
+  };
+  const renewalKinds = new Set(input.renewal?.lines.map((line) => line.kind) ?? []);
+  if (renewal?.tone === "danger") push(renewal);
 
-  if (input.offers > 0) {
+  if (input.offers.respondable > 0) {
+    const n = input.offers.respondable;
     push({
       id: "offers", owner: "you",
-      title: `${input.offers} ${input.offers === 1 ? "offer" : "offers"} to review`,
+      title: `${n} ${n === 1 ? "offer" : "offers"} to review`,
       detail: "Each offer is yours alone until its response deadline. Accept or decline before it closes.",
       action: { label: "Review offers", href: vendorQueueHref("offers") },
     });
   }
+  // Records in the Offers queue the vendor cannot answer: no "Review offers", no deadline wording.
+  if (input.offers.preparing > 0) {
+    const n = input.offers.preparing;
+    push({
+      id: "offers-preparing", owner: "mercurius",
+      title: `${n} ${n === 1 ? "request is" : "requests are"} being prepared`,
+      detail: "Mercurius is still preparing it. You can respond once it’s offered to you.",
+      action: { label: "View in Offers", href: vendorQueueHref("offers") },
+    });
+  }
+  if (input.offers.windowClosed > 0) {
+    const n = input.offers.windowClosed;
+    push({
+      id: "offers-closed", owner: "mercurius",
+      title: `${n} ${n === 1 ? "offer’s response window has" : "offers’ response windows have"} closed`,
+      detail: "Mercurius will move it on. Nothing is needed from you.",
+      action: { label: "View in Offers", href: vendorQueueHref("offers") },
+    });
+  }
+  if (renewal && renewal.tone !== "danger") push(renewal);
   if (input.compliance) {
-    for (const item of complianceAttentionOrder(input.compliance.items)) push(documentAttention(item, input.compliance));
+    for (const item of complianceAttentionOrder(input.compliance.items)) {
+      const entry = documentAttention(item, input.compliance);
+      // The renewal warning already covers this document with the same action.
+      if (entry && entry.owner === "you" && renewalKinds.has(item.kind)) continue;
+      push(entry);
+    }
+  } else if (input.complianceUnavailable) {
+    // A failed read is said plainly; it is never shown as "nothing needed".
+    push({
+      id: "doc-status-unavailable", owner: "you", title: "Document status couldn’t be checked",
+      detail: "Your document checklist didn’t load, so this page can’t confirm what is current. Open Compliance Documents to check, or refresh this page.",
+      action: { label: "Open documents", href: "/vendor/compliance" },
+    });
   }
   if (input.listing && input.listing.owner === "you") {
     push({ id: "listing", owner: "you", title: input.listing.heading, detail: input.listing.description, action: input.listing.action });

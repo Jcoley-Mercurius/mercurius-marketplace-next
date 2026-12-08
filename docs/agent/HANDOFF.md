@@ -1,3 +1,11 @@
+# Vendor portal visual prototype, revision 2, in review (TRACE-166) — 2026-12-08 ET
+
+- **Base:** `4d887cb`. Branch `claude/blissful-mayer-srl2i7` (cloud session; no PR opened). Independent of Phase 7.
+- **Scope:** Overview (`/vendor`) and Profile (`/vendor/profile`) visual prototype with the owner's four review corrections (offers the vendor can answer, compliance warnings preserved, listing and sharing readback, tighter Needs attention and Documents card). Notes and differences: [prototype README](../prototypes/vendor-portal/README.md).
+- **Evidence:** typecheck, lint, secret scan, 1,769 unit tests pass; 49/49 in the three target browser specs; 440/442 across all vendor-page specs (one failure reproduces on the base commit, one admin flake). Local Chromium 1243, not the pinned build; `@visual` not run.
+- **Open:** owner visual review; Codex diff review; CI on the pinned browser; W-9, agreement signing and Performance stay sample data.
+- **Unchanged:** no migration, no hosted action, no policy change. Phase 7 not accepted.
+
 # Phase 7 M1-A prepared for implementation, plan revision 3 (TRACE-162) — 2026-12-07 ET
 
 - **Base:** `main` `463e7e6` (#267 merged by the owner 18:39:32 UTC; `main` CI 47893235085 success; no open PRs). Branch `claude/phase7-m1a-implementation-prep`, worktree `../mm-m1a-prep`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) are not part of it.

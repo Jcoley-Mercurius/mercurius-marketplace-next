@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useVendorEarnings } from "@/components/vendor/VendorEarningsSummary";
+import { useVendorRenewal } from "@/components/vendor/VendorRenewalContext";
 import { VendorPasswordNudge } from "@/components/vendor/VendorPasswordNudge";
 import { OwnerChip, QuietCard, SectionHeading, StatusPill } from "@/components/vendor/portal/PortalPrimitives";
 import { VendorDocumentsCard } from "@/components/vendor/portal/VendorDocumentsCard";
@@ -28,8 +29,9 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import type { ComplianceStatus } from "@/lib/vendorCompliance";
 import { formatCents, summarizeEarnings } from "@/lib/vendorEarnings";
-import { countVendorQueues, vendorQueueHref, vendorQueueKeys, vendorQueueLabel, waitingOnHomeowner, type VendorQueueKey } from "@/lib/vendorJobQueues";
-import { buildAttention, listingPresentation, offerGuidance, type AttentionItem } from "@/lib/vendorPortalStatus";
+import { summarizeRenewalNotice } from "@/lib/renewalNotice";
+import { countVendorQueues, offerQueueNote, summarizeOffers, vendorQueueHref, vendorQueueKeys, vendorQueueLabel, waitingOnHomeowner, type VendorQueueKey } from "@/lib/vendorJobQueues";
+import { buildAttention, listingPresentation, offerGuidance, offerVisibility, type AttentionItem } from "@/lib/vendorPortalStatus";
 import { offerCoverage, serviceOfferRows, type CatalogServiceRef, type ServiceOfferPackage } from "@/lib/vendorServiceOffers";
 
 // Vendor portal prototype (local review slice). The first screen answers three questions:
@@ -46,7 +48,7 @@ type Contractor = {
   services: string[] | null;
 };
 
-type ServiceRequest = { id: string; status: string; matching_status: string | null; created_at: string };
+type ServiceRequest = { id: string; status: string; matching_status: string | null; match_expires_at: string | null; created_at: string };
 
 type OperationalMetrics = {
   accepted_opportunities: number | string;
@@ -58,8 +60,7 @@ type OperationalMetrics = {
 
 type Mode = "loading" | "live" | "unlinked" | "error";
 
-const queueNote: Record<VendorQueueKey, string> = {
-  offers: "Awaiting your response",
+const queueNote: Record<Exclude<VendorQueueKey, "offers">, string> = {
   active: "Accepted, scheduled or in progress",
   closed: "Completed, resolved or cancelled",
 };
@@ -77,6 +78,10 @@ export default function VendorOverviewPage() {
   const [listingUnavailable, setListingUnavailable] = useState(false);
   const [compliance, setCompliance] = useState<ComplianceStatus | null>(null);
   const [complianceUnavailable, setComplianceUnavailable] = useState(false);
+  // The browser clock only decides whether an offer still reads as answerable; the server decides expiry.
+  const [now, setNow] = useState(0);
+  const renewal = useVendorRenewal();
+  const setOverviewCoverage = renewal.setOverview;
 
   const loadOverview = useCallback(async () => {
     if (!user) return;
@@ -85,6 +90,10 @@ export default function VendorOverviewPage() {
 
     try {
       const supabase = createClient();
+      // Same first step as Jobs & Requests: stale offers are expired before the queues are read,
+      // so a tile and the queue it opens start from the same records.
+      const expiryResult = await supabase.rpc("expire_stale_matches");
+      if (expiryResult.error) console.warn("Unable to expire stale offers", expiryResult.error.message);
       const contractorResult = await supabase
         .from("contractors")
         .select("id, name, is_active, bio, location, services")
@@ -115,7 +124,7 @@ export default function VendorOverviewPage() {
       const [requestsResult, operationalResult, packagesResult, catalogResult] = await Promise.all([
         supabase
           .from("service_requests")
-          .select("id, status, matching_status, created_at")
+          .select("id, status, matching_status, match_expires_at, created_at")
           .eq("contractor_id", contractorData.id)
           .order("created_at", { ascending: false }),
         supabase.rpc("get_vendor_operational_metrics", { _contractor_id: contractorData.id }).maybeSingle(),
@@ -152,6 +161,7 @@ export default function VendorOverviewPage() {
         tiers: tiers.filter((tier) => tier.package_id === item.id).map((tier) => ({ price: Number(tier.price) })),
       })));
       setCatalogServices((catalogResult.data ?? []) as CatalogServiceRef[]);
+      setNow(Date.now());
       setMode("live");
     } catch (error) {
       console.error("Unable to load vendor overview", error);
@@ -172,17 +182,29 @@ export default function VendorOverviewPage() {
     void loadOverview();
   }, [loadOverview, user]);
 
+  // TRACE-166: the page-level renewal notice stands down only while this page is showing the
+  // same warning itself. In its error and no-business states it says so, and the notice returns.
+  useEffect(() => {
+    setOverviewCoverage(mode === "live" ? "covers" : mode === "loading" ? "unknown" : "cannot");
+    return () => setOverviewCoverage("unknown");
+  }, [mode, setOverviewCoverage]);
+
+  const renewalSummary = useMemo(() => summarizeRenewalNotice(renewal.notice), [renewal.notice]);
+
   const model = useMemo(() => {
     if (!contractor) return null;
     const queues = countVendorQueues(requests);
-    const services = serviceOfferRows(contractor.services ?? [], catalogServices, packages);
-    const offer = offerGuidance(offerCoverage(packages));
+    const offers = summarizeOffers(requests, now);
     const presentation = listingPresentation(listing, listingUnavailable);
+    const services = serviceOfferRows(contractor.services ?? [], catalogServices, packages, Boolean(presentation?.shareable));
+    const offer = offerGuidance(offerCoverage(packages), offerVisibility(presentation));
     const attention = buildAttention({
-      offers: queues.offers,
+      offers,
       waitingOnHomeowner: requests.filter(waitingOnHomeowner).length,
       listing: presentation,
       compliance,
+      complianceUnavailable,
+      renewal: renewalSummary,
       offer,
       servicesNeedingOffer: services.filter((service) => !service.isCovered).map((service) => service.label),
     });
@@ -206,15 +228,15 @@ export default function VendorOverviewPage() {
       },
     ];
     const completion = completionRateFromStatuses(requests.map((request) => request.status));
-    return { queues, services, offer, presentation, attention, setup, completion };
-  }, [catalogServices, compliance, complianceUnavailable, contractor, listing, listingUnavailable, packages, requests]);
+    return { queues, offers, services, offer, presentation, attention, setup, completion };
+  }, [catalogServices, compliance, complianceUnavailable, contractor, listing, listingUnavailable, now, packages, renewalSummary, requests]);
 
   if (mode === "loading") return <PageLoading />;
   if (mode === "unlinked") return <UnlinkedState />;
   if (mode === "error") return <ErrorState message={errorMessage} retry={() => void loadOverview()} />;
   if (!contractor || !model) return null;
 
-  const { queues, services, offer, presentation, attention, setup, completion } = model;
+  const { queues, offers, services, offer, presentation, attention, setup, completion } = model;
   const mine = attention.filter((item) => item.owner === "you");
   const waiting = attention.filter((item) => item.owner !== "you");
   const [primary, ...secondary] = mine;
@@ -243,7 +265,7 @@ export default function VendorOverviewPage() {
       <VendorPasswordNudge />
 
       {/* 1. What needs my attention? */}
-      <section aria-labelledby="needs-attention" className="rounded-2xl border border-accent-border bg-accent-subtle p-4 shadow-sm sm:p-6">
+      <section aria-labelledby="needs-attention" className="rounded-2xl border border-accent-border bg-accent-subtle px-4 pb-1 pt-4 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="needs-attention" className="font-heading text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Needs attention</h2>
           <StatusPill tone={mine.length ? "warning" : "success"}>
@@ -252,27 +274,31 @@ export default function VendorOverviewPage() {
         </div>
 
         {primary ? (
-          <div className="mt-4 flex flex-col gap-4 rounded-xl bg-card p-4 ring-1 ring-accent-border sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className={cn("mt-3 flex flex-col gap-3 rounded-xl bg-card p-4 ring-1 sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5", primary.tone === "danger" ? "ring-status-danger" : "ring-accent-border")}>
             <div className="min-w-0">
-              <p className="text-lg font-semibold leading-snug text-foreground">{primary.title}</p>
+              <p className={cn("text-base font-semibold leading-snug sm:text-lg", primary.tone === "danger" ? "text-status-danger" : "text-foreground")}>{primary.title}</p>
+              <AttentionLines item={primary} />
               <p className="mt-1 max-w-2xl text-sm leading-6 text-foreground/75">{primary.detail}</p>
             </div>
             {primary.action && (
-              <Link href={primary.action.href} className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "min-h-12 w-full shrink-0 px-5 text-base sm:w-auto")}>
-                {primary.action.label}<ArrowRight />
-              </Link>
+              <div className="flex shrink-0 flex-col items-stretch gap-1 sm:items-end">
+                <Link href={primary.action.href} className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "min-h-12 w-full px-5 text-base sm:w-auto")}>
+                  {primary.action.label}<ArrowRight />
+                </Link>
+                {primary.secondaryAction && <QuietLink action={primary.secondaryAction} className="justify-center sm:justify-end" />}
+              </div>
             )}
           </div>
         ) : (
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-foreground/80">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground/80">
             {waiting.length
-              ? "You have no open steps. The items below are with someone else; they are listed so you know who acts next."
+              ? "You have no open steps. The items below are with someone else."
               : "You’re caught up. New offers and document requests appear here first."}
           </p>
         )}
 
         {(secondary.length > 0 || waiting.length > 0) && (
-          <ul className="mt-2 divide-y divide-accent-border" aria-label="More items">
+          <ul className="mt-1 divide-y divide-accent-border sm:mt-2" aria-label="More items">
             {[...secondary, ...waiting].map((item) => <AttentionRow key={item.id} item={item} />)}
           </ul>
         )}
@@ -286,10 +312,10 @@ export default function VendorOverviewPage() {
             <Link
               key={key}
               href={vendorQueueHref(key)}
-              aria-label={`${vendorQueueLabel[key]}: ${queues[key]}. Open queue.`}
+              aria-label={`${vendorQueueLabel[key]}: ${queues[key]}. ${key === "offers" ? offerQueueNote(offers) : queueNote[key]}. Open queue.`}
               className={cn(
                 "group flex min-h-24 flex-col justify-between rounded-2xl border bg-card p-3 transition-colors hover:border-accent-border hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring sm:p-5",
-                key === "offers" && queues.offers > 0 ? "border-accent-border" : "border-border",
+                key === "offers" && offers.respondable > 0 ? "border-accent-border" : "border-border",
               )}
             >
               <span className="flex items-start justify-between gap-1 text-[13px] font-medium leading-5 text-foreground sm:text-sm">
@@ -297,10 +323,14 @@ export default function VendorOverviewPage() {
                 <ArrowRight className="mt-0.5 hidden h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block" aria-hidden="true" />
               </span>
               <span className="mt-2 block text-3xl font-semibold tabular-nums tracking-tight text-foreground sm:text-4xl">{queues[key]}</span>
-              <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block">{queueNote[key]}</span>
+              <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block">{key === "offers" ? offerQueueNote(offers) : queueNote[key]}</span>
             </Link>
           ))}
         </div>
+        {/* On a phone the tiles show only the number, so what the Offers count is made of is said here. */}
+        {offers.queue > 0 && offers.respondable !== offers.queue && (
+          <p className="mt-2 text-xs leading-5 text-muted-foreground sm:hidden">Offers: {offerQueueNote(offers)}.</p>
+        )}
       </section>
 
       {/* 2. Can homeowners see my listing? Three separate facts. */}
@@ -352,12 +382,16 @@ export default function VendorOverviewPage() {
             )}
           </Fact>
 
-          <Fact icon={LockKeyhole} label="Marketplace booking" value={PUBLIC_BOOKING_OPEN ? "Open to homeowners" : "By invitation"} tone="info">
-            <p className="mt-2 text-sm leading-6 text-foreground/80">
-              {PUBLIC_BOOKING_OPEN
-                ? "Homeowners in your service area can request your published services."
-                : "Homeowner booking has not opened to the public. Only homeowners Mercurius invites can book, so offers are rare for now and may not arrive at all."}
-            </p>
+          {/* TRACE-104: the public-booking disclosure stays on the page as a labelled landmark. */}
+          <Fact as="aside" labelledBy={PUBLIC_BOOKING_OPEN ? undefined : "booking-disclosure"} icon={LockKeyhole} label="Marketplace booking" value={PUBLIC_BOOKING_OPEN ? "Open to homeowners" : "By invitation"} tone="info">
+            {PUBLIC_BOOKING_OPEN ? (
+              <p className="mt-2 text-sm leading-6 text-foreground/80">Homeowners in your service area can request your published services.</p>
+            ) : (
+              <>
+                <p id="booking-disclosure" className="mt-2 text-sm font-medium leading-6 text-foreground">Homeowner booking has not opened to the public yet</p>
+                <p className="text-sm leading-6 text-foreground/80">Only homeowners Mercurius invites can book, so offers are rare and may not arrive at all.</p>
+              </>
+            )}
           </Fact>
         </div>
       </section>
@@ -369,30 +403,31 @@ export default function VendorOverviewPage() {
           <div className="lg:col-span-2 [&>*]:h-full">
             <VendorDocumentsCard status={compliance} unavailable={complianceUnavailable} />
           </div>
-          <div className="grid gap-4">
           <EarningsCard />
-          <QuietCard aria-labelledby="overview-profile">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <h3 id="overview-profile" className="font-heading text-base font-semibold">Business profile</h3>
-              {presentation && <StatusPill tone={presentation.tone}>{presentation.label}</StatusPill>}
-            </div>
-            <p className="mt-3 text-sm font-medium text-foreground">{offer.title}</p>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">{offer.detail}</p>
-            {services.length > 0 && (
-              <p className="mt-3 text-sm text-foreground">
-                <span className="font-semibold tabular-nums">{covered} of {services.length}</span> listed {services.length === 1 ? "service has" : "services have"} an offer homeowners can use.
-              </p>
-            )}
-            <div className="mt-auto flex flex-col pt-3">
-              <Link href="/vendor/profile" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sage-dark hover:underline">
-                Open business profile<ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link href="/vendor/packages" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sage-dark hover:underline">
-                {offer.cta}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+          <QuietCard aria-labelledby="overview-profile" className="lg:col-span-3">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 id="overview-profile" className="font-heading text-base font-semibold">Business profile</h3>
+                  {presentation && <StatusPill tone={presentation.tone}>{presentation.label}</StatusPill>}
+                </div>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground"><span className="font-medium text-foreground">{offer.title}.</span> {offer.detail}</p>
+                {services.length > 0 && (
+                  <p className="mt-1 text-sm text-foreground">
+                    <span className="font-semibold tabular-nums">{covered} of {services.length}</span> listed {services.length === 1 ? "service has" : "services have"} {presentation?.shareable ? "an offer homeowners can use" : "a saved offer"}.
+                  </p>
+                )}
+              </div>
+              <div className="flex shrink-0 flex-col sm:flex-row sm:gap-6 lg:flex-col lg:gap-0">
+                <Link href="/vendor/profile" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sage-dark hover:underline">
+                  Open business profile<ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link href="/vendor/packages" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sage-dark hover:underline">
+                  {offer.cta}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </QuietCard>
-          </div>
         </div>
       </section>
 
@@ -401,21 +436,40 @@ export default function VendorOverviewPage() {
   );
 }
 
+function AttentionLines({ item }: { item: AttentionItem }) {
+  if (!item.lines?.length) return null;
+  return (
+    <ul className="mt-1 space-y-0.5 text-sm text-foreground">
+      {item.lines.map((line) => <li key={line.key} className="break-words"><span className="font-medium">{line.label}</span>{" · "}{line.text}</li>)}
+    </ul>
+  );
+}
+
+function QuietLink({ action, className }: { action: { label: string; href: string }; className?: string }) {
+  return (
+    <Link href={action.href} className={cn("inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sage-dark hover:underline", className)}>
+      {action.label}<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+    </Link>
+  );
+}
+
+// Every row after the first is deliberately quiet: text and a link, so the page keeps one
+// dominant action. The link still has a 44 px touch target.
 function AttentionRow({ item }: { item: AttentionItem }) {
   return (
-    <li className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <li className="flex flex-col py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-3">
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-foreground">
           {item.title}
           {item.owner !== "you" && <OwnerChip owner={item.owner} />}
         </p>
+        <AttentionLines item={item} />
         <p className="mt-0.5 max-w-2xl text-sm leading-6 text-foreground/75">{item.detail}</p>
       </div>
-      {item.action && (
-        <Link href={item.action.href} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-full shrink-0 bg-card sm:w-auto")}>
-          {item.action.label}
-        </Link>
-      )}
+      <div className="flex shrink-0 flex-wrap gap-x-5 sm:flex-col sm:items-end">
+        {item.action && <QuietLink action={item.action} />}
+        {item.secondaryAction && <QuietLink action={item.secondaryAction} />}
+      </div>
     </li>
   );
 }
@@ -428,15 +482,15 @@ const factTone = {
   neutral: "text-muted-foreground",
 } as const;
 
-function Fact({ icon: Icon, label, value, tone, children }: { icon: ComponentType<{ className?: string }>; label: string; value: string; tone: keyof typeof factTone; children?: ReactNode }) {
+function Fact({ as: Tag = "div", labelledBy, icon: Icon, label, value, tone, children }: { as?: "div" | "aside"; labelledBy?: string; icon: ComponentType<{ className?: string }>; label: string; value: string; tone: keyof typeof factTone; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+    <Tag aria-labelledby={labelledBy} className="rounded-2xl border border-border bg-card p-4 sm:p-5">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
       <p className="mt-1.5 flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground">
         <Icon className={cn("h-5 w-5 shrink-0", factTone[tone])} aria-hidden="true" />{value}
       </p>
       {children}
-    </div>
+    </Tag>
   );
 }
 

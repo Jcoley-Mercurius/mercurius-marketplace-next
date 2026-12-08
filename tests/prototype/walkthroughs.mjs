@@ -36,7 +36,7 @@ export async function walkthroughs({ open, shot }) {
     await page.locator("#overview-documents").scrollIntoViewIfNeeded();
     await shot(page, "walk-2c-documents-after-sample-desktop", false);
     await page.locator("#needs-attention").scrollIntoViewIfNeeded();
-    await page.getByRole("link", { name: "Upload renewal" }).first().click();
+    await page.getByRole("region", { name: "Needs attention" }).getByRole("link", { name: "Upload renewed documents" }).click();
     await page.waitForURL(/\/vendor\/compliance/);
     await page.getByRole("heading", { level: 1 }).first().waitFor();
     await page.waitForLoadState("networkidle");
@@ -52,7 +52,7 @@ export async function walkthroughs({ open, shot }) {
   for (const [scenario, name] of [["review", "walk-3a-listing-in-review"], ["listed", "walk-3b-listing-public"]]) {
     const { context, page } = await open(scenario, 1440, "/vendor/profile");
     await shot(page, `${name}-status-desktop`, false);
-    if (scenario === "listed") await page.getByRole("button", { name: "Published", exact: true }).click();
+    if (scenario === "listed") await page.getByRole("button", { name: "Last saved", exact: true }).click();
     await page.locator("#profile-share").scrollIntoViewIfNeeded();
     await page.waitForTimeout(200);
     await shot(page, `${name}-sharing-desktop`, false);
@@ -66,6 +66,40 @@ export async function walkthroughs({ open, shot }) {
     await page.getByRole("tab", { name: /Closed work/ }).waitFor();
     await page.waitForLoadState("networkidle");
     await shot(page, "walk-4-closed-work-queue-desktop", false);
+    await context.close();
+  }
+  // 5. Offers queue membership against offers the vendor can answer (TRACE-166 correction 1).
+  for (const [scenario, name] of [["preparing", "walk-5a-offers-one-open-one-preparing"], ["stale", "walk-5b-offers-none-answerable"]]) {
+    for (const [device, width] of [["desktop", 1440], ["phone", 390]]) {
+      const { context, page } = await open(scenario, width, "/vendor");
+      await shot(page, `${name}-${device}`, false);
+      await context.close();
+    }
+    const { context, page } = await open(scenario, 1440, "/vendor/jobs?queue=offers");
+    await page.getByRole("tab", { name: /Offers/ }).waitFor();
+    await shot(page, `${name}-queue-desktop`, true);
+    await context.close();
+  }
+  // 6. Compliance warnings (correction 2): lapsed evidence with a payout hold, and a failed read.
+  for (const [device, width] of [["desktop", 1440], ["phone", 390]]) {
+    const { context, page } = await open("lapsed", width, "/vendor");
+    await shot(page, `walk-6a-lapsed-payout-hold-overview-${device}`, false);
+    await context.close();
+  }
+  {
+    const { context, page } = await open("lapsed", 1440, "/vendor/earnings");
+    await shot(page, "walk-6b-lapsed-notice-other-pages-desktop", false);
+    await context.close();
+  }
+  {
+    const { context, page } = await open("docsfail", 1440, "/vendor");
+    await shot(page, "walk-6c-compliance-read-failed-desktop", true);
+    await context.close();
+  }
+  // 7. Marketing Tools follows the confirmed listing (correction 3).
+  for (const [scenario, name] of [["review", "walk-7a-marketing-not-listed"], ["listed", "walk-7b-marketing-listed"]]) {
+    const { context, page } = await open(scenario, 1440, "/vendor/marketing");
+    await shot(page, `${name}-desktop`, false);
     await context.close();
   }
 }

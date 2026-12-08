@@ -147,6 +147,42 @@ const scenarios = {
   },
 };
 
+// Edge-case accounts for the corrections review (TRACE-166). Each is the listed account with one
+// thing changed, so a screenshot differs from "listed" only by the state under test.
+const variant = changes => ({ ...scenarios.listed, ...changes });
+Object.assign(scenarios, {
+  // Offers queue holding a record Mercurius is still preparing beside one open offer.
+  preparing: variant({ jobs: [
+    job("20", "Window cleaning", "matched", { matching_status: "offered", payment_status: null, total_amount: 120, created_at: iso(-3) }),
+    job("21", "Gutter cleaning", "pending", { matching_status: null, payment_status: null, match_expires_at: null, created_at: iso(-1) }),
+    job("12", "Exterior wash", "vendor_completed", { total_amount: 220, scheduled_start_at: iso(-28) }),
+  ] }),
+  // Only non-answerable records: a preparation record, and an offer past its deadline that the
+  // server has not moved on because expire_stale_matches is failing.
+  stale: variant({ expireFails: true, jobs: [
+    job("21", "Gutter cleaning", "pending", { matching_status: null, payment_status: null, match_expires_at: null, created_at: iso(-1) }),
+    job("22", "Pressure washing", "matched", { matching_status: "offered", payment_status: null, match_expires_at: iso(-2), created_at: iso(-30) }),
+  ] }),
+  // The same stale offer with expiry working: the server moves it on and the vendor's row is gone.
+  expired: variant({ jobs: [
+    job("22", "Pressure washing", "matched", { matching_status: "offered", payment_status: null, match_expires_at: iso(-2), created_at: iso(-30) }),
+  ] }),
+  // Lapsed insurance and lapsed payout onboarding: no new job requests, payouts held.
+  lapsed: variant({
+    compliance: compliance("active", checklist({
+      insurance: item("insurance", "expired", { expires_at: day(-3) }),
+      bank_authorization: item("bank_authorization", "expired", { expires_at: day(-7) }),
+    }), { matching_allowed: false, payout_onboarding_current: false }),
+    renewal: [
+      { kind: "insurance", expires_at: iso(-24 * 3), state: "lapsed" },
+      { kind: "bank_authorization", expires_at: iso(-24 * 7), state: "lapsed" },
+    ],
+    earnings: { ...scenarios.listed.earnings, totals: { paid: { count: 5, amount: 84000 }, held: { count: 2, amount: 37000 } } },
+  }),
+  // Both compliance reads fail.
+  docsfail: variant({ complianceFails: true }),
+});
+
 const cities = { "33901": "Fort Myers", "33904": "Cape Coral", "33914": "Cape Coral", "33990": "Cape Coral" };
 const tones = { sage: ["#dfe9e0", "#7c9a84"], sand: ["#efe7d8", "#b79f76"], slate: ["#dde2e8", "#73839a"] };
 const placeholder = tone => {
@@ -196,14 +232,18 @@ const server = createServer(async (request, response) => {
     const name = url.pathname.split("/").pop();
     switch (name) {
       case "has_role": return send(body._user_id === user.sub && body._role === "vendor");
-      case "expire_stale_matches": return send(null);
+      case "expire_stale_matches":
+        if (data.expireFails) return send({ message: "Synthetic expiry outage" }, 503);
+        // Like the database: an offer past its deadline leaves this vendor (the row is no longer theirs).
+        data.jobs = data.jobs.filter(row => !(row.matching_status === "offered" && row.match_expires_at && Date.parse(row.match_expires_at) <= Date.now()));
+        return send(null);
       case "get_contractor_contact": return send([{ email: "vendor@example.invalid", phone: "(239) 555-0100" }]);
       case "r0_my_provider_listing": return send(data.listing);
       case "get_vendor_operational_metrics": return send(single ? data.metrics : [data.metrics]);
-      case "vendor_own_compliance_status": return send(data.compliance);
+      case "vendor_own_compliance_status": return data.complianceFails ? send({ message: "Synthetic outage" }, 503) : send(data.compliance);
       case "vendor_own_earnings": return send({ evaluated_at: iso(), provider_found: true, payout_onboarding_current: true, ...data.earnings });
-      case "vendor_own_evidence_renewal": return send({ evaluated_at: iso(), notice_days: 30,
-        items: data.compliance.items.filter(entry => entry.state === "expiring").map(entry => ({ kind: entry.kind, expires_at: entry.expires_at, state: "expiring" })) });
+      case "vendor_own_evidence_renewal": return data.complianceFails ? send({ message: "Synthetic outage" }, 503) : send({ evaluated_at: iso(), notice_days: 30,
+        items: data.renewal ?? data.compliance.items.filter(entry => entry.state === "expiring").map(entry => ({ kind: entry.kind, expires_at: entry.expires_at, state: "expiring" })) });
       case "vendor_own_renewal_documents": return send({ accepting: data.compliance.onboarding_status === "active", open_limit: 5, documents: [] });
       case "contractor_photo_service_options": return send(data.catalog.map(service => ({ service_id: service.id, service_name: service.name, is_applicable: true })));
       case "public_provider_reviews": return send({ summary: { count: 0, average: null }, reviews: [] });

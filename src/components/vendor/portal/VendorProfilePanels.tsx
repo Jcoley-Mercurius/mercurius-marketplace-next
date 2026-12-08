@@ -9,7 +9,7 @@ import type { GalleryPhoto } from "@/lib/providerProfile/photoServices";
 import type { MyProviderListing } from "@/lib/recruitingReadiness";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { listingPresentation, offerGuidance, type ListingPresentation } from "@/lib/vendorPortalStatus";
+import { listingPresentation, offerGuidance, offerVisibility, type ListingPresentation } from "@/lib/vendorPortalStatus";
 import { vendorCoverageReadback } from "@/lib/vendorServiceAreas";
 import { offerCoverage, serviceOfferRows, type CatalogServiceRef, type ServiceOfferPackage, type ServiceOfferRow } from "@/lib/vendorServiceOffers";
 import { OwnerChip, PrototypeTag, QuietCard, StatusPill, type PillTone } from "./PortalPrimitives";
@@ -80,7 +80,7 @@ export function useVendorProfileContext(contractorId: string | null): ProfileCon
 }
 
 export function profileServiceRows(services: readonly string[], context: ProfileContext) {
-  return serviceOfferRows(services, context.catalog, context.packages ?? []);
+  return serviceOfferRows(services, context.catalog, context.packages ?? [], Boolean(context.presentation?.shareable));
 }
 
 function coverageLine(coverage: Coverage | null) {
@@ -98,7 +98,7 @@ export function ListingStatusCard({ context, onPreview }: { context: ProfileCont
   const { presentation, packages } = context;
   if (context.loading) return <p role="status" className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">Checking your listing status…</p>;
   if (!presentation) return null;
-  const offer = packages ? offerGuidance(offerCoverage(packages)) : null;
+  const offer = packages ? offerGuidance(offerCoverage(packages), offerVisibility(presentation)) : null;
   const tone = { success: "border-status-success bg-status-success-bg", info: "border-status-info bg-status-info-bg", warning: "border-status-warning bg-status-warning-bg", neutral: "border-border-strong bg-muted" }[presentation.tone];
 
   return (
@@ -118,7 +118,7 @@ export function ListingStatusCard({ context, onPreview }: { context: ProfileCont
           <Button variant="outline" className="bg-card lg:hidden" onClick={onPreview}><Eye />Preview homeowner view</Button>
         </div>
       </div>
-      {offer && offer.kind !== "fixed" && (
+      {offer && (offer.kind !== "fixed" || !presentation.shareable) && (
         <p className="mt-3 border-t border-foreground/10 pt-3 text-sm leading-6 text-foreground/80">
           <span className="font-semibold text-foreground">{offer.title}.</span> {offer.detail}
         </p>
@@ -174,18 +174,18 @@ export function ServicesOffersCard({ rows, selected, onSelect, photos, context }
                   {context.packages !== null && <span className="mt-1.5 block text-sm font-medium text-foreground">{row.terms}</span>}
                   {context.packages !== null && <span className="mt-0.5 block text-sm leading-6 text-foreground/75">{row.guidance}</span>}
                 </button>
-                <dl className="grid gap-x-6 gap-y-1.5 px-4 text-sm sm:grid-cols-2">
-                  <div className="flex items-start gap-2">
+                <ul className="grid gap-x-6 gap-y-1.5 px-4 text-sm sm:grid-cols-2">
+                  <li className="flex items-start gap-2 text-foreground/80">
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    <div><dt className="sr-only">Coverage</dt><dd className="text-foreground/80">{coverageLine(context.coverage)}</dd></div>
-                  </div>
-                  <div className="flex items-start gap-2">
+                    <span><span className="sr-only">Coverage: </span>{coverageLine(context.coverage)}</span>
+                  </li>
+                  <li className="flex items-start gap-2 text-foreground/80">
                     <Camera className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    <div><dt className="sr-only">Project proof</dt><dd className="text-foreground/80">
+                    <span><span className="sr-only">Project proof: </span>
                       {proof.length ? `${proof.length} project ${proof.length === 1 ? "photo" : "photos"}${proof[0].caption ? ` · ${proof[0].caption}` : ""}` : "No project photos for this service"}
-                    </dd></div>
-                  </div>
-                </dl>
+                    </span>
+                  </li>
+                </ul>
                 <div className="flex flex-col gap-2 p-4 pt-3 sm:flex-row">
                   <Link href="/vendor/packages" aria-label={`Edit ${row.label} offer`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "bg-card")}>
                     <PenLine />{row.state === "none" ? "Add offer" : row.state === "quote" ? "Edit quote option" : "Edit offer"}
@@ -208,8 +208,9 @@ export type PreviewBusiness = { name: string; location: string | null; bio: stri
 
 /**
  * What a homeowner would see for the selected service. "Private draft" follows the form on this
- * page, including unsaved edits. "Published" shows the details as last saved and is offered only
- * when the server confirmed the listing is public.
+ * page, including unsaved edits. "Last saved preview" shows the fields as last saved; it is this
+ * page's rendering of them, not the homeowner page itself, and is offered only when the server
+ * confirmed the listing is public.
  */
 export function HomeownerPreview({ draft, published, rows, selected, onSelect, photos, context, idPrefix }: {
   draft: PreviewBusiness; published: PreviewBusiness; rows: ServiceOfferRow[]; selected: string | null; onSelect: (key: string) => void;
@@ -226,14 +227,14 @@ export function HomeownerPreview({ draft, published, rows, selected, onSelect, p
     <section aria-labelledby={`${idPrefix}-heading`} className="rounded-2xl border border-accent-border bg-accent-subtle p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-3">
         <h2 id={`${idPrefix}-heading`} className="font-heading text-base font-semibold tracking-tight">Homeowner preview</h2>
-        <StatusPill tone={showing === "published" ? "success" : "neutral"}>{showing === "published" ? "Published · as last saved" : "Private draft · only you see this"}</StatusPill>
+        <StatusPill tone={showing === "published" ? "success" : "neutral"}>{showing === "published" ? "Last saved preview" : "Private draft · only you see this"}</StatusPill>
       </div>
       {listed && (
         <div role="group" aria-label="Preview version" className="mb-3 grid grid-cols-2 gap-1 rounded-lg bg-card p-1 ring-1 ring-border">
           {(["draft", "published"] as const).map((value) => (
             <button key={value} type="button" aria-pressed={showing === value} onClick={() => setMode(value)}
               className={cn("min-h-11 rounded-md px-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus-ring", showing === value ? "bg-accent-soft text-commitment" : "text-muted-foreground hover:text-foreground")}>
-              {value === "draft" ? "Your draft" : "Published"}
+              {value === "draft" ? "Your draft" : "Last saved"}
             </button>
           ))}
         </div>

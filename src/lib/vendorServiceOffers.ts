@@ -43,7 +43,10 @@ export function serviceOfferRows(
   profileServices: readonly string[],
   catalogServices: readonly CatalogServiceRef[],
   packages: readonly ServiceOfferPackage[],
+  /** False while the listing is not confirmed public: offers are saved, not yet in front of homeowners. */
+  listed = true,
 ): ServiceOfferRow[] {
+  const when = listed ? "" : "Saved. Once your listing is public: ";
   const catalogById = new Map(catalogServices.map((service) => [service.id, service]));
   const unique = [...new Map(profileServices.filter(Boolean).map((raw) => [normalize(raw), raw] as const)).values()];
 
@@ -65,7 +68,7 @@ export function serviceOfferRows(
       return {
         ...base, state: "fixed" as const, isCovered: true,
         terms: prices.length > 1 ? `From ${usd(lowest)}` : `${usd(lowest)} fixed price`,
-        guidance: quote.length > 0 ? "Homeowners can book this price directly or ask for a quote." : "Homeowners can book this price directly.",
+        guidance: `${when}${quote.length > 0 ? "Homeowners can book this price directly or ask for a quote." : "Homeowners can book this price directly."}`,
         summary: fixed[0].description ?? null,
       };
     }
@@ -75,7 +78,7 @@ export function serviceOfferRows(
       return {
         ...base, state: "quote" as const, isCovered: true,
         terms: `${walkthroughLabel(item.pricing_mode === "deposit_quote" ? "deposit_quote" : "custom_quote")}${deposit}`,
-        guidance: "No price is shown. Homeowners send a request, you confirm the scope, and the price is set when they accept your quote.",
+        guidance: `${when}${listed ? "No" : "no"} price is shown. Homeowners send a request, you confirm the scope, and the price is set when they accept your quote.`,
         summary: item.description ?? null,
       };
     }

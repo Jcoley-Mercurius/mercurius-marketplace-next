@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { JobOperations } from "@/components/dashboard/JobOperations";
 import { AppointmentPanel } from "@/components/dashboard/AppointmentPanel";
 import { RecurringVisitsPanel } from "@/components/dashboard/RecurringVisitsPanel";
@@ -108,15 +109,22 @@ const statusConfig: Record<string, [string, string]> = {
 };
 
 export default function VendorJobsPage() {
+  // useSearchParams needs a Suspense boundary on a prerendered route.
+  return <Suspense fallback={null}><VendorJobs /></Suspense>;
+}
+
+function VendorJobs() {
   const { user } = useAuth();
   const [jobs, setJobs] = useState<Job[]>([]);
-  // Prototype: an Overview tile opens its queue with ?queue=offers|active|closed. The page shows
-  // a loading state on the server and first client render, so reading the URL here is safe.
-  const [tab, setTab] = useState(() => queueTab[(typeof window === "undefined" ? null : parseVendorQueue(new URLSearchParams(window.location.search).get("queue"))) ?? "offers"]);
+  // An Overview tile opens its queue with ?queue=offers|active|closed. The URL is the single
+  // source of the selected tab, so a direct link, a sidebar click (no queue: Offers), Back and
+  // Forward all show the queue the address names. Choosing a tab replaces the entry: Back
+  // leaves Jobs & Requests instead of stepping through tabs.
+  const tab = queueTab[parseVendorQueue(useSearchParams().get("queue")) ?? "offers"];
   const selectTab = useCallback((value: string) => {
-    setTab(value);
     const url = new URL(window.location.href);
     url.searchParams.set("queue", tabQueue[value] ?? "offers");
+    // `null` lets the Next.js router record the new address, so Back and Forward restore it.
     window.history.replaceState(null, "", url);
   }, []);
   const [mode, setMode] = useState<Mode>("loading");

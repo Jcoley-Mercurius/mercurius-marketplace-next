@@ -923,7 +923,7 @@ export default function VendorProfilePage() {
                 onChange={setGallery} onBusyChange={setGalleryEditing} onRemove={removeGalleryImage} disabled={Boolean(galleryUploadProgress) || removingGalleryId !== null} />
             </section>
 
-            <p className="rounded-lg bg-accent/8 px-3 py-2 text-xs leading-5 text-muted-foreground">
+            <p className="rounded-lg bg-accent/8 px-3 py-2 text-xs leading-5 text-foreground/80">
               Media changes are saved immediately and reflected on your public profile. Only upload images you own or have permission to use.
             </p>
           </CardContent>
@@ -1213,7 +1213,7 @@ function ProfileStrengthCard({
           {model.categories.map((category) => {
             const Icon = category.icon;
             const complete = category.earned === category.total;
-            return <div key={category.key} className={cn("rounded-xl border p-3", complete ? "border-accent-border bg-accent-subtle" : "border-border bg-background")}><div className="flex items-center justify-between gap-2"><span className={cn("flex h-8 w-8 items-center justify-center rounded-lg", complete ? "bg-accent-soft text-sage-dark" : "bg-muted text-muted-foreground")}><Icon className="h-4 w-4" /></span><span className="text-sm font-semibold tabular-nums">{category.earned}/{category.total}</span></div><p className="mt-2 text-xs font-medium text-foreground">{category.label}</p><p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">{category.description}</p></div>;
+            return <div key={category.key} className={cn("rounded-xl border p-3", complete ? "border-accent-border bg-accent-subtle" : "border-border bg-background")}><div className="flex items-center justify-between gap-2"><span className={cn("flex h-8 w-8 items-center justify-center rounded-lg", complete ? "bg-accent-soft text-sage-dark" : "bg-muted text-muted-foreground")}><Icon className="h-4 w-4" /></span><span className="text-sm font-semibold tabular-nums">{category.earned}/{category.total}</span></div><p className="mt-2 text-xs font-medium text-foreground">{category.label}</p><p className="mt-0.5 text-[10px] leading-4 text-foreground/80">{category.description}</p></div>;
           })}
         </div>
 
@@ -1230,7 +1230,7 @@ function ProfileStrengthCard({
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-sage-dark">
                       <Icon className="h-4 w-4" />
                     </span>
-                    <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{action.label}</span><span className="mt-0.5 block text-xs leading-5 text-muted-foreground">{action.description}</span></span>
+                    <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{action.label}</span><span className="mt-0.5 block text-xs leading-5 text-foreground/80">{action.description}</span></span>
                     <PointsPill>+{action.points} pts</PointsPill>
                     {(action.targetId || action.href) && (
                       <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
