@@ -31,6 +31,7 @@ import {
   groupActiveJobs, parseVendorJobId, parseVendorJobOrigin, vendorActorLabel, vendorJobReturn, vendorNextStep,
   type VendorNextStep,
 } from "@/lib/vendorJobNextStep";
+import { vendorCountsChanged } from "@/lib/vendorNavCounts";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -345,6 +346,7 @@ const named = liveJobs.map((job) => ({ ...job, homeowner_name: names.get(job.cus
     } finally {
       actionRef.current = false;
       setAction(null);
+      vendorCountsChanged(); // the sidebar's offers count
     }
   }
 

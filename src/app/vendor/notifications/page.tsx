@@ -18,6 +18,7 @@ import { useVendorNotifications } from "@/hooks/useVendorNotifications";
 import { markVisibleFeedback, type NoticeFeedback, openNoticeOutcome } from "@/lib/ownNotificationFeedback";
 import { notificationDestination, vendorDestinationLabel } from "@/lib/notificationDestination";
 import { presentVendorNotification } from "@/lib/vendorNotificationPresentation";
+import { groupNoticesByDay, vendorCountsChanged } from "@/lib/vendorNavCounts";
 import { useAuth } from "@/components/providers/AuthProvider";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -39,6 +40,8 @@ function VendorNotifications() {
   } = useVendorNotifications(Boolean(user));
   const [feedback, setFeedback] = useState<NoticeFeedback | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  // TRACE-168: notices are grouped by Eastern day; "Today" is fixed when the page opens.
+  const [now] = useState(() => Date.now());
   const feedbackRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef(new Map<string, HTMLButtonElement>());
   const focusNext = useRef<string | null>(null);
@@ -46,6 +49,11 @@ function VendorNotifications() {
   useEffect(() => {
     if (feedback) feedbackRef.current?.focus();
   }, [feedback]);
+
+  // The sidebar badge follows this page's unread count (read here, by another tab, or a new notice).
+  useEffect(() => {
+    if (unreadCount !== null) vendorCountsChanged();
+  }, [unreadCount]);
 
   useEffect(() => {
     const id = focusNext.current;
@@ -159,8 +167,11 @@ function VendorNotifications() {
           <p id="mark-visible-scope" className="text-sm text-muted-foreground">
             “Mark visible as read” changes only the unread notices shown below. Older notices you haven’t loaded stay unread.
           </p>
-          <ul aria-label="Notices" className="divide-y divide-border overflow-hidden rounded-xl border bg-card">
-            {items.map((notification) => {
+          {groupNoticesByDay(items, now).map((group) => (
+          <section key={group.key} aria-labelledby={`notices-day-${group.key}`} className="space-y-2">
+          <h3 id={`notices-day-${group.key}`} className="text-sm font-semibold">{group.label}</h3>
+          <ul aria-label={`Notices, ${group.label}`} className="divide-y divide-border overflow-hidden rounded-xl border bg-card">
+            {group.items.map((notification) => {
               const destination = notificationDestination(notification, "vendor");
               return (
                 <li key={notification.id}>
@@ -179,6 +190,8 @@ function VendorNotifications() {
               );
             })}
           </ul>
+          </section>
+          ))}
 
           {moreFailed && (
             <div role="alert" className="rounded-lg border border-status-danger bg-status-danger-bg p-4 text-sm text-status-danger">
