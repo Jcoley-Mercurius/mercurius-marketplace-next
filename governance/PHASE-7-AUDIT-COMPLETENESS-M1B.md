@@ -1,6 +1,6 @@
 # Phase 7 M1-B — financial context of a dispute decision (TRACE-162, closeout checklist item 6, M1 defect D-2)
 
-**Status:** **MERGED (#272 as `8c28708`, 2026-12-08 11:46:59 UTC) AND ON HOSTED (§10.1).** Not Phase 7 acceptance. **The finance review is not waived** (§9). It and Codex's money review were not done before the hosted apply and the merge; both remain outstanding (§10.1). Retention of the new record: M1 Q-7 option A approved 2026-12-07 ET (DEC-2026-085, §8). **Review packet for both reviews prepared 2026-12-08 ET (§11); neither review is done.** **Isolation guard (forward fix `20261217001000`, Codex direction) implemented for review 2026-12-08 ET (§12); not merged, not on hosted.**
+**Status:** **MERGED (#272 as `8c28708`, 2026-12-08 11:46:59 UTC) AND ON HOSTED (§10.1).** Not Phase 7 acceptance. **The finance review is not waived** (§9). It and Codex's money review were not done before the hosted apply and the merge; both remain outstanding (§10.1). Retention of the new record: M1 Q-7 option A approved 2026-12-07 ET (DEC-2026-085, §8). **Review packet for both reviews prepared 2026-12-08 ET (§11); neither review is done.** **Isolation guard (forward fix `20261217001000`, Codex direction) implemented for review 2026-12-08 ET (§12); not merged, not on hosted.** *(History; superseded by the next sentence.)* **Isolation guard merged as #275 (`488222b`, 2026-12-09 03:36:34 UTC) without the pre-merge hosted push or readback §12.6 called for. Hosted state of `20261217001000` and production READY are not verified. Release readback prepared (§12.7).**
 **Authority:** owner instruction of 2026-12-07 ET, verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 M1-B dispute money context — 2026-12-07"), recorded as [DEC-2026-084](DECISION-LOG.md) (K-8, M1-B part). Design: [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3 §4. Defect: [M1 record](PHASE-7-AUDIT-COMPLETENESS-M1.md) §5.1 D-2. Builds on [M1-A](PHASE-7-AUDIT-COMPLETENESS-M1A.md) (#269, merged as `1dbd70f`; migration `20261215001000` on hosted). Governs: MPS §9 ("related financial event"), MPS §6.5, AGENTS approved configuration ("disputes held").
 **Base:** `main` `1dbd70f` (#269 merged), as Codex observed, verified before branching; rebased onto `c89485d` (#270, homepage only, no database file) before the PR. **Branch:** `claude/phase7-m1b-implementation`. **Date:** 2026-12-07 (America/New_York).
 
@@ -420,3 +420,126 @@ So under M1-B a REPEATABLE READ or SERIALIZABLE decision recorded a context miss
   4. readback: `1c34dbd5…` with grants unchanged, and every SQL 145 G3 pin unchanged.
 - **Reviews.** The Codex money review and the finance sign-off (§9, §11) are not done. Both now cover the head that merges this guard; F-5 is to be confirmed against §12. B-1 and B-5 are not ruled. The finance reviewer is not designated. Q-1..Q-5 stay open.
 - **Unchanged.** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted query or push, merge, deployment, payment, booking, scheduler or other activation.
+
+### 12.7 Merge and release verification (2026-12-08 ET)
+
+Observed on GitHub and in git on 2026-12-08 ET (2026-12-09 UTC). **Nothing hosted was read** (no Supabase query, dry run or push, and no Vercel read): no owner instruction authorizes a hosted action for #275. The DEC-2026-037 instructions recorded for #266, #269 and #272 ("Please run migration") covered those PRs only. No CI was rerun.
+
+**Merge.**
+- #275 was merged by the owner as `main` `488222bfeca3384dafeb4262ea4af9b8678b91a6` at 2026-12-09 03:36:34 UTC (22:36:34 ET). Parents: `7669d02` (`main`) and the PR head `3396677`. The merge tree equals the head's tree (`95cd3b52…`), so `main` holds exactly the reviewed code. Re-verified 2026-12-09 ET: `main` is still `488222b`. Vendor-portal PRs #276 (opened 03:47:33 UTC), #277 and #278 have opened since; this record does not touch them.
+- **Exact-head CI** 48201859497 (`pull_request`, `3396677`): success, finished 01:33:57 UTC (details in the PR comment). Codex also verified this run.
+- **`main` CI** 48222183765 (`push`, `488222b`, finished 04:03:23 UTC): **failure**, in one browser test. Re-read 2026-12-09 ET: still attempt 1, conclusion `failure`. **This run is not green.** It was not rerun; reruns are the owner's.
+  - Passed: `backend`, `lifecycle`, `application`, `browser (2)` and `browser (3)`. The backend log has SQL 143, 144 and 145 `ok` in both passes (`Files=138, Tests=10449`, `Result: PASS`), all six C-B7 lines `ok`, and "m1b-dispute-context concurrency: all cases passed".
+  - Failed: `browser (1)`, with 1 failed and 382 passed. The failing test is `tests/e2e/account-linking.spec.ts:172` ("releasing requires a reason and sends the read-back revision"). The error is `apiResponse.json: Response has been disposed`, at line 32, inside the test's own `page.route` handler for `vendor_account_link_overview`.
+  - **Suspected teardown race (Codex read the log; not reproduced, not confirmed).**
+    - Line 32 calls `response.json()` on the response that `route.fetch()` returned.
+    - After the Release click, the component reads the overview back (`VendorAccountLinking.tsx`, `release` → `run(…, next => !next.linked)`), so the handler runs again.
+    - The test ends once it has checked the outgoing `vendor_release_linked_account` request body. It does not wait for the readback or the UI that follows.
+    - If the page closes while the handler is still between `route.fetch()` and `response.json()`, the response is disposed and the handler throws.
+  - **Not done here:** no suppression of the error, no weakened assertion, and no test change. Any repair (for example, waiting for the readback's resulting UI before the test ends) belongs in a separate PR.
+  - Why it is not attributed to the guard: #275 changed no application or test file (§12.1). The identical tree passed every browser shard in exact-head CI 48201859497. The five preceding `main` runs (`7669d02`, `dd61ddb`, `c59a61a`, `8c28708`, `c89485d`) succeeded.
+
+**Reviews: three separate items, only the first done.**
+- **Codex's isolation-guard review** (a conversation review relayed by Josh, not a GitHub review): the source review of the guard found no blocking issue. Its scope is the guard (`20261217001000`, SQL 145, C-B7) only. The PR has no GitHub review.
+- **The full M1-B money review by Codex** (§11.3, covering `8c28708` and the guard, both in `488222b`): **not done.** Codex stated that the guard review does not complete it. B-1 and B-5 are not ruled.
+- **The finance sign-off** (§9, §11.4): **not done.** No finance reviewer is designated.
+
+**Order deviation.** §12.6 placed the hosted push before the merge (DEC-2026-037), with a readback of `admin_decide_dispute` and of hosted `default_transaction_isolation`. Claude ran none of these. No owner instruction for them is recorded. So whether hosted has `20261217001000` is **not established**.
+- A "Supabase Preview" check ran on the merge commit (03:37:02–03:37:11 UTC, success), linking to the production project's dashboard. This is the third time the check has lined up with a merge after which a migration was found applied (#228 and #272, §10.1; register). It records no migration output, and **this record does not claim that merging applied the migration.**
+- The PR's own Supabase comment concerns a separate preview-branch project. It is not production.
+
+**Deployment (GitHub's record, not observed on Vercel).**
+- GitHub deployment `8398892799`: environment `Production`, created 03:37:06 UTC by `vercel[bot]` for `488222b`. Status `success`, "Deployment has completed". Deployment URL `mercurius-marketplace-next-gzo7a60k1-mercurius-projects.vercel.app`.
+- The `Vercel` commit status went from pending (03:36:37) to success (03:37:06).
+- That is not an observed READY state, and it does not show which deployment is serving. **Not verified.**
+
+**What a wrong hosted isolation default would do.** The release depends on what PostgREST runs the admin RPC under.
+- PostgREST's documentation ("Transactions → Isolation Level", stable and v12, read 2026-12-08) says every transaction uses READ COMMITTED unless `default_transaction_isolation` is changed for an impersonated role or a function.
+- PostgreSQL applies the connection role's (`authenticator`) settings and the database's settings. PostgREST then applies the impersonated role's (`authenticated`) settings per transaction, plus any hoisted function-level setting.
+- So the configuration that feeds the effective level for `/admin/disputes` has three sources: the server default; any role, database or role-and-database entry (for `authenticator`, `authenticated` or any other role); and function-level settings, `admin_decide_dispute`'s included.
+- Any entry other than `read committed`, or any function-level entry, would make every admin dispute decision fail with `55000` once the guard is live.
+- Locally (`phase5-isolated`) there is no such entry, and the server default is `read committed`.
+
+**Four things V-3 keeps apart.** The script reports the first three. **None of them, and no "no override" result, is proof of the fourth.**
+
+| | What | Where it is read | What it shows |
+|---|---|---|---|
+| a | Server default | Script row H3a: `pg_settings` `boot_val`, `reset_val`, `source` | The value a session starts with when nothing overrides it. `reset_val` is for the CLI's own session and role. |
+| b | Database and role overrides | Script row H3b: every `pg_db_role_setting` entry for `default_transaction_isolation`, any role and any database. Only that setting is extracted. | Whether any role, database, or role-and-database pair overrides the default. |
+| c | Function configuration | Script row H3c (any function, any schema), and H2's `admin_decide_dispute` settings row | Whether any function carries a level that PostgREST would hoist. |
+| d | **Effective PostgREST request isolation** | **Not read by the script.** The CLI connects to Postgres directly, not through PostgREST. | What a real `/rest/v1/rpc/admin_decide_dispute` transaction runs under. That also depends on PostgREST's version, its configuration and how it opens the transaction. Rows a–c do not show any of those. |
+
+- **No test has exercised (d), here or on hosted.** C-B7 (§12.3) uses direct `pg` sessions. No browser test submits a dispute decision (§12.6). So the claim "every application path calls the command in READ COMMITTED" (§7.8) rests on the PostgREST documentation and the configuration rows, not on an observed request.
+- **V-3b, proposed for Codex's ruling; not run, and not authorized.** It is a read-only probe of (d) through production PostgREST.
+  - Signed in as an operator, call `admin_decide_dispute` once through PostgREST. Pass a freshly generated random `_dispute_id` that matches no dispute, a fresh `_request_key`, and any valid values for the other arguments.
+  - The function checks authorization, then the request key, then isolation (the guard), and only then looks the dispute up. It reaches no lock or write before that lookup.
+  - Read the result like this:
+    - `22023` "Dispute not found": the guard passed, so the request ran in READ COMMITTED.
+    - `55000`: the request did not run in READ COMMITTED. Stop, and raise it before anything else.
+    - `42501`: the caller is not an operator, so the probe shows nothing about isolation.
+  - The call writes no row. The raised error rolls PostgREST's transaction back, and Supabase's API logs record the request.
+  - It is still a call into a money-adjacent admin command on production. It needs the owner's explicit authorization, and Codex's ruling on whether (d) needs observing at all.
+  - **Alternatives for Codex:**
+    1. Accept (a)–(c) plus the PostgREST documentation as sufficient, stated as such.
+    2. Run the same probe first against the local stack's PostgREST. That shows how local PostgREST opens transactions, but not hosted.
+    3. Wait for the first real decision after release, which would surface a `55000` to the operator.
+
+**Release verification, read-only, each step needing the owner's authorization.** Run from the repository root at `488222b` or later. **Stop at the first difference and report it.**
+
+1. **V-1 Hosted migration state, V-2 the `admin_decide_dispute` definition and grants, V-3a–c the isolation configuration, V-4 the pins.** All four are in one SELECT-only statement, which reads no table rows and no whole settings arrays. V-3d, effective PostgREST request isolation, is **not** in it (V-3b above):
+
+   ```
+   npx supabase db query --linked -f scripts/m1b-isolation-guard-readback.sql
+   ```
+
+   Each row is `(step, check, observed, expected)`. Expected values:
+
+   | Step | Check | Expected |
+   |---|---|---|
+   | H1 | `20261216001000` recorded / `20261217001000` recorded | `1` / `1` |
+   | H1 | `20261217001000` name; latest; count | `phase7_m1b_dispute_decision_isolation_guard`; `20261217001000`; `253` (§10.1's 252 plus this one) |
+   | H2 | md5 \| grants | `1c34dbd5d68f92c5b7a9696240dbb31c\|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}` |
+   | H2 | guard lines present; text without them | `1`; `c667005495e34c4f3069b7f6c6825a82` (M1-B, byte for byte) |
+   | H2 | function-level settings | `search_path=""` |
+   | H3a | server default (boot \| reset for this CLI session \| source) | `read committed\|read committed\|default` |
+   | H3b | database/role overrides: `default_transaction_isolation` entries, any role or database | `none` |
+   | H3c | function configuration: `default_transaction_isolation` entries, any schema | `none` |
+   | H3 | `authenticator` can log in and is a member of `authenticated` (the role pair rows b–c concern) | `true\|true` |
+   | H4 | copied blocker; `public.money_payable`; `admin_resolve_dispute`; `dispute_record_decision` | `c1d9e851…`; `93afc272…`; `c5572fbd…`; `57fc2f71…` |
+   | H4 | traced writers; matcher pin; money fingerprint | `14\|490aa31f…`; `11\|4d495843…`; `61\|eb3f9702…` |
+
+   - **H3a's reset value depends on the reading session.** It is read in the CLI's own session. H3b and H3c are what the script can show for `authenticator`, `authenticated` and the database, whatever the reading role.
+   - **`none` in H3b and H3c means "no override found", not "PostgREST requests run in READ COMMITTED".** For the latter, see (d) and V-3b above.
+   - **What the output can contain:** step labels, counts, md5 hashes, the migration name of `20261217001000`, the latest migration version, the `admin_decide_dispute` grant list (role names) and its function-level settings (`search_path=""`, from the reviewed migration). When an isolation override exists, it also shows `role@database=level` or `function=level`. It reads no table row other than `supabase_migrations.schema_migrations` metadata, and no account, email, secret or whole settings array.
+   - **Tested locally** on `phase5-isolated`: H2–H4 equal the expected values. H1 differs, because that stack applies migrations without recording them. The statement also passes inside a `READ ONLY` transaction. With the guard removed (rolled back), H2 reads `c6670054…` and a guard count of `0`. The definition read `1c34dbd5…` again afterwards.
+
+2. **If H1 shows `20261217001000` recorded and H2–H4 match:** the migration is on hosted. **Do not push it again, and do not propose a push.** An already-recorded migration is never reapplied. Record the readback, then go to V-5.
+
+3. **If H1 shows `20261217001000` absent** (and H2 shows `c6670054…` with no guard): report it; do not push. Production would then run `488222b`'s code against the unguarded M1-B function. That is the same behaviour as before the guard, with §7.8's residual, and has no application dependency (§12.1: same signature, no application change). The fix forward is the owner's instruction under DEC-2026-037, then:
+   1. this readback again, before the push;
+   2. `supabase db push --linked --dry-run`, which must list only `20261217001000`. If it lists nothing ("up to date") or anything else, stop: the migration state changed after the readback;
+   3. `supabase db push --linked`;
+   4. this readback again, after the push: every row as in the table.
+
+   If H3a shows a level other than `read committed`, or H3b or H3c shows any entry, raise it before any push. The guard would refuse every decision.
+
+4. **If H1 shows the migration recorded but H2 or H4 differs:** stop. Something changed hosted outside the reviewed migrations.
+
+5. **V-5 Production deployment commit and READY** (Vercel, read-only; run from the scratchpad, not the repository):
+   - `npx -y vercel@latest inspect mercurius-marketplace-next-gzo7a60k1-mercurius-projects.vercel.app --scope mercurius-projects --json`. Expected: `readyState` `READY`, `target` `production`, and `meta.githubCommitSha` `488222bfeca3384dafeb4262ea4af9b8678b91a6`. The Vercel connector's `get_deployment` reads the same fields.
+   - `npx -y vercel@latest inspect www.mercuriusmarketplace.com --scope mercurius-projects --json`. Expected: the same deployment id, so this is the deployment serving.
+   - If a later `main` merge has deployed since, the serving deployment is that one. Then confirm that its commit contains `488222b` (`git merge-base --is-ancestor 488222b <sha>`).
+   - On a failed or stuck state, roll back with `vercel promote <previous dpl_id>` and fix forward. That works whichever way H1 reads, because the guard needs no application change.
+
+**No new review packet or plan.** §11's packet and F-1..F-9 checklist stand, with F-5 to be confirmed against §12.
+
+**Still open after this section:**
+- the full Codex money review of M1-B on the merged code (`488222b` contains both `8c28708` and the guard);
+- Codex's rulings on B-1 and B-5;
+- the owner designating a finance reviewer, and that reviewer's sign-off;
+- V-1..V-5 above, each on the owner's authorization;
+- Codex's ruling on V-3b (whether effective PostgREST isolation must be observed, and how);
+- `main` CI 48222183765 stays a failure. The suspected teardown race in `account-linking.spec.ts` needs a separate test PR; it is not repaired here;
+- Q-1..Q-5.
+
+Phase 7 is not accepted. O3b stays postponed and Sentry dormant. Nothing was activated, and no payment, booking, scheduler or email change was made.

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useVendorEarnings } from "@/components/vendor/VendorEarningsSummary";
+import { VendorLast30Days } from "@/components/vendor/VendorLast30Days";
 import { useVendorRenewal } from "@/components/vendor/VendorRenewalContext";
 import { VendorPasswordNudge } from "@/components/vendor/VendorPasswordNudge";
 import { OwnerChip, QuietCard, SectionHeading, StatusPill } from "@/components/vendor/portal/PortalPrimitives";
@@ -49,7 +50,7 @@ type Contractor = {
   services: string[] | null;
 };
 
-type ServiceRequest = UpcomingRow & { match_expires_at: string | null; created_at: string };
+type ServiceRequest = UpcomingRow & { match_expires_at: string | null; created_at: string; vendor_completed_at?: string | null };
 
 type OperationalMetrics = {
   accepted_opportunities: number | string;
@@ -86,6 +87,8 @@ export default function VendorOverviewPage() {
   // The browser clock only decides whether an offer still reads as answerable; the server decides expiry.
   const [now, setNow] = useState(0);
   const renewal = useVendorRenewal();
+  // One earnings read for the page: the Earnings card and Last 30 days show the same statements.
+  const earningsState = useVendorEarnings();
   const setOverviewCoverage = renewal.setOverview;
 
   const loadOverview = useCallback(async () => {
@@ -129,7 +132,7 @@ export default function VendorOverviewPage() {
       const [requestsResult, operationalResult, packagesResult, catalogResult] = await Promise.all([
         supabase
           .from("service_requests")
-          .select("id, status, matching_status, match_expires_at, created_at, service_type, scheduled_start_at, frequency, recurrence_parent_id")
+          .select("id, status, matching_status, match_expires_at, created_at, service_type, scheduled_start_at, frequency, recurrence_parent_id, vendor_completed_at")
           .eq("contractor_id", contractorData.id)
           .order("created_at", { ascending: false }),
         supabase.rpc("get_vendor_operational_metrics", { _contractor_id: contractorData.id }).maybeSingle(),
@@ -353,6 +356,9 @@ export default function VendorOverviewPage() {
         </div>
       </section>
 
+      {/* TRACE-169: what happened in the last 30 days, each number linked to its records. */}
+      <VendorLast30Days contractorId={contractor.id} requests={requests} now={now} earnings={earningsState.earnings} earningsError={earningsState.error} />
+
       {/* 2. Can homeowners see my listing? Three separate facts. */}
       <section aria-labelledby="account-status">
         <SectionHeading id="account-status" title="Listing and access" description="Setup, public visibility and booking are separate. One does not imply another." />
@@ -423,7 +429,7 @@ export default function VendorOverviewPage() {
           <div className="lg:col-span-2 [&>*]:h-full">
             <VendorDocumentsCard status={compliance} unavailable={complianceUnavailable} />
           </div>
-          <EarningsCard />
+          <EarningsCard state={earningsState} />
           <QuietCard aria-labelledby="overview-profile" className="lg:col-span-3">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
               <div className="min-w-0">
@@ -566,8 +572,8 @@ function Fact({ as: Tag = "div", labelledBy, icon: Icon, label, value, tone, chi
   );
 }
 
-function EarningsCard() {
-  const { earnings, error, loading, load } = useVendorEarnings();
+function EarningsCard({ state }: { state: ReturnType<typeof useVendorEarnings> }) {
+  const { earnings, error, loading, load } = state;
   const summary = earnings ? summarizeEarnings(earnings.totals) : null;
   const tiles = summary ? [
     ["Paid to you", summary.paid], ["Eligible", summary.eligible], ["On the way", summary.onTheWay], ["On hold", summary.held],
@@ -635,7 +641,7 @@ function TrackRecord({ metrics, completion }: { metrics: OperationalMetrics | nu
   ];
   return (
     <section aria-labelledby="track-record" className="border-t border-border pt-6">
-      <SectionHeading id="track-record" title="Track record" description="From your recorded Mercurius request history. Nothing here is estimated." />
+      <SectionHeading id="track-record" title="Track record" description="All time, from your recorded Mercurius request history. Nothing here is estimated." />
       <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-3">
         {rows.map((row) => (
           <div key={row.label}>
