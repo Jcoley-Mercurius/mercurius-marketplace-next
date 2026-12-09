@@ -1,3 +1,10 @@
+# Vendor portal makeover mockups, design review (TRACE-168) — 2026-12-09 ET
+
+- **Base:** `main` `7669d02` (PR #271 merged). Branch `claude/blissful-mayer-srl2i7` restarted from `main` (cloud session; no PR opened).
+- **Done (documentation only):** tab map, mockups for Jobs & Requests, Messages and Notifications at 1440/390 px, three paths, reusable-layout proposal: [makeover](../prototypes/vendor-portal/makeover/README.md).
+- **Open:** owner design review; approval of the Work group and of the four assumed behaviours (job deep links, sidebar counts, job panel, grouping). The approved "Last 30 days" design is still not available to the build session.
+- **Unchanged:** no application code, migration, hosted action or policy change.
+
 # Phase 7 M1-B review packet (TRACE-162) — 2026-12-08 ET
 
 - **Base:** `main` `dd61ddb` (#273; `main` CI 48160844064 success, not rerun). Branch `claude/phase7-m1b-review-packet` (records only), worktree `../mm-m1b-review`.
