@@ -1,3 +1,9 @@
+# Vendor sidebar counts and notice day grouping (TRACE-168 slice 2) — 2026-12-09 ET
+
+- **Base:** stacked on slice 1 (PR #276 head `73314f5`). Branch `claude/vendor-sidebar-counts-1796824731`; merge #276 first.
+- **Done:** badges beside Jobs & Requests, Notifications and Messages (offers the vendor can still answer, unread notices, conversations with a new message), read once in the vendor layout from the reads those pages already make; notices grouped by Eastern day. Rules: `src/lib/vendorNavCounts.ts`.
+- **Unchanged:** no migration, RPC, policy or hosted action. Navigation link names are unchanged (the count is the link's description).
+- **Open:** Codex review. Every vendor page now makes up to four small reads for the counts.
 # Phase 7 M1-B isolation guard merged; release readback prepared (TRACE-162) — 2026-12-08/09 ET
 
 - **Base:** `main` `488222b` (#275 merged by the owner 03:36:34 UTC; tree equals head `3396677`; exact-head CI 48201859497 success), re-verified 2026-12-09 ET. Branch `claude/phase7-m1b-release-evidence` (records and one read-only script), worktree `../mm-m1b-release`. The main checkout's uncommitted edits and open PRs #276–#278 (vendor portal) were not touched; they also edit this file and TRACEABILITY, so whichever merges second keeps both entries.
