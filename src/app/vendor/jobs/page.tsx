@@ -12,8 +12,8 @@ import { isStaleRefusal } from "@/lib/fulfillment";
 import { isRecurringPlan } from "@/lib/recurringVisits";
 import Link from "next/link";
 import {
-  AlertCircle, Briefcase, Calendar, Camera, CheckCircle2, Clock, DollarSign,
-  FileText, Inbox, Loader2, MapPin, MessageSquare, RefreshCw, User, X,
+  AlertCircle, ArrowLeft, Briefcase, Calendar, Camera, CheckCircle2, Clock, DollarSign,
+  FileText, Inbox, LifeBuoy, Loader2, MapPin, MessageSquare, RefreshCw, User, X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -27,6 +27,11 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatAppointment, formatEastern, isOpenVendorOffer, isQuoteWork, offerTimeLeft, vendorOfferOutcome } from "@/lib/offerStatus";
 import { CLOSED_WORK_STATUSES, parseVendorQueue, vendorQueueOf, type VendorQueueKey } from "@/lib/vendorJobQueues";
+import {
+  groupActiveJobs, parseVendorJobId, parseVendorJobOrigin, vendorActorLabel, vendorJobReturn, vendorNextStep,
+  type VendorNextStep,
+} from "@/lib/vendorJobNextStep";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { VendorRecruitingNotice } from "@/components/vendor/VendorRecruitingStatus";
@@ -120,17 +125,51 @@ function VendorJobs() {
   // source of the selected tab, so a direct link, a sidebar click (no queue: Offers), Back and
   // Forward all show the queue the address names. Choosing a tab replaces the entry: Back
   // leaves Jobs & Requests instead of stepping through tabs.
-  const tab = queueTab[parseVendorQueue(useSearchParams().get("queue")) ?? "offers"];
+  //
+  // TRACE-168: ?job=<id> names the one job whose detail panel is open, by the same rule. A
+  // notice or a conversation links straight to it (&from=notifications|messages offers the way
+  // back). The link grants nothing: the panel opens only for a job this vendor's own read
+  // returned; any other id shows "This job isn't available" over the vendor's current work.
+  // Opening a job from the list adds a history entry, so Back closes the panel.
+  const searchParams = useSearchParams();
+  const queueParam = parseVendorQueue(searchParams.get("queue"));
+  const jobParam = searchParams.get("job");
+  const jobId = parseVendorJobId(jobParam);
+  const origin = parseVendorJobOrigin(searchParams.get("from"));
+  const selected = useMemo(() => (jobId ? jobs.find((job) => job.id === jobId) ?? null : null), [jobs, jobId]);
+  const tab = queueTab[queueParam ?? (selected ? vendorQueueOf(selected) : "offers")];
   const selectTab = useCallback((value: string) => {
     const url = new URL(window.location.href);
     url.searchParams.set("queue", tabQueue[value] ?? "offers");
     // `null` lets the Next.js router record the new address, so Back and Forward restore it.
     window.history.replaceState(null, "", url);
   }, []);
+  const openedHere = useRef(false);
+  const openJob = useCallback((job: Job) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("queue", vendorQueueOf(job));
+    url.searchParams.set("job", job.id);
+    url.searchParams.delete("from");
+    openedHere.current = true;
+    window.history.pushState(null, "", url);
+  }, []);
+  // Drops the job from the address in place. `queue` keeps the tab the job was in.
+  const dismissJob = useCallback((queue?: VendorQueueKey) => {
+    openedHere.current = false;
+    const url = new URL(window.location.href);
+    if (queue) url.searchParams.set("queue", queue);
+    url.searchParams.delete("job");
+    url.searchParams.delete("from");
+    window.history.replaceState(null, "", url);
+  }, []);
+  const closeJob = useCallback((job: Job | null) => {
+    // Opened from this list: go back to the entry it was opened from. Opened by a link: stay.
+    if (openedHere.current) { openedHere.current = false; window.history.back(); return; }
+    dismissJob(job ? vendorQueueOf(job) : undefined);
+  }, [dismissJob]);
   const [mode, setMode] = useState<Mode>("loading");
   const [error, setError] = useState("");
   const [action, setAction] = useState<Action>(null);
-  const [selected, setSelected] = useState<Job | null>(null);
   const [completing, setCompleting] = useState<Job | null>(null);
   const [now, setNow] = useState(0);
   const [contractorId, setContractorId] = useState<string | null>(null);
@@ -157,7 +196,6 @@ function VendorJobs() {
     // Re-render only when a flag changes, so an unchanged list stays still.
     const changed = (job: Job) => Boolean(job.bound_terms) !== bound.has(job.id);
     setJobs((current) => current.some(changed) ? current.map((job) => ({ ...job, bound_terms: bound.has(job.id) })) : current);
-    setSelected((current) => current && changed(current) ? { ...current, bound_terms: bound.has(current.id) } : current);
   }, []);
   const load = useCallback(async ({ silent = false }: { silent?: boolean } = {}) => {
     if (!user) return;
@@ -197,7 +235,6 @@ function VendorJobs() {
 const named = liveJobs.map((job) => ({ ...job, homeowner_name: names.get(job.customer_id) ?? null }));
       setJobs(named);
       // An open job dialog follows the reloaded row (quote state changes while it is open).
-      setSelected((current) => current ? named.find((job) => job.id === current.id) ?? current : null);
       setNow(Date.now());
       setStaleRefresh(false);
       setMode("live");
@@ -276,6 +313,8 @@ const named = liveJobs.map((job) => ({ ...job, homeowner_name: names.get(job.cus
         return true;
       }
       if (outcome.kind === "gone") {
+        // The offer left this vendor: close its panel instead of reporting the job unavailable.
+        if (jobId === job.id) dismissJob("offers");
         setJobs((current) => current.filter((item) => item.id !== job.id));
         setNotice(kind === "decline" && !call.error
           ? { tone: "success", title: "Offer declined", text: `${job.service_type} won’t be offered to you again.` }
@@ -332,6 +371,10 @@ const named = liveJobs.map((job) => ({ ...job, homeowner_name: names.get(job.cus
     ));
   }
 
+  const activeGroups = useMemo(() => groupActiveJobs(queues.active), [queues.active]);
+  const unavailable = mode === "live" && jobParam !== null && !selected;
+  const back = vendorJobReturn(origin, jobId);
+
   if (mode === "loading") return <Loading />;
   return (
     <div className="mx-auto w-full max-w-6xl p-4 sm:p-6 md:p-8">
@@ -353,6 +396,14 @@ const named = liveJobs.map((job) => ({ ...job, homeowner_name: names.get(job.cus
             notice.tone === "success" ? "border-status-success bg-status-success-bg text-status-success" : "border-status-warning bg-status-warning-bg text-status-warning")}>
             <p className="font-semibold">{notice.title}</p><p className="mt-1">{notice.text}</p>
           </div>}
+          {unavailable && <div role="status" data-testid="job-unavailable" className="mb-6 rounded-lg border border-status-warning bg-status-warning-bg p-4 text-sm text-status-warning">
+            <p className="font-semibold">This job isn’t available</p>
+            <p className="mt-1">It isn’t in your jobs. It may have been reassigned, withdrawn or closed, or the link is out of date. Your current work is listed below.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {back && <Link href={back.href} className={buttonVariants({ variant: "outline", size: "sm" })}><ArrowLeft />{back.label}</Link>}
+              <Button variant="outline" size="sm" onClick={() => dismissJob()}>Dismiss</Button>
+            </div>
+          </div>}
           <div className="mb-6 overflow-x-auto border-b border-border">
             <TabsList variant="line" className="min-h-11 w-full flex-wrap gap-2 p-0 sm:w-auto sm:gap-5">
               <TabsTrigger value="requests" className="px-1">Offers <Count n={queues.requests.length} /></TabsTrigger>
@@ -364,26 +415,39 @@ const named = liveJobs.map((job) => ({ ...job, homeowner_name: names.get(job.cus
             <Heading title="Offers" copy="Each offer is exclusive to you until its response deadline. Accept or decline before it closes." />
             {staleRefresh && <p role="status" className="mb-4 rounded-lg border border-status-warning bg-status-warning-bg p-3 text-sm text-status-warning">We couldn’t refresh your offers. Accept and decline still check the current offer. <Button variant="link" className="h-auto min-h-0 p-0" onClick={() => void load()}>Refresh now</Button></p>}
             {queues.requests.length ? <div className="space-y-4">{queues.requests.map((job) => (
-              <RequestCard key={job.id} job={job} now={now} action={action} error={cardErrors[job.id]} recheck={() => void load()} view={() => setSelected(job)}
+              <RequestCard key={job.id} job={job} now={now} action={action} error={cardErrors[job.id]} recheck={() => void load()} view={() => openJob(job)}
                 accept={async () => { if (!await respond(job, "accept")) throw new Error("Accept not recorded"); }}
                 decline={async () => { if (!await respond(job, "decline")) throw new Error("Decline not recorded"); }} />
             ))}</div> : <Empty icon={Inbox} title="No open offers" copy="No homeowner jobs yet. While booking is by invitation, offers are rare; when Mercurius offers you a request, it appears here with its response deadline." />}
           </TabsContent>
           <TabsContent value="active">
             <Heading title="Active Jobs" copy="Upcoming and in-progress work, including jobs awaiting homeowner confirmation." />
-            {queues.active.length ? <div className="space-y-4">{queues.active.map((job) => (
-              <JobCard key={job.id} job={job} busy={action?.id === job.id} view={() => setSelected(job)} start={() => void start(job)} complete={() => setCompleting(job)} />
+            {queues.active.length ? <div className="space-y-8">{([
+              ["yours", "Your next step", "Jobs waiting on you.", activeGroups.yours],
+              ["waiting", "Waiting on someone else", "Nothing is needed from you until the homeowner or Mercurius acts.", activeGroups.waiting],
+            ] as const).map(([key, title, copy, list]) => list.length > 0 && (
+              <section key={key} aria-labelledby={`active-${key}-heading`} data-testid={`active-${key}`}>
+                <h3 id={`active-${key}-heading`} className="flex items-center gap-2 text-sm font-semibold">{title} <Count n={list.length} /></h3>
+                <p className="mb-3 mt-1 text-xs text-muted-foreground">{copy}</p>
+                <div className="space-y-4">{list.map((job) => (
+                  <JobCard key={job.id} job={job} grouped busy={action?.id === job.id} view={() => openJob(job)} start={() => void start(job)} complete={() => setCompleting(job)} />
+                ))}</div>
+              </section>
             ))}</div> : <Empty icon={Briefcase} title="No active jobs" copy="Accepted requests will move into this queue." />}
           </TabsContent>
           <TabsContent value="completed">
             <Heading title="Closed work" copy="Completed, resolved and cancelled Mercurius work, kept for your records." />
             {queues.completed.length ? <div className="space-y-4">{queues.completed.map((job) => (
-              <JobCard key={job.id} job={job} busy={false} view={() => setSelected(job)} />
+              <JobCard key={job.id} job={job} busy={false} view={() => openJob(job)} />
             ))}</div> : <Empty icon={CheckCircle2} title="No closed work yet" copy="Finished and cancelled work will remain here for your records." />}
           </TabsContent>
         </Tabs>
       )}
-      <Details saved={() => { setSelected(null); void load(); }} refreshQuote={() => void load({ silent: true })} job={selected} close={() => setSelected(null)} />
+      <Details saved={() => { closeJob(selected); void load(); }} refreshQuote={() => void load({ silent: true })} job={selected} close={() => closeJob(selected)}
+        back={back} now={now} action={action} error={selected ? cardErrors[selected.id] : undefined} recheck={() => void load()}
+        accept={async () => { if (selected && !await respond(selected, "accept")) throw new Error("Accept not recorded"); }}
+        decline={async () => { if (selected && !await respond(selected, "decline")) throw new Error("Decline not recorded"); }}
+        start={() => { if (selected) void start(selected); }} complete={() => setCompleting(selected)} />
       <Complete job={completing} close={() => setCompleting(null)} done={(id) => { replaceStatus(id, "vendor_completed"); setCompleting(null); }} />
     </div>
   );
@@ -402,7 +466,6 @@ function RequestCard({ job, now, action, error, recheck, view, accept, decline }
   const quote = isQuoteWork(job);
   const price = priceContext(job);
   const note = customerNote(job);
-  const entity = `${job.service_type} · ${job.city}, ${job.state}`;
   return (
     <Card className={cn("overflow-hidden border-l-4 border-l-accent shadow-sm transition-shadow hover:shadow-md", closed && "border-l-destructive")}>
       <CardHeader className="border-b bg-muted/20 pb-4">
@@ -433,22 +496,38 @@ function RequestCard({ job, now, action, error, recheck, view, accept, decline }
           : quote ? "Quote work: accepting commits you to this request; the price is set later by quote."
           : job.bound_terms ? "Accepting commits you to these terms. The homeowner accepts them before anything is scheduled."
           : "Accepting commits you to this request at the fixed price shown."}</p>
-        <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
+        <OfferActions job={job} canRespond={canRespond} accept={accept} decline={decline} />
+      </CardFooter>
+    </Card>
+  );
+}
+
+// Accept and Decline for an open offer; the card and the detail panel share them.
+function OfferActions({ job, canRespond, accept, decline }: { job: Job; canRespond: boolean; accept: () => Promise<void>; decline: () => Promise<void> }) {
+  const quote = isQuoteWork(job);
+  const entity = `${job.service_type} · ${job.city}, ${job.state}`;
+  return (
+    <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
           <ConfirmAction triggerLabel="Decline" title="Decline this offer?" entity={entity}
             consequence="It won’t be offered to you again. Mercurius may offer it to another eligible provider, ask the homeowner how to proceed, or tell them it isn’t available yet."
             confirmLabel="Decline offer" disabled={!canRespond} onConfirm={decline} />
           <ConfirmAction triggerLabel="Accept offer" triggerVariant="commitment" confirmationTone="commitment" title="Accept this offer?" entity={entity}
             consequence={`${quote ? "This is quote work: the price isn’t set until a quote is agreed." : job.total_amount !== null ? `You agree to the fixed price of ${money(job.total_amount)}.` : "You agree to the fixed price on this request."} ${isRecurringPlan(job) ? " This is a recurring plan: Mercurius offers each visit to you separately at this price, and you accept each one." : ""} ${job.bound_terms ? "These terms differ from the price the homeowner was shown, so the homeowner accepts them before the request is scheduled. If they decline, the request is no longer assigned to you." : "The request moves to Active Jobs as scheduled, with no appointment time until one is recorded."} If you cancel later, Mercurius rematches the homeowner and records a provider cancellation.`}
             confirmLabel="Accept offer" disabled={!canRespond} onConfirm={accept} />
-        </div>
-      </CardFooter>
-    </Card>
+    </div>
   );
 }
 
-function JobCard({ job, busy, view, start, complete }: {
-  job: Job; busy: boolean; view: () => void; start?: () => void; complete?: () => void;
+function ActorPill({ step }: { step: VendorNextStep }) {
+  return <Badge data-actor={step.actor} className={cn("border", step.actor === "you" ? "border-accent/20 bg-accent/10 text-accent" : "border-border bg-muted text-muted-foreground")}>{vendorActorLabel[step.actor]}</Badge>;
+}
+
+function JobCard({ job, busy, grouped, view, start, complete }: {
+  job: Job; busy: boolean; grouped?: boolean; view: () => void; start?: () => void; complete?: () => void;
 }) {
+  const step = vendorNextStep(job);
+  // Under a group heading (h3) the card title is one level down.
+  const Title = grouped ? "h4" : "h3";
   const price = priceContext(job);
   // A recurring plan is never started or completed itself; each of its visits is (TRACE-123).
   const plan = isRecurringPlan(job);
@@ -458,7 +537,8 @@ function JobCard({ job, busy, view, start, complete }: {
   return (
     <Card className="shadow-sm transition-shadow hover:shadow-md"><CardContent><div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
       <div className="min-w-0 flex-1">
-        <div className="mb-4 flex flex-wrap items-center gap-3"><h3 className="font-heading text-lg font-semibold">{job.service_type}</h3><Status status={job.status} /></div>
+        <div className={cn("flex flex-wrap items-center gap-3", step ? "mb-2" : "mb-4")}><Title className="font-heading text-lg font-semibold">{job.service_type}</Title><Status status={job.status} />{step && <ActorPill step={step} />}</div>
+        {step && <p className="mb-4 text-sm"><span className="font-medium">Next: </span>{step.title}</p>}
         <div className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2 xl:grid-cols-3">
           <span className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />{job.address}, {job.city}, {job.state}</span>
           <span className="flex items-start gap-2"><Calendar className="mt-0.5 h-4 w-4 shrink-0 text-accent" />{job.matching_status === "awaiting_homeowner" ? "Waiting for the homeowner to accept you and a time" : job.matching_status === "awaiting_terms" ? "Waiting for the homeowner to accept your terms" : job.scheduled_start_at ? `Appointment: ${formatAppointment(job.scheduled_start_at)}` : job.status === "scheduled" ? "No appointment time recorded yet" : job.preferred_date ? `Preferred: ${formatDate(job.preferred_date)}${job.preferred_time ? " · " + job.preferred_time : ""}` : "No preferred date"}</span>
@@ -481,12 +561,42 @@ function JobCard({ job, busy, view, start, complete }: {
   );
 }
 
-function Details({ job, close, saved, refreshQuote }: { job: Job | null; close: () => void; saved: () => void; refreshQuote: () => void }) {
+// TRACE-168: the job detail panel. A side panel beside the queue on desktop, the full screen on
+// a phone. It holds the same sections and actions the dialog and the cards had; nothing here is
+// a new read or a new action.
+function Details({ job, close, saved, refreshQuote, back, now, action, error, recheck, accept, decline, start, complete }: {
+  job: Job | null; close: () => void; saved: () => void; refreshQuote: () => void;
+  back: { href: string; label: string; origin: string } | null;
+  now: number; action: Action; error?: string; recheck: () => void;
+  accept: () => Promise<void>; decline: () => Promise<void>; start: () => void; complete: () => void;
+}) {
   if (!job) return null;
   const price = priceContext(job);
   const note = customerNote(job);
-  return <Dialog open onOpenChange={(open) => !open && close()}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-    <DialogHeader><div className="flex flex-wrap items-center gap-2 pr-8"><DialogTitle>{job.service_type}</DialogTitle><Status status={job.status} /></div><DialogDescription>Job details and homeowner request information.</DialogDescription></DialogHeader>
+  const step = vendorNextStep(job);
+  const busy = action?.id === job.id;
+  const plan = isRecurringPlan(job);
+  const offerOpen = isOpenVendorOffer(job);
+  const windowClosed = offerTimeLeft(job.match_expires_at, now) === "Response window closed";
+  const canStart = !plan && job.status === "scheduled";
+  const canComplete = !plan && ["in_progress", "pending_review"].includes(job.status);
+  return <Sheet open onOpenChange={(open) => !open && close()}><SheetContent side="right" data-testid="job-panel" className="gap-4 p-4 data-[side=right]:w-full sm:p-6 data-[side=right]:sm:max-w-2xl [&>*]:min-w-0">
+    {back && <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pr-10 text-xs text-muted-foreground" data-testid="job-origin"><span>{back.origin}</span><Link href={back.href} className="inline-flex min-h-6 items-center gap-1 font-semibold text-foreground underline underline-offset-2"><ArrowLeft className="h-3.5 w-3.5" />{back.label}</Link></p>}
+    <SheetHeader className="p-0"><div className="flex flex-wrap items-center gap-2 pr-10"><SheetTitle>{job.service_type}</SheetTitle><Status status={job.status} /></div><SheetDescription>Job details and homeowner request information.</SheetDescription></SheetHeader>
+    {step && <section aria-labelledby="job-next-step" data-testid="job-next-step" className={cn("rounded-lg border p-4", step.actor === "you" ? "border-accent/30 bg-accent/5" : "bg-muted/35")}>
+      <div className="flex flex-wrap items-center gap-2"><h3 id="job-next-step" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Next step</h3><ActorPill step={step} /></div>
+      <p className="mt-2 font-medium">{step.title}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{step.detail}</p>
+      {offerOpen && <p className="mt-2 text-sm">{windowClosed
+        ? <span className="font-medium text-destructive">Response window closed</span>
+        : <>Respond by <span className="font-medium">{formatEastern(job.match_expires_at) ?? "no deadline recorded"}</span></>}</p>}
+      {error && <div role="alert" className="mt-3 space-y-2 rounded-lg border border-status-danger bg-status-danger-bg p-3 text-sm text-status-danger"><p>{error}</p><Button variant="outline" size="sm" onClick={recheck}><RefreshCw />Check again</Button></div>}
+      {offerOpen && <div className="mt-3"><OfferActions job={job} canRespond={!windowClosed && !busy} accept={accept} decline={decline} /></div>}
+      {(canStart || canComplete) && <div className="mt-3 flex flex-wrap gap-2">
+        {canStart && <Button size="sm" disabled={busy} onClick={start}>{busy ? <Loader2 className="animate-spin" /> : <Briefcase />}Start job</Button>}
+        {canComplete && <Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-active" onClick={complete}><CheckCircle2 />Mark done</Button>}
+      </div>}
+    </section>}
     <div className="grid gap-4 py-2 sm:grid-cols-2">
       <Block icon={MapPin} title="Service address">{job.address}<br />{job.city}, {job.state} {job.zip_code}</Block>
       <Block icon={Calendar} title="Preferred timing (homeowner request)">{job.preferred_date ? formatDate(job.preferred_date) : "No preferred date"}{job.preferred_time && <><br />{job.preferred_time}</>}</Block>
@@ -501,8 +611,11 @@ function Details({ job, close, saved, refreshQuote }: { job: Job | null; close: 
     {!isIncoming(job) && <VendorQuotePanel key={`quote-${job.id}`} job={job} onChanged={refreshQuote} />}
     {["scheduled", "in_progress"].includes(job.status) && <JobOperations key={job.id} jobId={job.id} role="vendor" onSaved={saved} />}
     <QuestionAnswers job={job} />
-    {!isIncoming(job) && <Link href={`/vendor/messages?request=${encodeURIComponent(job.id)}`} onClick={close} className={cn(buttonVariants({ variant: "outline" }), "w-full")}><MessageSquare />Open Messages</Link>}
-  </DialogContent></Dialog>;
+    <div className="grid gap-2 sm:grid-flow-col sm:auto-cols-fr">
+      {!isIncoming(job) && <Link href={`/vendor/messages?request=${encodeURIComponent(job.id)}`} className={buttonVariants({ variant: "outline" })}><MessageSquare />Open Messages</Link>}
+      <Link href="/vendor/support" className={buttonVariants({ variant: "outline" })}><LifeBuoy />Contact support</Link>
+    </div>
+  </SheetContent></Sheet>;
 }
 
 type Photo = { path: string; preview: string };

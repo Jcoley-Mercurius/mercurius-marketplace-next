@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vendor portal makeover mockups</title>
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+<div id="root"></div>
+<script>
+// Design-review mockups (not app code). Open with ?s=<screen>. Every business, person, job
+// and amount is synthetic. Wording follows the live workflows in src/app/vendor.
+const icon = {
+  home: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>',
+  jobs: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+  bell: '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+  msg: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  wallet: '<svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
+  price: '<svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  horn: '<svg viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
+  doc: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>',
+  user: '<svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  help: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24M14.83 14.83l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  x: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="m15 18-6-6 6-6"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  cal: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+};
+const nav = [["Overview", "home"], ["Jobs & Requests", "jobs", 1], ["Notifications", "bell", 3], ["Messages", "msg", 1], ["Earnings & Payouts", "wallet"], ["Pricing & Packages", "price"], ["Marketing Tools", "horn"], ["Compliance Documents", "doc"], ["Profile", "user"], ["Support", "help"]];
+const link = (label) => `<a class="link" href="#">${label} ${icon.arrow}</a>`;
+
+function shell(active, body, counts = {}) {
+  const items = nav.map(([label, ic, n]) => {
+    const count = counts[label] ?? n;
+    return `<a class="${label === active ? "on" : ""}" href="#">${icon[ic]}<span>${label}</span>${count ? `<span class="n ${label === "Jobs & Requests" || label === active ? "" : ""}">${count}</span>` : ""}</a>`;
+  }).join("");
+  return `<div class="app"><aside class="side"><div class="brand"><span class="logo">M</span><div><b>Vendor Portal</b><span>Mercurius</span></div></div><nav class="nav"><p class="cap">Navigation</p>${items}</nav></aside>
+  <div class="main"><header class="top"><button class="menu" aria-label="Open vendor menu">${icon.menu}</button><div><b>Vendor Portal</b><span>Manage your Mercurius business</span></div></header>${body}</div></div>`;
+}
+
+const jobsHead = `<div class="head"><div><p class="eyebrow">Your work</p><h1>Jobs &amp; Requests</h1><p class="lede">Offers to answer, accepted work and closed records. Each queue counts the same records as its Overview tile.</p></div></div>`;
+const tiles = (on, c = [2, 4, 5]) => `<div class="tiles" role="tablist">${[["Offers", "1 awaiting your response · 1 being prepared"], ["Active jobs", "Accepted, scheduled or in progress"], ["Closed work", "Completed, resolved or cancelled"]].map(([label, note], i) =>
+  `<button class="tile ${i === on ? "on" : ""}" role="tab" aria-selected="${i === on}"><span class="num">${c[i]}</span><b>${label}</b><small>${i === 0 && c[0] === 1 ? "1 being prepared by Mercurius" : note}</small></button>`).join("")}</div>`;
+
+const offerCard = `<article class="card offer">
+  <div class="oh"><div><p class="kick">Exclusive offer</p><h3>Window cleaning</h3><p class="lbl" style="margin-top:4px">Received 48m ago · Dec 9, 2026, 9:12 AM ET</p></div>
+    <div class="clock"><small>Respond by</small><b>Dec 9, 1:12 PM ET</b><span class="pill warn">3h 12m left</span></div></div>
+  <dl class="facts" style="margin:0"><div><dt>Address / area</dt><dd>123 Synthetic Test Lane<small>Cape Coral, FL 33904</small></dd></div>
+    <div><dt>Preferred timing</dt><dd>Dec 12, 2026<small>Morning · a request, not an appointment</small></dd></div>
+    <div><dt>Fixed price</dt><dd>$120.00<small>Your published price for this service</small></dd></div></dl>
+  <div class="note"><p class="lbl">Customer note</p><p>Two-story home, 14 exterior windows. Gate code will be shared after scheduling.</p></div>
+  <div class="of"><p>Accepting commits you to this request at the fixed price shown.</p><div class="acts"><button class="btn">Decline</button><button class="btn pri">Accept offer</button></div></div>
+</article>`;
+const prepRow = `<div class="card"><div class="grp"><b>Being prepared by Mercurius</b><small>Nothing to answer yet</small></div><div class="rows"><div class="row"><div><div class="t"><h3>Gutter cleaning</h3><span class="pill info">Preparing match</span><span class="pill own">Mercurius acts next</span></div><p class="meta">Mercurius is still preparing this request. You can respond once it’s offered to you.</p></div><div class="r">${link("View details")}</div></div></div></div>`;
+
+const offers = () => shell("Jobs & Requests", `<main class="page">${jobsHead}${tiles(0)}<section class="sec"><div><h2>Awaiting your response</h2><p>Each offer is yours alone until its response deadline.</p></div>${offerCard}</section>${prepRow}</main>`);
+const accept = () => offers().replace("</main>", `</main><div class="dim"><div class="dlg" role="alertdialog"><h2>Accept this offer?</h2><p class="ent">Window cleaning · Cape Coral, FL</p><p class="c">You agree to the fixed price of $120.00. The request moves to Active Jobs as scheduled, with no appointment time until one is recorded.</p><div class="acts"><button class="btn">Cancel</button><button class="btn pri">Accept offer</button></div></div></div>`);
+
+const jobRow = (o) => `<div class="row ${o.sel ? "sel" : ""}"><div><div class="t"><h3>${o.service}</h3><span class="pill ${o.tone}">${o.status}</span>${o.owner ? `<span class="pill own">${o.owner}</span>` : ""}</div><p class="meta">${o.meta}</p></div><div class="r">${o.actions}</div></div>`;
+const mine = (extra = "") => `<div class="card"><div class="grp"><b>Your next step</b><small>2 jobs</small></div><div class="rows">${extra}
+  ${jobRow({ service: "Exterior wash", tone: "info", status: "Scheduled", meta: "Appointment: Wed, Dec 10, 2026, 9:30 AM EST · Cape Coral · $220.00", actions: `${link("View job")}<button class="btn pri sm">Start job</button>` })}
+  ${jobRow({ service: "Pressure washing", tone: "ok", status: "In Progress", meta: "Started Dec 9, 8:05 AM ET · Fort Myers · $180.00", actions: `${link("View job")}<button class="btn sm">Mark done</button>` })}</div></div>`;
+const waiting = (sel) => `<div class="card"><div class="grp"><b>Waiting on someone else</b><small>Nothing is needed from you</small></div><div class="rows">
+  ${jobRow({ sel, service: "Driveway wash", tone: "warn", status: "Awaiting Homeowner", owner: "Homeowner acts next", meta: "Completion submitted Dec 7, 2026 · awaiting homeowner confirmation · $162.00", actions: `${link("View job")}` })}
+  ${jobRow({ service: "Gutter cleaning", tone: "info", status: "Scheduled", owner: "Mercurius acts next", meta: "No appointment time recorded yet. Mercurius records it once it is arranged. · $140.00", actions: `${link("View job")}` })}</div></div>`;
+
+const accepted = () => shell("Jobs & Requests", `<main class="page">${jobsHead}${tiles(1, [1, 5, 5])}<div class="flash" role="status"><b>Offer accepted.</b> Window cleaning is in Active jobs as scheduled. No appointment time is recorded yet.</div>
+  <div class="card"><div class="grp"><b>Your next step</b><small>2 jobs</small></div><div class="rows">
+  ${jobRow({ service: "Exterior wash", tone: "info", status: "Scheduled", meta: "Appointment: Wed, Dec 10, 2026, 9:30 AM EST · Cape Coral · $220.00", actions: `${link("View job")}<button class="btn pri sm">Start job</button>` })}
+  ${jobRow({ service: "Pressure washing", tone: "ok", status: "In Progress", meta: "Started Dec 9, 8:05 AM ET · Fort Myers · $180.00", actions: `${link("View job")}<button class="btn sm">Mark done</button>` })}</div></div>
+  <div class="card"><div class="grp"><b>Waiting on someone else</b><small>Nothing is needed from you</small></div><div class="rows">
+  ${jobRow({ sel: true, service: "Window cleaning", tone: "info", status: "Scheduled", owner: "Mercurius acts next", meta: "Accepted just now · No appointment time recorded yet · $120.00", actions: `${link("View job")}` })}
+  ${jobRow({ service: "Driveway wash", tone: "warn", status: "Awaiting Homeowner", owner: "Homeowner acts next", meta: "Completion submitted Dec 7, 2026 · awaiting homeowner confirmation · $162.00", actions: `${link("View job")}` })}</div></div></main>`, { "Jobs & Requests": 0 });
+
+const active = () => shell("Jobs & Requests", `<main class="page">${jobsHead}${tiles(1)}${mine()}${waiting(false)}</main>`);
+
+const detailPanel = `<aside class="card detail"><div class="dh"><div><div class="t" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><h3>Driveway wash</h3><span class="pill warn">Awaiting Homeowner</span></div><p class="lbl" style="margin-top:4px">123 Synthetic Test Lane, Cape Coral, FL 33904</p></div><button class="x" aria-label="Close job">${icon.x}</button></div>
+  <div class="next"><span class="pill own">Homeowner acts next</span><p style="margin-top:8px"><b>Waiting for the homeowner to confirm completion</b></p><p>You submitted this job as complete on Dec 7. Nothing is needed from you until the homeowner confirms or reports an issue.</p></div>
+  <ol class="steps"><li class="done"><div><b>Offer accepted</b><small>Dec 2, 2026, 10:14 AM ET</small></div></li><li class="done"><div><b>Appointment recorded</b><small>Sat, Dec 5, 2026, 9:00 AM EST</small></div></li><li class="done"><div><b>Work started and completed</b><small>Completion submitted Dec 7, 2026, 11:42 AM ET · 4 photos</small></div></li><li class="now"><div><b>Homeowner confirms completion</b><small>Not confirmed yet</small></div></li><li><div><b>Payout</b><small>Becomes eligible 48 hours after the homeowner confirms. Tracked in Earnings &amp; Payouts.</small></div></li></ol>
+  <div class="kv"><div><span class="lbl">Fixed price</span><b>$162.00</b></div><div><span class="lbl">Homeowner</span><b>Sample Homeowner</b></div></div>
+  <div class="df">${link("Message the homeowner")}${link("Contact support about this job")}</div></aside>`;
+const detail = () => shell("Jobs & Requests", `<main class="page">${jobsHead}<div class="only-desk">${tiles(1)}</div><div class="split"><div class="list" style="display:grid;gap:16px">${mine()}${waiting(true)}</div>${detailPanel}</div></main>`)
+  .replace('<header class="top">', '<header class="top">').replace('<main class="page"><div class="head">', '<main class="page"><a class="link only-phone" href="#" style="min-height:32px">' + icon.back + ' Active jobs</a><div class="head only-desk">');
+
+const threads = `<div class="th on"><div class="a"><b>Driveway wash</b><small>32m</small></div><small>Sample Homeowner · <span style="color:var(--warn)">Awaiting homeowner</span></small><div class="a"><p>Thanks, I’ll take a look this evening and confirm.</p><span class="dot" aria-label="Unread"></span></div></div>
+  <div class="th"><div class="a"><b>Exterior wash</b><small>Yesterday</small></div><small>Sample Homeowner B · Scheduled</small><p>You: See you Wednesday at 9:30.</p></div>
+  <div class="th"><div class="a"><b>Pressure washing</b><small>Dec 6</small></div><small>Sample Homeowner C · In progress</small><p>Mercurius Support: The appointment was recorded for Dec 9.</p></div>
+  <div class="th"><div class="a"><b>Gutter cleaning</b><small>Dec 4</small></div><small>Sample Homeowner D · Scheduled</small><p>No messages yet</p></div>`;
+const messages = (mode) => shell("Messages", `<div class="inbox ${mode}"><section class="il"><div class="ih"><p class="eyebrow">Job conversations</p><h1>Messages</h1><div class="search">Search by service or homeowner</div></div>${threads}</section>
+  <section class="conv"><div class="jobbar"><span class="pill own">Homeowner acts next</span><a class="link" style="min-height:32px" href="#">Open job ${icon.arrow}</a></div>
+  <div class="ch"><div style="display:flex;gap:10px;align-items:center"><button class="x only-phone" aria-label="Back to conversations">${icon.back}</button><div><b>Driveway wash</b><small>Sample Homeowner</small></div></div><span class="pill warn only-desk">Awaiting Homeowner</span></div>
+  <div class="msgs"><p class="day">Monday, Dec 7</p><div class="m me"><small>You</small>Driveway is finished and rinsed. I uploaded four photos with the completion.<time>11:44 AM</time></div>
+   <div class="m ops"><small>Mercurius Support</small>Completion was received. The homeowner has been asked to confirm.<time>11:50 AM</time></div><p class="day">Today</p>
+   <div class="m"><small>Sample Homeowner</small>Thanks, I’ll take a look this evening and confirm.<time>9:28 AM</time></div></div>
+  <div class="comp"><div class="in">Write a message…</div><button class="btn pri">Send</button></div></section>
+  <aside class="rail"><h2>About this job</h2><div class="next" style="margin:0"><span class="pill own">Homeowner acts next</span><p style="margin-top:6px">Waiting for the homeowner to confirm completion.</p></div>
+   <dl><div><dt class="lbl">Status</dt><dd>Completion submitted Dec 7</dd></div><div><dt class="lbl">Address</dt><dd>123 Synthetic Test Lane, Cape Coral, FL</dd></div><div><dt class="lbl">Fixed price</dt><dd>$162.00</dd></div><div><dt class="lbl">Scope of work</dt><dd style="font-weight:400">Two-car driveway and front walk. Synthetic scope for review.</dd></div></dl>${link("Open job")}</aside></div>`, { Messages: mode === "list" ? 1 : 0 });
+
+const notice = (o) => `<div class="notice ${o.un ? "un" : "rd"}"><span class="ic">${icon[o.ic]}</span><div><div class="t"><b>${o.title}</b>${o.un ? '<span class="pill unread">Unread</span>' : ""}</div><p>${o.text}</p><p class="f">Recorded ${o.at} ET · Opens ${o.to}</p></div></div>`;
+const notifications = () => shell("Notifications", `<main class="page" style="max-width:880px"><div class="head"><div><p class="eyebrow">Vendor updates</p><h1>Notifications</h1><p class="lede">Updates recorded for your account, newest first. Each notice opens the page with the current details.</p><p style="margin-top:10px;font-weight:500">3 unread notices</p></div><button class="btn">Mark visible as read</button></div>
+  <div class="card"><p class="dayh">Today</p>
+  ${notice({ un: 1, ic: "jobs", title: "Job offer recorded", text: "Mercurius offered you a job. Offers close at their response deadline, so check Jobs &amp; Requests to see whether this one is still open.", at: "Dec 9, 2026, 9:12 AM", to: "Jobs &amp; Requests" })}
+  ${notice({ un: 1, ic: "check", title: "Homeowner confirmed completion", text: "The homeowner confirmed your completed work. Check Earnings &amp; Payouts for its payout status, which is tracked separately.", at: "Dec 9, 2026, 8:40 AM", to: "Jobs &amp; Requests" })}
+  <p class="dayh">Yesterday</p>
+  ${notice({ un: 1, ic: "cal", title: "Appointment update recorded", text: "Mercurius recorded an appointment update for one of your jobs. Appointments can change, so check Jobs &amp; Requests for the current time.", at: "Dec 8, 2026, 4:05 PM", to: "Jobs &amp; Requests" })}
+  ${notice({ ic: "price", title: "Price sent for your approval", text: "Mercurius sent a price for your review. Check Pricing &amp; Packages to see whether it still needs your answer.", at: "Dec 8, 2026, 11:20 AM", to: "Pricing &amp; Packages" })}
+  <p class="dayh">Earlier</p>
+  ${notice({ ic: "help", title: "Support reply", text: "Mercurius replied to one of your support requests. Open Support to read it.", at: "Dec 5, 2026, 2:31 PM", to: "Support" })}</div>
+  <p style="font-size:13px;color:var(--mfg)">“Mark visible as read” changes only the unread notices shown above. Older notices you haven’t loaded stay unread.</p><div style="text-align:center"><button class="btn">Load older</button></div></main>`);
+
+const fromNotice = () => shell("Jobs & Requests", `<main class="page">${jobsHead}${tiles(2, [2, 4, 5])}<div class="banner" role="status"><span><b style="font-weight:600">Opened from a notification:</b> Homeowner confirmed completion · recorded Dec 9, 8:40 AM ET</span><a class="link" style="min-height:32px;color:inherit" href="#">${icon.back} Back to notifications</a></div>
+  <div class="card"><div class="grp"><b>Closed work</b><small>5 records, newest first</small></div><div class="rows">
+  ${jobRow({ sel: true, service: "Roof rinse", tone: "ok", status: "Confirmed", meta: "Homeowner confirmed Dec 9, 2026, 8:40 AM ET · $240.00 · Payout becomes eligible 48 hours after confirmation", actions: `${link("View record")}${link("View in Earnings")}` })}
+  ${jobRow({ service: "Driveway wash", tone: "ok", status: "Completed", meta: "Closed Dec 1, 2026 · $162.00", actions: link("View record") })}
+  ${jobRow({ service: "Window cleaning", tone: "", status: "Cancelled", meta: "Cancellation recorded Nov 28, 2026", actions: link("View record") })}
+  ${jobRow({ service: "Exterior wash", tone: "ok", status: "Reviewed", meta: "Closed Nov 22, 2026 · $220.00", actions: link("View record") })}</div></div></main>`, { Notifications: 2 });
+
+const screens = { offers, accept, accepted, active, detail, "messages": () => messages("thread"), "messages-list": () => messages("list"), notifications, "from-notice": fromNotice };
+const key = new URLSearchParams(location.search).get("s") || "offers";
+document.getElementById("root").innerHTML = (screens[key] || offers)();
+</script>
+</body>
+</html>

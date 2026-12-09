@@ -1,3 +1,16 @@
+# Vendor job links, detail panel and Active grouping (TRACE-168 slice 1) — 2026-12-09 ET
+
+- **Base:** `main` `7669d02`. Branch `claude/blissful-mayer-srl2i7` (mockups commit `fd1d2fe` plus this slice).
+- **Done:** a vendor notice or conversation opens the exact job (`/vendor/jobs?job=<id>&from=…`); the job detail is a side panel (desktop) or full screen (phone) with the next step and the existing actions; Active jobs are grouped "Your next step" / "Waiting on someone else". Rules: `src/lib/vendorJobNextStep.ts`. Notes: [makeover README](../prototypes/vendor-portal/makeover/README.md#slice-1-implemented).
+- **Unchanged:** no migration, RPC, policy or hosted action; reads and job actions are the existing vendor-scoped ones.
+- **Open:** Codex review; next slice (sidebar counts, notification day grouping) as a separate PR; "Last 30 days" reporting is a separate slice with its own trace entry (two drill-down gaps need a new read).
+
+# Vendor portal makeover mockups, design review (TRACE-168) — 2026-12-09 ET
+
+- **Base:** `main` `7669d02` (PR #271 merged). Branch `claude/blissful-mayer-srl2i7` restarted from `main` (cloud session; no PR opened).
+- **Done (documentation only):** tab map, mockups for Jobs & Requests, Messages and Notifications at 1440/390 px, three paths, reusable-layout proposal: [makeover](../prototypes/vendor-portal/makeover/README.md).
+- **Open:** owner design review; approval of the Work group and of the four assumed behaviours (job deep links, sidebar counts, job panel, grouping). The approved "Last 30 days" design is still not available to the build session.
+- **Unchanged:** no application code, migration, hosted action or policy change.
 # Phase 7 M1-B isolation guard, in review (TRACE-162) — 2026-12-08 ET
 
 - **Base:** `main` `7669d02` (#274 merged; `main` CI 48198864924 in progress when checked). Branch `claude/phase7-m1b-isolation-guard`, worktree `../mm-m1b-isolation`. The main checkout's uncommitted edits were not touched.
