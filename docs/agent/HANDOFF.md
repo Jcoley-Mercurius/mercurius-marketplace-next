@@ -1,3 +1,18 @@
+# Vendor Overview "Last 30 days", in review (TRACE-169) — 2026-12-09 ET
+
+- **Base:** `main` `191cd86` (#276 merged in; a job opened from a period list uses the TRACE-168 panel and keeps the period in the address). Branch `claude/vendor-last-30-days-1796825513`. Separate from TRACE-168 (#276, #277).
+- **Scope:** the approved Last 30 days section on the vendor Overview and the records behind each card. No migration, no new server read.
+- **Done:**
+  - Overview: date range and three equal cards (Offers received, Jobs completed, Payouts received) below Work right now; acceptance rate and response time in expandable details for the same 30 days; Track record labelled all time;
+  - drill-downs: Jobs & Requests `?queue=offers|closed&period=30d`, Earnings `?period=30d`, each with a way back to Overview and to the full list;
+  - event dates: offer made, completion submitted (cancelled excluded), statement week end.
+- **Evidence (local):** new spec 10/10 at 1440 and 390 px; 72/72 with the vendor-portal, vendor-earnings, quote-proposals and vendor-notifications suites; unit 1,788/1,788; lint, typecheck, build and secret scan clean. Exact-head CI is in the PR.
+- **Open (decisions for Josh and Codex):**
+  - Jobs completed counts by completion submitted, not homeowner confirmation: confirm or change;
+  - gap 1: an offer that is no longer offered or assigned to the vendor has no readable job details (RLS); showing service and area needs a new vendor-scoped read;
+  - gap 2: `vendor_own_earnings` has no bank settlement date, so payouts are placed by statement week; a true "received on" date needs that read extended.
+- **Unchanged:** no hosted action, merge or activation.
+
 # Vendor job links, detail panel and Active grouping (TRACE-168 slice 1) — 2026-12-09 ET
 
 - **Base:** `main` `7669d02`. Branch `claude/blissful-mayer-srl2i7` (mockups commit `fd1d2fe` plus this slice).

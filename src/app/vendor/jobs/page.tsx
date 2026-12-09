@@ -36,6 +36,8 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { VendorRecruitingNotice } from "@/components/vendor/VendorRecruitingStatus";
 import { VendorQuotePanel } from "@/components/quotes/VendorQuotePanel";
+import { VendorPeriodReport } from "@/components/vendor/VendorPeriodReport";
+import { parseVendorReport } from "@/lib/vendorLast30Days";
 
 type Job = {
   id: string;
@@ -45,6 +47,7 @@ type Job = {
   status: string;
   service_catalog_id?: string | null;
   scheduled_start_at?: string | null;
+  vendor_completed_at?: string | null;
   matching_status?: string;
   /** TRACE-150: this provider's open or accepted offer carries bound terms the homeowner must accept. */
   bound_terms?: boolean;
@@ -138,6 +141,9 @@ function VendorJobs() {
   const origin = parseVendorJobOrigin(searchParams.get("from"));
   const selected = useMemo(() => (jobId ? jobs.find((job) => job.id === jobId) ?? null : null), [jobs, jobId]);
   const tab = queueTab[queueParam ?? (selected ? vendorQueueOf(selected) : "offers")];
+  // TRACE-169: an Overview "Last 30 days" card opens its records with ?queue=…&period=30d. The
+  // period list replaces the queues until the vendor leaves it; choosing a queue link drops the period.
+  const report = parseVendorReport(searchParams.get("period"), searchParams.get("queue"));
   const selectTab = useCallback((value: string) => {
     const url = new URL(window.location.href);
     url.searchParams.set("queue", tabQueue[value] ?? "offers");
@@ -147,7 +153,8 @@ function VendorJobs() {
   const openedHere = useRef(false);
   const openJob = useCallback((job: Job) => {
     const url = new URL(window.location.href);
-    url.searchParams.set("queue", vendorQueueOf(job));
+    // In a period list (TRACE-169) the job opens over that list, so its queue and period stay in the address.
+    if (!url.searchParams.has("period")) url.searchParams.set("queue", vendorQueueOf(job));
     url.searchParams.set("job", job.id);
     url.searchParams.delete("from");
     openedHere.current = true;
@@ -218,7 +225,7 @@ function VendorJobs() {
       setContractorId(contractorResult.data.id);
       const result = await supabase
         .from("service_requests")
-        .select("id, customer_id, service_type, description, status, matching_status, pricing_mode, quote_only, payment_status, preferred_date, preferred_time, address, city, state, zip_code, quote_amount, quote_status, quote_expires_at, quote_revision, pricing_inputs, total_amount, created_at, updated_at, assigned_at, match_expires_at, package_question_answers, scheduled_start_at, service_catalog_id, frequency, recurrence_parent_id")
+        .select("id, customer_id, service_type, description, status, matching_status, pricing_mode, quote_only, payment_status, preferred_date, preferred_time, address, city, state, zip_code, quote_amount, quote_status, quote_expires_at, quote_revision, pricing_inputs, total_amount, created_at, updated_at, assigned_at, match_expires_at, package_question_answers, scheduled_start_at, service_catalog_id, frequency, recurrence_parent_id, vendor_completed_at")
         .eq("contractor_id", contractorResult.data.id)
         .order("created_at", { ascending: false });
       if (result.error) throw result.error;
@@ -390,6 +397,9 @@ const named = liveJobs.map((job) => ({ ...job, homeowner_name: names.get(job.cus
         <Empty icon={Briefcase} title="No contractor profile linked" copy="Your jobs will appear here once Mercurius links your approved vendor profile." />
       ) : mode === "error" ? (
         <ErrorState message={error} retry={() => void load()} />
+      ) : report ? (
+        <VendorPeriodReport report={report} jobs={jobs} contractorId={contractorId} now={now} open={openJob}
+          statusLabel={(status) => statusConfig[status]?.[0] ?? status.replaceAll("_", " ")} />
       ) : (
         <Tabs value={tab} onValueChange={(value) => selectTab(String(value))}>
           {notice && <div ref={noticeRef} tabIndex={-1} role={notice.tone === "error" ? "alert" : "status"} className={cn("mb-6 rounded-lg border p-4 text-sm",

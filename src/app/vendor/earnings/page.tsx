@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { RefreshCw } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -21,6 +23,7 @@ import {
   type EarningsJob,
   type Statement,
 } from "@/lib/vendorEarnings";
+import { last30Days, parseVendorPeriod, payoutsReceived, statementsInPeriod } from "@/lib/vendorLast30Days";
 import { cn } from "@/lib/utils";
 
 // TRACE-135 (Phase 6.12B, DEC-2026-056): a provider's own earnings, payout states and weekly
@@ -114,7 +117,16 @@ function StatementCard({ statement }: { statement: Statement }) {
 }
 
 export default function VendorEarningsPage() {
+  // useSearchParams needs a Suspense boundary on a prerendered route.
+  return <Suspense fallback={null}><VendorEarnings /></Suspense>;
+}
+
+function VendorEarnings() {
   const { earnings, error, loading, load } = useVendorEarnings();
+  // TRACE-169: the Overview "Payouts received" card opens this page with ?period=30d.
+  const periodParam = parseVendorPeriod(useSearchParams().get("period"));
+  const [now] = useState(() => Date.now());
+  const period = periodParam ? last30Days(now) : null;
 
   const header = (
     <PageHeader
@@ -152,6 +164,43 @@ export default function VendorEarningsPage() {
           description="This sign-in is not linked to a provider record, so there are no earnings to show."
           action={<Link href="/contact" className={cn(buttonVariants({ variant: "outline" }), "min-h-11")}>Contact Mercurius</Link>}
         />
+      </div>
+    );
+  }
+
+  if (period) {
+    const statements = statementsInPeriod(earnings.statements, period);
+    const received = payoutsReceived(earnings.statements, period);
+    return (
+      <div className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6 md:p-8">
+        {header}
+        {error && (
+          <p role="alert" className="text-sm text-destructive">Your earnings could not be refreshed. This page shows the last successful load.</p>
+        )}
+        <section aria-labelledby="earnings-period-title" data-testid="earnings-period" className="space-y-3">
+          <Link href="/vendor" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sage-dark hover:underline">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to Overview
+          </Link>
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+            <div className="min-w-0">
+              <h2 id="earnings-period-title" className="text-lg font-semibold">Payouts received · last 30 days</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {period.label} (Eastern Time). Weekly statements whose week ended in this period. Mercurius does not show the bank deposit date here, so a payout is placed by its statement week.
+              </p>
+            </div>
+            <Link href="/vendor/earnings" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-11")}>Show all earnings</Link>
+          </div>
+          <div className="rounded-xl border bg-card p-4">
+            <p className="text-xs font-medium text-muted-foreground">Paid to you in these statements</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums" data-testid="earnings-period-total">{formatCents(received.cents)}</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">Transfers that are sent or being confirmed are not counted as paid.</p>
+          </div>
+          {statements.length === 0 ? (
+            <PageState kind="empty" title="No statements in this period" description="No weekly statement ended in the last 30 days." />
+          ) : (
+            statements.map((statement) => <StatementCard key={statement.week_start} statement={statement} />)
+          )}
+        </section>
       </div>
     );
   }
