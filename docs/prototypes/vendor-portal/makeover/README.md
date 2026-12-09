@@ -44,3 +44,16 @@ remain the design reference for the rest.
 
 Not in this slice: the job sequence and payout line in the panel, the Messages context
 rail, sidebar counts and notification day grouping.
+
+## Slice 2 (implemented, separate PR)
+
+- **Sidebar counts.** Jobs & Requests: offers the vendor can still answer (the Overview
+  "awaiting your response" number). Notifications: unread notices (the page header's
+  count). Messages: conversations whose latest message is from someone else and unread
+  (the list's new-message state). Zero or an unreadable count shows no badge. The badge is
+  hidden from the link's name and given as its description, so link names are unchanged.
+  Counts refresh on each vendor page change, when the tab is looked at again, and when a
+  page changes one (answering an offer, reading notices, sending a message).
+- **Notification day grouping.** Notices sit under "Today", "Yesterday" or the date, by
+  Eastern calendar day, newest first. Read state, "Mark visible as read" and "Load older"
+  are unchanged.

@@ -1,3 +1,10 @@
+# Vendor sidebar counts and notice day grouping (TRACE-168 slice 2) — 2026-12-09 ET
+
+- **Base:** stacked on slice 1 (PR #276 head `73314f5`). Branch `claude/vendor-sidebar-counts-1796824731`; merge #276 first.
+- **Done:** badges beside Jobs & Requests, Notifications and Messages (offers the vendor can still answer, unread notices, conversations with a new message), read once in the vendor layout from the reads those pages already make; notices grouped by Eastern day. Rules: `src/lib/vendorNavCounts.ts`.
+- **Unchanged:** no migration, RPC, policy or hosted action. Navigation link names are unchanged (the count is the link's description).
+- **Open:** Codex review. Every vendor page now makes up to four small reads for the counts.
+
 # Vendor job links, detail panel and Active grouping (TRACE-168 slice 1) — 2026-12-09 ET
 
 - **Base:** `main` `7669d02`. Branch `claude/blissful-mayer-srl2i7` (mockups commit `fd1d2fe` plus this slice).
