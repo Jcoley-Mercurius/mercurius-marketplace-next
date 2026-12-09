@@ -31,6 +31,8 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { VendorRecruitingNotice } from "@/components/vendor/VendorRecruitingStatus";
 import { VendorQuotePanel } from "@/components/quotes/VendorQuotePanel";
+import { VendorPeriodReport } from "@/components/vendor/VendorPeriodReport";
+import { parseVendorReport } from "@/lib/vendorLast30Days";
 
 type Job = {
   id: string;
@@ -40,6 +42,7 @@ type Job = {
   status: string;
   service_catalog_id?: string | null;
   scheduled_start_at?: string | null;
+  vendor_completed_at?: string | null;
   matching_status?: string;
   /** TRACE-150: this provider's open or accepted offer carries bound terms the homeowner must accept. */
   bound_terms?: boolean;
@@ -120,7 +123,11 @@ function VendorJobs() {
   // source of the selected tab, so a direct link, a sidebar click (no queue: Offers), Back and
   // Forward all show the queue the address names. Choosing a tab replaces the entry: Back
   // leaves Jobs & Requests instead of stepping through tabs.
-  const tab = queueTab[parseVendorQueue(useSearchParams().get("queue")) ?? "offers"];
+  const params = useSearchParams();
+  const tab = queueTab[parseVendorQueue(params.get("queue")) ?? "offers"];
+  // TRACE-169: an Overview "Last 30 days" card opens its records with ?queue=…&period=30d. The
+  // period list replaces the queues until the vendor leaves it; choosing a queue link drops the period.
+  const report = parseVendorReport(params.get("period"), params.get("queue"));
   const selectTab = useCallback((value: string) => {
     const url = new URL(window.location.href);
     url.searchParams.set("queue", tabQueue[value] ?? "offers");
@@ -180,7 +187,7 @@ function VendorJobs() {
       setContractorId(contractorResult.data.id);
       const result = await supabase
         .from("service_requests")
-        .select("id, customer_id, service_type, description, status, matching_status, pricing_mode, quote_only, payment_status, preferred_date, preferred_time, address, city, state, zip_code, quote_amount, quote_status, quote_expires_at, quote_revision, pricing_inputs, total_amount, created_at, updated_at, assigned_at, match_expires_at, package_question_answers, scheduled_start_at, service_catalog_id, frequency, recurrence_parent_id")
+        .select("id, customer_id, service_type, description, status, matching_status, pricing_mode, quote_only, payment_status, preferred_date, preferred_time, address, city, state, zip_code, quote_amount, quote_status, quote_expires_at, quote_revision, pricing_inputs, total_amount, created_at, updated_at, assigned_at, match_expires_at, package_question_answers, scheduled_start_at, service_catalog_id, frequency, recurrence_parent_id, vendor_completed_at")
         .eq("contractor_id", contractorResult.data.id)
         .order("created_at", { ascending: false });
       if (result.error) throw result.error;
@@ -347,6 +354,9 @@ const named = liveJobs.map((job) => ({ ...job, homeowner_name: names.get(job.cus
         <Empty icon={Briefcase} title="No contractor profile linked" copy="Your jobs will appear here once Mercurius links your approved vendor profile." />
       ) : mode === "error" ? (
         <ErrorState message={error} retry={() => void load()} />
+      ) : report ? (
+        <VendorPeriodReport report={report} jobs={jobs} contractorId={contractorId} now={now} open={setSelected}
+          statusLabel={(status) => statusConfig[status]?.[0] ?? status.replaceAll("_", " ")} />
       ) : (
         <Tabs value={tab} onValueChange={(value) => selectTab(String(value))}>
           {notice && <div ref={noticeRef} tabIndex={-1} role={notice.tone === "error" ? "alert" : "status"} className={cn("mb-6 rounded-lg border p-4 text-sm",
