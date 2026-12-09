@@ -1,3 +1,17 @@
+# Phase 7 M1-B release verified read-only; finance reviewers designated (TRACE-162) — 2026-12-09 ET
+
+- **Base:** `main` `7e39b4a` (#279 merged by the owner 20:19:43 UTC; `main` CI 48396382656 success, not rerun). Branch `claude/phase7-m1b-release-verification` (records only), worktree `../mm-m1b-verify`. The main checkout's uncommitted edits and open PR #280 (vendor portal) were not touched.
+- **Owner:** designated the M1-B finance reviewers, verbatim: "Josh Coley and the bookkeeper are the designated M1-B finance reviewers." "This is designation only, not sign-off." Josh also authorized the readback script on production and a read-only Vercel inspection, nothing else (OWNER-APPROVALS).
+- **Done ([M1-B](../../governance/PHASE-7-AUDIT-COMPLETENESS-M1B.md) §12.8):**
+  - script confirmed as the reviewed SELECT-only one (blob unchanged since `60beae0`; it reads no rows or secrets);
+  - production readback: **20/20 rows matched**. `20261217001000` was recorded (253), so it was **not pushed**. `admin_decide_dispute` is at `1c34dbd5…` with the guard once and grants unchanged; isolation configuration is `read committed` with no override; the money and matcher pins are unchanged;
+  - Vercel: `www` is served by `dpl_3M54rLwfH6YaM1ttGPF22X6p1CWd`, READY, production, `7e39b4a`, which contains `488222b` and the guard.
+- **Not verified:** effective PostgREST request isolation (V-3d; V-3b not authorized); how `20261217001000` reached production.
+- **CI:** `488222b` (48222183765) and `1a75812` (48365120888, `owner-emails.spec.ts:468`) stay failures; not rerun.
+- **Open:** Codex's full M1-B money review (the guard-only review does not clear it); B-1/B-5; the V-3b ruling; then Josh's and the bookkeeper's separate verbatim F-1..F-9 statements, each naming the final reviewed commit; the test-repair PR; Q-1..Q-5.
+- **Next:** register item 7, O2 step 4 (Production READY and the signed-in `/admin/alerts` check), on the owner's authorization.
+- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No push, probe, redeploy, rollback, merge, alert, scan, webhook check, email, scheduler, payment or booking activation.
+
 # Vendor sidebar counts and notice day grouping (TRACE-168 slice 2) — 2026-12-09 ET
 
 - **Base:** stacked on slice 1 (PR #276 head `73314f5`). Branch `claude/vendor-sidebar-counts-1796824731`; merge #276 first.

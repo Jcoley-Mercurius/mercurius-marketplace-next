@@ -288,6 +288,7 @@ Correction for review: plan §4.2's "execute-review takes the request lock" hold
 - DEC-2026-060 named two finance reviewers (Josh and the accountant) for the Phase 6 money-path repairs.
 - DEC-2026-064's sole-owner exception covers CS-4, CS-3 and O-10 only.
 - No record names M1-B's reviewer or says whether the review is one-person or two-person. Josh decides; this record does not assume either.
+- *Designated 2026-12-09 ET (§12.8, OWNER-APPROVALS), verbatim: "Josh Coley and the bookkeeper are the designated M1-B finance reviewers." "This is designation only, not sign-off." There are two reviewers. Each one confirms F-1..F-9 or raises findings, separately, after Codex's full money review, and names the final reviewed commit. The text above is kept as written.*
 
 **Covers:** `8c28708`, the same code as `18573a7` (§11.1). A later change to any §11.1 file, including a fix from Codex's review, needs a new sign-off on the new head. *The §12 guard is such a change: the sign-off covers the head that merges it.*
 
@@ -543,3 +544,79 @@ Observed on GitHub and in git on 2026-12-08 ET (2026-12-09 UTC). **Nothing hoste
 - Q-1..Q-5.
 
 Phase 7 is not accepted. O3b stays postponed and Sentry dormant. Nothing was activated, and no payment, booking, scheduler or email change was made.
+
+### 12.8 Release verification results, and the finance reviewers (2026-12-09 ET)
+
+**Authority.** Josh, 2026-12-09 ET, verbatim in OWNER-APPROVALS. It authorized only (1) running `scripts/m1b-isolation-guard-readback.sql` against the linked production database, after confirming the script, and (2) a read-only Vercel inspection of the current Production deployment and of the deployment serving `www.mercuriusmarketplace.com`. No migration push, production RPC probe (V-3b), redeploy, rollback, merge, test alert, SLA scan, webhook check, email, scheduler, payment or booking activation was authorized. No CI rerun was authorized. Claude did none of these.
+
+**Finance reviewers designated**, verbatim:
+
+> Josh Coley and the bookkeeper are the designated M1-B finance reviewers.
+
+> This is designation only, not sign-off.
+
+After Codex's full money review, Josh and the bookkeeper each confirm F-1..F-9 (§11.4) or raise findings, and each names the final reviewed commit. Each statement is recorded separately and verbatim, here and in OWNER-APPROVALS. **Neither sign-off exists**, and neither is inferred.
+
+**Base.** `main` `7e39b4a` (#279 merged by the owner 2026-12-09 20:19:43 UTC). Branch `claude/phase7-m1b-release-verification`, worktree `../mm-m1b-verify`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) and open PR #280 (vendor portal) were not touched.
+- Since `488222b`, `main` has merged only #276, #278 (vendor portal) and #279 (records and the readback script). `git diff --stat 488222b 7e39b4a -- supabase/ scripts/ .github/` lists only `scripts/m1b-isolation-guard-readback.sql`. No `supabase/` file changed since the guard head: `git diff 3396677 7e39b4a -- supabase/` is empty.
+
+**CI on `main`** (read from GitHub; nothing rerun):
+
+| Run | Commit | Result |
+|---|---|---|
+| 48396382656 | `7e39b4a` (#279, current `main`) | **success**, attempt 1, 20:19–20:46 UTC. All six jobs passed: `backend`, `lifecycle`, `application`, `browser (1)`–`(3)`. The backend log has SQL 145 `ok` in both passes (`Files=138, Tests=10449`, `Result: PASS`), C-B7 `ok` and "m1b-dispute-context concurrency: all cases passed" |
+| 48365120888 | `1a75812` (#278) | **failure**, attempt 1. Only `browser (2)` failed: 1 failed, 437 passed. The failure was `tests/e2e/owner-emails.spec.ts:468` ("7.2C-2: mixed kinds show exact totals and per-kind counts; filters reset paging"): it expected `p_kind` `contact_submission` and received `renewal_document`. Not diagnosed, not rerun, not green. #278 is vendor-portal work, outside M1-B |
+| 48332786141 | `191cd86` (#276) | success |
+| 48222183765 | `488222b` (#275) | **failure** in `browser (1)` (§12.7), still attempt 1. Not rerun, not green |
+
+#### Script check before running
+
+- The script's git blob is `e275b0e2…`. It is unchanged since its reviewed commit `60beae0` (#279): `git diff 60beae0 HEAD` on the file is empty.
+- It is one `WITH … SELECT` statement, with no DDL, DML, `SET` or function call that writes. It reads catalog definitions only as md5 hashes, `supabase_migrations.schema_migrations` version and name, `admin_decide_dispute`'s grant list and function settings, and only the `default_transaction_isolation` entries from role, database and function settings. It reads no application row, account, email, secret or whole settings array.
+- The linked project ref is `vugqqyemuptlvcieihww`, the production project. CLI `supabase` 2.111.0.
+
+#### V-1..V-4 readback (production, 2026-12-09 21:51:50–21:51:56 UTC)
+
+`npx supabase db query --linked -f scripts/m1b-isolation-guard-readback.sql -o json`, run once. **20 rows. Every observed value equals its expected value.**
+
+| Step | Check | Observed (= expected) |
+|---|---|---|
+| H1 | `20261216001000` recorded / `20261217001000` recorded | `1` / `1` |
+| H1 | `20261217001000` name; latest; count | `phase7_m1b_dispute_decision_isolation_guard`; `20261217001000`; `253` |
+| H2 | md5 \| grants | `1c34dbd5d68f92c5b7a9696240dbb31c\|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}` |
+| H2 | guard lines present; text without them | `1`; `c667005495e34c4f3069b7f6c6825a82` (M1-B, byte for byte) |
+| H2 | function-level settings | `search_path=""` |
+| H3a | server default (boot \| reset for this CLI session \| source) | `read committed\|read committed\|default` |
+| H3b | database/role `default_transaction_isolation` overrides | `none` |
+| H3c | function `default_transaction_isolation` configuration | `none` |
+| H3 | `authenticator` can log in \| is a member of `authenticated` | `true\|true` |
+| H4 | copied blocker; `public.money_payable`; `admin_resolve_dispute`; `dispute_record_decision` | `c1d9e85184a991ed86519a7b763a844b`; `93afc272a3e52fc285a0410f9a041fa0`; `c5572fbd1c5ffae7bb79cfbd23b36011`; `57fc2f7146dd3434090878add8ee90f3` |
+| H4 | traced writers; matcher pin; money fingerprint | `14\|490aa31fad597db3a6ccdd0d6e37b55e`; `11\|4d495843117f4e713bd914acb55d589c`; `61\|eb3f9702d45f9f22e61f6a7da17349c4` |
+
+- **V-1: migration `20261217001000` is recorded on production.** Following §12.7 step 2, Claude did not push it again and does not propose a push. No dry run was run. **How and when it reached production is still not established.** §12.7 records the "Supabase Preview" check on the merge commit. This readback shows only that the migration is recorded, not who applied it or when.
+- **V-2:** `admin_decide_dispute` matches the reviewed guard: hash, grants, one guard block, and M1-B's text byte for byte without it.
+- **V-3 (configuration only):** the server default is `read committed`. No role, database or role-and-database override exists, and no function carries an isolation setting. That covers (a)–(c) of §12.7's table. **Effective PostgREST request isolation, (d), was not observed.** "None" means no override was found. It does not mean a PostgREST request was seen running in READ COMMITTED. V-3b (the probe RPC) was not run, because it is not authorized. Codex's ruling on whether (d) must be observed, and how, is still outstanding.
+- **V-4:** the copied blocker, `public.money_payable`, both dispute functions, the 14 traced writers, the matcher pin and the money fingerprint are all unchanged.
+
+#### V-5 Production deployment (Vercel, read-only, through the Vercel connector, 2026-12-09 ET)
+
+- **Serving `www.mercuriusmarketplace.com`:** the alias resolves to deployment `dpl_3M54rLwfH6YaM1ttGPF22X6p1CWd` (`mercurius-marketplace-next-c4j1801p7-mercurius-projects.vercel.app`). The alias was last updated at 20:20:25 UTC.
+- **That deployment:** `readyState` `READY`, `target` `production`, source `git`, `githubCommitRef` `main`, `githubCommitSha` `7e39b4a78a1f899a32f60741ccbf003dbf3abaeb`. Created 20:19:46 UTC, ready 20:20:25 UTC, region `iad1`. Its aliases include `www.mercuriusmarketplace.com` and `mercuriusmarketplace.com`. `aliasError` is null.
+- **The current Production deployment** is the same one: it is the newest production deployment in the project list, READY.
+- **It contains the reviewed guard.** `488222b` and `3396677` are ancestors of `7e39b4a`. At `3396677` and `7e39b4a` the blobs are equal for `20261217001000` (`f32f637a5449`), SQL 145 (`1d556d23830a`), `20261216001000` (`f9ea37d5a26e`) and `src/app/admin/disputes/page.tsx` (`613861c94a31`). The guard needs no application change (§12.1), so the database readback above is what makes it live.
+- **The `488222b` deployment** that GitHub recorded (§12.7, `…gzo7a60k1…` = `dpl_3vq3XTJ7eNNtvXHzY9rJuZmfCvqz`) is READY, production, created 03:36:36 UTC. It is no longer serving, and §12.7's "READY not observed" is now answered. The production deployments for `191cd86` and `1a75812` that came between are also READY.
+- Production was not required to stay on `488222b`. No redeploy, promote or rollback was run.
+
+**Mismatches: none.** Every V-1..V-5 expected value holds. **Still unverified:** effective PostgREST request isolation (V-3d), and the mechanism that applied `20261217001000`.
+
+**Still open after this section:**
+- Codex's full M1-B money review (§11.3, covering `8c28708` and the guard; the M1-B code at `7e39b4a` is unchanged from `488222b`). Codex's guard-only review does not clear it;
+- Codex's rulings on B-1 and B-5;
+- Codex's ruling on V-3b / (d);
+- after Codex's full review, separate verbatim F-1..F-9 statements from Josh and from the bookkeeper, each naming the final reviewed commit. Neither exists;
+- `main` CI 48222183765 (`488222b`) and 48365120888 (`1a75812`) remain failures. `account-linking.spec.ts` needs a separate test PR; the `owner-emails.spec.ts:468` failure has not been examined;
+- Q-1..Q-5.
+
+The order deviations stand as recorded in §10.1, §12.7 and §11.4 F-8: applied on hosted and merged before the money review, and the guard reached hosted with no pre-merge readback.
+
+Phase 7 is not accepted. O3b stays postponed and Sentry dormant. Nothing was activated, and no payment, booking, scheduler, email, alert or webhook change was made.
