@@ -1,3 +1,25 @@
+# Phase 7 M1-B isolation guard, in review (TRACE-162) — 2026-12-08 ET
+
+- **Base:** `main` `7669d02` (#274 merged; `main` CI 48198864924 in progress when checked). Branch `claude/phase7-m1b-isolation-guard`, worktree `../mm-m1b-isolation`. The main checkout's uncommitted edits were not touched.
+- **Scope:** Codex's direction, relayed by Josh: `admin_decide_dispute` refuses any isolation other than READ COMMITTED. Record: [M1-B](../../governance/PHASE-7-AUDIT-COMPLETENESS-M1B.md) §12.
+- **Done:**
+  - forward fix `20261217001000`: the check sits after authorization and the request key, before any read, lock or replay lookup; otherwise byte-identical to M1-B;
+  - SQL 145 (48 checks); SQL 143/144 pins moved;
+  - C-B7 in `scripts/m1b-dispute-context-concurrency.mjs`.
+- **Evidence (local):**
+  - SQL 145 48/48, 143 173/173, 144 73/73, 109 104/104, 136 72/72;
+  - the concurrency script (C-B1..C-B7) and `support-concurrency` pass;
+  - three guard mutations caught;
+  - on the unguarded text, REPEATABLE READ and SERIALIZABLE decisions recorded a context missing a committed hold;
+  - 008/024/103/108/135 fail identically with and without the guard (committed local fixtures).
+  - Exact-head CI is in the PR.
+- **Open:**
+  - Codex review;
+  - hosted push before merge, on Josh's instruction, with a read of hosted `default_transaction_isolation`;
+  - Codex money review and finance sign-off on the guarded head;
+  - B-1/B-5; Q-1..Q-5.
+- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted action, merge or activation.
+
 # Phase 7 M1-B review packet (TRACE-162) — 2026-12-08 ET
 
 - **Base:** `main` `dd61ddb` (#273; `main` CI 48160844064 success, not rerun). Branch `claude/phase7-m1b-review-packet` (records only), worktree `../mm-m1b-review`.

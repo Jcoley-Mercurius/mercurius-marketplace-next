@@ -148,7 +148,7 @@ jobs:
         run: node scripts/admin-operations-concurrency.mjs
       - name: Concurrent audit captures, provider account links and admin roles around audited commands (TRACE-162, M1-A; its fixtures stay until the reset)
         run: node scripts/m1a-audit-capture-concurrency.mjs
-      - name: Dispute decision money context against snapshot, hold, refund and payout writers (TRACE-162, M1-B; last, its fixtures stay until the reset)
+      - name: Dispute decision money context against snapshot, hold, refund and payout writers, and its READ COMMITTED guard (TRACE-162, M1-B; last, its fixtures stay until the reset)
         run: node scripts/m1b-dispute-context-concurrency.mjs
       - name: Clean reset after committed concurrency fixtures
         run: sh scripts/phase5-db.sh reset
