@@ -34,6 +34,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { vendorJobHref } from "@/lib/vendorJobNextStep";
+import { vendorCountsChanged } from "@/lib/vendorNavCounts";
 import { createClient } from "@/lib/supabase/client";
 
 type JobSummary = {
@@ -209,7 +210,7 @@ export function VendorMessagesExperience({ requestedRequestId = null }: { reques
         <header className="flex shrink-0 items-center gap-3 border-b p-4"><Button variant="ghost" size="icon" className="md:hidden" aria-label="Back to conversations" onClick={() => setSelectedId(null)}><ChevronLeft /></Button><div className="min-w-0 flex-1"><p className="truncate font-semibold">{selected.serviceType}</p><p className="text-sm text-muted-foreground">{selected.homeownerName ?? "Homeowner"}</p></div><StatusBadge status={selected.status} /><Button size="sm" variant="outline" className="hidden gap-1.5 sm:inline-flex" onClick={() => setDetailsOpen(true)}><FolderOpen />Project Details</Button></header>
         <Tabs defaultValue="chat" className="min-h-0 flex-1 gap-0 overflow-hidden">
           <TabsList className="mx-4 mt-3 shrink-0 self-start"><TabsTrigger value="chat"><MessageSquare />Chat</TabsTrigger><TabsTrigger value="project"><FolderOpen />Project</TabsTrigger></TabsList>
-          <TabsContent value="chat" className="min-h-0 flex-1 overflow-hidden data-active:flex data-active:flex-col"><VendorMessageThread key={selected.id} serviceRequestId={selected.id} homeownerName={selected.homeownerName ?? "Homeowner"} onSent={() => void loadThreads(false)} /></TabsContent>
+          <TabsContent value="chat" className="min-h-0 flex-1 overflow-hidden data-active:flex data-active:flex-col"><VendorMessageThread key={selected.id} serviceRequestId={selected.id} homeownerName={selected.homeownerName ?? "Homeowner"} onSent={() => { void loadThreads(false); vendorCountsChanged(); }} /></TabsContent>
           <TabsContent value="project" className="min-h-0 flex-1 overflow-y-auto"><ProjectSummary job={selected.job} homeownerName={selected.homeownerName} openDetails={() => setDetailsOpen(true)} /></TabsContent>
         </Tabs>
         <ProjectDetailsDialog job={selected.job} open={detailsOpen} onOpenChange={setDetailsOpen} />

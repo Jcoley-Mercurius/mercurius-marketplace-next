@@ -9,6 +9,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { VendorEvidenceRenewalNotice } from "@/components/vendor/VendorEvidenceRenewalNotice";
 import { VendorRenewalProvider } from "@/components/vendor/VendorRenewalContext";
 import { VendorSidebar } from "@/components/vendor/VendorSidebar";
+import { VendorNavCountsProvider } from "@/components/vendor/VendorNavCounts";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { createClient } from "@/lib/supabase/client";
@@ -52,6 +53,7 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
   }
 
   return (
+    <VendorNavCountsProvider>
     <div className="flex min-h-screen bg-muted/40">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block"><VendorSidebar /></aside>
       <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
@@ -65,5 +67,6 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1"><VendorRenewalProvider><VendorEvidenceRenewalNotice />{children}</VendorRenewalProvider></main>
       </div>
     </div>
+    </VendorNavCountsProvider>
   );
 }
