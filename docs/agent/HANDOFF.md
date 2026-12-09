@@ -1,3 +1,18 @@
+# Phase 7 M1-B isolation guard merged; release readback prepared (TRACE-162) — 2026-12-08/09 ET
+
+- **Base:** `main` `488222b` (#275 merged by the owner 03:36:34 UTC; tree equals head `3396677`; exact-head CI 48201859497 success), re-verified 2026-12-09 ET. Branch `claude/phase7-m1b-release-evidence` (records and one read-only script), worktree `../mm-m1b-release`. The main checkout's uncommitted edits and open PRs #276–#278 (vendor portal) were not touched; they also edit this file and TRACEABILITY, so whichever merges second keeps both entries.
+- **`main` CI 48222183765: failure, not green, not rerun** (attempt 1). Only `browser (1)` failed: `account-linking.spec.ts:172`, where line 32 reads a disposed `route.fetch` response. Codex read the log and suspects a teardown race: the test ends after checking the outgoing release request, without waiting for the readback or the UI that follows. Not reproduced. No suppression and no assertion change. Any repair goes in a separate test PR.
+- **Reviews, kept separate:** Codex's guard-only source review (conversation, relayed) found no blocking issue. The full M1-B money review is **not done**, and neither is the finance sign-off (no reviewer designated).
+- **Done:**
+  - [M1-B](../../governance/PHASE-7-AUDIT-COMPLETENESS-M1B.md) §12.7: the merge and the order deviation (no pre-merge push or readback); the Supabase Preview check on the merge commit (mechanism not established); GitHub's Production deployment record (READY not observed); the CI failure as a suspected teardown race;
+  - `scripts/m1b-isolation-guard-readback.sql`, re-run locally in a READ ONLY transaction (H2–H4 equal; H1 differs because the local stack does not record migrations);
+  - isolation kept apart: H3a server default, H3b database/role overrides, H3c function configuration. Effective PostgREST request isolation is **not** read by the script. V-3b, a refused probe RPC through PostgREST, is proposed for Codex's ruling and not authorized;
+  - V-1..V-5 with expected values and stop conditions.
+- **Not run:** any hosted read, dry run or push; any Vercel read; V-3b. No authorization covers #275.
+- **Open:** V-1..V-5 (owner authorization); Codex ruling on V-3b; full Codex money review; B-1/B-5; finance reviewer designation and sign-off; the test-repair PR; Q-1..Q-5.
+- **Next:** on the owner's authorization, read migration state first: `npx supabase db query --linked -f scripts/m1b-isolation-guard-readback.sql`. If `20261217001000` is recorded, do not push or propose a push. If it is absent, report it and wait for the owner's DEC-2026-037 instruction; the dry run must list only that migration. Then the V-5 Vercel inspects.
+- **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No activation, payment, booking, scheduler or email change.
+
 # Vendor Overview "Last 30 days", in review (TRACE-169) — 2026-12-09 ET
 
 - **Base:** `main` `191cd86` (#276 merged in; a job opened from a period list uses the TRACE-168 panel and keeps the period in the address). Branch `claude/vendor-last-30-days-1796825513`. Separate from TRACE-168 (#276, #277).
