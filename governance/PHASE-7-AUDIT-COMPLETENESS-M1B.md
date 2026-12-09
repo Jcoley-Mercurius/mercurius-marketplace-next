@@ -1,6 +1,6 @@
 # Phase 7 M1-B — financial context of a dispute decision (TRACE-162, closeout checklist item 6, M1 defect D-2)
 
-**Status:** **MERGED (#272 as `8c28708`, 2026-12-08 11:46:59 UTC) AND ON HOSTED (§10.1).** Not Phase 7 acceptance. **The finance review is not waived** (§9). It and Codex's money review were not done before the hosted apply and the merge; both remain outstanding (§10.1). Retention of the new record: M1 Q-7 option A approved 2026-12-07 ET (DEC-2026-085, §8). **Review packet for both reviews prepared 2026-12-08 ET (§11); neither review is done.**
+**Status:** **MERGED (#272 as `8c28708`, 2026-12-08 11:46:59 UTC) AND ON HOSTED (§10.1).** Not Phase 7 acceptance. **The finance review is not waived** (§9). It and Codex's money review were not done before the hosted apply and the merge; both remain outstanding (§10.1). Retention of the new record: M1 Q-7 option A approved 2026-12-07 ET (DEC-2026-085, §8). **Review packet for both reviews prepared 2026-12-08 ET (§11); neither review is done.** **Isolation guard (forward fix `20261217001000`, Codex direction) implemented for review 2026-12-08 ET (§12); not merged, not on hosted.**
 **Authority:** owner instruction of 2026-12-07 ET, verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 M1-B dispute money context — 2026-12-07"), recorded as [DEC-2026-084](DECISION-LOG.md) (K-8, M1-B part). Design: [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3 §4. Defect: [M1 record](PHASE-7-AUDIT-COMPLETENESS-M1.md) §5.1 D-2. Builds on [M1-A](PHASE-7-AUDIT-COMPLETENESS-M1A.md) (#269, merged as `1dbd70f`; migration `20261215001000` on hosted). Governs: MPS §9 ("related financial event"), MPS §6.5, AGENTS approved configuration ("disputes held").
 **Base:** `main` `1dbd70f` (#269 merged), as Codex observed, verified before branching; rebased onto `c89485d` (#270, homepage only, no database file) before the PR. **Branch:** `claude/phase7-m1b-implementation`. **Date:** 2026-12-07 (America/New_York).
 
@@ -121,7 +121,7 @@ Two sessions. Order is forced, never slept: the first holds its transaction open
 5. **Reads inline.** S1 and S3 are inline in `admin_decide_dispute`; only the blocker is a helper (the plan's one helper).
 6. **B-1 and B-5 implemented as the plan recommends** (every admin decision, appeals out; L4 `FOR SHARE`). Codex has not ruled on either.
 7. **T-B9 (statement order) is an added static check**, and T-B4's replay call is guarded so the "context written on replay" mutation fails by name instead of aborting the file.
-8. **Residual: a caller in `REPEATABLE READ` or `SERIALIZABLE`.** There, S1 reads the transaction's first snapshot, which can predate L1–L4. A hold placed and committed in between would be missed, and S3 (same snapshot) would not notice. Every application path calls the command through PostgREST in the default `READ COMMITTED`, where each statement reads after the locks before it. Not guarded in SQL; recorded for Codex and the finance review.
+8. **Residual: a caller in `REPEATABLE READ` or `SERIALIZABLE`.** There, S1 reads the transaction's first snapshot, which can predate L1–L4. A hold placed and committed in between would be missed, and S3 (same snapshot) would not notice. Every application path calls the command through PostgREST in the default `READ COMMITTED`, where each statement reads after the locks before it. Not guarded in SQL; recorded for Codex and the finance review. **Superseded 2026-12-08 ET:** Codex directed a guard; it is the forward fix in §12.
 9. **SQL 143's pin** of `admin_decide_dispute` moves to the M1-B hash (the plan's §5 list did not name it).
 
 ## 8. Retention — M1 Q-7: option A approved
@@ -250,7 +250,7 @@ SQL 144 uses `no_plan()`. Its count, 73, is from the local run (§3); the CI log
 
 Correction for review: plan §4.2's "execute-review takes the request lock" holds only for some operations (§2, "Correction to plan §4.2").
 
-**The `REPEATABLE READ` residual (§7.8): accept it, or require a fix.**
+**The `REPEATABLE READ` residual (§7.8): accept it, or require a fix.** *Answered 2026-12-08 ET: Codex required the guard (§12). The text below is kept as the packet was written.*
 - **The risk:** under `REPEATABLE READ` or `SERIALIZABLE`, S1 and S3 read the transaction's first snapshot. A hold committed between that snapshot and L4 could be missed, and S3 would not notice.
 - **Fresh check at `dd61ddb`:**
   - the only application caller is `src/app/admin/disputes/page.tsx:67`, a `supabase.rpc` call through PostgREST;
@@ -289,7 +289,7 @@ Correction for review: plan §4.2's "execute-review takes the request lock" hold
 - DEC-2026-064's sole-owner exception covers CS-4, CS-3 and O-10 only.
 - No record names M1-B's reviewer or says whether the review is one-person or two-person. Josh decides; this record does not assume either.
 
-**Covers:** `8c28708`, the same code as `18573a7` (§11.1). A later change to any §11.1 file, including a fix from Codex's review, needs a new sign-off on the new head.
+**Covers:** `8c28708`, the same code as `18573a7` (§11.1). A later change to any §11.1 file, including a fix from Codex's review, needs a new sign-off on the new head. *The §12 guard is such a change: the sign-off covers the head that merges it.*
 
 **Suggested order:** Codex money review → any finding fixed forward (new head) → finance sign-off on the final head → both recorded.
 
@@ -301,7 +301,7 @@ The reviewer confirms each line below in writing, or records a finding:
 | F-2 | The reference definitions: open hold = a hold with no resolution; pending refund authorization = no refund and no release (as `private.money_payable`); payout items = every ACH item on the obligation | §1 column table; T-B2; the "pending refunds ignore releases" and "payout items not read" mutations (§5) |
 | F-3 | No money change: `public.money_payable`, the money fingerprint and the matcher pin are unchanged, no `money_*` table is written, and no payout rule changes | §11.3 pins; T-B3; T-B8; §10.1 hosted readback |
 | F-4 | The lock order, and that the concurrency evidence covers snapshot publication, hold placement and release, refund authorization and payout preparation | §2; §4; §11.2 CI logs |
-| F-5 | The `REPEATABLE READ` residual: accept it as recorded, or require a guard (§11.3) | §7.8; §11.3 |
+| F-5 | The `REPEATABLE READ` residual: accept it as recorded, or require a guard (§11.3). *Codex required the guard; confirm it as implemented (§12)* | §7.8; §11.3; §12 |
 | F-6 | Retention: CFG-011 financial class, 7 years from `read_at`, kept at least as long as the decision row; no purge exists | §8; DEC-2026-085 |
 | F-7 | What a row holds: IDs, two booleans, two fixed texts and a time. No amount, name, message text or bank data | §8 "What one row holds"; T-B7 |
 | F-8 | The order: applied on hosted and merged before this review. The reviewer records whether that is acceptable after the fact; any finding is a forward fix | §10.1 "Order against §9" |
@@ -310,3 +310,113 @@ The reviewer confirms each line below in writing, or records a finding:
 **How recorded:** the reviewer's statement goes verbatim into OWNER-APPROVALS and this record. It names the reviewer as Josh designates them, the head (`8c28708`), and each of F-1..F-9 as confirmed or a finding. Nothing is marked complete before that statement exists.
 
 **State at this writing:** Codex money review not done; B-1 and B-5 not ruled; reviewer not designated; finance sign-off not done.
+
+## 12. Isolation guard — forward fix `20261217001000` (2026-12-08 ET)
+
+**Authority.** Josh's instruction of 2026-12-08 ET relayed Codex's direction, verbatim:
+
+> admin_decide_dispute must refuse transactions whose isolation is not READ COMMITTED. The existing S1/S3 comparison does not establish freshness under REPEATABLE READ or SERIALIZABLE.
+
+The same instruction: one forward migration, no edit to an applied migration; authorization checks, READ COMMITTED replay behavior, participant outputs, audit capture and all money rules preserved; no hosted action, merge, activation, payment, booking or scheduler change. This section is not the Codex money review, not the finance sign-off and not Phase 7 acceptance.
+
+**Base.** `main` `7669d02` (#274 merged 2026-12-09 00:45:26 UTC; `main` CI 48198864924 in progress when checked; previous `main` run 48160844064 on `dd61ddb` succeeded). Branch `claude/phase7-m1b-isolation-guard`, worktree `../mm-m1b-isolation`. The main checkout's uncommitted edits (on `claude/phase7-o2-recipient-evidence`) were not touched.
+
+### 12.1 What changed
+
+| File | Change |
+|---|---|
+| `supabase/migrations/20261217001000_phase7_m1b_dispute_decision_isolation_guard.sql` | New. `public.admin_decide_dispute` restated with one check added. `20261216001000` is not edited |
+| `supabase/tests/145_dispute_decision_isolation_guard.sql` | New, 48 checks (§12.2) |
+| `scripts/m1b-dispute-context-concurrency.mjs` | Case C-B7 added (§12.3); CI step name mentions the guard |
+| `supabase/tests/144_dispute_decision_money_context.sql` | T-B8 pin `c6670054…` → `1c34dbd5…`; T-B7 N-6 lists the two new error texts (M1-B's and the guard's) |
+| `supabase/tests/143_audit_communication_capture.sql` | T-A12 pin of `admin_decide_dispute` → `1c34dbd5…` |
+| Records | This section; §7.8, §11.3 and F-5 pointers; TRACEABILITY TRACE-162; follow-up register; handoff |
+
+**The check**, after the authorization check (`42501`) and the request-key check (`22023`), before the first read of the dispute, L1, and the replay lookup:
+
+```sql
+  if current_setting('transaction_isolation') <> 'read committed' then
+    raise exception 'Deciding a dispute requires READ COMMITTED isolation' using errcode = '55000';
+  end if;
+```
+
+- **Everything else is the M1-B text byte for byte.** With the four guard lines (the comment and the check) removed, the live definition's md5 is M1-B's `c667005495e34c4f3069b7f6c6825a82` (SQL 145 G2). New hash `1c34dbd5d68f92c5b7a9696240dbb31c`; grants `{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}` unchanged.
+- **Same form as the precedent** in the SLA detector and purge (`20261203001000`, `20261204001000`) and the four O2 commands (`20261207001000`): `55000`, a fixed text, and the same order (authorization, arguments, isolation).
+- **Replays outside READ COMMITTED are refused.** The guard precedes the replay lookup, so a replay in another isolation level gets `55000` and writes nothing. Under READ COMMITTED replays are unchanged.
+- **READ UNCOMMITTED is refused too.** PostgreSQL runs it as READ COMMITTED, so it reads fresh (the demonstration below records the hold). It is refused because Codex's direction is "not READ COMMITTED" and the precedent refuses it. Codex may relax this.
+- **Unchanged:** signature, return value, the other error codes and messages, M1-A's capture, the M1-B context row, participant-visible writes, `public.money_payable` (`93afc272…`), `admin_resolve_dispute`, `private.dispute_record_decision`, the copied blocker (`c1d9e851…`), the traced writer set (`14|490aa31f…`), matcher pin `11|4d495843…`, money fingerprint `61|eb3f9702…` (SQL 144 T-B8 and SQL 145 G3).
+- **No application change.** `src/app/admin/disputes/page.tsx:67` calls the command through PostgREST and shows any error message as is. `database.types.ts` is unchanged (same signature).
+
+### 12.2 SQL 145 (local, synthetic `example.invalid` users, rolled back): 48/48
+
+A pgTAP file is one READ COMMITTED transaction and can't change its isolation level, so the refusals themselves are C-B7 (§12.3).
+- **G0:** the file runs in READ COMMITTED.
+- **G1:** M1-B's definition stored in the test, md5-checked (`c6670054…`), created as `pg_temp.m1b_admin_decide_dispute`.
+- **G2:**
+  - the hash and grants;
+  - the guard lines appear exactly once;
+  - without them the live text is M1-B's byte for byte;
+  - the guard compares with `<> 'read committed'` and raises `55000` with a fixed text;
+  - order: authorization → request key → guard → first read → L1 → replay lookup → replay return.
+- **G3:** the copied blocker; `public.money_payable`, `admin_resolve_dispute`, `dispute_record_decision`; the 14 traced writers; the matcher pin; the money fingerprint. All unchanged.
+- **G4: M1-B against the guarded definition under READ COMMITTED, on twin worlds:**
+  - identical answers for a non-operator (`42501`), a missing key (`22023`), an unknown dispute (`22023`), a stale version (`40001`) and key reuse (`22023`), each writing nothing;
+  - `vendor_contacted` and `resolved` give the same return value, context row and participant-visible state (notifications, job events, request, dispute, tickets);
+  - their replays return `replayed: true` and write no decision, context, notification, event or capture;
+  - with money records (an open and a released hold; pending, completed and released refund authorizations), the context names only the open hold and the pending authorization on both definitions, and no money table or obligation is written.
+
+### 12.3 C-B7 in `scripts/m1b-dispute-context-concurrency.mjs` (local): all cases pass
+
+Real sessions. Each case runs at REPEATABLE READ, SERIALIZABLE and READ UNCOMMITTED:
+- **Stale snapshot:**
+  1. The transaction takes its snapshot (`select 1`).
+  2. A finance admin places a hold and commits.
+  3. The decision is refused with `55000` "Deciding a dispute requires READ COMMITTED isolation".
+  4. After rollback these are unchanged: decisions, context rows, notifications, job events, capture sessions, audit communications, support tickets, holds, refund authorizations, ACH items, and the dispute and request state. No decision row exists for the key.
+  5. The same decision in READ COMMITTED then commits, and its context lists the hold.
+- **Replays:** a READ COMMITTED replay returns `replayed: true`. At each other level the replay is refused. Nothing is written at any level.
+- **Before any lock:** another session holds L1 (the request advisory lock). The refusal still returns at once with `lock_timeout` 3 s (no `55P03`), so it precedes L1.
+- **Order:** at each level a homeowner gets `42501` and a missing key gets `22023`. Authorization and argument checks still come first.
+
+The whole script (C-B1..C-B7) passed in 8 s locally. C-B1..C-B6 are unchanged and still pass on the guarded definition. `scripts/support-concurrency.mjs`, which also calls the command, passed too.
+
+### 12.4 Mutations (local; each applied to the live definition, then `20261217001000` re-applied and `1c34dbd5…` rechecked)
+
+| Mutation | Caught by |
+|---|---|
+| M-1 guard removed (the M1-B text) | C-B7: "repeatable read, snapshot older than a committed hold: refused with 55000 (got 00000)"; SQL 145 G2 (hash, guard once, order) |
+| M-2 guard moved after L1 and the replay lookup | C-B7: "repeatable read replay: refused with 55000 (got 00000)"; SQL 145 G2 (hash, order) |
+| M-3 READ UNCOMMITTED let through | C-B7: "read uncommitted … refused with 55000 (got 00000)"; SQL 145 G2 (hash, guard once, byte-identity) |
+
+**The defect, shown on the unguarded M1-B text** (a throwaway copy of the script that reads the context inside the decision's transaction and then rolls back; not committed):
+
+| Level | Decision | Its context | Committed open holds on the obligation |
+|---|---|---|---|
+| REPEATABLE READ | committed (`00000`) | `open_hold_ids={}` | 1 |
+| SERIALIZABLE | committed (`00000`) | `open_hold_ids={}` | 1 |
+| READ UNCOMMITTED | committed (`00000`) | the hold listed | 1 |
+
+So under M1-B a REPEATABLE READ or SERIALIZABLE decision recorded a context missing a hold committed before it, and S3 did not notice. That is §7.8's residual, now refused.
+
+### 12.5 Other local runs, and what was not run
+
+- **Direct runs:** SQL 143 173/173, SQL 144 73/73, SQL 145 48/48, SQL 109 104/104, SQL 136 72/72.
+- **SQL 008, 024, 103, 108 and 135 fail locally,** with the same test numbers on the guarded definition and on M1-B's restored text: 008 aborts (`Commercial checkout must be reconciled before changing source`); 024 #7; 103 #31; 108 #144; 135 #4. The failing values include other concurrency scripts' committed fixture IDs, which the local stack keeps (M1-A record §3; §6 above). They are not caused by the guard. The clean replay is exact-head CI.
+- **Not run locally:**
+  - the full SQL suite (CI runs it after a clean reset);
+  - unit, build and browser tests (no application file changed).
+- **Lint, secrets, whitespace:** ESLint on the script passed; `npm run scan:secrets` passed; `git diff --check` was clean.
+- **Exact-head CI:** in the PR.
+
+### 12.6 Hosted and open items
+
+- **Hosted `default_transaction_isolation` is not checked** (no hosted read is authorized). Locally it is `read committed` (the Supabase default). No browser test submits a dispute decision: `admin-operations` and `admin-notifications` only open `/admin/disputes`.
+  - If a hosted role defaulted to another level, every admin dispute decision would be refused with `55000` after the push.
+  - A read-only check of the setting for the `authenticator` and `authenticated` roles belongs with the readback before the push.
+- **Rollout, not authorized here.** With the owner's instruction (DEC-2026-037), before merge:
+  1. readback: `admin_decide_dispute` at `c6670054…`, the M1-B pins, and the isolation setting above;
+  2. dry run, which should list only `20261217001000`;
+  3. push;
+  4. readback: `1c34dbd5…` with grants unchanged, and every SQL 145 G3 pin unchanged.
+- **Reviews.** The Codex money review and the finance sign-off (§9, §11) are not done. Both now cover the head that merges this guard; F-5 is to be confirmed against §12. B-1 and B-5 are not ruled. The finance reviewer is not designated. Q-1..Q-5 stay open.
+- **Unchanged.** Phase 7 not accepted. O3b postponed. Sentry dormant. No hosted query or push, merge, deployment, payment, booking, scheduler or other activation.

@@ -1,5 +1,5 @@
 -- Phase 7 M1-B (TRACE-162, closeout checklist item 6; M1 defect D-2): the financial context of each admin
--- dispute decision. Migration 20261216001000; plan governance/PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md
+-- dispute decision. Migration 20261216001000 (and its isolation guard, 20261217001000, SQL 145); plan governance/PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md
 -- revision 3, §4; record governance/PHASE-7-AUDIT-COMPLETENESS-M1B.md.
 --
 -- Parts: C0 the stored M1-A definition of admin_decide_dispute (the "old" for T-B6); T-B1 no obligation;
@@ -528,7 +528,8 @@ select is((select count(*)::int from pg_publication_tables where schemaname = 'p
   + (select count(*)::int from pg_publication where puballtables), 0, 'T-B7 N-4 no publication carries it, and none is FOR ALL TABLES');
 select is((select count(*)::int from pg_constraint k join pg_class c on c.oid = k.conrelid where k.contype = 'f'
     and k.confrelid = 'private.dispute_decision_money_context'::regclass), 0, 'T-B7 N-5 no foreign key points at it');
--- N-6  The command returns the same type, and its only new error is one fixed text with no value in it.
+-- N-6  The command returns the same type, and its only new errors are fixed texts with no value in them: M1-B's
+-- context check and the isolation guard of 20261217001000 (SQL 145).
 select is(pg_get_function_result('public.admin_decide_dispute(uuid,uuid,dispute_status,integer,dispute_status,text)'::regprocedure),
   (select pg_get_function_result(p.oid) from pg_proc p where p.proname = 'old_admin_decide_dispute' and p.pronamespace = pg_my_temp_schema()),
   'T-B7 N-6 admin_decide_dispute returns the same type as before');
@@ -537,7 +538,8 @@ select is((select string_agg(m[1], E'\n' order by m[1]) from regexp_matches(
       'raise exception ''([^'']*)''', 'g') m
     where m[1] not in (select n[1] from pg_proc p, regexp_matches(p.prosrc, 'raise exception ''([^'']*)''', 'g') n
       where p.proname = 'old_admin_decide_dispute' and p.pronamespace = pg_my_temp_schema())),
-  'dispute money context changed during the decision', 'T-B7 N-6 the only new error text, fixed, with no ID or amount in it');
+  E'Deciding a dispute requires READ COMMITTED isolation\ndispute money context changed during the decision',
+  'T-B7 N-6 the only new error texts, fixed, with no ID or amount in them');
 -- N-7  The reader check: no other function executable by anon or authenticated touches the context or the helper.
 select is((select coalesce(string_agg(n.nspname || '.' || p.proname, ',' order by n.nspname || '.' || p.proname collate "C"), '') from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname !~ '^pg_' and n.nspname <> 'information_schema' and p.prokind in ('f', 'p')
@@ -554,8 +556,9 @@ select is((select string_agg(x, ',' order by x) from (select pg_temp.err(format(
 -- ===================================================================================================
 select is((select md5(pg_get_functiondef(p.oid)) || '|' || p.proacl::text from pg_proc p
     where p.oid = 'public.admin_decide_dispute(uuid,uuid,dispute_status,integer,dispute_status,text)'::regprocedure),
-  'c667005495e34c4f3069b7f6c6825a82|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
-  'T-B8 admin_decide_dispute matches the reviewed migration; grants unchanged');
+  -- 20261217001000 (isolation guard) restates it; SQL 145 checks that only the guard differs from M1-B's c6670054….
+  '1c34dbd5d68f92c5b7a9696240dbb31c|{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}',
+  'T-B8 admin_decide_dispute matches the reviewed migrations; grants unchanged');
 select is(md5(pg_get_functiondef('private.dispute_lifecycle_blocker(uuid)'::regprocedure)), 'c1d9e85184a991ed86519a7b763a844b', 'T-B8 the copied blocker matches the reviewed migration');
 select is((select string_agg(p.oid::regprocedure::text || '=' || md5(pg_get_functiondef(p.oid)), E'\n' order by p.oid::regprocedure::text collate "C") from pg_proc p
     where p.oid in ('public.money_payable(uuid)'::regprocedure, 'public.admin_resolve_dispute(uuid,public.dispute_status,text)'::regprocedure,
