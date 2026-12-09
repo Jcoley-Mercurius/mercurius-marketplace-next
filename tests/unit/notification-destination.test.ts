@@ -70,6 +70,7 @@ describe("vendor destinations", () => {
   it("keeps every supported vendor route, without query strings", () => {
     for (const route of VENDOR_NOTIFICATION_ROUTES.keys()) {
       expect(vendor(route)).toBe(route);
+      // A query on the stored link is never kept, including a ?job= one.
       expect(vendor(`${route}?job=${request}`)).toBe(route);
       expect(vendor(`${route}/`)).toBe(route);
     }
@@ -83,20 +84,34 @@ describe("vendor destinations", () => {
   });
 
   it("maps obsolete and homeowner-only links to the vendor surface with the same record", () => {
-    expect(vendor("/vendor/requests", request)).toBe("/vendor/jobs");
+    expect(vendor("/vendor/requests", request)).toBe(`/vendor/jobs?job=${request}`);
     expect(vendor("/vendor/requests")).toBe("/vendor/jobs");
-    expect(vendor("/notifications", request)).toBe("/vendor/jobs");
+    expect(vendor("/notifications", request)).toBe(`/vendor/jobs?job=${request}`);
     expect(vendor("/notifications")).toBe("/vendor");
-    expect(vendor("/dashboard", request)).toBe("/vendor/jobs");
-    expect(vendor(`/dashboard?confirm=${request}`, request)).toBe("/vendor/jobs");
+    expect(vendor("/dashboard", request)).toBe(`/vendor/jobs?job=${request}`);
+    expect(vendor(`/dashboard?confirm=${request}`, request)).toBe(`/vendor/jobs?job=${request}`);
     expect(vendor("/support")).toBe("/vendor/support");
     expect(vendor("/messages")).toBe("/vendor/messages");
+  });
+
+  it("opens the exact job only from a well-formed related request id (TRACE-168)", () => {
+    expect(vendor("/vendor/jobs", request)).toBe(`/vendor/jobs?job=${request}`);
+    expect(vendor("/vendor/jobs", request.toUpperCase().replace("0000-4000", "ABCD-4000"))).toBe("/vendor/jobs?job=00000000-abcd-4000-8000-000000000010");
+    expect(vendor("/vendor/jobs")).toBe("/vendor/jobs");
+    for (const bad of ["10", "not-a-uuid", `${request}&from=x`, `${request}#x`, "../admin", `${request} `]) {
+      expect(vendor("/vendor/jobs", bad), bad).toBe("/vendor/jobs");
+      expect(vendor(null, bad), bad).toBe("/vendor/jobs");
+    }
+    // A notice that names another vendor page keeps that page; only Jobs & Requests opens a job.
+    expect(vendor("/vendor/messages", request)).toBe("/vendor/messages");
+    expect(vendor("/vendor/earnings", request)).toBe("/vendor/earnings");
+    expect(vendorDestinationLabel(`/vendor/jobs?job=${request}`)).toBe("Jobs & Requests");
   });
 
   it("never keeps an admin, unknown or nested route", () => {
     for (const link of ["/admin/requests", "/admin", "/vendor/jobs/123", "/vendor/admin", "/Vendor/Jobs", "/pricing", "/vendors"]) {
       expect(vendor(link)).toBe("/vendor");
-      expect(vendor(link, request)).toBe("/vendor/jobs");
+      expect(vendor(link, request)).toBe(`/vendor/jobs?job=${request}`);
     }
   });
 
@@ -110,17 +125,19 @@ describe("vendor destinations", () => {
     ];
     for (const link of unsafe) {
       expect(vendor(link), link).toBe("/vendor");
-      expect(vendor(link, request), link).toBe("/vendor/jobs");
+      expect(vendor(link, request), link).toBe(`/vendor/jobs?job=${request}`);
     }
     expect(vendor(null)).toBe("/vendor");
-    expect(vendor(null, request)).toBe("/vendor/jobs");
+    expect(vendor(null, request)).toBe(`/vendor/jobs?job=${request}`);
   });
 
   it("only ever returns a supported vendor route", () => {
     for (const link of links) {
       for (const related of [null, request]) {
         const destination = vendor(link, related);
-        expect(VENDOR_NOTIFICATION_ROUTES.has(destination.split("#")[0]), `${link} → ${destination}`).toBe(true);
+        expect(VENDOR_NOTIFICATION_ROUTES.has(destination.split(/[?#]/, 1)[0]), `${link} → ${destination}`).toBe(true);
+        // The only query ever returned is the job reference built from the id column.
+        if (destination.includes("?")) expect(destination).toBe(`/vendor/jobs?job=${request}`);
       }
     }
   });

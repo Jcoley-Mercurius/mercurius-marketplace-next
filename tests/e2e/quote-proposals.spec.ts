@@ -139,6 +139,8 @@ test("vendor: returned estimates show the reason; accepted quotes stop proposals
   state.job = quoteJob({ quote_status: "accepted", quote_revision: 1, quote_amount: 272.5 });
   state.proposals = [proposal({ status: "sent", corrected: true, quote_id: quoteId, decision_reason: "Second stump discounted", decided_at: hours(0) })];
   await page.keyboard.press("Escape");
+  // TRACE-168: the open job is part of the address, so wait for it to close before reloading.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.reload();
   await page.getByRole("tab", { name: /Active Jobs/ }).click();
   await page.getByRole("button", { name: "View details", exact: true }).click();

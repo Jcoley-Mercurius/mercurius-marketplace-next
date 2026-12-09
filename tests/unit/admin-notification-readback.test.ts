@@ -102,7 +102,7 @@ describe("admin destinations", () => {
   });
 
   it("leaves the homeowner and vendor readers unchanged for admin links", () => {
-    expect(notificationDestination({ link: "/admin/requests", related_request_id: request }, "vendor")).toBe("/vendor/jobs");
+    expect(notificationDestination({ link: "/admin/requests", related_request_id: request }, "vendor")).toBe(`/vendor/jobs?job=${request}`); // TRACE-168: the exact job
     expect(notificationDestination({ link: "/admin/requests", related_request_id: null }, "homeowner")).toBe("/admin/requests");
   });
 });

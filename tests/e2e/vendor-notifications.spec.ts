@@ -292,7 +292,7 @@ test("opening a notice marks it read once, by keyboard, and goes to its validate
   await expect(rowFor(page, 1)).toBeFocused();
   expect(await rowFor(page, 1).evaluate((n) => getComputedStyle(n).boxShadow)).not.toBe("none");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/vendor\/jobs$/);
+  await expect(page).toHaveURL(new RegExp(`/vendor/jobs\\?job=${REQUEST}&from=notifications$`));
   expect(store.patches()).toHaveLength(1);
   expect(store.idsOf(store.patches()[0].url)).toEqual([rowId(1)]);
   expect(store.patches()[0].url.searchParams.get("read_at")).toBe("is.null");
@@ -320,7 +320,7 @@ test("unsafe and legacy links go to a safe vendor surface", async ({ page }) => 
   await expect(page).toHaveURL(/\/vendor$/);
   await page.goto("/vendor/notifications");
   await rowFor(page, 4).click();
-  await expect(page).toHaveURL(/\/vendor\/jobs$/);
+  await expect(page).toHaveURL(new RegExp(`/vendor/jobs\\?job=${REQUEST}&from=notifications$`));
 });
 
 test("failed updates are reported truthfully and recover", async ({ page }) => {
@@ -332,7 +332,7 @@ test("failed updates are reported truthfully and recover", async ({ page }) => {
   await rowFor(page, 2).click();
   const alert = page.getByRole("alert").filter({ hasText: "This notice wasn’t marked as read" });
   await expect(alert).toBeFocused();
-  await expect(alert.getByRole("link", { name: "Go to Jobs & Requests" })).toHaveAttribute("href", "/vendor/jobs");
+  await expect(alert.getByRole("link", { name: "Go to Jobs & Requests" })).toHaveAttribute("href", `/vendor/jobs?job=${REQUEST}`);
   await expect(page).toHaveURL(/\/vendor\/notifications$/);
   await expect(rowFor(page, 2)).toContainText("Unread");
   await expect(summary(page)).toHaveText("6 unread notices · 4 shown, 2 in older notices");
@@ -347,7 +347,7 @@ test("failed updates are reported truthfully and recover", async ({ page }) => {
   await page.getByRole("button", { name: "Mark visible as read" }).click();
   await expect(summary(page)).toHaveText("2 unread notices · 0 shown, 2 in older notices");
   await rowFor(page, 2).click();
-  await expect(page).toHaveURL(/\/vendor\/jobs$/);
+  await expect(page).toHaveURL(new RegExp(`/vendor/jobs\\?job=${REQUEST}&from=notifications$`));
 });
 
 test("loading, empty, error with retry and older-page failure", async ({ page }) => {

@@ -15,6 +15,8 @@
 // routes, under the same strict parse; anything else maps to the request record or the overview. The
 // stored body is never read.
 
+import { vendorJobHref } from "./vendorJobNextStep";
+
 export type NotificationReader = "homeowner" | "vendor" | "admin";
 
 export type NotificationLinkFields = {
@@ -84,7 +86,10 @@ export const VENDOR_NOTIFICATION_ROUTES: ReadonlyMap<string, string> = new Map([
   ["/vendor/support", "Support"],
 ]);
 
-// Section anchors that exist on a vendor page (VendorPriceApprovals). Query strings are never kept.
+// Section anchors that exist on a vendor page (VendorPriceApprovals). A stored link's query string is
+// never kept. TRACE-168: a notice that resolves to Jobs & Requests and carries a well-formed related
+// request id opens that job (?job=<uuid>, built here from the id column, never from the stored link).
+// The page shows the job only if the vendor's own read returns it.
 const VENDOR_ANCHORS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["/vendor/packages", new Set(["#price-approvals", "#offer-approvals"])],
 ]);
@@ -101,18 +106,21 @@ const VENDOR_EQUIVALENTS: ReadonlyMap<string, string> = new Map([
 function vendorNotificationDestination(notification: NotificationLinkFields) {
   const related = Boolean(notification.related_request_id);
   const parsed = strictLocalPath(notification.link);
-  const contextual = related ? VENDOR_JOBS : VENDOR_NOTIFICATION_FALLBACK;
+  const job = vendorJobHref(notification.related_request_id);
+  const contextual = related ? job : VENDOR_NOTIFICATION_FALLBACK;
   if (!parsed) return contextual;
 
   if (VENDOR_NOTIFICATION_ROUTES.has(parsed.pathname)) {
+    if (parsed.pathname === VENDOR_JOBS) return job;
     const anchors = VENDOR_ANCHORS.get(parsed.pathname);
     return anchors?.has(parsed.hash) ? `${parsed.pathname}${parsed.hash}` : parsed.pathname;
   }
-  return VENDOR_EQUIVALENTS.get(parsed.pathname) ?? contextual;
+  const equivalent = VENDOR_EQUIVALENTS.get(parsed.pathname);
+  return equivalent === VENDOR_JOBS ? job : equivalent ?? contextual;
 }
 
 export function vendorDestinationLabel(destination: string): string {
-  const pathname = destination.split("#")[0];
+  const pathname = destination.split(/[?#]/, 1)[0];
   return VENDOR_NOTIFICATION_ROUTES.get(pathname) ?? "Overview";
 }
 

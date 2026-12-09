@@ -58,7 +58,8 @@ function VendorNotifications() {
     const destination = notificationDestination(notification, "vendor");
     const next = openNoticeOutcome(await markRead(notification.id), destination, vendorDestinationLabel(destination));
     if (!next) return;
-    if ("navigate" in next) router.push(next.navigate);
+    // TRACE-168: a job opened from here offers the way back to this list.
+    if ("navigate" in next) router.push(next.navigate.startsWith("/vendor/jobs?job=") ? `${next.navigate}&from=notifications` : next.navigate);
     else setFeedback(next.feedback);
   }
 
