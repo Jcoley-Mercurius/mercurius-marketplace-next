@@ -276,6 +276,30 @@ On 2026-12-07 ET, with #272 open at head `18573a7`, Josh authorized the hosted m
 
 Readback and dry run (only `20261216001000`) were done; Claude held the push for exact-head CI. #272 was then merged by the owner as `8c28708`, and the migration was found already applied on hosted by an unestablished mechanism; Claude did not push. Evidence in the [M1-B record](PHASE-7-AUDIT-COMPLETENESS-M1B.md) §10.1. It does not waive Codex's money review or the finance review, and authorizes no activation.
 
+On 2026-12-09 ET, with `main` at `7e39b4a` (#279 merged), Josh designated the M1-B finance reviewers. The designation, verbatim:
+
+> Josh Coley and the bookkeeper are the designated M1-B finance reviewers.
+
+> This is designation only, not sign-off.
+
+On how the sign-off is to be given, verbatim:
+
+> After Codex’s full money review, Josh and the bookkeeper must each confirm or raise findings against finance checklist F-1 through F-9, identifying the final reviewed commit. Record their statements separately and verbatim. Do not infer either person’s sign-off.
+
+The bookkeeper is recorded as Josh designated them, by role. This is not DEC-2026-060's "accountant", and no record links the two. The designation answers [M1-B record](PHASE-7-AUDIT-COMPLETENESS-M1B.md) §11.4: it names two reviewers, and each gives a separate statement. No sign-off exists. Neither statement may be inferred from the other, from this designation or from Codex's review.
+
+The same instruction authorized read-only release verification of the isolation guard (#275, `20261217001000`), verbatim:
+
+> I authorize only:
+> 1. Running scripts/m1b-isolation-guard-readback.sql against the linked production database, after confirming it is the reviewed SELECT-only script and exposes no secrets or customer data.
+> 2. Read-only Vercel inspection of the current Production deployment and the deployment serving www.mercuriusmarketplace.com.
+
+The limits, verbatim:
+
+> No migration push, production RPC probe, redeploy, rollback, merge, test alert, SLA scan, webhook check, email, scheduler, payment or booking activation is authorized. Do not rerun CI.
+
+Results are in the [M1-B record](PHASE-7-AUDIT-COMPLETENESS-M1B.md) §12.8: every readback row matched, the migration was already recorded (nothing pushed), and the serving deployment is READY on `7e39b4a`, which contains the guard. The instruction does not authorize V-3b, the PostgREST probe. It does not clear Codex's full money review or B-1/B-5, and it authorizes no activation.
+
 ## Phase 7 M1-A audit communications — 2026-12-07
 
 Josh approved Q-6 option A and authorized K-8 for M1-A on 2026-12-07 (America/New_York), after #268 (the [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3) merged as `4d887cb`. Recorded as [DEC-2026-082](DECISION-LOG.md) (Q-6) and DEC-2026-083 (K-8). The decisions, verbatim:
