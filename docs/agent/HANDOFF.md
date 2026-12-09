@@ -13,6 +13,34 @@
 - **Next:** on the owner's authorization, read migration state first: `npx supabase db query --linked -f scripts/m1b-isolation-guard-readback.sql`. If `20261217001000` is recorded, do not push or propose a push. If it is absent, report it and wait for the owner's DEC-2026-037 instruction; the dry run must list only that migration. Then the V-5 Vercel inspects.
 - **Unchanged:** Phase 7 not accepted. O3b postponed. Sentry dormant. No activation, payment, booking, scheduler or email change.
 
+# Vendor Overview "Last 30 days", in review (TRACE-169) — 2026-12-09 ET
+
+- **Base:** `main` `191cd86` (#276 merged in; a job opened from a period list uses the TRACE-168 panel and keeps the period in the address). Branch `claude/vendor-last-30-days-1796825513`. Separate from TRACE-168 (#276, #277).
+- **Scope:** the approved Last 30 days section on the vendor Overview and the records behind each card. No migration, no new server read.
+- **Done:**
+  - Overview: date range and three equal cards (Offers received, Jobs completed, Payouts received) below Work right now; acceptance rate and response time in expandable details for the same 30 days; Track record labelled all time;
+  - drill-downs: Jobs & Requests `?queue=offers|closed&period=30d`, Earnings `?period=30d`, each with a way back to Overview and to the full list;
+  - event dates: offer made, completion submitted (cancelled excluded), statement week end.
+- **Evidence (local):** new spec 10/10 at 1440 and 390 px; 72/72 with the vendor-portal, vendor-earnings, quote-proposals and vendor-notifications suites; unit 1,788/1,788; lint, typecheck, build and secret scan clean. Exact-head CI is in the PR.
+- **Open (decisions for Josh and Codex):**
+  - Jobs completed counts by completion submitted, not homeowner confirmation: confirm or change;
+  - gap 1: an offer that is no longer offered or assigned to the vendor has no readable job details (RLS); showing service and area needs a new vendor-scoped read;
+  - gap 2: `vendor_own_earnings` has no bank settlement date, so payouts are placed by statement week; a true "received on" date needs that read extended.
+- **Unchanged:** no hosted action, merge or activation.
+
+# Vendor job links, detail panel and Active grouping (TRACE-168 slice 1) — 2026-12-09 ET
+
+- **Base:** `main` `7669d02`. Branch `claude/blissful-mayer-srl2i7` (mockups commit `fd1d2fe` plus this slice).
+- **Done:** a vendor notice or conversation opens the exact job (`/vendor/jobs?job=<id>&from=…`); the job detail is a side panel (desktop) or full screen (phone) with the next step and the existing actions; Active jobs are grouped "Your next step" / "Waiting on someone else". Rules: `src/lib/vendorJobNextStep.ts`. Notes: [makeover README](../prototypes/vendor-portal/makeover/README.md#slice-1-implemented).
+- **Unchanged:** no migration, RPC, policy or hosted action; reads and job actions are the existing vendor-scoped ones.
+- **Open:** Codex review; next slice (sidebar counts, notification day grouping) as a separate PR; "Last 30 days" reporting is a separate slice with its own trace entry (two drill-down gaps need a new read).
+
+# Vendor portal makeover mockups, design review (TRACE-168) — 2026-12-09 ET
+
+- **Base:** `main` `7669d02` (PR #271 merged). Branch `claude/blissful-mayer-srl2i7` restarted from `main` (cloud session; no PR opened).
+- **Done (documentation only):** tab map, mockups for Jobs & Requests, Messages and Notifications at 1440/390 px, three paths, reusable-layout proposal: [makeover](../prototypes/vendor-portal/makeover/README.md).
+- **Open:** owner design review; approval of the Work group and of the four assumed behaviours (job deep links, sidebar counts, job panel, grouping). The approved "Last 30 days" design is still not available to the build session.
+- **Unchanged:** no application code, migration, hosted action or policy change.
 # Phase 7 M1-B isolation guard, in review (TRACE-162) — 2026-12-08 ET
 
 - **Base:** `main` `7669d02` (#274 merged; `main` CI 48198864924 in progress when checked). Branch `claude/phase7-m1b-isolation-guard`, worktree `../mm-m1b-isolation`. The main checkout's uncommitted edits were not touched.
