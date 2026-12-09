@@ -9,7 +9,7 @@
 // obligation FOR UPDATE), so a mutation that drops L4 fails the forced cases. Every wait has a deadline,
 // every session runs with lock_timeout and statement_timeout, and a watchdog ends the process.
 //
-// Cases (each writer in both orders, then unforced races; no 40P01 and no 55000 anywhere):
+// Cases (each writer in both orders, then unforced races; no 40P01, and no 55000 outside C-B7):
 //   C-B1  snapshot publication (public.money_publish_snapshot) creates the obligation under L1.
 //   C-B2  money_operator_place_hold (obligation FOR UPDATE; conflicts at L4, not L1).
 //   C-B3  money_operator_release_hold (obligation FOR UPDATE).
@@ -18,6 +18,12 @@
 //         authorization it takes only the subject lock and then the obligation, so the conflict is at L4.
 //   C-B5  payout preparation (public.money_prepare_ach → money_lock_lifecycle, L1): a resolved decision
 //         lets the item be created after it commits; an unresolved one leaves the lifecycle hold.
+//   C-B7  the isolation guard (20261217001000; record §12). S1/S3 are fresh only in READ COMMITTED, where each
+//         statement takes a new snapshot after L1-L4. A REPEATABLE READ, SERIALIZABLE or READ UNCOMMITTED
+//         transaction whose snapshot predates a committed hold is refused with 55000 and writes nothing;
+//         the same decision in READ COMMITTED then lists that hold. Replays are refused outside READ
+//         COMMITTED and replay as before inside it. The refusal comes before L1 and after the
+//         authorization and request-key checks. SQL 145 proves the guard is the only change.
 // The context row must equal the committed state its decision observed: a writer that committed first is
 // in it, a writer that waited is not. Fixtures are synthetic (example.invalid users, IDs prefixed by a
 // per-run tag, ACH periods in a per-run far-future range) and stay; CI runs this script after M1-A's and
@@ -400,6 +406,93 @@ try {
     }
   }
   console.log(`ok C-B6 ${RACES} unforced races of each pairing: every decision committed, no 40P01 or 55000, each context matches a commit order`);
+
+  // C-B7: the isolation guard. Every level other than READ COMMITTED is refused with 55000, before any lock
+  // and without writes; READ COMMITTED decisions and replays are unchanged.
+  {
+    const levels = ['repeatable read', 'serializable', 'read uncommitted'];
+    const refusedKey = n => 7000 + n;
+    let refusals = 0;
+    // Rows a decision or its capture writes, and the money rows a context names.
+    const written = () => value(`select concat_ws('|', (select count(*) from public.dispute_decisions), (select count(*) from private.dispute_decision_money_context),
+      (select count(*) from public.notifications), (select count(*) from public.job_events), (select count(*) from private.audit_capture_sessions),
+      (select count(*) from private.audit_communications), (select count(*) from public.support_tickets), (select count(*) from public.money_holds),
+      (select count(*) from public.money_refund_authorizations), (select count(*) from public.money_ach_items))`);
+    const state = w => value(`select concat_ws('/', x.status, x.resolution_version, r.status, r.disputed) from public.disputes x join public.service_requests r on r.id = x.job_id where x.id = '${d(w)}'`);
+    const atLevel = async (level, sub) => { await ok(S1, `begin isolation level ${level}`); if (sub) for (const x of claims(sub).split('; ')) await ok(S1, x); };
+    const refused = (res, label) => {
+      assert.equal(res.sqlstate, '55000', `${label}: refused with 55000 (got ${res.sqlstate} ${res.out})`);
+      assert.match(res.out, /Deciding a dispute requires READ COMMITTED isolation/, label);
+    };
+    let last = null;
+    for (const level of levels) {
+      // The transaction's snapshot is taken before a hold commits; the hold then commits; the decision is refused.
+      w += 1; await world(w, { published: true }); const obl = await obligation(w);
+      await atLevel(level, X);
+      await ok(S1, 'select 1');
+      await ok(owner, asUser(Y, `perform public.money_operator_place_hold('${obl}', '${note}', 'synthetic evidence', '${holdKey(w, 1)}')`));
+      const hold = await holdId(w);
+      assert.ok(hold, `C-B7 ${level}: the hold committed after the snapshot`);
+      const before = await written(), was = await state(w);
+      refused(await S1.run(decideSql(w, refusedKey(++refusals), 'open', 'vendor_contacted')), `C-B7 ${level}, snapshot older than a committed hold`);
+      await ok(S1, 'rollback');
+      assert.equal(await written(), before, `C-B7 ${level}: the refusal wrote nothing`);
+      assert.equal(await state(w), was, `C-B7 ${level}: the dispute and request are unchanged`);
+      assert.equal(await value(`select count(*) from public.dispute_decisions where request_key = '${k(refusedKey(refusals))}'`), '0');
+      // The same decision in READ COMMITTED sees the committed hold.
+      const kk = ++key;
+      await open(S1, X); await ok(S1, decideSql(w, kk, 'open', 'vendor_contacted')); await ok(S1, 'commit');
+      assert.deepEqual((await context(kk)).holds, [hold], `C-B7 ${level}: in READ COMMITTED the decision lists the hold committed before it`);
+      console.log(`ok C-B7 ${level}: refused (55000) with a snapshot older than a committed hold, writing nothing; READ COMMITTED then lists the hold`);
+      last = { w, kk };
+    }
+    // Replays: READ COMMITTED replays as before and writes nothing; every other level is refused.
+    {
+      const { w: lw, kk } = last;
+      const before = await written();
+      await open(S1, X);
+      const replay = await ok(S1, `select public.admin_decide_dispute('${d(lw)}', '${k(kk)}', 'open', 0, 'vendor_contacted', '${note}')->>'replayed'`);
+      await ok(S1, 'commit');
+      assert.equal(replay, 'true', 'C-B7 a READ COMMITTED replay returns the recorded decision');
+      for (const level of levels) {
+        await atLevel(level, X);
+        refused(await S1.run(decideSql(lw, kk, 'open', 'vendor_contacted')), `C-B7 ${level} replay`);
+        await ok(S1, 'rollback');
+      }
+      assert.equal(await written(), before, 'C-B7 replays write nothing, at any level');
+      console.log('ok C-B7 replays: READ COMMITTED replays the recorded decision; other levels are refused; nothing written');
+    }
+    // Before any lock: with L1 held by another session the refusal still returns at once (no lock wait).
+    {
+      w += 1; await world(w);
+      await ok(S2, 'begin');
+      await ok(S2, `select pg_advisory_xact_lock(hashtextextended('${r(w)}', 0))`);
+      for (const level of levels) {
+        await atLevel(level, X);
+        await ok(S1, `set local lock_timeout = '3s'`);
+        refused(await S1.run(decideSql(w, refusedKey(++refusals), 'open', 'vendor_contacted')), `C-B7 ${level} with L1 held elsewhere`);
+        await ok(S1, 'rollback');
+      }
+      await ok(S2, 'rollback');
+      console.log('ok C-B7 the refusal comes before L1: no lock wait with the request lock held by another session');
+    }
+    // The authorization and request-key checks still come first, at any level.
+    {
+      const was = await state(w);
+      for (const level of levels) {
+        await atLevel(level, H);
+        const res = await S1.run(decideSql(w, refusedKey(++refusals), 'open', 'vendor_contacted'));
+        await ok(S1, 'rollback');
+        assert.equal(res.sqlstate, '42501', `C-B7 ${level}: a non-operator is refused by authorization first (got ${res.sqlstate})`);
+        await atLevel(level, X);
+        const nokey = await S1.run(`select public.admin_decide_dispute('${d(w)}', null, 'open', 0, 'vendor_contacted', '${note}')`);
+        await ok(S1, 'rollback');
+        assert.equal(nokey.sqlstate, '22023', `C-B7 ${level}: a missing request key is refused first (got ${nokey.sqlstate})`);
+      }
+      assert.equal(await state(w), was, 'C-B7 the refused calls left the dispute and request unchanged');
+      console.log('ok C-B7 authorization (42501) and the request-key check (22023) still come before the isolation guard');
+    }
+  }
 
   assert.equal(Number(await value('select count(*) from private.dispute_decision_money_context')) - contextsBefore, key, 'one context row per decision');
   console.log('m1b-dispute-context concurrency: all cases passed');
