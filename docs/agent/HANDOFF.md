@@ -1,3 +1,18 @@
+# Phase 7 O2 step 4 production check, register item 7 (TRACE-162) — 2026-12-09 ET
+
+- **Base:** `main` `44ed5c6` (#281 merged 23:32:28 UTC, records only). Branch `claude/phase7-o2-step4-production-check` (records only), worktree `../mm-o2-step4`. The main checkout's uncommitted edits were not touched.
+- **Owner:** authorized read-only inspection of the serving deployment, `/admin/alerts` signed in as the recipient, and the step 4 readbacks. Writing buttons, E/F, and recipient or settings changes were excluded.
+- **Observed ([O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §9.7):**
+  - Vercel: `www` → `dpl_5fBs5sV2akyGZrpoRL8BNBuyN8AM`, READY, production, `44ed5c6` (ready 23:33:01 UTC);
+  - production readback: R3 `0/0/1/1`, R4 `1/1`, R5 `0/0/0`, T-5/T-8 observations 0; R2/Z pins as in §5; latest migration `20261217001000`. So there are 0 open alerts, and nothing has been written since recipient setup.
+- **CI:** `44ed5c6` CI 48431438945 success (in progress when first read); `bf618fa` CI, Analytics privacy and Error reporting privacy success. None rerun.
+- **Stopped at PC-2:** Josh, signed in, saw "Alerts are addressed to the project owner". The account he used holds admin but is not the configured recipient. Probable cause: AG-1's two admin accounts, with §9.6 resolving the recipient by the owner-notification address; not verified. Nothing changed.
+- **Recipient moved (option B, Josh: "B, set my usual account as the recipient"):** 2026-12-10 00:33 UTC, to the one admin that was not the recipient (2 admins; address never printed). `configured = true`; readback R3 `0/0/1/2`, R4 `1/2`, all else unchanged (O2 §9.8).
+- **Recheck (Josh: "It shows 0 open alerts now, no badge"):** PC-1..PC-3 met; readback 00:38:37 UTC unchanged, so opening wrote nothing (PC-8). Josh then confirmed the panel and filter: **step 4 complete** (PC-7 not observed in production).
+- **E (HQ-6 test alert), on Josh's instruction:** key `cc2a1353-ce69-4f38-ab93-38637d40ab7c`; `created: true`; Josh saw and acknowledged it (count back to 0); readback R5 `1/0/0` → `1/0/1`, one acknowledgement by the recipient (O2 §9.9).
+- **Next:** each separately authorized: G (first webhook check); F (first SLA scan, V5).
+- **Unchanged:** Phase 7 not accepted. M1-B full Codex money review and both finance sign-offs outstanding. O3b postponed. Sentry dormant. No push, redeploy, merge, alert, scan, webhook check, acknowledgement or activation.
+
 # Phase 7 M1-B release verified read-only; finance reviewers designated (TRACE-162) — 2026-12-09 ET
 
 - **Base:** `main` `7e39b4a` (#279 merged by the owner 20:19:43 UTC; `main` CI 48396382656 success, not rerun). Branch `claude/phase7-m1b-release-verification` (records only), worktree `../mm-m1b-verify`. The main checkout's uncommitted edits and open PR #280 (vendor portal) were not touched.
