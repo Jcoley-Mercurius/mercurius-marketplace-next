@@ -1,11 +1,11 @@
 # Phase 7 O2 — operator alerts: implementation record (TRACE-162)
 
-**Status:** **MERGED TO `main` (`d16b953`); MIGRATION `20261207001000` PRESENT ON HOSTED, MATCHING THE EXPECTED POST-PUSH READBACK; HOW IT WAS APPLIED IS UNCONFIRMED (§9.4).** Codex re-review at `a0c8070` cleared the review findings; it was given in conversation, not as a GitHub review (§9.1). `db push` was not run. Recipient configured 2026-11-30 20:23 UTC (§9.6). Production READY verification, test alert, first SLA scan and first webhook check are pending. Not Phase 7 acceptance; runbook adoption open.
-**Date:** 2026-11-29 (America/New_York); review preparation 2026-11-30 ET (§4.3.1, §4.3.2, §5); Codex review corrections 2026-11-30 ET (§8); re-review, merge and hosted readback 2026-11-30 ET (§9).
+**Status:** **MERGED TO `main` (`d16b953`); MIGRATION `20261207001000` PRESENT ON HOSTED, MATCHING THE EXPECTED POST-PUSH READBACK; HOW IT WAS APPLIED IS UNCONFIRMED (§9.4).** Codex re-review at `a0c8070` cleared the review findings; it was given in conversation, not as a GitHub review (§9.1). `db push` was not run. Recipient configured 2026-11-30 20:23 UTC (§9.6). Step 4 (§9.7, 2026-12-09 ET): the serving deployment (`44ed5c6`) is READY and the readback shows 0 alerts, 0 acknowledgements and the recipient configured; Josh's signed-in view showed "Alerts are addressed to the project owner" (non-recipient), a stop. On his option B, the recipient was moved to his usual sign-in account on 2026-12-10 00:33 UTC (§9.8; R4 `1/2`). On that account: "0 open alerts", no badge, the panel and filter present, nothing written. **Step 4 complete** (PC-7 loading and error not observed in production). Test alert, first SLA scan and first webhook check are pending. Not Phase 7 acceptance; runbook adoption open.
+**Date:** 2026-11-29 (America/New_York); review preparation 2026-11-30 ET (§4.3.1, §4.3.2, §5); Codex review corrections 2026-11-30 ET (§8); re-review, merge and hosted readback 2026-11-30 ET (§9); step 4 production check 2026-12-09 ET (§9.7); recipient change 2026-12-10 UTC (§9.8).
 **Base:** built on PR #227's head `28f85d1` (O2 design, revision 2). On 2026-11-30 ET #227's branch merged `main` `c52c92b` (#226 V2 runbooks, `c4484fc`) and recorded DEC-2026-072 with the design (`61d9757`); that head is merged into this branch. Branch `claude/phase7-o2-alerts-impl`; the PR still targets `claude/phase7-o2-alerts-design` and is retargeted to `main` after #227 merges (§7).
 **Design:** [O2 design](PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md), revision 2. **Owner decisions:** [DEC-2026-071](DECISION-LOG.md) (FD-A, FD-B, FD-G), [DEC-2026-072](DECISION-LOG.md) (AR-1 E-1..E-7, W-1..W-5), both verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
 
-**Not done:** `db push` (nothing to push, §9.4); deployment verification; test alert; production scan, check or purge; scheduler; email; booking or payment change. The alert purge (E-5) is not built. (The merge and Vercel's automatic deployment happened on 2026-11-30, out of §5's order: §9.2.)
+**Not done:** `db push` (nothing to push, §9.4); test alert; production scan, check or purge; scheduler; email; booking or payment change. The alert purge (E-5) is not built. (The merge and Vercel's automatic deployment happened on 2026-11-30, out of §5's order: §9.2.)
 
 ---
 
@@ -589,3 +589,148 @@ The readback shows counts and hashes only, never the account id or email. The hi
 - G, the first webhook check.
 
 Each needs its own owner authorization. The question of which admin holds the second admin role (AG-1) is unchanged. Phase 7 acceptance and runbook adoption (X-7) stay open.
+
+### 9.7 Step 4 production check (register item 7), 2026-12-09 ET
+
+**Authority.** Josh, 2026-12-09 ET. He authorized read-only production inspection of:
+- the current serving deployment and its READY state;
+- `/admin/alerts` while signed in as the configured recipient;
+- the existing read-only alert status and count readbacks that step 4 requires.
+
+The webhook check, Acknowledge, a test alert (E), an SLA scan (F) and any recipient or settings change were excluded. Opening the page must stay read-only.
+
+**Base.** `main` `44ed5c6` (#281 merged by the owner 23:32:28 UTC; records only). No file of the alert page, controller, hooks, sidebar, migration or readback script has changed since O2 (`git diff 7e39b4a 44ed5c6` over those paths is empty; #280 at `bf618fa` changed vendor files only). A reviewed source read confirms what opening the page calls: `admin_operations_alert_status` and `admin_operations_alerts`, both read-only. The only writes are `admin_acknowledge_operations_alert` and `admin_check_webhook_alerts`, and each runs only from its button.
+
+**CI on `main`, completed runs only, none rerun:**
+- `44ed5c6`: CI 48431438945 was **in progress** at 23:35 UTC; re-read 2026-12-10: completed, **success** (attempt 1).
+- `bf618fa`: CI 48425941144, Analytics privacy 48425941454 and Error reporting privacy 48425941300 were all success (attempt 1).
+
+**Production deployment (Vercel connector, read-only), observed:**
+- `www.mercuriusmarketplace.com` resolves to `dpl_5fBs5sV2akyGZrpoRL8BNBuyN8AM` (`mercurius-marketplace-next-jgzut8vxb-mercurius-projects.vercel.app`). The alias was updated at 23:33:01 UTC.
+- That deployment is `readyState` `READY`, `target` `production`, source `git`, `githubCommitRef` `main`, `githubCommitSha` `44ed5c6002d264737caa5ec3af09bfebe1e9d1d3`. It was created at 23:32:30 UTC, ready at 23:33:01 UTC, in region `iad1`, with `aliasError` null. Its aliases include `mercuriusmarketplace.com`.
+- It is the newest production deployment. The three before it, for `bf618fa`, `7e39b4a` and `1a75812`, are READY.
+- Step 4's first check, READY for the deployment serving `www`, is **met**. The deployment is the current release, not the original O2 merge commit `d16b953`. The alert files are unchanged since that commit.
+
+**Alert readback (production, 23:36:25–23:36:30 UTC).** The command was `npx supabase db query --linked -o csv -f <scratch copy of scripts/operator-alerts-readback.sql>`. The copy's blob is `65ec206`, the reviewed one-statement SELECT, unchanged since `31880fa`. The project ref is `vugqqyemuptlvcieihww`, and the command exited 0. The output holds counts and hashes only and is not kept in the repository.
+
+| Check | §9.6 (after step C) | Observed 2026-12-09 |
+|---|---|---|
+| R1 `20261207001000` recorded / latest | `1` / `20261207001000` | `1` / `20261217001000` (later migrations, incl. M1-B's guard, M1-B §12.8) |
+| R2 tables, functions (name:secdef:grants), definitions, triggers | as in §5 | identical to §5. The full function string and definitions `12\|b8a609c2…` were compared by script |
+| R3 alerts/acknowledgements/recipient/history | `0/0/1/1` | `0/0/1/1` |
+| R3 retention | `90 days \| E-1, E-2: …` | identical |
+| R3 T-5/T-8 observations stored | `0` | `0` |
+| R4 recipient holding admin / history | `1/1` | `1/1` |
+| R5 alerts TEST/other, acknowledgements | `0/0/0` | `0/0/0` |
+| Z promotion-money fingerprint | `61\|eb3f9702…` | `61\|eb3f9702d45f9f22e61f6a7da17349c4` |
+| Z webhook/money/queue/summary/detector/purge/batch/`has_role` definitions | as in §5 | identical to §5 (compared by script) |
+| Z triggers on 7.5F tables | `…operations_alerts_from_sla_observation` | identical |
+| Z money tables md5 | `e56fa2de…` | `e56fa2de0d1245d957556fc27c0eb3ce` |
+| Z `user_roles` columns | `id,user_id,role` | identical |
+
+**What the readback means for the page.**
+- Production stores **0 alerts** of any rule, so it has **0 open**, 0 acknowledged, 0 TEST, and 0 T-5/T-8 observations.
+- One recipient is configured, and that account holds admin.
+- For that account, `admin_operations_alert_status` should therefore report a 0 open count. That was inferred from the stored counts. The RPC was not called as the recipient, and the page was not seen.
+- Nothing was written. R3/R5 equal §9.6, so nothing has been written to the alert tables since recipient setup.
+
+**Not observed: the signed-in page check.** It needs the recipient's browser session. Claude has no sign-in and did not create one. PC-1..PC-8 below stay **pending until the owner reports them**.
+- Allowed during the check: opening the page, Refresh, the Show filter, and Try again. Each of these only reads.
+- Do not click: **Check webhook failures** or Acknowledge (no alert exists to acknowledge). Do not run a test alert or SLA scan, and do not change the recipient or settings.
+
+| # | Manual check (signed in as the recipient on `https://www.mercuriusmarketplace.com`) | Expected (from the source at `44ed5c6`) | Observed |
+|---|---|---|---|
+| PC-1 | Open any admin page and look at the sidebar entry "Alerts", after "SLA Observations" | Entry present. **No count badge** (one appears only above 0). | not reached: the account shown is not the recipient (stop) |
+| PC-2 | Open `/admin/alerts` | Heading "Alerts", eyebrow "Operations". Description "In-app alerts for the project owner from manual SLA scans and webhook checks. Nothing here sends an email or notifies anyone else." **Recipient recognized:** the buttons "Check webhook failures" and "Refresh" are shown (not clicked), and neither "Alerts are addressed to the project owner" nor "No alert recipient is set" appears. | **Differs, stop.** See "Observed result" below. |
+| PC-3 | Open count | **"0 open alerts"**, with no stale-count warning beneath it. Record the number shown, whatever it is. | not reached: the account shown is not the recipient (stop) |
+| PC-4 | "How alerts work" panel | Five entries: Who sees them; Acknowledging; How long they are shown (90 days, then hidden, not deleted); SLA alerts (with a link to SLA Observations); Webhook alerts. | not reached: the account shown is not the recipient (stop) |
+| PC-5 | Line under the panel | "No webhook check has been run on this page. Opening or refreshing it never runs one." | not reached: the account shown is not the recipient (stop) |
+| PC-6 | List and filter: the "Show" select with Open (default) / Acknowledged / All. Select each in turn. | "Newest first. Expired alerts are not shown." Empty states: **"No open alerts"**, "No acknowledged alerts", "No alerts". Each says "Alerts older than 90 days are not shown. Overdue work is always in its queue." | not reached: the account shown is not the recipient (stop) |
+| PC-7 | Loading and error (optional; client side only, so the server sees no write). In DevTools → Network, enable request blocking for `*admin_operations_alert_status*`, then reload. Remove the block, click "Try again". Separately, Slow 3G throttling on reload. | Blocked: "The alert status couldn't be loaded", "… Nothing was changed.", with a "Try again" button that reads again. Throttled: "Loading alerts" briefly. If not done, record it as not observed. Browser tests cover both states (`tests/e2e/admin-alerts.spec.ts`). | not reached: the account shown is not the recipient (stop) |
+| PC-8 | Afterwards, any of these (optional) | Re-running the readback still gives R3 `0/0/1/1` and R5 `0/0/0` (nothing written). Or a second admin (AG-1) sees "Alerts are addressed to the project owner" with no count, content or webhook button. | not reached: the account shown is not the recipient (stop) |
+
+Any difference, such as a non-zero count, a badge, a recipient message or an error, is a **stop**. Report it as seen and change nothing.
+
+**Observed result (Josh, 2026-12-09 ET; screenshot shared in conversation, not kept).** Josh opened `/admin/alerts` on production signed in with his account. Observed:
+- eyebrow "Operations";
+- heading "Alerts";
+- the description, exactly as expected;
+- a lock icon;
+- "**Alerts are addressed to the project owner**", with "This account isn't the alert recipient, so alert content, counts and the webhook check aren't available here. Nothing was read or changed."
+
+No open count, explanation panel, filter, list or buttons were shown, and the sidebar was not in the screenshot. This is the non-recipient state, so **PC-2 differs from the expected recipient view and the check stopped there**. Nothing was clicked or changed.
+
+**What the server's answer establishes** (from `admin_operations_alert_status` in `20261207001000`, unchanged on production per R2):
+- the signed-in account holds admin; otherwise the page would say "Admin access required";
+- a recipient is configured; otherwise it would say "No alert recipient is set";
+- either the signed-in account is not the configured recipient, or the recipient lacks admin. The readback shows R4 `1/1`, so the recipient holds admin, and **the signed-in account is not the recipient account.**
+
+**Probable cause (not verified).**
+- §5 step C called for "the project owner's sign-in email".
+- §9.6 instead used the owner-notification address (`DEFAULT_OWNER_EMAIL`) and resolved it to exactly one account, which holds admin.
+- Production has two admin users (AG-1). DEC-2026-025's 2026-09-30 update says the two remaining admins were both Josh's.
+- So the account Josh signs in with is probably his other admin account, not the one whose email is the notification address.
+- No query identified either account; doing so needs the owner's authorization.
+
+**Not done:** any change to the recipient (step C again) or to either admin account, and any identifying query. The recipient-state checks PC-1 and PC-3..PC-8 were not reached. Step 4 stays **open**.
+
+**Not done:** a sign-in or any authenticated request; E, F and G; any write, push, dry run, redeploy, promote, merge or CI rerun. Phase 7 is not accepted. The full M1-B Codex money review and both M1-B finance sign-offs are still outstanding. O3b stays postponed and Sentry dormant.
+
+### 9.8 Recipient changed to the owner's usual sign-in account (step C again), 2026-12-10 UTC
+
+**Instruction.** After the §9.7 stop, Josh chose option B, verbatim: "B, set my usual account as the recipient" (2026-12-09 ET). That authorized this recipient change only.
+
+**How the account was identified without handling the address.**
+- In §9.7, Josh's usual account passed the admin check and was refused as recipient.
+- With exactly two admin users, that account is the one admin that is not the current recipient.
+- The statement selects that account's email inside SQL and passes it to `private.operations_alert_set_recipient`. It writes nothing unless exactly one such admin exists and there are exactly two admins.
+- No address or account id was typed, printed or stored. Output was filtered for addresses.
+
+**Precheck** (counts only, 00:32:58–00:33:08 UTC):
+- the readback gave R3 `0/0/1/1`, R4 `1/1` and R5 `0/0/0`;
+- admins `2`; recipient rows `1`, holding admin `1`;
+- other admins `1`, with an email `1`, and that email matches exactly `1` account;
+- isolation `read committed`.
+
+**Run** (00:33:15–00:33:19 UTC), `npx supabase db query --linked -o csv -f <scratch file>`:
+
+```sql
+select private.operations_alert_set_recipient(x.email) as configured
+from (
+  select (array_agg(u.email))[1] as email, count(distinct r.user_id) as n,
+         (select count(distinct user_id) from public.user_roles where role = 'admin') as admins
+  from public.user_roles r join auth.users u on u.id = r.user_id
+  where r.role = 'admin'
+    and r.user_id is distinct from (select user_id from private.operations_alert_recipient where role = 'project_owner')
+) x
+where x.n = 1 and x.admins = 2;
+```
+
+The answer was `configured` = `true`, exit 0, on the first attempt.
+
+**Readback** (`scripts/operator-alerts-readback.sql`, 00:33:26 UTC), compared row by row with §9.7:
+
+| Check | Before | After |
+|---|---|---|
+| R3 alerts/acknowledgements/recipient/history | `0/0/1/1` | `0/0/1/2` |
+| R4 recipient holding admin / history | `1/1` | `1/2` |
+| the other 14 rows (R1, R2, R3 retention and observations, R5 `0/0/0`, every Z pin) | | unchanged |
+
+The precheck rerun gave the same counts (`2,1,1,1,1,1`). The "other admin" is now the previous recipient. The previous recipient keeps its admin role and its history row (E-7); only the singleton moved.
+
+**Not done:** any change to either admin account or role (AG-1 is unchanged and stays the owner's decision), test alert, scan, webhook check or acknowledgement. Step 4's page check (PC-1..PC-8, §9.7) was then repeated on his usual account (below).
+
+**Recheck on the usual account (Josh, 2026-12-10 ~00:38 UTC, reported in conversation, verbatim):** "It shows 0 open alerts now, no badge".
+
+| # | Result |
+|---|---|
+| PC-1 | **Met:** no sidebar badge. |
+| PC-2 | **Met (by inference):** the open count renders only in the recipient branch of the page, so the account is recognized as the recipient. The header buttons were not separately reported. |
+| PC-3 | **Met:** "0 open alerts", equal to the stored count (0 alerts, 0 acknowledgements). |
+| PC-4 | **Met:** Josh, verbatim: "The panel and filter are all there". |
+| PC-5 | **Met, taken as included in that confirmation:** the line was listed with the panel and filter in the same request. Not separately named. |
+| PC-6 | **Met:** same confirmation (filter and its empty states). |
+| PC-7 | Loading and error: not observed (optional; covered by `tests/e2e/admin-alerts.spec.ts`). |
+| PC-8 | **Met:** readback at 00:38:37 UTC is identical in all 16 rows to the post-change readback (R3 `0/0/1/2`, R4 `1/2`, R5 `0/0/0`). Opening the page wrote nothing. |
+
+**Step 4 status:** recipient recognition, the 0 open count, no badge and read-only opening are observed on production at `44ed5c6`. Josh then confirmed the panel and filter (PC-4..PC-6). **Step 4 is complete** on production `44ed5c6` (`dpl_5fBs5sV2akyGZrpoRL8BNBuyN8AM`). PC-7 (loading and error) was not observed in production; it is covered by the browser tests. Not Phase 7 acceptance. E (HQ-6 test alert), F and G each still need their own authorization.
