@@ -1,11 +1,11 @@
 # Phase 7 O2 — operator alerts: implementation record (TRACE-162)
 
-**Status:** **MERGED TO `main` (`d16b953`); MIGRATION `20261207001000` PRESENT ON HOSTED, MATCHING THE EXPECTED POST-PUSH READBACK; HOW IT WAS APPLIED IS UNCONFIRMED (§9.4).** Codex re-review at `a0c8070` cleared the review findings; it was given in conversation, not as a GitHub review (§9.1). `db push` was not run. Recipient configured 2026-11-30 20:23 UTC (§9.6). Step 4 (§9.7, 2026-12-09 ET): the serving deployment (`44ed5c6`) is READY and the readback shows 0 alerts, 0 acknowledgements and the recipient configured; Josh's signed-in view showed "Alerts are addressed to the project owner" (non-recipient), a stop. On his option B, the recipient was moved to his usual sign-in account on 2026-12-10 00:33 UTC (§9.8; R4 `1/2`). On that account: "0 open alerts", no badge, the panel and filter present, nothing written. **Step 4 complete** (PC-7 loading and error not observed in production). Test alert, first SLA scan and first webhook check are pending. Not Phase 7 acceptance; runbook adoption open.
-**Date:** 2026-11-29 (America/New_York); review preparation 2026-11-30 ET (§4.3.1, §4.3.2, §5); Codex review corrections 2026-11-30 ET (§8); re-review, merge and hosted readback 2026-11-30 ET (§9); step 4 production check 2026-12-09 ET (§9.7); recipient change 2026-12-10 UTC (§9.8).
+**Status:** **MERGED TO `main` (`d16b953`); MIGRATION `20261207001000` PRESENT ON HOSTED, MATCHING THE EXPECTED POST-PUSH READBACK; HOW IT WAS APPLIED IS UNCONFIRMED (§9.4).** Codex re-review at `a0c8070` cleared the review findings; it was given in conversation, not as a GitHub review (§9.1). `db push` was not run. Recipient configured 2026-11-30 20:23 UTC (§9.6). Step 4 (§9.7, 2026-12-09 ET): the serving deployment (`44ed5c6`) is READY and the readback shows 0 alerts, 0 acknowledgements and the recipient configured; Josh's signed-in view showed "Alerts are addressed to the project owner" (non-recipient), a stop. On his option B, the recipient was moved to his usual sign-in account on 2026-12-10 00:33 UTC (§9.8; R4 `1/2`). On that account: "0 open alerts", no badge, the panel and filter present, nothing written. **Step 4 complete** (PC-7 loading and error not observed in production). **Step E (HQ-6 test alert) complete** 2026-12-10 01:22–01:29 UTC: created, seen and acknowledged by the recipient; R5 `1/0/1` (§9.9). Test alert, first SLA scan and first webhook check are pending. Not Phase 7 acceptance; runbook adoption open.
+**Date:** 2026-11-29 (America/New_York); review preparation 2026-11-30 ET (§4.3.1, §4.3.2, §5); Codex review corrections 2026-11-30 ET (§8); re-review, merge and hosted readback 2026-11-30 ET (§9); step 4 production check 2026-12-09 ET (§9.7); recipient change 2026-12-10 UTC (§9.8); step E test alert 2026-12-10 UTC (§9.9).
 **Base:** built on PR #227's head `28f85d1` (O2 design, revision 2). On 2026-11-30 ET #227's branch merged `main` `c52c92b` (#226 V2 runbooks, `c4484fc`) and recorded DEC-2026-072 with the design (`61d9757`); that head is merged into this branch. Branch `claude/phase7-o2-alerts-impl`; the PR still targets `claude/phase7-o2-alerts-design` and is retargeted to `main` after #227 merges (§7).
 **Design:** [O2 design](PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md), revision 2. **Owner decisions:** [DEC-2026-071](DECISION-LOG.md) (FD-A, FD-B, FD-G), [DEC-2026-072](DECISION-LOG.md) (AR-1 E-1..E-7, W-1..W-5), both verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
 
-**Not done:** `db push` (nothing to push, §9.4); test alert; production scan, check or purge; scheduler; email; booking or payment change. The alert purge (E-5) is not built. (The merge and Vercel's automatic deployment happened on 2026-11-30, out of §5's order: §9.2.)
+**Not done:** `db push` (nothing to push, §9.4); production scan, check or purge; scheduler; email; booking or payment change. The alert purge (E-5) is not built. (The merge and Vercel's automatic deployment happened on 2026-11-30, out of §5's order: §9.2.)
 
 ---
 
@@ -734,3 +734,35 @@ The precheck rerun gave the same counts (`2,1,1,1,1,1`). The "other admin" is no
 | PC-8 | **Met:** readback at 00:38:37 UTC is identical in all 16 rows to the post-change readback (R3 `0/0/1/2`, R4 `1/2`, R5 `0/0/0`). Opening the page wrote nothing. |
 
 **Step 4 status:** recipient recognition, the 0 open count, no badge and read-only opening are observed on production at `44ed5c6`. Josh then confirmed the panel and filter (PC-4..PC-6). **Step 4 is complete** on production `44ed5c6` (`dpl_5fBs5sV2akyGZrpoRL8BNBuyN8AM`). PC-7 (loading and error) was not observed in production; it is covered by the browser tests. Not Phase 7 acceptance. E (HQ-6 test alert), F and G each still need their own authorization.
+
+### 9.9 Step E: HQ-6 test alert, 2026-12-10 UTC
+
+**Instruction.** Josh, verbatim: "Go ahead with E, run the test alert" (2026-12-09 ET). That authorized step E (§5 step 5) only.
+
+**Key.** `cc2a1353-ce69-4f38-ab93-38637d40ab7c`, generated once from `/proc/sys/kernel/random/uuid` and kept in a scratch file, so that any retry reuses it. It is synthetic and names no person or business item.
+
+**Baseline** (01:21:55 UTC): all 16 readback rows were identical to §9.8's 00:38 readback, with R3 `0/0/1/2` and R5 `0/0/0`.
+
+**Run** (01:22:03–01:22:05 UTC), `npx supabase db query --linked -o csv "select private.operations_alert_send_test('<key>') as result"`. Answer: `created: true, live: true, replayed: false` (§5's expected answer), exit 0, on the first attempt. There was no retry.
+
+**Readback** (01:22:09 UTC):
+
+| Check | Expected (§5) | Observed |
+|---|---|---|
+| R3 alerts/acknowledgements/recipient/history | `1/0/1/2` | `1/0/1/2` |
+| R5 alerts TEST/other, acknowledgements | `1/0/0` | `1/0/0` |
+| `count(*)` of `TEST` alerts with this episode | `1` | `1` |
+| the other 14 rows | unchanged | unchanged |
+
+**Seen and acknowledged (Josh, verbatim):** "I see the test alert and acknowledged it, count is 0" (2026-12-09 ET). He saw the test alert on `/admin/alerts` and pressed Acknowledge on it; the open count returned to 0.
+
+**Readback** (01:29:08 UTC):
+
+| Check | Expected (§5) | Observed |
+|---|---|---|
+| R3 alerts/acknowledgements/recipient/history | `1/1/1/2` | `1/1/1/2` |
+| R5 alerts TEST/other, acknowledgements | `1/0/1` | `1/0/1` |
+| acknowledgements joined to this key's `TEST` alert | `1` | `1`, by the recipient account, at 01:28:56.362 UTC |
+| the other 14 rows | unchanged | unchanged |
+
+**Step E is complete.** This is HQ-6 evidence only, not Phase 7 acceptance. The test alert stays stored and is hidden after 90 days (logical expiry); its deletion waits for the E-5 purge. Not done: F (first SLA scan) and G (first webhook check), each needing its own authorization.

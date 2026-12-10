@@ -9,7 +9,8 @@
 - **Stopped at PC-2:** Josh, signed in, saw "Alerts are addressed to the project owner". The account he used holds admin but is not the configured recipient. Probable cause: AG-1's two admin accounts, with §9.6 resolving the recipient by the owner-notification address; not verified. Nothing changed.
 - **Recipient moved (option B, Josh: "B, set my usual account as the recipient"):** 2026-12-10 00:33 UTC, to the one admin that was not the recipient (2 admins; address never printed). `configured = true`; readback R3 `0/0/1/2`, R4 `1/2`, all else unchanged (O2 §9.8).
 - **Recheck (Josh: "It shows 0 open alerts now, no badge"):** PC-1..PC-3 met; readback 00:38:37 UTC unchanged, so opening wrote nothing (PC-8). Josh then confirmed the panel and filter: **step 4 complete** (PC-7 not observed in production).
-- **Next:** each separately authorized: E (HQ-6 test alert), G (first webhook check).
+- **E (HQ-6 test alert), on Josh's instruction:** key `cc2a1353-ce69-4f38-ab93-38637d40ab7c`; `created: true`; Josh saw and acknowledged it (count back to 0); readback R5 `1/0/0` → `1/0/1`, one acknowledgement by the recipient (O2 §9.9).
+- **Next:** each separately authorized: G (first webhook check); F (first SLA scan, V5).
 - **Unchanged:** Phase 7 not accepted. M1-B full Codex money review and both finance sign-offs outstanding. O3b postponed. Sentry dormant. No push, redeploy, merge, alert, scan, webhook check, acknowledgement or activation.
 
 # Phase 7 M1-B release verified read-only; finance reviewers designated (TRACE-162) — 2026-12-09 ET
