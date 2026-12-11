@@ -16,7 +16,7 @@
 | Manual SLA scans by any admin; no scheduler, no cadence, no backfill | **APPROVED** (DEC-2026-069 OD-2, P-3, P-5, P-6) |
 | 90-day logical retention of SLA records; deleted only by an operator purge | **APPROVED** (P-2) |
 | Any admin may use the SLA purge control | **APPROVED, after separately authorized production activation** (P-7) |
-| **First production SLA scan** | **SEPARATE AUTHORIZATION; not given.** 7.5F plan §10.2 D; proposal TV-8 / V5. Never run on hosted |
+| **First production SLA scan** | **SEPARATE AUTHORIZATION; not given.** 7.5F plan §10.2 D; proposal TV-8 / V5. Never run on hosted. *(Dated correction 2026-12-11 ET: an unrecorded scan ran on production on 2026-12-03 23:17:25 UTC, `complete`, every rule 0, 0 observations; no authorization is recorded for it. Josh then authorized step F as one further scan ([O2 record](../PHASE-7-OPERATOR-ALERTS-O2.md) §9.11). The earlier text is kept above.)* |
 | **First production SLA purge** | **SEPARATE AUTHORIZATION; not given** (§10.2 E) |
 | Production scans after the first | **OPEN.** No record says whether approval D activates scanning generally or covers one scan |
 | Scan or purge cadence; who scans when | **OPEN.** None is set (P-6). Do not invent one |

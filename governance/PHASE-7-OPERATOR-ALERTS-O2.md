@@ -830,3 +830,51 @@ Expected answer, therefore: `listed 0, created 0, already_alerted 0, over_limit 
 **Step G is complete:** the first production webhook check answered `listed 0, created 0, already_alerted 0, over_limit 0`, and it created no alert. This was expected, because payments are inactive and production holds no webhook events. It shows the recipient-only check works end to end on production. It does not exercise alert creation for a real failure. That stays covered by SQL 131/137 and the concurrency suite (§4), and W-2 is reassessed before payment activation (§6). Not Phase 7 acceptance.
 
 **Not done:** any webhook processing, retry or replay; any payment or money change; any acknowledgement; any message or email; an SLA scan (F, still separately authorized); any push, redeploy, merge, CI rerun or activation. Phase 7 is not accepted. The full M1-B Codex money review and both M1-B finance sign-offs are still outstanding. O3b stays postponed and Sentry dormant.
+
+### 9.11 Step F: first production SLA scan, 2026-12-11 UTC
+
+**Instruction.** Josh, verbatim: "Go ahead with F, run the first SLA scan" (2026-12-11 ET). That authorized step F (§5 step 6; 7.5F plan §10.2 D; proposal V5).
+
+**Before the scan (production, read-only, 23:44:45–23:44:57 UTC).**
+- Vercel: `www` still resolves to `dpl_3sCSRAELno9772KJFjVrsgE3Sp91`, READY, production, `1c44709`.
+- O2 readback (same command and blob as §9.10): identical in all 16 rows to §9.10's after readback (R3 `1/1/1/2`, R4 `1/2`, R5 `1/0/1`, T-5/T-8 observations 0).
+- 7.5F counts (scratch, counts-only SELECT; no subject id, request id, actor or email):
+  - SLA retention `90 days | P-2, owner approval 2026-11-25 ET (DEC-2026-069): …`, so the plan's condition for D (retention set first) is met;
+  - purges 0;
+  - observations 0;
+  - alerts by rule `TEST=1`; acknowledgements 1;
+  - **detector runs 1, run results 1 (`complete=1`)**. A first scan should find 0 runs. **This differed, so the scan was held.**
+
+**Finding: an earlier, unrecorded production scan (2026-12-03 UTC).** The existing run was read as times, outcome and per-rule counts only. The actor was compared inside SQL and never printed.
+
+| Field | Observed |
+|---|---|
+| run key issued / started / evaluated / finished | 2026-12-03 23:17:24 / 23:17:25 / 23:17:25 / 23:17:25 UTC (18:17 ET) |
+| actor | the account that has been the alert recipient since 2026-12-10 (§9.8; Josh's usual sign-in account); holds admin |
+| applied limit, outcome | `200`, `complete`; not expired (90-day retention) |
+| per rule: listed / already recorded / inserted / conflicted / over limit | T-3, T-4, T-5, T-8 and T-10 each `ok`, `0/0/0/0/0` |
+| effect | 0 observations, so 0 SLA alerts. The O2 trigger was on hosted by then (§9.4) but had nothing to fire on. A scan writes only the 7.5F tables and, through that trigger, alerts |
+
+- **Shape.** One key issued one second before one detector call, with limit 200, is the page's **Scan now** flow (`admin_sla_new_run_key()`, then `admin_detect_sla_breaches(key, 200)`). The page has been on production since 7.5F-2 (#213, merged 2026-11-27).
+- **Not recorded anywhere.** No commit, record or handoff mentions it. These statements were therefore wrong after 2026-12-03:
+  - the SLA runbook ("Never run on hosted");
+  - register item 8 ("Never run on hosted");
+  - the scope-freeze proposal's TV-8, a dated snapshot left unchanged;
+  - this record and the register listing F as not yet run.
+- **No authorization is recorded for it.** Whether it was pressed deliberately is not established: Josh did not say when asked, and it is recorded as unexplained. It wrote one run row and one result row and nothing else.
+
+**Owner decision.** Josh, verbatim: "Option 1, record Dec 3 then I'll press Scan now" (2026-12-11 ET). So:
+- the Dec 3 run is recorded here as the earlier, unrecorded first production scan;
+- step F is the second production scan and the first with authorization and readbacks;
+- Josh presses **Scan now** once on `/admin/sla-observations`.
+
+His instruction settles that single scan. K-10 (does D cover one scan, or ongoing scans?) stays open.
+
+**Expected** (§5 step 6, with the Dec 3 baseline):
+- a new run with outcome `complete`;
+- per rule, `listed = already_recorded + inserted + conflicted + over_limit`;
+- `already_recorded` 0 for every rule, because no observation is stored;
+- the R5 "other" count rises by exactly the run's inserted T-5 plus T-8, with each new alert visible on `/admin/alerts`;
+- nothing else in the readback changes.
+
+Given Dec 3, all-zero rules are likely, but the current counts are not predicted. Predicting them would mean calling the queue readers as an admin identity in SQL, which was not done.
