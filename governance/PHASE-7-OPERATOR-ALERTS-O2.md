@@ -1,6 +1,6 @@
 # Phase 7 O2 — operator alerts: implementation record (TRACE-162)
 
-**Status:** **MERGED TO `main` (`d16b953`); MIGRATION `20261207001000` PRESENT ON HOSTED, MATCHING THE EXPECTED POST-PUSH READBACK; HOW IT WAS APPLIED IS UNCONFIRMED (§9.4).** Codex re-review at `a0c8070` cleared the review findings; it was given in conversation, not as a GitHub review (§9.1). `db push` was not run. Recipient configured 2026-11-30 20:23 UTC (§9.6). Step 4 (§9.7, 2026-12-09 ET): the serving deployment (`44ed5c6`) is READY and the readback shows 0 alerts, 0 acknowledgements and the recipient configured; Josh's signed-in view showed "Alerts are addressed to the project owner" (non-recipient), a stop. On his option B, the recipient was moved to his usual sign-in account on 2026-12-10 00:33 UTC (§9.8; R4 `1/2`). On that account: "0 open alerts", no badge, the panel and filter present, nothing written. **Step 4 complete** (PC-7 loading and error not observed in production). **Step E (HQ-6 test alert) complete** 2026-12-10 01:22–01:29 UTC: created, seen and acknowledged by the recipient; R5 `1/0/1` (§9.9). **Step G (first production webhook check) complete** 2026-12-11 UTC on `1c44709` (`dpl_3sCSRAELno9772KJFjVrsgE3Sp91`): run once by the recipient; `listed 0, created 0, already_alerted 0, over_limit 0` (0 webhook events on production); readback unchanged in all 16 rows (§9.10). The first SLA scan (F) is pending on its own authorization. *(Reconciled 2026-12-11 ET: this sentence also listed the test alert as pending after §9.9 recorded it complete.)* Not Phase 7 acceptance; runbook adoption open.
+**Status:** **MERGED TO `main` (`d16b953`); MIGRATION `20261207001000` PRESENT ON HOSTED, MATCHING THE EXPECTED POST-PUSH READBACK; HOW IT WAS APPLIED IS UNCONFIRMED (§9.4).** Codex re-review at `a0c8070` cleared the review findings; it was given in conversation, not as a GitHub review (§9.1). `db push` was not run. Recipient configured 2026-11-30 20:23 UTC (§9.6). Step 4 (§9.7, 2026-12-09 ET): the serving deployment (`44ed5c6`) is READY and the readback shows 0 alerts, 0 acknowledgements and the recipient configured; Josh's signed-in view showed "Alerts are addressed to the project owner" (non-recipient), a stop. On his option B, the recipient was moved to his usual sign-in account on 2026-12-10 00:33 UTC (§9.8; R4 `1/2`). On that account: "0 open alerts", no badge, the panel and filter present, nothing written. **Step 4 complete** (PC-7 loading and error not observed in production). **Step E (HQ-6 test alert) complete** 2026-12-10 01:22–01:29 UTC: created, seen and acknowledged by the recipient; R5 `1/0/1` (§9.9). **Step G (first production webhook check) complete** 2026-12-11 UTC on `1c44709` (`dpl_3sCSRAELno9772KJFjVrsgE3Sp91`): run once by the recipient; `listed 0, created 0, already_alerted 0, over_limit 0` (0 webhook events on production); readback unchanged in all 16 rows (§9.10). **Step F (first authorized production SLA scan) complete** 2026-12-11 23:56:17 UTC: `complete`, every rule `0/0/0/0/0`, 0 observations, 0 alerts, readback unchanged (§9.11). An earlier, unrecorded production scan ran 2026-12-03 23:17:25 UTC (also all 0; §9.11). The §5 rollout steps A–G are all done; the T-5/T-8 → alert link is not exercised in production. *(Reconciled 2026-12-11 ET: this sentence also listed the test alert as pending after §9.9 recorded it complete.)* Not Phase 7 acceptance; runbook adoption open.
 **Date:** 2026-11-29 (America/New_York); review preparation 2026-11-30 ET (§4.3.1, §4.3.2, §5); Codex review corrections 2026-11-30 ET (§8); re-review, merge and hosted readback 2026-11-30 ET (§9); step 4 production check 2026-12-09 ET (§9.7); recipient change 2026-12-10 UTC (§9.8); step E test alert 2026-12-10 UTC (§9.9).
 **Base:** built on PR #227's head `28f85d1` (O2 design, revision 2). On 2026-11-30 ET #227's branch merged `main` `c52c92b` (#226 V2 runbooks, `c4484fc`) and recorded DEC-2026-072 with the design (`61d9757`); that head is merged into this branch. Branch `claude/phase7-o2-alerts-impl`; the PR still targets `claude/phase7-o2-alerts-design` and is retargeted to `main` after #227 merges (§7).
 **Design:** [O2 design](PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md), revision 2. **Owner decisions:** [DEC-2026-071](DECISION-LOG.md) (FD-A, FD-B, FD-G), [DEC-2026-072](DECISION-LOG.md) (AR-1 E-1..E-7, W-1..W-5), both verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
@@ -878,3 +878,29 @@ His instruction settles that single scan. K-10 (does D cover one scan, or ongoin
 - nothing else in the readback changes.
 
 Given Dec 3, all-zero rules are likely, but the current counts are not predicted. Predicting them would mean calling the queue readers as an admin identity in SQL, which was not done.
+
+**The scan (Josh, signed in with his usual account, the recipient).** He pressed **Scan now** once on `/admin/sla-observations` and reported, verbatim: "Scan complete, 0 newly recorded, 0 already recorded" (2026-12-11 ET). There was no second press and no Check again, Try again or purge.
+
+**After the scan (production, read-only, 23:56:31–23:56:45 UTC).** Unlike an empty webhook check, a scan leaves its own record, so the run below is direct database evidence.
+
+| Check | Expected | Observed |
+|---|---|---|
+| detector runs / results | `2/2` (Dec 3 plus this one) | `2/2`, `complete=2` |
+| the new run | one, `complete` | key issued, started, evaluated and finished 2026-12-11 23:56:17 UTC; limit `200`; outcome `complete`; actor is the recipient (admin), compared in SQL |
+| per rule: listed / already recorded / inserted / conflicted / over limit | `listed = already + inserted + conflicted + over`; already `0` | T-3, T-4, T-5, T-8, T-10 each `ok`, `0/0/0/0/0` (each equation holds: `0 = 0 + 0 + 0 + 0`) |
+| observations | equal to inserted (0) | `0` (`none` by rule) |
+| R5 "other" alerts | rises by inserted T-5 + T-8 = `0` | `0` (R5 `1/0/1`; alerts by rule `TEST=1`) |
+| T-5/T-8 observations without an alert; alerts without an observation | `0`; `0` | `0`; `0` |
+| purges; SLA retention | `0`; unchanged | `0`; `90 days \| P-2 …` |
+| O2 readback, 16 rows | unchanged | **identical** to the before readback (`diff` empty) |
+
+The page's report matches the run: "Complete", 0 newly recorded, 0 already recorded.
+
+**Step F is complete.** The first authorized production SLA scan (the second production scan) ran once:
+- it read all five rules without error;
+- it found no item past an approved target;
+- it recorded no observation and created no alert.
+
+The O2 link from a new T-5/T-8 observation to an alert was **not exercised** in production, because nothing was overdue. It stays covered by the SQL and concurrency evidence (§4). The S-9 expectation (the scan answers as without O2) is consistent with this: no observation, no alert, and every Z pin unchanged. K-10 (whether D covers ongoing manual scans) stays open. The Dec 3 run stays recorded as unexplained. Not Phase 7 acceptance.
+
+**Not done:** a second scan, Check again or Try again; any purge; any acknowledgement; any webhook processing, payment change, message or email; any push, redeploy, merge, CI rerun or activation. Phase 7 is not accepted. The full M1-B Codex money review and both M1-B finance sign-offs are still outstanding. O3b stays postponed and Sentry dormant.
