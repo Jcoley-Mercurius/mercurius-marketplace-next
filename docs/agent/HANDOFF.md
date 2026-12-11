@@ -1,3 +1,17 @@
+# Phase 7 CI repair: `mds.spec.ts:96` axe scan of a fading sheet (TRACE-162) — 2026-12-11 ET
+
+- **Base:** `main` `a11cd73` (#282 merged 2026-12-10 22:38:26 UTC; no open PRs). Branch `claude/phase7-ci-mds-sheet-settle`, worktree `../mm-mds-settle`.
+- **Failure:** `main` CI 48664412984, `browser (2)` only: `tests/e2e/mds.spec.ts:96`. axe `color-contrast` hit the example sheet's "Form examples" link and its Close button (foreground `#c3c3c5`, 1.57–1.58:1). Not rerun. Log and artifact kept in `.phase5-local/ci-48664412984/` (git-ignored).
+- **Root cause (test timing, not product):**
+  - the test scanned right after `toBeVisible()`;
+  - the CI trace shows the sheet still carrying `data-starting-style` (opacity 0) then, and the fade running during the scan;
+  - local probe: opacity 0 at that moment in 3 of 4 runs (axe skips it, so it passed silently); 0 violations once settled.
+- **Repair:** a `settled()` helper in the spec waits for the surface's opacity to be 1 and for finite animations to end. It runs before the sheet and dialog scans and the mobile-menu scan. No sleep, rule, assertion or product change.
+- **Evidence (local):** pinned `npm ci`; CI's synthetic build (hosted host in 0 files); `mds.spec.ts` 19/19 outside `@visual`; repaired tests 20/20 (`--repeat-each=10`); lint clean. Earlier runs on the overloaded host (load 15) timed out across steps and are not counted. The host rebooted mid-session; the auto-mode check refused stopping `phase5-isolated`, so it was left running.
+- **Reconciled:** stale "HQ-6 / test alert pending" statements (register item 7 and item 11, O2 status, the O2 handoff entry), with dated notes.
+- **Next:** Codex reviews the PR; exact-head CI in the PR. G (first webhook check) and F (first SLA scan) wait for Josh's separate authorization.
+- **Unchanged:** Phase 7 not accepted. M1-B Codex money review and both finance sign-offs outstanding. O3b postponed. Sentry dormant. No hosted action, merge, email, scheduler, payment or booking change.
+
 # Phase 7 O2 step 4 production check, register item 7 (TRACE-162) — 2026-12-09 ET
 
 - **Base:** `main` `44ed5c6` (#281 merged 23:32:28 UTC, records only). Branch `claude/phase7-o2-step4-production-check` (records only), worktree `../mm-o2-step4`. The main checkout's uncommitted edits were not touched.
@@ -11,7 +25,7 @@
 - **Recheck (Josh: "It shows 0 open alerts now, no badge"):** PC-1..PC-3 met; readback 00:38:37 UTC unchanged, so opening wrote nothing (PC-8). Josh then confirmed the panel and filter: **step 4 complete** (PC-7 not observed in production).
 - **E (HQ-6 test alert), on Josh's instruction:** key `cc2a1353-ce69-4f38-ab93-38637d40ab7c`; `created: true`; Josh saw and acknowledged it (count back to 0); readback R5 `1/0/0` → `1/0/1`, one acknowledgement by the recipient (O2 §9.9).
 - **Next:** each separately authorized: G (first webhook check); F (first SLA scan, V5).
-- **Unchanged:** Phase 7 not accepted. M1-B full Codex money review and both finance sign-offs outstanding. O3b postponed. Sentry dormant. No push, redeploy, merge, alert, scan, webhook check, acknowledgement or activation.
+- **Unchanged:** Phase 7 not accepted. M1-B full Codex money review and both finance sign-offs outstanding. O3b postponed. Sentry dormant. No push, redeploy, merge, scan, webhook check or activation. The only alert and acknowledgement are step E's test alert and Josh's acknowledgement of it (O2 §9.9). *(Reconciled 2026-12-11 ET: this line first said "no alert or acknowledgement", written before E ran.)*
 
 # Phase 7 M1-B release verified read-only; finance reviewers designated (TRACE-162) — 2026-12-09 ET
 
