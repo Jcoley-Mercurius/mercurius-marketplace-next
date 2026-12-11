@@ -1,5 +1,15 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+
+// Sheets and dialogs fade in, so contrast is measured on the settled surface, not mid-fade (CI run
+// 48664412984 scanned the example sheet at partial opacity). Two conditions, no fixed delay: the
+// surface itself is fully opaque (before Base UI drops data-starting-style no transition exists yet,
+// so the animation check alone would pass at opacity 0), and every finite animation has ended. The
+// catalog's spinners loop forever.
+async function settled(page: Page, surface: Locator) {
+  await expect.poll(() => surface.evaluate(el => getComputedStyle(el).opacity)).toBe("1");
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running" || animation.effect?.getTiming().iterations === Infinity));
+}
 
 test.beforeEach(async ({ page }) => {
   // No external data, provider calls, or production sessions enter catalog tests.
@@ -55,8 +65,7 @@ test("public mobile menu has one trigger, a name, scroll access, trap and restor
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Main menu" });
   await expect(dialog).toBeVisible();
-  // The sheet fades in over 200 ms, so contrast is measured once finite transitions end. The catalog's spinners loop.
-  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running" || animation.effect?.getTiming().iterations === Infinity));
+  await settled(page, dialog);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   const close = dialog.getByRole("button", { name: "Close", exact: true });
   await close.focus();
@@ -100,6 +109,7 @@ test("sheet and dialog close on Escape and restore trigger focus", async ({ page
     await trigger.focus(); await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog", { name: title });
     await expect(dialog).toBeVisible();
+    await settled(page, dialog);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.keyboard.press("Escape"); await expect(trigger).toBeFocused();
   }
