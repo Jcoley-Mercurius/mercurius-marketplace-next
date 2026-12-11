@@ -1,3 +1,16 @@
+# Phase 7 O2 step G, first production webhook check (TRACE-162) — 2026-12-11 ET
+
+- **Base:** `main` `1c44709` (#283 merged 16:09:30 UTC; CI 48821739708 success, not rerun). Branch `claude/phase7-o2-step-g-webhook-check` (records only), worktree `../mm-o2-step-g`. The main checkout's uncommitted edits and open PR #284 were not touched. #284 also edits this file and the register, so whichever merges second keeps both entries.
+- **Owner:** authorized one manual webhook-failure check through `/admin/alerts` as the configured recipient, plus read-only before/after verification. Excluded: webhook processing or retry, payment changes, acknowledgements, messages, SLA scan.
+- **Observed ([O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §9.10):**
+  - Vercel: `www` → `dpl_3sCSRAELno9772KJFjVrsgE3Sp91`, READY, production, `1c44709` (ready 16:11:13 UTC); alert files unchanged since step 4;
+  - before (23:28 UTC): readback identical to §9.9 (R3 `1/1/1/2`, R4 `1/2`, R5 `1/0/1`); counts-only read: 0 webhook events of any status, predicted `listed 0`;
+  - Josh, one click: "Webhook check complete, 0 failing events found, count still 0". So `listed 0, created 0, already_alerted 0, over_limit 0`; the equation holds (the page shows "complete" only when it does);
+  - after (23:29:55 UTC): readback identical in all 16 rows; counts unchanged. No alert created or acknowledged.
+- **Limitation:** an empty check leaves no database trace; the run is evidenced by Josh's report. Real-failure alerting is not exercised in production (W-2 reassessed before payment activation).
+- **Next:** F, the first production SLA scan (V5), on Josh's separate authorization.
+- **Unchanged:** Phase 7 not accepted. M1-B full Codex money review and both finance sign-offs outstanding. O3b postponed. Sentry dormant. No push, redeploy, merge, CI rerun, scan, webhook processing, payment change, email or activation.
+
 # Phase 7 CI repair: `mds.spec.ts:96` axe scan of a fading sheet (TRACE-162) — 2026-12-11 ET
 
 - **Base:** `main` `a11cd73` (#282 merged 2026-12-10 22:38:26 UTC; no open PRs). Branch `claude/phase7-ci-mds-sheet-settle`, worktree `../mm-mds-settle`.

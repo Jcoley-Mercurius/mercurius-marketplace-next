@@ -1,6 +1,6 @@
 # Phase 7 O2 — operator alerts: implementation record (TRACE-162)
 
-**Status:** **MERGED TO `main` (`d16b953`); MIGRATION `20261207001000` PRESENT ON HOSTED, MATCHING THE EXPECTED POST-PUSH READBACK; HOW IT WAS APPLIED IS UNCONFIRMED (§9.4).** Codex re-review at `a0c8070` cleared the review findings; it was given in conversation, not as a GitHub review (§9.1). `db push` was not run. Recipient configured 2026-11-30 20:23 UTC (§9.6). Step 4 (§9.7, 2026-12-09 ET): the serving deployment (`44ed5c6`) is READY and the readback shows 0 alerts, 0 acknowledgements and the recipient configured; Josh's signed-in view showed "Alerts are addressed to the project owner" (non-recipient), a stop. On his option B, the recipient was moved to his usual sign-in account on 2026-12-10 00:33 UTC (§9.8; R4 `1/2`). On that account: "0 open alerts", no badge, the panel and filter present, nothing written. **Step 4 complete** (PC-7 loading and error not observed in production). **Step E (HQ-6 test alert) complete** 2026-12-10 01:22–01:29 UTC: created, seen and acknowledged by the recipient; R5 `1/0/1` (§9.9). First SLA scan and first webhook check are pending, each on its own authorization. *(Reconciled 2026-12-11 ET: this sentence also listed the test alert as pending after §9.9 recorded it complete.)* Not Phase 7 acceptance; runbook adoption open.
+**Status:** **MERGED TO `main` (`d16b953`); MIGRATION `20261207001000` PRESENT ON HOSTED, MATCHING THE EXPECTED POST-PUSH READBACK; HOW IT WAS APPLIED IS UNCONFIRMED (§9.4).** Codex re-review at `a0c8070` cleared the review findings; it was given in conversation, not as a GitHub review (§9.1). `db push` was not run. Recipient configured 2026-11-30 20:23 UTC (§9.6). Step 4 (§9.7, 2026-12-09 ET): the serving deployment (`44ed5c6`) is READY and the readback shows 0 alerts, 0 acknowledgements and the recipient configured; Josh's signed-in view showed "Alerts are addressed to the project owner" (non-recipient), a stop. On his option B, the recipient was moved to his usual sign-in account on 2026-12-10 00:33 UTC (§9.8; R4 `1/2`). On that account: "0 open alerts", no badge, the panel and filter present, nothing written. **Step 4 complete** (PC-7 loading and error not observed in production). **Step E (HQ-6 test alert) complete** 2026-12-10 01:22–01:29 UTC: created, seen and acknowledged by the recipient; R5 `1/0/1` (§9.9). **Step G (first production webhook check) complete** 2026-12-11 UTC on `1c44709` (`dpl_3sCSRAELno9772KJFjVrsgE3Sp91`): run once by the recipient; `listed 0, created 0, already_alerted 0, over_limit 0` (0 webhook events on production); readback unchanged in all 16 rows (§9.10). The first SLA scan (F) is pending on its own authorization. *(Reconciled 2026-12-11 ET: this sentence also listed the test alert as pending after §9.9 recorded it complete.)* Not Phase 7 acceptance; runbook adoption open.
 **Date:** 2026-11-29 (America/New_York); review preparation 2026-11-30 ET (§4.3.1, §4.3.2, §5); Codex review corrections 2026-11-30 ET (§8); re-review, merge and hosted readback 2026-11-30 ET (§9); step 4 production check 2026-12-09 ET (§9.7); recipient change 2026-12-10 UTC (§9.8); step E test alert 2026-12-10 UTC (§9.9).
 **Base:** built on PR #227's head `28f85d1` (O2 design, revision 2). On 2026-11-30 ET #227's branch merged `main` `c52c92b` (#226 V2 runbooks, `c4484fc`) and recorded DEC-2026-072 with the design (`61d9757`); that head is merged into this branch. Branch `claude/phase7-o2-alerts-impl`; the PR still targets `claude/phase7-o2-alerts-design` and is retargeted to `main` after #227 merges (§7).
 **Design:** [O2 design](PHASE-7-OPERATOR-ALERTS-O2-DESIGN.md), revision 2. **Owner decisions:** [DEC-2026-071](DECISION-LOG.md) (FD-A, FD-B, FD-G), [DEC-2026-072](DECISION-LOG.md) (AR-1 E-1..E-7, W-1..W-5), both verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
@@ -766,3 +766,67 @@ The precheck rerun gave the same counts (`2,1,1,1,1,1`). The "other admin" is no
 | the other 14 rows | unchanged | unchanged |
 
 **Step E is complete.** This is HQ-6 evidence only, not Phase 7 acceptance. The test alert stays stored and is hidden after 90 days (logical expiry); its deletion waits for the E-5 purge. Not done: F (first SLA scan) and G (first webhook check), each needing its own authorization.
+
+### 9.10 Step G: first production webhook check, 2026-12-11 UTC
+
+**Instruction.** Josh, 2026-12-11 ET, authorized one manual webhook-failure check through `/admin/alerts`, signed in as the configured recipient, plus the necessary read-only before and after verification (§5 step 7). It allowed operational alerts for any existing qualifying failures. Not covered: processing or retrying webhooks, payment changes, acknowledging alerts, sending messages, and an SLA scan (F).
+
+**Base.** `main` `1c44709` (#283 merged by the owner 16:09:30 UTC). `main` CI 48821739708 on `1c44709` completed success (attempt 1), not rerun. Since step 4's base, no file of the alert page, controller, logic, sidebar components, migration `20261207001000` or readback script has changed (`git diff 44ed5c6 1c44709` over those paths is empty).
+
+**Serving deployment (Vercel connector, read-only).**
+- `www.mercuriusmarketplace.com` resolves to `dpl_3sCSRAELno9772KJFjVrsgE3Sp91` (`mercurius-marketplace-next-rdzwwr8tc-mercurius-projects.vercel.app`).
+- That deployment is `readyState` `READY`, `target` `production`, source `git`, `githubCommitRef` `main`, `githubCommitSha` `1c44709ed959d1b5dc6d6e14d1701f6c9ade80b9`. It was created at 16:09:32 UTC, ready at 16:11:13 UTC, in region `iad1`, with `aliasError` null. Its aliases include `mercuriusmarketplace.com`.
+
+**Before the check (production, read-only).**
+- Readback, 23:28:07 UTC: `npx supabase db query --linked -o csv -f <scratch copy of scripts/operator-alerts-readback.sql>` (blob `65ec206`, unchanged), exit 0. All 16 rows are identical to §9.9's final readback: R3 `1/1/1/2`, R4 `1/2`, R5 `1/0/1`, T-5/T-8 observations 0, every R1/R2/Z value unchanged.
+- Webhook counts, 23:28:30 UTC: a scratch, counts-only SELECT. It applies the check's own selection from `admin_check_webhook_alerts`:
+  - failed with at least 2 attempts;
+  - dead-lettered without a reviewed exclusion;
+  - an episode counts as already alerted only while a live alert for it exists.
+
+  It reads no event id, payload, error text, account or email, and the output is not kept in the repository.
+
+| Count | Observed |
+|---|---|
+| `money_webhook_events` rows, any status | `0` |
+| failed with fewer than 2 attempts | `0` |
+| predicted `listed` (qualifying events) | `0` |
+| predicted `already_alerted` (qualifying with a live alert) | `0` |
+| predicted `excluded` (dead-lettered with a reviewed exclusion) | `0` |
+| stored `WH-REPEATED` / `WH-DEAD-LETTER` alerts | `0` |
+| isolation | `read committed` |
+
+Expected answer, therefore: `listed 0, created 0, already_alerted 0, over_limit 0`, matching §5 step 7 while payments are inactive (W-2). The check would write nothing.
+
+**The check (Josh, signed in as the recipient on production).** Claude has no sign-in and made no authenticated request. Josh pressed **Check webhook failures** once and reported, verbatim: "Webhook check complete, 0 failing events found, count still 0" (2026-12-11 ET). He reported it before the after-readback started (23:29:55 UTC). The page's "Checked at" time was not reported. There was no second click and no retry.
+
+**What the reported text establishes** (source at `1c44709`):
+- The page shows "Webhook check complete" only after `parseCheckResult` accepts the RPC's answer (`src/lib/operatorAlerts.ts`). That requires:
+  - exactly the keys `evaluated_at, listed, created, already_alerted, over_limit, excluded`;
+  - every count a non-negative integer;
+  - `listed = created + already_alerted + over_limit`.
+
+  Any other answer shows "We couldn't confirm the webhook check". An error shows that message or "The webhook check was refused".
+- So the call reached the database, passed the admin, READ COMMITTED and recipient checks (W-4: any other caller is refused with `42501`), and returned a well-formed answer.
+- "0 failing events found" is `listed = 0`. The equation then forces `created = 0`, `already_alerted = 0` and `over_limit = 0`. The page's further text ("0 new alerts, 0 already alerted"; over-limit and exclusion clauses appear only above 0) was not reported verbatim. The counts follow from the equation, not from that text.
+- `excluded` is not shown at 0. It was not reported. The counts-only read gives 0 before and after.
+- "count still 0": the open count stayed 0 after the list reload. The sidebar badge was not separately reported.
+
+| Field | Expected | Result |
+|---|---|---|
+| `listed` | `0` | `0` (reported) |
+| `created` | `0` | `0` (from the equation) |
+| `already_alerted` | `0` | `0` (from the equation) |
+| `over_limit` | `0` | `0` (from the equation) |
+| `listed = created + already_alerted + over_limit` | holds | **holds**: `0 = 0 + 0 + 0`. The page refuses to show "complete" otherwise |
+| open count after the check | `0` | `0` (reported) |
+
+**After the check (production, read-only).**
+- Readback, 23:29:55 UTC, same command: exit 0. **Identical to the before readback in all 16 rows** (`diff` empty): R3 `1/1/1/2`, R4 `1/2`, R5 `1/0/1`. No alert or acknowledgement was written. The only stored alert is still step E's acknowledged test alert.
+- Webhook counts, 23:30:06 UTC: identical to the before read (all `0`; `read committed`).
+
+**Limitation.** A check that finds nothing writes nothing by design, so the database keeps no trace that this check ran. The evidence that it ran is Josh's report of the page outcome. The before readback may have preceded the click by up to about two minutes. With 0 events at both reads, the order does not change the result. The browser calls Supabase directly, so the Vercel deployment logs would not show the RPC. Supabase API logs were not read.
+
+**Step G is complete:** the first production webhook check answered `listed 0, created 0, already_alerted 0, over_limit 0`, and it created no alert. This was expected, because payments are inactive and production holds no webhook events. It shows the recipient-only check works end to end on production. It does not exercise alert creation for a real failure. That stays covered by SQL 131/137 and the concurrency suite (§4), and W-2 is reassessed before payment activation (§6). Not Phase 7 acceptance.
+
+**Not done:** any webhook processing, retry or replay; any payment or money change; any acknowledgement; any message or email; an SLA scan (F, still separately authorized); any push, redeploy, merge, CI rerun or activation. Phase 7 is not accepted. The full M1-B Codex money review and both M1-B finance sign-offs are still outstanding. O3b stays postponed and Sentry dormant.
