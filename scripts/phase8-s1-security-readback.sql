@@ -4,11 +4,15 @@
 --
 -- What it never returns: an account id, an email address, a name, a row's content, an object path,
 -- a trigger's arguments, a cron command, a secret, or a whole role/database/function setting array.
--- Admin accounts appear only as ordinals (#1, #2, ... ordered by creation time, then id) with
--- non-identifying attributes. The owner's address is compared as a SHA-256 of the lowercased
--- DEFAULT_OWNER_EMAIL in src/lib/ownerNotifications.ts; the address itself is not in this file.
--- (OWNER_NOTIFICATION_EMAIL may override that default in production; its value is not read.)
--- auth.mfa_factors is read for status and type only; its secret column is never selected.
+-- Admin accounts appear only as counts. Nothing here ties an attribute to one account: per-account
+-- details (ordinal, address, providers, dates, MFA, recipient) are owner-only, in
+-- scripts/phase8-s1-admin-identify.owner-only.sql. The admin snapshot label is a 12-hex prefix of an
+-- md5 over the admin account ids; it lets the owner confirm that the owner-only read saw the same set
+-- of accounts. The owner's address is compared as a SHA-256 of the lowercased DEFAULT_OWNER_EMAIL in
+-- src/lib/ownerNotifications.ts; the address itself is not in this file. (OWNER_NOTIFICATION_EMAIL may
+-- override that default in production; its value is not read.)
+-- auth.mfa_factors is read for status only; its secret column is never selected.
+-- Extension-owned functions are matched in pg_depend by catalog class and object id.
 --
 -- Usage (only under the owner's S1 authorization):
 --   npx supabase db query --linked -o csv -f scripts/phase8-s1-security-readback.sql
@@ -19,28 +23,27 @@ recipient as (
   select r.user_id from private.operations_alert_recipient r where r.role = 'project_owner'
 ),
 admins as (
-  select row_number() over (order by u.created_at, u.id) as n, u.*
-  from auth.users u
+  select u.* from auth.users u
   where u.id in (select ur.user_id from public.user_roles ur where ur.role = 'admin')
 ),
-admin_rows as (
-  select a.n,
-    case when encode(sha256(convert_to(lower(coalesce(a.email, '')), 'UTF8')), 'hex') = (select h from owner_hash)
-      then 'owner-address' else 'other-address' end
-    || '|recipient=' || (a.id in (select user_id from recipient))::text
-    || '|providers=' || coalesce((select string_agg(distinct i.provider, '+' order by i.provider) from auth.identities i where i.user_id = a.id), 'none')
-    || '|mfa_verified=' || (select count(*) from auth.mfa_factors f where f.user_id = a.id and f.status = 'verified')::text
-    || '|mfa_types=' || coalesce((select string_agg(distinct f.factor_type::text, '+' order by f.factor_type::text) from auth.mfa_factors f where f.user_id = a.id and f.status = 'verified'), 'none')
-    || '|confirmed=' || (a.email_confirmed_at is not null)::text
-    || '|banned=' || coalesce(a.banned_until > now(), false)::text
-    || '|deleted=' || (a.deleted_at is not null)::text
-    || '|sso=' || a.is_sso_user::text
-    || '|anonymous=' || a.is_anonymous::text
-    || '|other_roles=' || coalesce((select string_agg(ur.role::text, '+' order by ur.role::text) from public.user_roles ur where ur.user_id = a.id and ur.role <> 'admin'), 'none')
-    || '|contractor_linked=' || exists(select 1 from public.contractors c where c.user_id = a.id)::text
-    || '|created=' || to_char(a.created_at at time zone 'UTC', 'YYYY-MM')
-    || '|last_sign_in=' || coalesce(to_char(a.last_sign_in_at at time zone 'UTC', 'YYYY-MM'), 'never') as v
+-- Counts across all admin accounts; no attribute is attributed to an account.
+admin_posture as (
+  select
+    'owner_address=' || count(*) filter (where encode(sha256(convert_to(lower(coalesce(a.email, '')), 'UTF8')), 'hex') = (select h from owner_hash))
+    || '|verified_mfa=' || count(*) filter (where exists(select 1 from auth.mfa_factors f where f.user_id = a.id and f.status = 'verified'))
+    || '|unconfirmed=' || count(*) filter (where a.email_confirmed_at is null)
+    || '|banned=' || count(*) filter (where coalesce(a.banned_until > now(), false))
+    || '|deleted=' || count(*) filter (where a.deleted_at is not null)
+    || '|anonymous=' || count(*) filter (where a.is_anonymous)
+    || '|sso=' || count(*) filter (where a.is_sso_user)
+    || '|other_roles=' || count(*) filter (where exists(select 1 from public.user_roles ur where ur.user_id = a.id and ur.role <> 'admin'))
+    || '|contractor_linked=' || count(*) filter (where exists(select 1 from public.contractors c where c.user_id = a.id))
+    || '|never_signed_in=' || count(*) filter (where a.last_sign_in_at is null) as v
   from admins a
+),
+-- Same expression as the owner-only script: equal labels mean both reads saw the same admin accounts.
+admin_snapshot as (
+  select coalesce(left(md5('phase8-s1-admins|' || string_agg(a.id::text, ',' order by a.id::text collate "C")), 12), 'none') as label from admins a
 ),
 -- Database webhooks: triggers whose function is supabase_functions.http_request. Arguments hold the
 -- URL and headers (possibly a key), so only the trigger, its table and slug booleans are returned.
@@ -62,16 +65,17 @@ rmo as (select to_regprocedure('public.record_match_offer()') as oid),
 bucket_counts as (
   select b.id, (select count(*) from storage.objects o where o.bucket_id = b.id) as objects from storage.buckets b
 )
--- A-1: admin accounts (AG-1). Counts and ordinals only.
+-- A-1: admin accounts (AG-1). Counts only; per-account details are owner-only.
 select 'A1' as step, 'user_roles: distinct users per role' as check,
   (select string_agg(role || '=' || n, ',' order by role) from (
     select ur.role::text as role, count(distinct ur.user_id)::text as n from public.user_roles ur group by ur.role) s) as observed,
   'admin=2 (last read 2026-12-10, O2 §9.8); DEC-2026-025 model: one administrator (Josh)' as expected
 union all select 'A1', 'admin accounts with no auth.users row',
   (select count(*)::text from public.user_roles ur where ur.role = 'admin' and not exists(select 1 from auth.users u where u.id = ur.user_id)), '0'
-union all select 'A1', 'admin #' || n, v,
-  'one owner-address with recipient=false; one other-address with recipient=true (O2 §9.6, §9.8)'
-from admin_rows
+union all select 'A1', 'admin accounts: posture counts', (select v from admin_posture),
+  'owner_address=1; banned, deleted, anonymous = 0; other values recorded for the owner-only AG-1 review'
+union all select 'A1', 'admin snapshot label (compare with the owner-only read; do not record)', (select label from admin_snapshot),
+  'equal to the label the owner sees in R2b'
 union all select 'A1', 'alert recipient rows | holding admin',
   (select count(*)::text from recipient) || '|' || (select count(*)::text from recipient r join public.user_roles ur on ur.user_id = r.user_id and ur.role = 'admin'),
   '1|1'
@@ -93,11 +97,11 @@ union all select 'A2', 'security definer functions (public, private) without a s
   coalesce((select string_agg(n.nspname || '.' || p.proname, ',' order by n.nspname, p.proname collate "C") from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname in ('public', 'private') and p.prosecdef
       and not exists(select 1 from unnest(coalesce(p.proconfig, '{}')) c(cfg) where c.cfg like 'search\_path=%')
-      and not exists(select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')), 'none'), 'local baseline'
+      and not exists(select 1 from pg_depend d where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')), 'none'), 'local baseline'
 union all select 'A2', 'public functions anon can execute (count | md5 of names)',
   (select count(*)::text || '|' || coalesce(md5(string_agg(p.oid::regprocedure::text, ',' order by p.oid::regprocedure::text collate "C")), '-')
     from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')
-      and not exists(select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')), 'local baseline'
+      and not exists(select 1 from pg_depend d where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')), 'local baseline'
 union all select 'A2', 'public views without security_invoker',
   coalesce((select string_agg(c.relname, ',' order by c.relname collate "C") from pg_class c
     where c.relnamespace = 'public'::regnamespace and c.relkind = 'v'
@@ -152,4 +156,4 @@ union all select 'B2', 'storage.objects policies (count | md5)',
 -- Context for every comparison.
 union all select 'Z', 'server major version', current_setting('server_version_num')::int / 10000 || '', '17 (supabase/config.toml)'
 union all select 'Z', 'migrations recorded | latest',
-  (select count(*)::text || '|' || max(version) from supabase_migrations.schema_migrations), '253|20261217001000 (main b7da289)';
+  (select count(*)::text || '|' || max(version) from supabase_migrations.schema_migrations), 'R1 baseline (253|20261217001000 at main b7da289)';

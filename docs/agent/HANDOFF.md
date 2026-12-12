@@ -1,3 +1,22 @@
+# Phase 8 S1 preparation revised after Codex review of `b22f128` (TRACE-170) — 2026-12-12 ET
+
+- **Base:** `main` `b7da289`, unchanged. PR #290 revised in place on branch `claude/phase8-s1-read-only-prep`, worktree `../mm-phase8-s1`.
+- **Done:** the five requested changes ([S1 record](../../governance/PHASE-8-S1-READ-ONLY-READBACK.md)):
+  - fail-closed filter, commands run through it;
+  - fingerprint covers triggers, ownership and grant options, with extension dependencies matched by class and OID;
+  - `<script-commit>` and `<baseline-commit>` kept separate;
+  - admin details owner-only, with snapshot labels;
+  - R7 evidence model with precise UTC times.
+
+  Factual inventory corrections applied; sequence and owner choices not approved. Q1–Q9 recorded as relayed: only Q2, Q3, Q5 and Q9 have bearing text; the rest are open.
+- **Evidence (local only, no reset):**
+  - 44 filter tests pass (26 fail on the old filter);
+  - mutation check 21/21;
+  - fingerprint deterministic, psql and CLI equal;
+  - synthetic admin swap changes the label at an unchanged count, rolled back.
+- **Next:** Codex re-review, then the owner's §7 authorization with both commits named.
+- **Unchanged:** no hosted read, reset, write, merge, service setup or activation. K-10, K-12, AG-1 open. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
+
 # Phase 8 S1 read-only readback prepared for Codex review (TRACE-170) — 2026-12-12 ET
 
 - **Base:** `main` `b7da289` (#289). CI 48981229898 on it was in progress when read; last completed `main` CI 48924381366 on `71da298` succeeded. Neither rerun. Branch `claude/phase8-s1-read-only-prep`, worktree `../mm-phase8-s1`. The main checkout's two uncommitted edits were not touched.
