@@ -383,12 +383,18 @@ The four kinds of evidence, each from its own lines only:
 
 | Evidence | Recorded | Basis |
 |---|---|---|
-| Capability | **Observed:** automatic daily physical backups, 8 listed, all COMPLETED. **PITR off** (`pitr_enabled=false`); WAL-G on. The listing does not show a retention setting. **The plan name and PITR add-on are not observed:** the owner's dashboard observation is pending, and no plan is inferred from the listing | `capability:` and `listing:` lines |
+| Capability | **Observed:** automatic daily physical backups, 8 listed, all COMPLETED. **PITR off** (`pitr_enabled=false` in the 2026-12-12 production read); WAL-G on. The listing does not show a retention setting. **Plan: Pro,** as relayed by the owner: the Supabase connection verified the Mercurius organization is on Pro. This is not an S1 read, and no plan is inferred from the listing. **PITR add-on billing status: unverified** in the dashboard | `capability:` and `listing:` lines; the owner's relayed plan verification |
 | Freshness | **Observed on 2026-12-12 only:** latest completed backup 2026-12-12T09:30:55.586Z, 11.73 h before `read_at`; 0 backups not completed. One sample; this does not show sustained freshness | `freshness:` line |
 | Usable recovery coverage | **Observed as listed:** completed span 2026-12-05T09:31:07.415Z to 2026-12-12T09:30:55.586Z (8 daily points); no physical (PITR) window. **One gap exceeds 24 h, by 4.021 s** (12-07 → 12-08); the other six are 2–3.3 s under 24 h. Listed times are when each backup was recorded, not proven restore points. Database only: Storage objects (F-2), Edge secrets and Vercel environment are outside these backups. This does not show that a restore succeeds | `coverage:` lines; the gap table |
 | Restore-drill evidence | **Not evidenced.** No restore drill exists (F-3, S8). **RPO 24 h is not demonstrated** | `drill:` line |
 
-**Conclusion, as far as the recording rule allows:** daily backup capability and same-day freshness were observed on 2026-12-12. Listed coverage is daily, with one interval 4.021 s over 24 h. That interval is recorded as falling short of a strict 24 h reading, and it goes to the owner as **P8-D2**. It is not classed as acceptable here. RPO 24 h is not demonstrated until F-3. Nothing was changed: no restore, PITR, add-on or plan change.
+**Conclusion, as far as the recording rule allows:** daily backup capability and same-day freshness were observed on 2026-12-12. Listed coverage is daily, with one interval 4.021 s over 24 h. That interval is recorded as falling short of a strict 24 h reading. It is not classed as acceptable here. RPO 24 h is not demonstrated until F-3. Nothing was changed: no restore, PITR, add-on or plan change.
+
+**Owner update, 2026-12-12 ET** (relayed, verbatim): "The Supabase connection verified the Mercurius organization is on Pro. The December 12 production read reported pitr_enabled=false. Dashboard add-on billing status remains unverified. Keep P8-D2 open pending verified recovery coverage and the non-production restore drill. This is a records-only update."
+
+- **Plan:** Pro, owner-verified through the Supabase connection. The agent made no further hosted read for it.
+- **PITR:** off, from R7 (`pitr_enabled=false`). The add-on's billing status in the dashboard is unverified.
+- **P8-D2: open.** It stays open until recovery coverage is verified and the non-production restore drill (F-3, S8) has run. The plan and the R7 listing do not close it.
 
 ### Deviations
 
@@ -403,7 +409,7 @@ Not run:
 - R2 rows (counts only; the admin count and whether the snapshot labels matched; each approved bucket's aggregate object count, with no identifier, path or content);
 - R3 `ALL` comparison and differing object names and components;
 - R5 and R6 outputs; for Vercel, "link check passed" without the ids;
-- the owner's plan and PITR add-on observation (R7);
+- the dashboard's PITR add-on billing status (R7; the plan is recorded as Pro, owner-verified);
 - the owner's AG-1 decision, verbatim without the label;
 - deviations.
 

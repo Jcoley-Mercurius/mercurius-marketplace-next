@@ -4,7 +4,8 @@
 - **Done** ([S1 record §8](../../governance/PHASE-8-S1-READ-ONLY-READBACK.md)), once each through the filter, exit 0:
   - R4: the same 11 slugs as the inventory and `supabase/functions/`; all ACTIVE; `verify_jwt=true` except `stripe-webhook`. Every version is +90 or +91 over 2026-09-03, and all 11 share the update time 2026-11-27T16:01:46.589Z, not explained. `vendor-application-notify` is still deployed (S2);
   - R7: 8 daily physical backups, all COMPLETED; PITR off; latest 11.73 h before the read. One interval is 24 h + 4.021 s (12-07 → 12-08), hidden by the filter's rounding: P8-D2 for the owner. Four evidence rows kept separate; RPO 24 h not demonstrated (no drill).
-- **Next:** Codex review of the §8 record; the owner's plan and PITR add-on observation; any other S1 read needs its own authorization.
+- **Owner update (records only):** plan Pro, owner-verified through the Supabase connection; PITR off per R7; PITR add-on billing status unverified. P8-D2 stays open pending verified recovery coverage and the non-production restore drill.
+- **Next:** Codex review of the §8 record; the dashboard PITR add-on billing status; any other S1 read needs its own authorization.
 - **Unchanged:** no other hosted read, no reset, write, restore, deploy, invocation, merge, paid setup or activation. AG-1 open. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
 
 # Phase 8 S1: PR #291 revised after Codex review of `f5bbd5a` (TRACE-170) — 2026-12-12 ET
