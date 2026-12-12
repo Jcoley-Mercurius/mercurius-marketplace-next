@@ -271,6 +271,39 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-086 — Phase 7 delivery milestone closed with named exceptions; transition to Phase 8 (boundary amendment)
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-11 (America/New_York). **Date:** 2026-12-11.
+
+**Source of approval.** The owner's instruction of 2026-12-11 ET, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 delivery milestone closed with exceptions; Phase 8 transition — 2026-12-11"): "I approve the Phase 7 boundary amendment in PR #286 §5: close the delivered Phase 7 milestone with the named exceptions and transition to Phase 8. All carried pre-booking gates remain mandatory. No finance sign-off or production activation is implied."
+
+**Decision.** The roadmap's Phase 7 boundary is amended:
+- the delivered engineering milestone (code at `main` `1c44709`) is closed with the exceptions in the [closeout handoff](PHASE-7-FINAL-CLOSEOUT-HANDOFF.md) §4;
+- Phase 8 starts;
+- each carried item keeps its requirement IDs and the destination and deadline in §4.
+
+**Context.** Phase 7 ran from 2026-11 to 2026-12-11. Its gate requires staged failures and SLA breaches to produce the correct alert, queue item, audit event and user communication. That is demonstrated only in part: synthetic SQL and CI evidence, and production O2 checks on empty queues. Notices, gate tests (F1, SF-1..SF-13), email evidence, current-release verification and finance sign-off remain open ([follow-up register](PHASE-7-FOLLOW-UP-REGISTER.md)).
+
+**Alternatives considered.** Keep the original gate and leave Phase 7 open until every item closes (#286 §1). Rejected by the owner's choice.
+
+**Rationale.** The owner's direction to end rolling Phase 7 work ("We need to close phase 7. It's gone on way too long, and we need to get to phase 8.", #286 §1). The missing evidence is moved, not relabelled as passed.
+
+**MPS/MDS/MTS impact.** None changed. MTS §11 and §16 controls and the CFG-011 targets now carry into Phase 8.
+
+**Data/payment/security impact.** None directly. Every pre-booking gate stays mandatory. Bookings, payments, scheduler and email collection stay inactive.
+
+**What it is not.**
+- Not Phase 7 gate acceptance.
+- Not K-1, K-10, K-12 or AG-1.
+- Not the M1-B finance sign-off.
+- Not any hosted action, merge or activation.
+
+**Implementation owner:** Claude records (TRACE-162); Phase 8 inventory TRACE-170.
+
+**Required evidence:** each carried item's closure evidence as the register states it, before booking activation.
+
+**Supersedes:** nothing. It amends the timing of the roadmap Phase 7 gate only.
+
 ### DEC-2026-085 — M1-B dispute money context kept seven years (M1 Q-7 option A)
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-07 (America/New_York). **Date:** 2026-12-07.

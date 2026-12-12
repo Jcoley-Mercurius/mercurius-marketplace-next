@@ -2,6 +2,7 @@
 
 **Status: owner decision required. This document does not accept Phase 7, approve a deferral, waive finance review, or enable bookings.**
 **Prepared by Codex, 2026-12-11 ET.**
+**Update 2026-12-11 ET (Claude):** the owner approved §5 (DEC-2026-086). **The Phase 7 delivery milestone is closed with the named exceptions, and Phase 8 has started.** The original Phase 7 gate is **not** declared passed. The status line above is kept as written when this was proposed. The decision and final reconciliation are in §7.
 **Repository baseline:** main `1c44709ed959d1b5dc6d6e14d1701f6c9ade80b9`.
 **Purpose:** end rolling Phase 7 feature implementation and present one explicit decision about the remaining phase boundary. This is a proposed amendment, not a claim that the original Phase 7 gate passed.
 
@@ -116,3 +117,79 @@ If approved, the final closeout edit records the statement verbatim in OWNER-APP
 5. Keep every carried blocker visible until its evidence or explicit scoped disposition exists. Never enable booking, payment, scheduler or email collection merely because the phase label changes.
 
 Validation of this handoff: documentation-only; relative Markdown links refer to existing repository paths inspected on current main. No tests, hosted actions, messages, merges, deployment changes, activation, new scan or purge were performed by Codex.
+
+## 7. Owner decision and final reconciliation (Claude, 2026-12-11 ET)
+
+### 7.1 Decision, verbatim
+
+Josh, 2026-12-11 ET ([OWNER-APPROVALS](OWNER-APPROVALS.md), [DEC-2026-086](DECISION-LOG.md)):
+
+> I approve the Phase 7 boundary amendment in PR #286 §5:
+> close the delivered Phase 7 milestone with the named exceptions
+> and transition to Phase 8. All carried pre-booking gates remain
+> mandatory. No finance sign-off or production activation is implied.
+
+It approves the §5 statement as written at `5ad170a`. It gives no separate answer on K-10, K-12 or AG-1, so those stay open (§7.4). The original gate is not declared passed.
+
+### 7.2 What was accepted
+
+- **Delivered engineering:** `main` `1c44709` (#283 merged by the owner 2026-12-11 16:09:30 UTC).
+  - `main` CI 48821739708 succeeded on attempt 1, all six jobs: backend, lifecycle, application and browser shards 1–3. Not rerun.
+  - The deployment serving `www` is `dpl_3sCSRAELno9772KJFjVrsgE3Sp91`, READY, at that commit ([O2 record](PHASE-7-OPERATOR-ALERTS-O2.md) §9.10).
+- **Records-only PRs landing after it change no code:** #284, #285, #286 and this closeout. Their exact-head CI is reported in the closeout PR.
+- **Historical failures stay failures:** `main` 48664412984 on `a11cd73` (repaired by #283), 48365120888 on `1a75812`, 48222183765 on `488222b`, none rerun. Later green runs do not prove those suspected flakes fixed (§2).
+- **Production migration provenance:** who applied which migration, and when, stays unestablished (§2).
+
+### 7.3 Codex review dispositions, as now recorded
+
+- **#285 at `8d077a4`:** no blocking finding (§3.1). The O2 record §9.12 records it.
+  - Since then the head moved to `2df2469`, a merge of #284 that preserves both records.
+  - That intervening diff touches only the register and the handoff. **It still needs Codex's look** (§3.1: "If the head changes, review the intervening diff").
+- **M1-B full source review at `1c44709`:** no blocking finding. B-1 and B-5 accepted; isolation guard and context semantics accepted; V-3 ruling (§3.2). The M1-B record §13 records it, and the register's M1 row and item 6 now carry it.
+  - It is a source review only: no SQL or concurrency rerun, and no new hosted read.
+  - It is not M1-A, the historical review backlog, Q-1..Q-5 or the finance sign-off.
+- **Finance:** neither Josh's nor the bookkeeper's F-1..F-9 statement exists. That is a hard blocker before booking or payment activation (§3.3).
+
+### 7.4 Still unresolved, kept explicit
+
+| Decision | Register | State |
+|---|---|---|
+| K-10: does DEC-2026-069 approval D cover ongoing manual production scans? | item 8; card K-10 | **Open.** Two production scans exist: 2026-12-03 (Josh, not recorded at the time) and 2026-12-11 (step F, authorized). Until K-10 is answered, each further production scan needs its own dated instruction (runbook §1) |
+| K-12 / X-7: adopt, amend or reject each runbook | item 10; row "V2 / X-7 / AG-1"; card K-12 | **Open.** Merged runbooks are not adopted |
+| AG-1: the second hosted admin | item 10; card K-12 | **Open.** Two admin accounts. The alert recipient moved to Josh's usual account on 2026-12-10. That did not decide whether the other account keeps admin. Phase 8 slice S1 (access review) prepares an identified-account decision; no account is changed by inference |
+| K-1: the scope-freeze exit scope X-1..X-8 | item 13; card K-1 | **Not approved.** Superseded for the boundary by DEC-2026-086. X-1..X-8 evidence is carried, not waived |
+| K-4 wording; K-9 T-10 alerts; K-11 email-activation card; PD-9 purge policy | items 4, 7, 9; PD-9 | **Open.** DEC-2026-086 times them (§4); it does not decide them |
+
+### 7.5 Carryovers, each linked to the [register](PHASE-7-FOLLOW-UP-REGISTER.md)
+
+Destination and deadline are §4's, now approved as boundary timing. "Pre-booking" means before any controlled booking or payment activation. Each row keeps the register's original IDs and closure evidence.
+
+| Carryover | Register entry | Destination / deadline | State at closeout |
+|---|---|---|---|
+| Current-release verification (V3, X-8, C2a/C2b production checks, schema/grants/fingerprints, completion integrity, renewal-window reconciliation, TV-5/6/9/10/11/13) | item 11; rows "V1 / V3 / C2a"; PD-7 | Phase 8 release readiness, pre-booking; batched read-only checks, each hosted read authorized | Not run as a batch. O2 step 4 READY check done (`44ed5c6`, then `1c44709`) |
+| Gate acceptance tests (F1, SF-1..SF-13, FD-F) | item 12; row "F1 / F2 / A2"; PD-2 | Acceptance debt, pre-booking. Hosted staged failures only under separately approved fixtures (PD-2) | Open. SQL characterization is not acceptance |
+| Codex final-code dispositions (DR-1..DR-9, TV-12) | item 1 | Acceptance debt, pre-booking | #285 and M1-B dispositions recorded (§7.3). The rest of item 1's list is still outstanding (#261, #260 re-review, M1 #225, M2 #266, K-2 #263, others) |
+| Audit findings (M1 Q-1..Q-5, E-1..E-3; M1-A) | item 6; row "M1 / TV-4"; card K-8 | Acceptance debt, pre-booking | D-1 (M1-A) and D-2 (M1-B) implemented and released. M1-B Codex review done. Q-1..Q-5 open |
+| M1-B finance sign-off F-1..F-9 (Josh; the bookkeeper) | item 6; row "M1 / TV-4" | Phase 8, pre-booking/payment | Designated, not given. Each statement must name the reviewed commit |
+| Email delivery evidence (V4, EO-1..EO-8, checklist steps 1–32); T-6 | item 9; row "V4 / EO-1..EO-8"; PD-8; card K-11 | Pre-booking readiness. Receiver stays unarmed | Open; no endpoint, secret, probe or send approved |
+| Required communications: group 5 producers; money-fingerprinted notices (PD-4: N-REQ-03, N-REC-01, G3-04, G2-03); payment/refund/payout notices (PD-3) | items 3, 4; row "C2 / FD-C"; PD-3, PD-4; card K-4 | Pre-booking readiness, money-reviewed where fingerprinted | Open. C2a/C2b delivered; remaining groups open |
+| Vendor pricing reasons (K-2) | item 2 | As recorded in item 2 | Approved and implemented for review (#263); final-code ruling is item 1's |
+| Matching measurement / eligible pool (PD-5) | item 5; row "M2 / MR-8 / MR-9 / OD-3" | Review and verification under items 1, 5 and 11; no reimplementation | Implemented (M2); review and verification open |
+| Alert verification (O2) | item 7; row "O2 / HQ-6 / V5" | Done for the O2 rollout | Steps 4, E, G and F complete (O2 §9.7–§9.11). Real failure and T-5/T-8 alert paths not exercised in production. K-9 open |
+| First production SLA scan (V5) | item 8 | Done | Complete (O2 §9.11). K-10 open (§7.4) |
+| Runbooks and admin accounts | item 10; row "V2 / X-7 / AG-1"; card K-12 | Phase 8 access review, pre-booking | Open (§7.4) |
+| Notification table hardening (P8-1); legacy `vendor-application-notify` Edge decommission (P8-2) | PD-10 | Phase 8 security work, pre-booking | Open; in the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md) |
+| Lifecycle scheduler, expiries, scheduled payment reconciliation | PD-1 | Pre-booking activation gate, with its own rehearsal and activation authority | Open; manual scans do not run the worker |
+| Dashboards; thresholds and priority | PD-6; PD-11 | Phase 9 setup; thresholds from pilot data | Open; current queues and manual operations remain required |
+| Superseded deployments | PD-7 | Unperformed checks stay unperformed; verify the current release instead (item 11) | Recorded |
+| Notice-retention purge; alert physical purge (E-5) | PD-9; row "O2 E-5" | Before records require deletion | Open; logical expiry only |
+| O3b log export and 90-day retention (CFG-011) | "Approved postponement" row O3b / CFG-011 | Revisit at booking go/no-go and the income trigger | Postponed; historical logs that expire cannot be recovered |
+| Sentry error reporting; server-event verification | rows "O3a Stage S / O3-13", "O3a frame / A-8", "O3a account cleanup", "O3-14" | Settle retention and reactivation before booking activation | Dormant |
+| CI time budget; intermittent browser failures (P8-6) | row "CI time budget"; scope-freeze §3.6 P8-6 | Phase 8 CI gates | Open; in the Phase 8 inventory |
+| Closeout record and human checks (F2, TV-14, X-4) | item 13; row "F1 / F2 / A2" | This section closes the milestone record. F2/TV-14 human checks carried pre-booking | Milestone closed (DEC-2026-086); gate not passed |
+
+The original pre-R1 gates are unchanged hard blockers before bookings: security, database **and** storage restoration, payment replay, alert, rollback and incident drills, reconciliation, and support and operations ownership. They are Phase 8's own work (roadmap Phase 8 gate; [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)).
+
+### 7.6 Not done by this closeout
+
+No Phase 7 enhancement. No hosted read or write was made for this section. No scan, purge, acknowledgement, email, merge, deployment or activation. The closeout PR's merge is the owner's release decision under DEC-2026-037; it deploys records only.

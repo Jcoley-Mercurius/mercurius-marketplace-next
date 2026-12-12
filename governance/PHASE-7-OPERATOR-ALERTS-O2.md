@@ -904,3 +904,18 @@ The page's report matches the run: "Complete", 0 newly recorded, 0 already recor
 The O2 link from a new T-5/T-8 observation to an alert was **not exercised** in production, because nothing was overdue. It stays covered by the SQL and concurrency evidence (§4). The S-9 expectation (the scan answers as without O2) is consistent with this: no observation, no alert, and every Z pin unchanged. K-10 (whether D covers ongoing manual scans) stays open. The Dec 3 run was Josh's own press (update above). Not Phase 7 acceptance.
 
 **Not done:** a second scan, Check again or Try again; any purge; any acknowledgement; any webhook processing, payment change, message or email; any push, redeploy, merge, CI rerun or activation. Phase 7 is not accepted. The full M1-B Codex money review and both M1-B finance sign-offs are still outstanding. O3b stays postponed and Sentry dormant.
+
+### 9.12 Codex review of #285, and the Phase 7 boundary (2026-12-11 ET)
+
+**Codex's disposition of the step G and F records** ([closeout handoff](PHASE-7-FINAL-CLOSEOUT-HANDOFF.md) §3.1, a source review at #285 head `8d077a4`): **no blocking finding in the documentation diff.**
+- The record keeps owner reports apart from database readbacks.
+- It names the empty-queue limits.
+- It distinguishes the Dec 3 scan from the authorized scan, and keeps the missing contemporaneous instruction record. Josh's later confirmation is not retroactive evidence of a dated instruction.
+- Steps G and F need not be repeated.
+
+Since that review, #285's head moved to `2df2469`, a merge of #284 that keeps both records in the register and the handoff. Codex has not reviewed that intervening diff.
+
+**Boundary.** On 2026-12-11 ET the owner closed the Phase 7 delivery milestone with named exceptions (DEC-2026-086). That does not declare the roadmap Phase 7 gate passed.
+- The O2 rollout (§5 A–G) is complete.
+- Alert creation for a real failing webhook, or a non-empty T-5/T-8 breach, is not exercised in production and stays carried, with the gate tests (register item 12).
+- K-9 (T-10 alerts) and K-10 (ongoing manual scans) stay open.

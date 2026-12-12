@@ -1,3 +1,22 @@
+# Phase 7 closed with named exceptions; Phase 8 inventory (TRACE-162, TRACE-170) — 2026-12-11 ET
+
+- **Base:** `main` `1c44709` (CI 48821739708 success). Branch `claude/phase7-closeout-phase8-inventory`, worktree `../mm-p7-closeout`: #285 head `2df2469` (which now contains #284) with #286 `5ad170a` merged, then the closeout records. Records only.
+- **Owner:** "I approve the Phase 7 boundary amendment in PR #286 §5: close the delivered Phase 7 milestone with the named exceptions and transition to Phase 8. All carried pre-booking gates remain mandatory. No finance sign-off or production activation is implied." Recorded in OWNER-APPROVALS and DEC-2026-086.
+- **Done:**
+  - #284 merged into #285, keeping both records (every added line checked);
+  - Codex's #286 dispositions recorded (M1-B §13, O2 §9.12);
+  - roadmap Phase 7/8 status lines;
+  - [closeout](../../governance/PHASE-7-FINAL-CLOSEOUT-HANDOFF.md) §7: accepted code `1c44709`, unresolved decisions, every carryover linked to the register;
+  - register updated;
+  - [Phase 8 inventory](../../governance/PHASE-8-SECURITY-RECOVERY-INVENTORY.md) (TRACE-170).
+- **Open:**
+  - Codex review of #285's `8d077a4..2df2469` merge diff and of the Phase 8 inventory (S0);
+  - K-10, K-12, AG-1;
+  - M1-B finance F-1..F-9 (Josh, the bookkeeper);
+  - every carried Phase 7 gate, pre-booking.
+- **Merge order (owner's release decision, DEC-2026-037):** #284 → #285 → #286 → this PR. Or this PR alone, which contains all three.
+- **Unchanged:** original Phase 7 gate not passed. No hosted action, merge, deployment or activation. O3b postponed. Sentry dormant.
+
 # Phase 7 O2 step F, first authorized production SLA scan (TRACE-162) — 2026-12-11 ET
 
 - **Base:** as step G below (`main` `1c44709`; `dpl_3sCSRAELno9772KJFjVrsgE3Sp91` READY). Same branch and PR #285.
