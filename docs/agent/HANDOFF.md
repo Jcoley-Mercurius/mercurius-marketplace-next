@@ -1,3 +1,11 @@
+# Phase 8 S1 read-only readback prepared for Codex review (TRACE-170) — 2026-12-12 ET
+
+- **Base:** `main` `b7da289` (#289). CI 48981229898 on it was in progress when read; last completed `main` CI 48924381366 on `71da298` succeeded. Neither rerun. Branch `claude/phase8-s1-read-only-prep`, worktree `../mm-phase8-s1`. The main checkout's two uncommitted edits were not touched.
+- **Done:** [S1 record](../../governance/PHASE-8-S1-READ-ONLY-READBACK.md) covering reads R0–R8 with permitted output, expected values and stop conditions; AG-1 decision card; inventory corrections C-1..C-8 (not applied); Codex questions Q1–Q9; the owner's authorization wording (§7). SELECT-only scripts `phase8-s1-security-readback.sql` and `phase8-s1-schema-fingerprint.sql`; owner-only `phase8-s1-admin-identify.owner-only.sql`; output filter `phase8-s1-filter.mjs`.
+- **Evidence (local only):** scripts run on the older `phase5-isolated` stack in read-only or rolled-back transactions; synthetic admins rolled back; fingerprint deterministic and identical through psql and `supabase db query`.
+- **Next:** Codex reviews S0 and this preparation. Then the owner's §7 authorization, read by read. The owner runs R2b privately and gives AG-1 by ordinal.
+- **Unchanged:** no hosted read, account or permission change, configuration, migration or activation. S0 and the slice sequence not approved. Phase 7 carried gates pre-booking. K-10, K-12, AG-1 open. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
+
 # Phase 7 CI repair merged; `admin-notifications.spec.ts` row closed (TRACE-162) — 2026-12-12 ET
 
 - **Base:** `main` `71da298` (#288 merged by the owner 2026-12-12 03:19:01 UTC; no open PRs). Branch `claude/register-close-bell-race` (records only), worktree `../mm-bell-race`.
