@@ -1,21 +1,22 @@
 # Phase 8 slice S1: read-only security and recovery readback, prepared (TRACE-170)
 
-**Status:** FOLLOW-UP AFTER CODEX REVIEW OF `688aefb` (PR #290, merged as `main` `2fdf8a8`), FOR REVIEW. **No hosted read has been run.** This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
+**Status:** PR #291, REVISED AFTER CODEX REVIEW OF `f5bbd5a` (follow-up to PR #290, merged as `main` `2fdf8a8`), FOR REVIEW. **No hosted read has been run.** This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
 **Authority:**
 - The owner's instruction of 2026-12-12 ET, in part: "Prepare S1 for Codex review … Prepare narrowly scoped SELECT-only scripts and read-only inspection steps, with expected results, permitted output and stop conditions. Account identities needed for the owner's access decision must stay out of repository files and public PR output. Do not execute hosted reads yet."
 - The owner's relay of Codex's review of `b22f128`, 2026-12-12 ET: five change requests, applied in PR #290 at `688aefb`.
 - The owner's relay of Codex's review of `688aefb`, 2026-12-12 ET: "Prepare one focused follow-up patch with regression evidence": fail-closed output filtering with the complete Vercel listing shape and a pinned CLI version; schema USAGE/CREATE grant options and type ownership in the fingerprint; separate script, migration-baseline and serving-deployment references; zero-admin agreement between R2 and R2b; explicit backup time formats and units. Also: "S1 may proceed before the full Phase 8 sequence is approved, after technical clearance and Josh's explicit authorization for the selected reads", "Keep R8 out", and "This prompt authorizes repository preparation and synthetic tests only. No hosted reads or writes, local DB reset, merge, deployment, paid setup, or activation."
+- The owner's relay of Codex's review of `f5bbd5a`, 2026-12-12 ET: "Revise PR #291 in place under TRACE-170." It asks for the R5 target binding ("Before starting Vercel env ls, verify that the local link identifies the owner-authorized team and project. Require the returned team/project to match for both populated and empty output. A syntactically valid listing for another project must be refused without exposing values or value fragments"), GitHub Actions commands bound to `Jcoley-Mercurius/mercurius-marketplace-next`, and the Q4, Q7, Q8 and N1 dispositions (§6). "Keep R8 out." "No production reads or writes, local DB reset, merge, deployment, paid setup, or activation is authorized."
 
 Phase 7 stays closed with named exceptions ([DEC-2026-086](DECISION-LOG.md)). Its carried pre-booking obligations stay in the [register](PHASE-7-FOLLOW-UP-REGISTER.md), unchanged. Booking, payment, scheduler and email stay closed. Sentry stays dormant and O3b's spending stays postponed. As relayed: M1-B source review is complete with no blocker; Josh's and the bookkeeper's separate finance sign-offs remain outstanding.
-**Base:** `main` `2fdf8a8` (#290). **Prepared by:** Claude, 2026-12-12 ET; follow-up the same day.
+**Base:** `main` `2fdf8a8` (#290). **Prepared by:** Claude, 2026-12-12 ET; follow-up and its revision the same day.
 
 ## 1. State verified before work (no hosted read)
 
 | Item | Observation |
 |---|---|
 | `main` | `2fdf8a8` = #290 merge (PR head `688aefb`), merged 2026-12-12 17:02:35 UTC. No migration since `b7da289`: 253 files, latest `20261217001000` |
-| CI | PR run 48994053432 on `688aefb`: success, attempt 1, six jobs. `main` run 49001258832 on `2fdf8a8`: in progress when first read; success at 17:29:27 UTC, attempt 1, six jobs. Neither rerun |
-| Open PRs | None when read |
+| CI | PR run 48994053432 on `688aefb`: success, attempt 1, six jobs. `main` run 49001258832 on `2fdf8a8`: success at 17:29:27 UTC, attempt 1, six jobs. PR #291 run 49006326923 on `f5bbd5a`: success, attempt 1, six jobs. The push run 49006322937 on `f5bbd5a` was cancelled by concurrency and later shows success at attempt 2; that rerun was not Claude's |
+| Open PRs | Before the revision: #291 only, head `f5bbd5a`, mergeable; `main` still `2fdf8a8` |
 | Working tree | Separate worktree from `origin/main`; the main checkout's two uncommitted edits (PostHog AN-R1 note, one TRACEABILITY line) are untouched |
 
 ## 2. Data-handling rules for every S1 read
@@ -23,7 +24,7 @@ Phase 7 stays closed with named exceptions ([DEC-2026-086](DECISION-LOG.md)). It
 - **Repository and PR may contain:** counts; object and role names (tables, functions, policies, buckets, Edge function slugs, owners); flags; md5s; environment-variable **names**; backup times in UTC.
 - **Owner-only (never in the repository, PR, chat or logs):** any per-account admin detail: ordinal-to-account mapping, address, providers, creation and sign-in times, MFA, alert-recipient flag, roles. These come only from R2b, on the owner's screen.
 - **Never anywhere:** an email, account id, name, IP, object path, row content, secret value or secret **digest**, an environment value or value fragment, trigger arguments or conditions, function bodies, cron command text, or a whole role/database/function setting array.
-- **Admin snapshot label:** a 12-hex md5 prefix over the admin account ids, printed with the admin count by R2 and R2b. It is compared, not recorded: the repository records only "labels matched" or "differed". The agent may tell the owner the label in chat for the comparison (N1, open).
+- **Admin snapshot label (N1, ruled):** a 12-hex md5 prefix over the admin account ids, printed with the admin count by R2 and R2b. Josh compares the two labels privately on his own screen. The agent never displays, repeats or records the label: it reads R2's output with the label row excluded and the count extracted (R2). The record holds only the admin count and whether the labels matched.
 - **Raw outputs:** SQL outputs go to `.phase5-local/phase8-s1/` (git-ignored) and pass `node scripts/phase8-s1-filter.mjs scan` before any of it is shown or summarized. Management API and Vercel listings are run **by** the filter, which builds each command with a pinned CLI version and holds the raw output in memory only. Never run those listing commands outside the filter, and never through `tee` or a pipe.
 - **Three references, never conflated:**
   - **`<script-commit>`**: the reviewed commit whose S1 scripts and filter are run, with blobs equal to §9. Proposed: this follow-up's reviewed head. After it merges, `main` contains the same blobs, but the check is still against this commit and §9.
@@ -47,35 +48,46 @@ Each read names its tool, what it may print, what is expected, and when to stop.
 2. **Migration baseline.** `git fetch origin`, then `git diff --name-only <baseline-commit> origin/main -- supabase/migrations` is empty. If a migration was added after `<baseline-commit>`, stop: a new baseline commit needs new wording. Other `main` movement is recorded, not a stop. Also record `git diff --stat <baseline-commit> <script-commit> -- supabase/migrations` (expected empty: no S1 change touches a migration).
 3. **Linked project.** Hosted SQL and the Supabase listings run from the main checkout, which holds the link, with the S1 worktree's script paths. Its `supabase/.temp/project-ref` names the production project the authorization names; that ref is passed to the filter as `--project-ref` and is not recorded.
 4. **CLI versions.** The filter checks them itself before each listing: Supabase CLI `2.116.0` (the repository's pinned dev dependency) and Vercel CLI `69.1.0`, each run as `npx -y <package>@<version>`. Another reported version refuses the read.
-5. **Host load.** `uptime` allows a local reset (host notes: reset 5–15 min).
+5. **Vercel target.** The owner-authorized target is team `mercurius-projects`, project `mercurius-marketplace-next` (the names recorded by the Phase 7 O3 and M1-B reads). The owner prepares the scratch link and supplies its team id and project id (R5). The filter checks the link before any Vercel command runs. The ids are not recorded.
+6. **GitHub target.** The Actions listings name `--repo Jcoley-Mercurius/mercurius-marketplace-next` explicitly; `GH_HOST` is unset or `github.com`.
+7. **Host load** (R1 only, if separately authorized): `uptime` allows a local reset (host notes: reset 5–15 min).
 
-### R1 Local baseline at `<baseline-commit>` (local only; needs the owner's wording because it resets a local stack)
+### R1 Local baseline at `<baseline-commit>` (local only; separate owner authorization, Q4)
+
+- **Authorization (Q4, ruled):** the `phase5-isolated` reset needs its own owner authorization (§7, first block), separate from the hosted reads. The exact replay is required before any R2 or R3 baseline comparison.
+- **Without an exact replay:** R2's baseline rows (A2 drift rows, A5 md5 and grants, B2 storage policies) and R3's comparison are recorded as **not compared**. The indicative values in §10, from an older stack, are never used as the baseline.
 
 - **Replay:** `git worktree add --detach ../mm-s1-baseline <baseline-commit>`; in it, `node scripts/prepare-phase5-local.mjs && sh scripts/phase5-db.sh reset` (resets the `phase5-isolated` stack, ports 55520–55527, synthetic data only).
 - **Scripts from `<script-commit>`:** from the S1 worktree, `npx supabase db query --db-url "postgresql://postgres:postgres@127.0.0.1:55522/postgres?sslmode=disable" -o csv -f scripts/<script> > .phase5-local/phase8-s1/baseline-<name>.csv`, for both SQL scripts. Same client as the hosted run.
 - **Why:** R2's "local baseline" rows and all of R3 compare hosted against a clean replay of `main`'s migrations. CI's `backend` job replays cleanly but does not publish these values.
-- **Expected:** `Z migrations` equals `<baseline-commit>`'s migrations (at `2fdf8a8`: `253|20261217001000`). Record the baseline values in §8, then `git worktree remove ../mm-s1-baseline`.
-- **Stop:** the reset does not reach `<baseline-commit>`'s latest migration (check `supabase_migrations.schema_migrations` first; storage health timeouts under load are a known false failure).
+- **Expected (exact replay):** `Z migrations` equals `<baseline-commit>`'s migrations exactly (at `2fdf8a8`: `253|20261217001000`), with no migration applied from any other commit. Record the baseline values in §8, then `git worktree remove ../mm-s1-baseline`.
+- **Stop:** the reset does not reach exactly `<baseline-commit>`'s latest migration (check `supabase_migrations.schema_migrations` first; storage health timeouts under load are a known false failure). The comparisons then stay not compared.
 - **Precheck already done (§10):** both scripts run on the current isolated stack, which is three migrations behind (`250|20261214001000`). Those values are indicative only, not the baseline.
 
 ### R2 Security readback: `scripts/phase8-s1-security-readback.sql` (hosted SQL, one statement)
 
 From the main checkout: `npx supabase db query --linked -o csv -f <S1 worktree>/scripts/phase8-s1-security-readback.sql > .phase5-local/phase8-s1/hosted-readback.csv`, then `scan`.
 
+**Reading the output without the label (N1).** The agent reads only:
+- `grep -v -F 'admin snapshot label' .phase5-local/phase8-s1/hosted-readback.csv` (every row except the label row);
+- `grep -F 'admin snapshot label' .phase5-local/phase8-s1/hosted-readback.csv | grep -o -E 'admins=[0-9]+'` (the count alone).
+
+Josh opens the label row himself, in his own terminal and not through the agent, beside R2b, and tells the agent "matched" or "differed".
+
 | Step | Covers | Expected | Stop / handling |
 |---|---|---|---|
 | A1 role counts | A-1, AG-1 | `admin=2` (2026-11-28, 2026-12-10). DEC-2026-025's model is one administrator | Any count other than 2: record. **No account action** |
 | A1 posture counts | A-1, AG-1 | Counts across admins only: `owner_address=1`; `banned`, `deleted`, `anonymous` = 0; the rest recorded | A non-zero `banned`, `deleted` or `anonymous`: record; the owner reviews it in R2b |
-| A1 snapshot label and admin count | AG-1 | `<label>|admins=<n>`, equal to R2b's `snapshot_label` and `admin_count`. With no admin account: `none|admins=0` in both | Compared, not recorded (§2). Different: see R2b |
+| A1 snapshot label and admin count | AG-1 | `<label>|admins=<n>`, equal to R2b's `snapshot_label` and `admin_count`. With no admin account: `none|admins=0` in both | Josh compares the labels privately on screen. Recorded: the count and "matched" or "differed" only (N1). Different: see R2b |
 | A1 orphan admins; recipient rows | A-1 | `0`; `1|1` | Record |
 | A2 public tables without RLS | A-2 | `none` | Any name is a finding (no fix in S1) |
-| A2 anon table access; definer functions without `search_path`; anon-executable public functions; views without `security_invoker`; realtime tables | A-2, G2-06 | Equal to the R1 baseline. Indicative (older local stack): 11 public catalog/coverage tables anon can read; `none`; `9|e8af37f3…`; `none`; 4 tables | A difference is a drift finding |
+| A2 anon table access; definer functions without `search_path`; anon-executable public functions; views without `security_invoker`; realtime tables | A-2, G2-06 | Equal to the R1 baseline. Indicative (older local stack): 11 public catalog/coverage tables anon can read; `none`; `9|e8af37f3…`; `none`; 4 tables | A difference is a drift finding. A SECURITY DEFINER function without a fixed `search_path` is a finding against the ruled requirement (Q7). Unexplained drift stays open |
 | A2 private schema usage; private relations open to clients | A-2 | `false|false`; `none` | A `true` or a name is a finding |
 | A4 database webhooks; functions calling `/functions/v1/` or `net.http_`; cron jobs (booleans, no command) | A-4, PD-1 | `none`; baseline (`none`); `cron not installed` or `none` | An active cron job, or a webhook to `vendor-application-notify`: record as a finding. **Do not disable it** |
 | A5 `record_match_offer` exists, definer, md5 | A-5, P8-3, G2-06 | Equal to the R1 baseline (indicative `true|true|cb5f13ee…`) | Different md5: record |
 | A5 triggers executing it; `trg_record_match_offer` anywhere | A-5 | `none`; `0` | **Any attached trigger is a P8-3 finding.** Record and report the same day. No detach in S1 |
 | A5 execute grants | A-5 | Equal to baseline (indicative `false|false|false`) | Record |
-| B2 each bucket | B-2 | The six buckets in migrations with the settings shown in the script; object counts recorded | A bucket `NOT IN MIGRATIONS`, or settings ≠ expected: record |
+| B2 each bucket | B-2 | The six buckets in migrations with the settings shown in the script; aggregate object count per approved bucket | A bucket `NOT IN MIGRATIONS`, or settings ≠ expected: record. Per approved bucket, the aggregate count may be recorded, never an object identifier, path or content (Q8) |
 | B2 objects outside the six buckets; storage policies | B-2 | `0`; equal to baseline (indicative `22|a05f76eb…`) | Record |
 | Z server version; migrations | context | `17`; equal to `<baseline-commit>` (`253|20261217001000` at `2fdf8a8`) | A different migration count or latest is recorded as provenance evidence, not "fixed" |
 
@@ -104,7 +116,7 @@ From the main checkout: `npx supabase db query --linked -o csv -f <S1 worktree>/
 - **Command:** from the main checkout, `npx supabase db query --linked -o csv -f <S1 worktree>/scripts/phase8-s1-schema-fingerprint.sql > .phase5-local/phase8-s1/hosted-fingerprint.csv`, then `scan`.
 - **Compare:** `diff <(sort baseline-fingerprint.csv) <(sort hosted-fingerprint.csv)`. The `ALL` row gives a one-line equality check. The `session` rows (search_path, server major) must match, or the comparison is invalid.
 - **Expected:** `ALL` equal to the R1 baseline; the `migrations` row equal to the baseline's.
-- **Recorded on a difference:** each differing object name and which component differs (e.g. `owner=`, `grants=`, `trg=`, `acl=`). No hosted definition is printed or fetched to "see why". Explaining it is a follow-up read for Codex to scope. Locally `public` is owned by `pg_database_owner`; a hosted project created earlier may show another owner, which is recorded as a schema `owner=` difference.
+- **Recorded on a difference:** each differing object name and which component differs (e.g. `owner=`, `grants=`, `trg=`, `acl=`). No hosted definition is printed or fetched to "see why". Explaining it is a follow-up read for Codex to scope. **Unexplained drift stays open (Q7):** no difference is classed as acceptable in S1. Locally `public` is owned by `pg_database_owner`; a hosted project created earlier may show another owner, which is recorded as a schema `owner=` difference.
 - **Stop:** the `session` rows differ, which makes the comparison invalid. Record that and stop R3.
 - **Not covered (stated limits):** Supabase-managed schema internals (`auth`, `storage` tables, `realtime`), extension versions, Edge function code, default privileges for future objects, PostgREST's exposed-schema setting, type USAGE grants, range types, and schema grants to roles other than the four client roles.
 
@@ -124,11 +136,25 @@ From the main checkout: `npx supabase db query --linked -o csv -f <S1 worktree>/
 | Source | Command (names only) | Expected names |
 |---|---|---|
 | Supabase Edge secrets | from the main checkout: `node <S1 worktree>/scripts/phase8-s1-filter.mjs secret-names --project-ref <ref>` (runs `supabase@2.116.0 secrets list … -o json`; the digest column is never printed) | Read by function code: `SITE_URL`, `MERCURIUS_MONEY_MODE`, `STRIPE_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `JOB_LIFECYCLE_ENABLED`, `JOB_WORKER_SECRET`, `RESEND_API_KEY`, `BETA_ACCESS_CODE`, `BETA_TOKEN_SECRET`, `LOVABLE_API_KEY`, `TEAM_NOTIFICATION_EMAIL`, `TEAM_NOTIFICATION_FROM` (+ any platform-provided `SUPABASE_*`) |
-| Vercel, per environment (production, preview, development) | from a linked scratch directory: `node <S1 worktree>/scripts/phase8-s1-filter.mjs env-names --environment <environment>` (runs `vercel@69.1.0 env ls --environment <environment>`) | The 29 names in `.env.example`, minus any not used in that environment. `RESEND_WEBHOOK_SECRET*` and `EMAIL_EVIDENCE_PROBES_ENABLED`: presence or absence recorded |
-| GitHub Actions | `gh secret list --json name --jq '.[].name'`; `gh variable list --json name --jq '.[].name'` | None: no workflow references `secrets.` or `vars.` |
+| Vercel `mercurius-projects/mercurius-marketplace-next`, per environment (production, preview, development) | from the scratch directory below: `node <S1 worktree>/scripts/phase8-s1-filter.mjs env-names --environment <environment> --team-id <team id> --project-id <project id>` (after the link check, runs `vercel@69.1.0 env ls --environment <environment>`) | The 29 names in `.env.example`, minus any not used in that environment. `RESEND_WEBHOOK_SECRET*` and `EMAIL_EVIDENCE_PROBES_ENABLED`: presence or absence recorded |
+| GitHub Actions, repository `Jcoley-Mercurius/mercurius-marketplace-next` | `gh secret list --repo Jcoley-Mercurius/mercurius-marketplace-next --app actions --json name --jq '.[].name'`; `gh variable list --repo Jcoley-Mercurius/mercurius-marketplace-next --json name --jq '.[].name'` | None: no workflow references `secrets.` or `vars.` |
+
+- **Vercel target binding (before the listing):**
+  - The owner makes an empty scratch directory outside any repository (for example `mktemp -d` under `/tmp`). The owner writes `.vercel/project.json` in it by hand: `{"projectId": "<project id>", "orgId": "<team id>", "projectName": "mercurius-marketplace-next"}`. The ids come from the Vercel dashboard of `mercurius-projects/mercurius-marketplace-next` (Team Settings → General, Project Settings → General). Do not use `vercel link` here: in a terminal it can offer to pull development values into `.env.local`.
+  - The same two ids are passed to the filter as `--team-id` and `--project-id`. They are not recorded in the repository, PR or §8.
+  - Before any Vercel command runs, the filter refuses:
+    - a directory holding anything but `.vercel`, or a `.vercel` that is a link;
+    - `.vercel` holding anything but `project.json` (and optionally `README.txt`), or a `project.json` that is a link or not a small regular file;
+    - an ancestor directory holding `.vercel`, `vercel.json`, `vercel.toml`, `.now` or `.git`. Vercel CLI 69.1.0 can move to such a "project root", and a `vercel.json` can set a scope;
+    - `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `NOW_ORG_ID` or `NOW_PROJECT_ID` set, because they replace the link;
+    - a link whose `orgId`, `projectId` or `projectName` is not the authorized one, or with a field other than `projectId`, `orgId`, `projectName` and `settings`.
+
+    Refusals name the check, never a value. The four variables are also removed from the command's environment.
+  - **After the listing:** the status line's `<team>/<project>` must be exactly `mercurius-projects/mercurius-marketplace-next`, for both "found" and "No … found". It is checked before stdout is read. Another team, another project, a team id in place of the slug (the CLI's fallback when it knows no slug), or any variant refuses the listing. The refusal prints no name, value, value fragment or the other target. Record "link check passed" and the names only.
+- **GitHub target binding:** every `gh` listing names `--repo Jcoley-Mercurius/mercurius-marketplace-next`. `gh secret list` also names `--app actions`. Environment-level and organization-level secrets and variables are not listed (stated limit).
 
 - **Vercel listing shape (from Vercel CLI 69.1.0's bundled source):**
-  - stderr holds exactly one status line, `> Environment Variables found for <team>/<project> [<elapsed>]` or `> No Environment Variables found for …`, optionally after the `Vercel CLI 69.1.0` banner. Any other stderr line refuses the listing, so does an empty-listing line followed by an error.
+  - stderr holds exactly one status line, `> Environment Variables found for mercurius-projects/mercurius-marketplace-next [<elapsed>]` or `> No Environment Variables found for mercurius-projects/mercurius-marketplace-next [<elapsed>]`, optionally after the `Vercel CLI 69.1.0` banner. Any other stderr line refuses the listing. So does an empty-listing line followed by an error.
   - With "No … found", stdout must be empty.
   - With "found", stdout is one table: a header ` name  value  type  environments  created` (columns at least four spaces apart), then one or more rows. Every row is checked against the header's column positions: a name; a value column (never read); type `Secret`, `Config` or `System`; environments including the requested one; and `<n><unit> ago` or empty. A warning or any other line after the header refuses the listing.
   - The filter adds `NO_COLOR`, `NO_UPDATE_NOTIFIER`, `VERCEL_GUIDANCE_DISABLED` and `VERCEL_TELEMETRY_DISABLED` to the command's environment, so colour codes, update notices and "next steps" text do not appear.
@@ -140,7 +166,8 @@ From the main checkout: `npx supabase db query --linked -o csv -f <S1 worktree>/
   - Never `vercel env pull`, `vercel env add`/`rm`/`update`/`run`, `supabase secrets set`/`unset`, or any decrypt option.
   - Never `vercel env ls --json`: its help says it outputs "readable Environment Variable values", and its source includes `value` for every non-Secret variable. The filter's command builder cannot add it.
   - Never use the Vercel MCP environment tools, which can return values.
-  - Never print `gh variable list` without `--json name`, because variables carry values.
+  - Never print `gh variable list` without `--json name`, because variables carry values. Never run a `gh` listing without `--repo Jcoley-Mercurius/mercurius-marketplace-next`.
+  - A Vercel refusal for the target ("is not for mercurius-projects/mercurius-marketplace-next", or any link-check refusal) stops all Vercel reads. The common rule for a wrong linked project applies.
 
 ### R6 Storage settings beyond buckets (owner observation, optional)
 
@@ -223,67 +250,117 @@ The factual corrections below are **applied** to the [inventory](PHASE-8-SECURIT
 | C-5 | A-1 | A-1 covers application admins only; platform access is not covered | Scope statement applied. **A new row A-1b: not applied.** R8 stays out of S1 (Q6) |
 | C-6 | F-1, F-2 | Supabase documentation facts; Storage objects are outside database backups; a plan or add-on alone does not show RPO is met | Applied |
 | C-7 | D-5 | The drift check's limits stated; state stays Absent until a comparison has run | Limits applied. **State change to Partial: not applied** |
-| C-8 | A-2 | S1 checks `search_path` on SECURITY DEFINER functions only | Fact applied. **Scope of the requirement: open** (Q7) |
+| C-8 | A-2 | S1 checks `search_path` on SECURITY DEFINER functions only | Fact applied. **Scope of the requirement ruled** (Q7): a fixed `search_path` applies to SECURITY DEFINER functions. No inventory row changes in this revision |
 
 ## 6. Codex rulings, as relayed
 
-Two relayed reviews (both 2026-12-12) bear on the questions. Below, each question shows the relayed text that bears on it, verbatim, or "no ruling relayed". Nothing here is inferred into a ruling. Questions without a relayed ruling stay open for Codex.
+Three relayed reviews (all 2026-12-12) bear on the questions. Below, each question shows the relayed text that bears on it, verbatim, or "no ruling relayed". Nothing here is inferred into a ruling. Questions without a relayed ruling stay open for Codex.
 
 | # | Question | Relayed text bearing on it | Effect |
 |---|---|---|---|
 | Q1 | May S1 be authorized before S0's disposition of the inventory? | Review of `688aefb`: "S1 may proceed before the full Phase 8 sequence is approved, after technical clearance and Josh's explicit authorization for the selected reads." | **Ruled.** S1 needs technical clearance and the owner's explicit authorization of the selected reads; S0 and the sequence stay unapproved |
 | Q2 | Admin attributes in the repository? | Review of `b22f128`: "Keep admin identity details owner-only. Explain that ordinals are snapshot labels; a later account change requires fresh owner identification, not merely an unchanged count." Review of `688aefb`: "Keep per-account admin details owner-only … Treat ordinals as labels within one snapshot. Any later account action requires fresh private owner identification and separate authorization." | Per-account details only in R2b; R2 prints counts and a compare-only label and count; any later action needs a fresh private identification and its own authorization |
 | Q3 | Owner-only identification channel | Same texts as Q2; no channel named | R2b stays the owner's dashboard run |
-| Q4 | The local baseline resets the `phase5-isolated` stack | No ruling relayed. Related: "No hosted reads or writes, local DB reset … " (scope of the preparation prompt) | Open. The reset stays a separate numbered item in §7 that the owner can strike |
+| Q4 | The local baseline resets the `phase5-isolated` stack | Review of `f5bbd5a`: "the phase5-isolated reset needs separate owner authorization, and the exact replay is required before R2/R3 baseline comparisons." | **Ruled.** R1 has its own authorization block in §7. Without an exact replay, R2's baseline rows and R3 are recorded as not compared (R1) |
 | Q5 | Do daily backups (Pro, no PITR) satisfy "RPO 24 hours"? | Review of `b22f128`: "Replace automatic 'PITR on = RPO met' with capability, freshness, recovery coverage and drill evidence. No upgrade is authorized." Review of `688aefb`: "Keep capability, freshness, usable recovery coverage, and restore-drill evidence distinct." | R7 evidence model; tagged output lines; no conclusion from a plan or flag; no upgrade |
 | Q6 | Include R8 platform access in S1? | Review of `688aefb`: "Keep R8 out." | **Ruled.** R8 excluded |
-| Q7 | `search_path` scope; acceptable drift classes | No ruling relayed | Open |
-| Q8 | Per-bucket object counts in the repository? | No ruling relayed | Open; counts stay in the B2 output |
+| Q7 | `search_path` scope; acceptable drift classes | Review of `f5bbd5a`: "fixed search_path applies to security-definer functions; unexplained drift stays open." | **Ruled.** The requirement covers SECURITY DEFINER functions (R2 A2, C-8). No drift class is accepted. An unexplained R2 or R3 difference stays open |
+| Q8 | Per-bucket object counts in the repository? | Review of `f5bbd5a`: "aggregate counts per approved bucket may be recorded without object identifiers, paths or contents." | **Ruled.** §8 may record each approved bucket's aggregate count. Never an object identifier, path or content |
 | Q9 | CLI JSON shapes as the filter expects? | Review of `688aefb`: "Validate the complete Vercel listing shape … Pin the CLI version used in the command and validate parser fixtures offline." | Versions pinned and checked; Vercel shape taken from its bundled source; Supabase shapes from the published Management API schema; fixtures tested offline. Live output still unseen: any mismatch refuses the read |
-| N1 | Snapshot label told to the owner in chat, never recorded? | No ruling relayed | Open |
+| N1 | Snapshot label told to the owner in chat, never recorded? | Review of `f5bbd5a`: "Josh compares the admin snapshot label privately on screen; record only the count and whether it matched." | **Ruled.** The label is not told in chat. The agent reads R2 with the label row excluded (R2). Josh compares on his own screen. The record holds the count and "matched" or "differed" |
 | N2 | Baseline: `main` at authorization, or the serving commit? | Review of `688aefb`: "Keep the reviewed script SHA and pinned main migration-baseline SHA separate … Keep any later authorized serving-deployment observation separate from both SHAs." | **Ruled.** Baseline is a pinned `main` commit for migrations; a serving-deployment observation, if ever authorized, is a separate record (§2) |
 | N3 | Vercel `env ls` rules written from help text? | Same text as Q9 | Replaced by rules from Vercel CLI 69.1.0's bundled source (R5) |
+| R5 | Target binding for the Vercel and GitHub listings | Review of `f5bbd5a`: "Require the returned team/project to match for both populated and empty output … Bind the GitHub Actions names-only commands to Jcoley-Mercurius/mercurius-marketplace-next explicitly and name that repository in the authorization draft." | Applied (R0, R5, §7). Regression cases in §10 |
 
 ## 7. Exact authorization wording for the owner (after Codex review)
 
-Replace `<PR>`, `<script-commit>`, `<baseline-commit>` and `<date>`. Proposed: `<PR>` is this follow-up's PR; `<script-commit>` is its reviewed head; `<baseline-commit>` is `2fdf8a8`. Each numbered read is separate and can be struck out.
+Replace `<script-commit>`, `<baseline-commit>` and `<date>`. Proposed: `<script-commit>` is PR #291's reviewed head; `<baseline-commit>` is `2fdf8a8`. The two blocks are separate authorizations (Q4). Each numbered read is separate and can be struck out.
 
-> I authorize Phase 8 slice S1, the read-only security and recovery readback prepared in PR #290 and PR #<PR>, on <date> ET only, against the production Supabase project and the production Vercel project. Scripts and the output filter run from a checkout of reviewed commit <script-commit> with the blobs its record lists. The schema baseline is the migrations of `main` commit <baseline-commit>; if a migration has been added to `main` after it, the run stops. This does not include observing which deployment production is serving.
-> 1. Reset the local phase5-isolated Supabase stack to the migrations of <baseline-commit> and run both S1 SQL scripts from <script-commit> on it as the baseline.
-> 2. Run scripts/phase8-s1-security-readback.sql from <script-commit> once on production with `supabase db query --linked`.
-> 3. Run scripts/phase8-s1-schema-fingerprint.sql from <script-commit> once on production the same way and compare it with the baseline.
-> 4. Read the deployed Edge function list through the filter, with Supabase CLI 2.116.0 (slug, status, version, JWT setting, update time).
-> 5. List secret and environment-variable names only, through the filter, never values, value fragments or digests: Supabase Edge secrets (Supabase CLI 2.116.0), Vercel production/preview/development (Vercel CLI 69.1.0), GitHub Actions secrets and variables.
-> 6. Read the Supabase backup list and PITR status through the filter, with Supabase CLI 2.116.0 and UTC times.
+**Block 1, local baseline (separate authorization, Q4):**
+> I authorize resetting the local phase5-isolated Supabase stack (synthetic data only) on <date> ET, as an exact replay of the migrations of `main` commit <baseline-commit>, and running both S1 SQL scripts from reviewed commit <script-commit> on it as the S1 baseline. Nothing hosted is touched.
+
+**Block 2, hosted reads:**
+> I authorize Phase 8 slice S1, the read-only security and recovery readback prepared in PR #290 and PR #291, on <date> ET only. The targets are the production Supabase project, the Vercel project `mercurius-projects/mercurius-marketplace-next`, and the GitHub repository `Jcoley-Mercurius/mercurius-marketplace-next`. Scripts and the output filter run from a checkout of reviewed commit <script-commit> with the blobs its record lists. The schema baseline is the migrations of `main` commit <baseline-commit>; if a migration has been added to `main` after it, the run stops. Baseline comparisons are made only against an exact replay under block 1; without one, they are recorded as not compared. This does not include observing which deployment production is serving.
+> 1. Run scripts/phase8-s1-security-readback.sql from <script-commit> once on production with `supabase db query --linked`.
+> 2. Run scripts/phase8-s1-schema-fingerprint.sql from <script-commit> once on production the same way, and compare it with the block 1 baseline.
+> 3. Read the deployed Edge function list through the filter, with Supabase CLI 2.116.0 (slug, status, version, JWT setting, update time).
+> 4. List secret and environment-variable names only, never values, value fragments or digests:
+>    - Supabase Edge secrets, through the filter (Supabase CLI 2.116.0);
+>    - Vercel production, preview and development of `mercurius-projects/mercurius-marketplace-next`, through the filter (Vercel CLI 69.1.0), from a scratch link I prepare with that project's team id and project id;
+>    - GitHub Actions repository secrets and variables of `Jcoley-Mercurius/mercurius-marketplace-next`, with `--repo` named explicitly.
+> 5. Read the Supabase backup list and PITR status through the filter, with Supabase CLI 2.116.0 and UTC times.
 >
-> I will run the owner-only admin review myself in the Supabase dashboard, check its snapshot label and count against the readback's, and give my AG-1 decision separately, by ordinal within that snapshot. Any later account action needs a fresh private identification and its own authorization. I will also report the plan and PITR add-on from the dashboard.
+> I will run the owner-only admin review myself in the Supabase dashboard. I will compare its snapshot label with the readback's privately on my own screen, and report only the admin count and whether they matched. I will give my AG-1 decision separately, by ordinal within that snapshot. Any later account action needs a fresh private identification and its own authorization. I will also report the plan and PITR add-on from the dashboard.
 > Not authorized: any write; any migration, push or dry run; any account, role or permission change; any function deploy, undeploy, download or invocation; any secret or environment change, pull or JSON listing; listing or downloading storage objects; any backup restore or PITR, add-on or plan change; platform-access reads; CI reruns; merge; deployment; activation. Booking, payment, scheduler and email stay closed. Sentry stays dormant. O3b stays postponed.
 
 ## 8. Results
 
 Not run. Filled in after authorization:
 - R0 commits, migration-baseline check, CLI versions and blob check;
-- R1 baseline values and `ALL` md5;
-- R2 rows (counts only; snapshot label and count "matched" or "differed");
+- R1 baseline values and `ALL` md5, or "not run" (then R2's baseline rows and R3 are "not compared");
+- R2 rows (counts only; the admin count and whether the snapshot labels matched; each approved bucket's aggregate object count, with no identifier, path or content);
 - R3 `ALL` comparison and differing object names and components;
-- R4–R7 filtered outputs, with R7 recorded under the four evidence rows;
+- R4–R7 filtered outputs, with R7 recorded under the four evidence rows; for Vercel, "link check passed" without the ids;
 - the owner's AG-1 decision, verbatim without the label;
 - deviations.
 
 ## 9. Script blobs (checked at R0)
 
-`git hash-object` must match before any hosted run. If review changes a script, this table is updated in the same commit. The mutation check and the filter test are local only; they are listed so the reviewed evidence can be reproduced.
+`git hash-object` must match before any hosted run. If review changes a script, this table is updated in the same commit. This revision changes the filter and its test only; the four other blobs are unchanged from `f5bbd5a`. The mutation check and the filter test are local only; they are listed so the reviewed evidence can be reproduced.
 
 | Script | Blob |
 |---|---|
 | `scripts/phase8-s1-admin-identify.owner-only.sql` | `e45ad700090bef261760dac817692a4fbb2886fe` |
-| `scripts/phase8-s1-filter.mjs` | `24b023385dc0d4942ab47300e86b2f2f3918f59c` |
-| `scripts/phase8-s1-filter.test.mjs` | `5e7b5de6bf7fc54bb1bc68ead087cf9528031215` |
+| `scripts/phase8-s1-filter.mjs` | `8f75cd6f563b606770632dfa2dad1e5dc29edf78` |
+| `scripts/phase8-s1-filter.test.mjs` | `2a2141b790532f5baca0b4b908e244cf6a4a90e2` |
 | `scripts/phase8-s1-fingerprint-mutation-check.mjs` | `d915f4da042bdf94aeed5889dd828a9b63081378` |
 | `scripts/phase8-s1-schema-fingerprint.sql` | `63127b8fe0c68215cb70a2b1f8e4366dd941be9d` |
 | `scripts/phase8-s1-security-readback.sql` | `b245788e4827d88fdb2e903dc54dd1ab490bc900` |
 
 ## 10. Verification done in this follow-up (local only)
+
+### Revision after Codex review of `f5bbd5a` (R5 target binding)
+
+Offline only: no Vercel, GitHub, Supabase or database command ran for this revision. The SQL scripts and the mutation harness are unchanged, so their evidence below stands.
+
+**Source facts used, from Vercel CLI 69.1.0's bundled source (cached binary, read offline):**
+- `env ls` gets its project from `getLinkedProject`. That reads `VERCEL_ORG_ID`/`VERCEL_PROJECT_ID` (or `NOW_…`) first, then `<cwd>/.vercel/project.json` (`projectId`, `orgId`, optional `projectName`, `settings`).
+- `resolveProjectCwd` can move to an ancestor holding `.vercel`, `vercel.json`, `vercel.toml` or `.git`.
+- The status line prints `formatProject(getOrgSlug(org), project.name)` for both the "found" and "No … found" forms. `getOrgSlug` falls back to the team id when no slug is known.
+- `vercel link` writes `projectName`, and in a terminal can offer to pull development values into `.env.local`.
+
+**Filter** (`npx vitest run scripts/phase8-s1-filter.test.mjs`): 144 tests pass (112 before), offline. 32 cases are new; the wrong-version case now runs from a verified link:
+- **Accepted:** a verified link to the authorized team and project, for a populated listing (both commands run in that directory, override variables removed) and for an empty one.
+- **Refused after the listing, before stdout is read:** a syntactically valid listing for:
+  - another team;
+  - another project;
+  - another team and project;
+  - the team id in place of the slug;
+  - a case variant;
+  - a suffixed project name;
+  - another team or project with an empty listing.
+
+  Each one is checked through the parser and through `execute`. The refusal and output carry none of the synthetic value fragment, the names, the other target or the ids.
+- **Refused before any command runs (zero spawns):**
+  - another team id, project id or project name;
+  - no project name, an unexpected field, an array, or text that is not JSON;
+  - ids supplied that do not match the link;
+  - a `vercel.json` or `.env.local` beside the link;
+  - a symlinked `.vercel` or `project.json`, an extra file in `.vercel`, a missing `project.json`, a missing directory;
+  - an ancestor holding `.git`, `vercel.json` or `.vercel`;
+  - `VERCEL_ORG_ID`/`VERCEL_PROJECT_ID` (both or one) or `NOW_…` set.
+- **Command line:** `env-names` without ids, with one id, with malformed ids, and ids on a Supabase mode: refused.
+
+**Regression reproduction:** the same synthetic inputs, run directly against the filter at `f5bbd5a`:
+- a populated listing for another team and project: accepted, and its name printed;
+- an empty listing for another project: accepted as `env=0`;
+- `execute` with override variables set and no link: ran both commands and printed the other project's name.
+
+The revised filter refuses all three. In the third case it refuses before any command runs.
+
+**Repository checks:** eslint clean on the three S1 scripts; `npm run scan:secrets` passes; `git diff --check` clean; §9 blobs match.
+
+### Follow-up at `f5bbd5a`
 
 All on the local `phase5-isolated` stack (250 migrations, latest `20261214001000`, three behind `main`; zero admin accounts). No reset. Synthetic changes ran inside transactions that were rolled back. A full fingerprint before `BEGIN` and after `ROLLBACK` was compared and found identical, and a residue query found no probe object or synthetic account.
 

@@ -3,10 +3,14 @@
 // repository secret scan does not see literals. No test runs npx, Supabase or Vercel: commands are
 // checked by their argv and answered by a fake spawn.
 import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import {
-  COMMANDS, PINNED, Refusal, execute, main, parseRfc3339, parseUnix, parseVercelEnvList, parsers,
+  COMMANDS, PINNED, Refusal, VERCEL_TARGET, checkVercelLink, execute, main, parseRfc3339, parseUnix,
+  parseVercelEnvList, parsers,
 } from "./phase8-s1-filter.mjs";
 
 const FILTER = fileURLToPath(new URL("./phase8-s1-filter.mjs", import.meta.url));
@@ -47,8 +51,9 @@ function vercelTable(records, { branch = false } = {}) {
   const widths = header.map((_, j) => Math.max(...all.map((row) => row[j].length)) + 4);
   return `\n${all.map((row) => row.map((cell, j) => cell.padEnd(widths[j])).join("")).join("\n")}\n`;
 }
-const found = "> Environment Variables found for synthetic-team/synthetic-project [312ms]\n";
-const none = "> No Environment Variables found for synthetic-team/synthetic-project [208ms]\n";
+const TARGET = "mercurius-projects/mercurius-marketplace-next"; // the owner-authorized team/project
+const found = `> Environment Variables found for ${TARGET} [312ms]\n`;
+const none = `> No Environment Variables found for ${TARGET} [208ms]\n`;
 const banner = `Vercel CLI ${PINNED.vercel} (native)\n`;
 const records = [
   { name: "NEXT_PUBLIC_SITE_URL", value: "https://synthetic.…", type: "Config", envs: "Production, Preview" },
@@ -67,10 +72,31 @@ function fakeSpawn(listing, version) {
   };
   return { spawn, calls };
 }
-const run = (mode, opts, listing, version) => {
+const run = (mode, opts, listing, version, deps = {}) => {
   const fake = fakeSpawn(listing, version);
-  return { ...outcome(() => execute(mode, opts, { spawn: fake.spawn, now: () => NOW })), calls: fake.calls };
+  return { ...outcome(() => execute(mode, opts, { spawn: fake.spawn, now: () => NOW, ...deps })), calls: fake.calls };
 };
+
+// ---- Synthetic Vercel links in scratch directories (ids assembled at run time) ----
+const TEAM_ID = ["team", "S1synthTeam0000000000001"].join("_");
+const PROJECT_ID = ["prj", "S1synthProject00000000000001"].join("_");
+const OTHER_TEAM_ID = ["team", "S1synthOther000000000002"].join("_");
+const OTHER_PROJECT_ID = ["prj", "S1synthOther0000000000000002"].join("_");
+const IDS = { teamId: TEAM_ID, projectId: PROJECT_ID };
+const GOOD_LINK = { projectId: PROJECT_ID, orgId: TEAM_ID, projectName: VERCEL_TARGET.project };
+const SCRATCH = mkdtempSync(join(tmpdir(), "s1-vercel-link-"));
+afterAll(() => rmSync(SCRATCH, { recursive: true, force: true }));
+let dirs = 0;
+function linkedDir(link = GOOD_LINK, { readme = false, extra = {}, raw } = {}) {
+  const dir = join(SCRATCH, `d${++dirs}`);
+  mkdirSync(join(dir, ".vercel"), { recursive: true });
+  writeFileSync(join(dir, ".vercel", "project.json"), raw ?? json(link));
+  if (readme) writeFileSync(join(dir, ".vercel", "README.txt"), "synthetic\n");
+  for (const [name, text] of Object.entries(extra)) writeFileSync(join(dir, name), text);
+  return dir;
+}
+const envListing = (opts = {}, listing = { status: 0, stdout: vercelTable(records), stderr: found }, deps = {}) =>
+  run("env-names", { environment: "production", ...IDS, ...opts }, listing, undefined, { cwd: linkedDir(), env: {}, ...deps });
 
 describe("pinned commands", () => {
   it("builds each listing from a pinned CLI version, never a free-form command", () => {
@@ -92,7 +118,7 @@ describe("pinned commands", () => {
   });
 
   it("refuses when the CLI reports another version, and does not run the listing", () => {
-    const r = run("env-names", { environment: "production" }, { status: 0, stdout: "", stderr: "" }, { status: 0, stdout: "70.0.0\n", stderr: "" });
+    const r = run("env-names", { environment: "production", ...IDS }, { status: 0, stdout: "", stderr: "" }, { status: 0, stdout: "70.0.0\n", stderr: "" }, { cwd: linkedDir(), env: {} });
     expectRefused(r, /did not report 69\.1\.0/);
     expect(r.calls).toHaveLength(1);
   });
@@ -360,6 +386,135 @@ describe("env-names (Vercel CLI 69.1.0 table)", () => {
   ])("refuses %s", (_, stdout, stderr) => expectRefused(vercel(stdout, stderr)));
 });
 
+describe("env-names target binding (mercurius-projects/mercurius-marketplace-next)", () => {
+  const OTHER_TEAM = "synthetic-other-team";
+  const OTHER_PROJECT = "synthetic-other-project";
+  const FRAGMENT = "S1-SYNTH-VALUE-FRAG";
+  // A syntactically valid listing whose value cells hold a marker that must never surface.
+  const leaky = vercelTable([
+    { name: "OTHER_PROJECT_SECRET_NAME", value: `${FRAGMENT}…`, type: "Config" },
+    { name: "SYSTEM_VALUE_NAME", value: `${FRAGMENT}-full-system-value`, type: "System" },
+  ]);
+  const leaked = (r) => [FRAGMENT, "OTHER_PROJECT_SECRET_NAME", "SYSTEM_VALUE_NAME", OTHER_TEAM, OTHER_PROJECT, TEAM_ID, PROJECT_ID]
+    .filter((s) => JSON.stringify(r).includes(s));
+
+  it("lists the authorized project from a verified link, in that directory, without target overrides", () => {
+    const dir = linkedDir(GOOD_LINK, { readme: true });
+    const env = { PATH: "/usr/bin", VERCEL_ORG_ID: "", VERCEL_PROJECT_ID: "" };
+    const r = run("env-names", { environment: "production", ...IDS }, { status: 0, stdout: vercelTable(records), stderr: banner + found }, undefined, { cwd: dir, env });
+    expect(r.code).toBe(0);
+    expect(r.lines).toEqual(["NEXT_PUBLIC_SITE_URL", "RESEND_API_KEY", "SUPABASE_SERVICE_ROLE_KEY", NAMES_ONLY]);
+    expect(r.calls.map((c) => c.args.join(" "))).toEqual(["-y vercel@69.1.0 --version", "-y vercel@69.1.0 env ls --environment production"]);
+    for (const c of r.calls) {
+      expect(c.env).not.toHaveProperty("VERCEL_ORG_ID");
+      expect(c.env).not.toHaveProperty("VERCEL_PROJECT_ID");
+      expect(c.env).toHaveProperty("PATH", "/usr/bin");
+    }
+  });
+
+  it("accepts the authorized empty listing and a link with settings", () => {
+    const dir = linkedDir({ ...GOOD_LINK, settings: { framework: "nextjs" } });
+    const r = run("env-names", { environment: "preview", ...IDS }, { status: 0, stdout: "", stderr: none }, undefined, { cwd: dir, env: {} });
+    expect(r).toMatchObject({ code: 0, lines: ["env=0 (empty listing)", NAMES_ONLY] });
+  });
+
+  // The returned team/project must match for populated and empty output, before stdout is read.
+  it.each([
+    ["another team, populated", leaky, `> Environment Variables found for ${OTHER_TEAM}/${VERCEL_TARGET.project} [312ms]\n`],
+    ["another project, populated", leaky, `> Environment Variables found for ${VERCEL_TARGET.team}/${OTHER_PROJECT} [312ms]\n`],
+    ["another team and project, populated", leaky, `${banner}> Environment Variables found for ${OTHER_TEAM}/${OTHER_PROJECT} [1s]\n`],
+    ["the team id in place of the slug (getOrgSlug fallback)", leaky, `> Environment Variables found for ${TEAM_ID}/${VERCEL_TARGET.project} [312ms]\n`],
+    ["a case variant of the team", leaky, `> Environment Variables found for Mercurius-Projects/${VERCEL_TARGET.project} [312ms]\n`],
+    ["a project name with a suffix", leaky, `> Environment Variables found for ${TARGET}-old [312ms]\n`],
+    ["another team, empty", "", `> No Environment Variables found for ${OTHER_TEAM}/${VERCEL_TARGET.project} [208ms]\n`],
+    ["another project, empty", "", `> No Environment Variables found for ${VERCEL_TARGET.team}/${OTHER_PROJECT} [208ms]\n`],
+  ])("refuses a valid listing for %s without exposing values, fragments, names or the target", (_, stdout, stderr) => {
+    const parsed = vercel(stdout, stderr);
+    expectRefused(parsed, /is not for mercurius-projects\/mercurius-marketplace-next/);
+    expect(leaked(parsed)).toEqual([]);
+    const ran = envListing({}, { status: 0, stdout, stderr });
+    expectRefused(ran, /is not for mercurius-projects\/mercurius-marketplace-next/);
+    expect(ran.calls).toHaveLength(2);
+    expect(leaked({ code: ran.code, reason: ran.reason, lines: ran.lines })).toEqual([]);
+  });
+
+  // Before any Vercel command runs: the local link must name the authorized team and project.
+  const before = (r, reason) => {
+    expectRefused(r, reason);
+    expect(r.calls).toHaveLength(0);
+    expect(leaked({ code: r.code, reason: r.reason, lines: r.lines })).toEqual([]);
+  };
+  it.each([
+    ["another team id", { ...GOOD_LINK, orgId: OTHER_TEAM_ID }, /team id is not the authorized/],
+    ["another project id", { ...GOOD_LINK, projectId: OTHER_PROJECT_ID }, /project id is not the authorized/],
+    ["another project name", { ...GOOD_LINK, projectName: OTHER_PROJECT }, /project name is not mercurius-marketplace-next/],
+    ["no project name", { projectId: PROJECT_ID, orgId: TEAM_ID }, /project name is not/],
+    ["an unexpected field", { ...GOOD_LINK, scope: OTHER_TEAM }, /unexpected field/],
+    ["an array", [GOOD_LINK], /not an object/],
+  ])("refuses a link with %s before running anything", (_, link, reason) => {
+    before(run("env-names", { environment: "production", ...IDS }, {}, undefined, { cwd: linkedDir(link), env: {} }), reason);
+  });
+
+  it("refuses a link that is not JSON, or authorized ids that do not match it", () => {
+    before(run("env-names", { environment: "production", ...IDS }, {}, undefined, { cwd: linkedDir(GOOD_LINK, { raw: "{projectId:" }), env: {} }), /not JSON/);
+    before(run("env-names", { environment: "production", teamId: OTHER_TEAM_ID, projectId: PROJECT_ID }, {}, undefined, { cwd: linkedDir(), env: {} }), /team id/);
+    before(run("env-names", { environment: "production", teamId: TEAM_ID, projectId: OTHER_PROJECT_ID }, {}, undefined, { cwd: linkedDir(), env: {} }), /project id/);
+  });
+
+  it.each([
+    ["a vercel.json beside the link (it can set a scope)", { extra: { "vercel.json": json({ scope: OTHER_TEAM }) } }, /only \.vercel/],
+    ["an env file beside the link", { extra: { ".env.local": "X=1\n" } }, /only \.vercel/],
+  ])("refuses %s", (_, options, reason) => {
+    before(run("env-names", { environment: "production", ...IDS }, {}, undefined, { cwd: linkedDir(GOOD_LINK, options), env: {} }), reason);
+  });
+
+  it("refuses links, extra files and missing files in .vercel, and a missing directory", () => {
+    const linkedVercel = join(SCRATCH, "symlinked-vercel");
+    mkdirSync(linkedVercel);
+    symlinkSync(join(linkedDir(), ".vercel"), join(linkedVercel, ".vercel"));
+    before(run("env-names", { environment: "production", ...IDS }, {}, undefined, { cwd: linkedVercel, env: {} }), /not a link/);
+
+    const linkedFile = linkedDir();
+    rmSync(join(linkedFile, ".vercel", "project.json"));
+    writeFileSync(join(SCRATCH, "elsewhere.json"), json(GOOD_LINK));
+    symlinkSync(join(SCRATCH, "elsewhere.json"), join(linkedFile, ".vercel", "project.json"));
+    before(run("env-names", { environment: "production", ...IDS }, {}, undefined, { cwd: linkedFile, env: {} }), /regular file/);
+
+    const extraInVercel = linkedDir();
+    writeFileSync(join(extraInVercel, ".vercel", "repo.json"), "{}");
+    before(run("env-names", { environment: "production", ...IDS }, {}, undefined, { cwd: extraInVercel, env: {} }), /at most README/);
+
+    const noLink = join(SCRATCH, "no-link");
+    mkdirSync(join(noLink, ".vercel"), { recursive: true });
+    before(run("env-names", { environment: "production", ...IDS }, {}, undefined, { cwd: noLink, env: {} }), /project\.json/);
+
+    before(run("env-names", { environment: "production", ...IDS }, {}, undefined, { cwd: join(SCRATCH, "missing"), env: {} }), /cannot be read/);
+  });
+
+  it.each([".git", "vercel.json", ".vercel"])("refuses a scratch directory below an ancestor holding %s", (marker) => {
+    const parent = join(SCRATCH, `ancestor-${marker.replace(".", "dot-")}`);
+    mkdirSync(join(parent, marker === "vercel.json" ? "" : marker), { recursive: true });
+    if (marker === "vercel.json") writeFileSync(join(parent, marker), "{}");
+    const dir = join(parent, "child");
+    mkdirSync(join(dir, ".vercel"), { recursive: true });
+    writeFileSync(join(dir, ".vercel", "project.json"), json(GOOD_LINK));
+    before(run("env-names", { environment: "production", ...IDS }, {}, undefined, { cwd: dir, env: {} }), /ancestor directory/);
+  });
+
+  it.each([
+    [{ VERCEL_ORG_ID: OTHER_TEAM_ID, VERCEL_PROJECT_ID: OTHER_PROJECT_ID }],
+    [{ VERCEL_PROJECT_ID: OTHER_PROJECT_ID }],
+    [{ NOW_ORG_ID: OTHER_TEAM_ID, NOW_PROJECT_ID: OTHER_PROJECT_ID }],
+  ])("refuses target-override variables in the environment: %o", (env) => {
+    before(run("env-names", { environment: "production", ...IDS }, {}, undefined, { cwd: linkedDir(), env }), /override the local link/);
+  });
+
+  it("is the same check the CLI path uses", () => {
+    expect(() => checkVercelLink(linkedDir(), IDS, {})).not.toThrow();
+    expect(outcome(() => checkVercelLink(linkedDir({ ...GOOD_LINK, orgId: OTHER_TEAM_ID }), IDS, {})).code).toBe(2);
+  });
+});
+
 describe("command line", () => {
   const cli = (args, input = "") => spawnSync(process.execPath, [FILTER, ...args], { input, encoding: "utf8" });
   it.each([
@@ -370,6 +525,11 @@ describe("command line", () => {
     ["an unknown environment", ["env-names", "--environment", "staging"]],
     ["--json", ["env-names", "--environment", "production", "--json"]],
     ["a project ref on env-names", ["env-names", "--project-ref", REF]],
+    ["env-names without ids", ["env-names", "--environment", "production"]],
+    ["env-names without a project id", ["env-names", "--environment", "production", "--team-id", TEAM_ID]],
+    ["a malformed team id", ["env-names", "--environment", "production", "--team-id", "mercurius-projects", "--project-id", PROJECT_ID]],
+    ["a malformed project id", ["env-names", "--environment", "production", "--team-id", TEAM_ID, "--project-id", VERCEL_TARGET.project]],
+    ["ids on a Supabase mode", ["functions", "--project-ref", REF, "--team-id", TEAM_ID]],
   ])("refuses %s before running anything", (_, args) => {
     const r = cli(args);
     expect(r.status).toBe(2);

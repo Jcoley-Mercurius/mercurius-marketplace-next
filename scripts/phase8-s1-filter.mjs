@@ -15,17 +15,28 @@
 //   node scripts/phase8-s1-filter.mjs secret-names --project-ref <ref>
 //   node scripts/phase8-s1-filter.mjs backups      --project-ref <ref>
 //   node scripts/phase8-s1-filter.mjs env-names    --environment <production|preview|development>
-//                                                  (Vercel CLI 69.1.0, from a linked scratch directory)
+//                                                  --team-id <team_…> --project-id <prj_…>
+//                                                  (Vercel CLI 69.1.0, from a scratch directory linked to
+//                                                  mercurius-projects/mercurius-marketplace-next)
 // Saved SQL output:
 //   node scripts/phase8-s1-filter.mjs scan < <saved SQL output>
 //
 // Exit status: 0 printed; 2 refused; 3 identity or secret pattern found (line numbers only);
 // 4 the version check or the listing command failed.
-import { readFileSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 export const PINNED = Object.freeze({ supabase: "2.116.0", vercel: "69.1.0" });
+// The owner-authorized Vercel target (team slug and project name, as recorded in the Phase 7 O3 and
+// M1-B records). The team and project ids are supplied at run time and compared with the local link;
+// they are never printed or recorded.
+export const VERCEL_TARGET = Object.freeze({ team: "mercurius-projects", project: "mercurius-marketplace-next" });
+const TEAM_ID = /^team_[A-Za-z0-9]{1,64}$/;
+const PROJECT_ID = /^prj_[A-Za-z0-9]{1,64}$/;
+// Vercel CLI 69.1.0 takes its project from these variables instead of the local link (getLinkedProject).
+const VERCEL_TARGET_OVERRIDES = ["VERCEL_ORG_ID", "VERCEL_PROJECT_ID", "NOW_ORG_ID", "NOW_PROJECT_ID"];
 
 const NAME = /^[A-Z][A-Z0-9_]*$/;
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
@@ -150,11 +161,13 @@ const nowTime = (nowMs) => ({ ns: BigInt(nowMs) * 1_000_000n, iso: new Date(nowM
 // the environments ("Production, Preview" plus an optional " (branch)") and "<n><unit> ago".
 // stderr: "> Environment Variables found for <team>/<project> [<elapsed>]", or the same starting
 // "No Environment Variables found" with nothing on stdout, optionally after a "Vercel CLI" banner.
+// <team>/<project> is formatProject(getOrgSlug(org), project.name): it must be VERCEL_TARGET for both
+// forms. getOrgSlug falls back to the team id when no slug is known; that is refused too.
 const SGR = /\x1b\[[0-9;]*m/g;
 const CONTROL = /[\x00-\x08\x0b-\x1f\x7f]/;
 const VERCEL_HEADER = /^ name {4,}value {4,}type {4,}environments(?: \(git branch\))? {4,}created *$/;
 const VERCEL_BANNER = new RegExp(`^Vercel CLI ${PINNED.vercel.replaceAll(".", "\\.")}(?: \\(native\\))?$`); // seen locally: "(native)"
-const VERCEL_STATUS = /^> (No )?Environment Variables found for [A-Za-z0-9._-]+\/[A-Za-z0-9._-]+ \[(?:\d+ms|\d+[smhd])\]$/;
+const VERCEL_STATUS = /^> (No )?Environment Variables found for ([A-Za-z0-9._-]+\/[A-Za-z0-9._-]+) \[(?:\d+ms|\d+[smhd])\]$/;
 const ENV_LABEL = "(?:Production|Preview|Development|[a-z0-9][a-z0-9-]*)";
 const ENV_CELL = new RegExp(`^${ENV_LABEL}(?:, ${ENV_LABEL})*(?: \\([^()]+\\))? {4,}$`);
 const CREATED_CELL = /^(?:\d+(?:ms|s|m|h|d) ago)?$/;
@@ -171,8 +184,13 @@ export function parseVercelEnvList(stdout, stderr, environment) {
   cleanLines(stderr, "stderr").forEach((raw, i) => {
     const line = raw.trimEnd();
     if (line === "" || VERCEL_BANNER.test(line)) return;
-    if (!VERCEL_STATUS.test(line)) refuse(`stderr line ${i + 1} is not an approved Vercel ${PINNED.vercel} status line`);
-    status.push(line.startsWith("> No ") ? "empty" : "found");
+    const m = VERCEL_STATUS.exec(line);
+    if (!m) refuse(`stderr line ${i + 1} is not an approved Vercel ${PINNED.vercel} status line`);
+    // Checked before stdout is read. The other target is not echoed.
+    if (m[2] !== `${VERCEL_TARGET.team}/${VERCEL_TARGET.project}`) {
+      refuse(`the listing is not for ${VERCEL_TARGET.team}/${VERCEL_TARGET.project}; nothing from it is shown`);
+    }
+    status.push(m[1] ? "empty" : "found");
   });
   if (status.length !== 1) refuse(`expected one Vercel status line, found ${status.length}`);
   const out = cleanLines(stdout, "stdout").map((l) => l.trimEnd());
@@ -205,6 +223,43 @@ export function parseVercelEnvList(stdout, stderr, environment) {
     names.add(nameCell[1]);
   });
   return [...[...names].sort(), NAMES_ONLY];
+}
+
+// ---- Vercel local link, checked before any Vercel command runs ----
+// Vercel CLI 69.1.0 reads <cwd>/.vercel/project.json ({projectId, orgId, projectName?, settings?};
+// `vercel link` writes projectName). It moves to an ancestor "project root" (one holding .vercel,
+// vercel.json, vercel.toml or .git) in some configurations, and a vercel.json in the directory can
+// set a scope. So the directory must hold only .vercel, no ancestor may hold any of those, and the
+// link must name the authorized team id, project id and project name. Refusals never echo a value.
+const LINK_FIELDS = ["projectId", "orgId", "projectName", "settings"];
+const ROOT_MARKERS = [".vercel", "vercel.json", "vercel.toml", ".git", ".now"];
+
+export function checkVercelLink(cwd, { teamId, projectId }, env = process.env) {
+  const set = VERCEL_TARGET_OVERRIDES.filter((k) => (env[k] ?? "") !== "");
+  if (set.length) refuse(`${set.join(", ")} set in the environment would override the local link; unset ${set.length > 1 ? "them" : "it"}`);
+  const dir = resolve(cwd);
+  const kind = (p) => { try { return lstatSync(p); } catch { return null; } };
+  const list = (p) => { try { return readdirSync(p); } catch { return refuse("the scratch directory or its .vercel cannot be read"); } };
+  const top = list(dir).sort();
+  if (top.length !== 1 || top[0] !== ".vercel") refuse("the scratch directory must contain only .vercel");
+  if (!kind(join(dir, ".vercel"))?.isDirectory()) refuse(".vercel must be a directory, not a link");
+  const inner = list(join(dir, ".vercel"));
+  if (!inner.includes("project.json") || inner.some((f) => !["project.json", "README.txt"].includes(f))) {
+    refuse(".vercel must contain project.json and at most README.txt");
+  }
+  const file = kind(join(dir, ".vercel", "project.json"));
+  if (!file?.isFile() || file.size > 4096) refuse(".vercel/project.json must be a small regular file");
+  for (let up = dirname(dir); ; up = dirname(up)) {
+    if (ROOT_MARKERS.some((m) => kind(join(up, m)))) refuse("an ancestor directory holds .vercel, vercel.json, vercel.toml, .now or .git; use a scratch directory outside any project");
+    if (dirname(up) === up) break;
+  }
+  let link;
+  try { link = JSON.parse(readFileSync(join(dir, ".vercel", "project.json"), "utf8")); } catch { refuse(".vercel/project.json is not JSON"); }
+  if (!link || typeof link !== "object" || Array.isArray(link)) refuse(".vercel/project.json is not an object");
+  if (Object.keys(link).some((k) => !LINK_FIELDS.includes(k))) refuse(".vercel/project.json has an unexpected field");
+  if (link.orgId !== teamId) refuse("the local link's team id is not the authorized team id");
+  if (link.projectId !== projectId) refuse("the local link's project id is not the authorized project id");
+  if (link.projectName !== VERCEL_TARGET.project) refuse(`the local link's project name is not ${VERCEL_TARGET.project}`);
 }
 
 // ---- Modes ----
@@ -332,18 +387,25 @@ export function parseArgs(mode, argv) {
     const [key, value] = [argv[i], argv[i + 1]];
     if (key === "--project-ref" && PACKAGE[mode] === "supabase" && PROJECT_REF.test(value ?? "")) opts.projectRef = value;
     else if (key === "--environment" && mode === "env-names" && ENVIRONMENTS.includes(value)) opts.environment = value;
+    else if (key === "--team-id" && mode === "env-names" && TEAM_ID.test(value ?? "")) opts.teamId = value;
+    else if (key === "--project-id" && mode === "env-names" && PROJECT_ID.test(value ?? "")) opts.projectId = value;
     else refuse(`unexpected or malformed argument at position ${i + 1}`);
   }
   if (PACKAGE[mode] === "supabase" && !opts.projectRef) refuse("--project-ref <20 lower-case letters> is required");
   if (mode === "env-names" && !opts.environment) refuse("--environment production|preview|development is required");
+  if (mode === "env-names" && (!opts.teamId || !opts.projectId)) refuse("--team-id team_… and --project-id prj_… are required");
   return opts;
 }
 
-// Runs the version check, then the listing, then the parser. `spawn` is injectable for tests.
-export function execute(mode, opts, { spawn = spawnSync, now = Date.now } = {}) {
+// Runs the Vercel link check (env-names), the version check, the listing, then the parser.
+// `spawn`, `cwd`, `env` and `now` are injectable for tests.
+export function execute(mode, opts, { spawn = spawnSync, now = Date.now, cwd = process.cwd(), env = process.env } = {}) {
+  if (mode === "env-names") checkVercelLink(cwd, opts, env);
+  const childEnv = { ...env, ...CHILD_ENV };
+  for (const k of VERCEL_TARGET_OVERRIDES) delete childEnv[k];
   const run = ({ cmd, args }) => spawn(cmd, args, {
-    encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 300_000,
-    stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...CHILD_ENV },
+    cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 300_000,
+    stdio: ["ignore", "pipe", "pipe"], env: childEnv,
   });
   const pkg = PACKAGE[mode];
   const version = run(npx(pkg, PINNED[pkg], ["--version"]));

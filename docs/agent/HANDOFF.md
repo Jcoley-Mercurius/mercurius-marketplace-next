@@ -1,3 +1,15 @@
+# Phase 8 S1: PR #291 revised after Codex review of `f5bbd5a` (TRACE-170) — 2026-12-12 ET
+
+- **Base:** `main` `2fdf8a8`, unchanged; PR #291 open at `f5bbd5a` with PR CI 49006326923 success (attempt 1) when the revision started. Same branch and worktree (`../mm-phase8-s1b`). The main checkout's two uncommitted edits were not touched.
+- **Done** ([S1 record](../../governance/PHASE-8-S1-READ-ONLY-READBACK.md)):
+  - R5 target binding: before any Vercel command runs, `env-names` needs `--team-id`/`--project-id` matching the scratch directory's `.vercel/project.json`, whose project name must be `mercurius-marketplace-next`. It refuses override variables, extra files and ancestor project roots;
+  - the status line must name `mercurius-projects/mercurius-marketplace-next` for populated and empty listings, and a wrong target is refused without values, fragments or names;
+  - the `gh` listings name `--repo Jcoley-Mercurius/mercurius-marketplace-next`;
+  - Q4, Q7, Q8 and N1 are recorded as ruled, with a separate local-reset authorization block; R8 stays out.
+- **Evidence (offline):** 144 filter tests (32 new). The filter at `f5bbd5a` accepts another project's populated and empty listings and ignores override variables. SQL scripts and harness unchanged.
+- **Next:** Codex review of the revision, then the owner's two §7 authorizations.
+- **Unchanged:** no hosted read, reset, write, merge, deployment, paid setup or activation. M1-B source review complete with no blocker, as relayed; Josh's and the bookkeeper's finance sign-offs outstanding. AG-1 open. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
+
 # Phase 8 S1 follow-up after Codex review of `688aefb` (TRACE-170) — 2026-12-12 ET
 
 - **Base:** `main` `2fdf8a8` (#290 merged 17:02:35 UTC; PR CI 48994053432 and `main` CI 49001258832 success, attempt 1; no open PRs). Branch `claude/phase8-s1-followup`, worktree `../mm-phase8-s1b`. The main checkout's two uncommitted edits were not touched.
