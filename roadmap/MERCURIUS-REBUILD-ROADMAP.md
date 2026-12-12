@@ -252,6 +252,12 @@ Remove or hide the public Admin link, premature Vendor Plans, and Smart Picks un
 
 ### Phase 7 — Communications, analytics, and operations
 
+**Status:** DELIVERY MILESTONE CLOSED WITH NAMED EXCEPTIONS by the owner, 2026-12-11 (DEC-2026-086; [closeout handoff](../governance/PHASE-7-FINAL-CLOSEOUT-HANDOFF.md) §4 and §7).
+- The delivered engineering is `main` `1c44709`.
+- **The gate below is not declared passed.** Its unfinished evidence is carried as acceptance debt, before booking activation: gate tests F1/SF-1..SF-13, notices, email evidence, current-release verification, the M1-B finance sign-offs and the operational decisions.
+- Every carried item keeps its IDs in the [follow-up register](../governance/PHASE-7-FOLLOW-UP-REGISTER.md).
+- No booking, payment, scheduler or email activation follows from this closure.
+
 **Outcome:** the team can see, measure, and recover every important marketplace outcome.
 
 Work:
@@ -266,6 +272,11 @@ Work:
 **Gate:** staged failures and SLA breaches create the correct alert, queue item, audit event, and user communication.
 
 ### Phase 8 — Security, recovery, and release automation
+
+**Status:** STARTED by the owner's boundary amendment, 2026-12-11 (DEC-2026-086).
+- It begins with one security/recovery inventory and implementation sequence ([Phase 8 inventory](../governance/PHASE-8-SECURITY-RECOVERY-INVENTORY.md), TRACE-170), a plan awaiting Codex review.
+- Each slice still needs its own authorization, and every hosted read or write its own owner instruction.
+- Phase 7's carried gates sit beside this phase's gate, before booking activation.
 
 **Outcome:** deployment, abuse protection, recovery, and promotion are evidence-driven.
 

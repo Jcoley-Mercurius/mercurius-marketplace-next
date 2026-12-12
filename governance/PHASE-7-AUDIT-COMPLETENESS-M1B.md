@@ -1,5 +1,6 @@
 # Phase 7 M1-B — financial context of a dispute decision (TRACE-162, closeout checklist item 6, M1 defect D-2)
 
+**Update 2026-12-11 ET:** Codex's full M1-B source review at `1c44709` found **no blocking finding**. It accepted B-1, B-5, the isolation guard and the context semantics, and ruled on V-3 (§13, from [closeout handoff](PHASE-7-FINAL-CLOSEOUT-HANDOFF.md) §3.2). **The finance sign-offs by Josh and the bookkeeper are still outstanding** and remain a pre-booking/payment blocker under DEC-2026-086. The status line below is historical.
 **Status:** **MERGED (#272 as `8c28708`, 2026-12-08 11:46:59 UTC) AND ON HOSTED (§10.1).** Not Phase 7 acceptance. **The finance review is not waived** (§9). It and Codex's money review were not done before the hosted apply and the merge; both remain outstanding (§10.1). Retention of the new record: M1 Q-7 option A approved 2026-12-07 ET (DEC-2026-085, §8). **Review packet for both reviews prepared 2026-12-08 ET (§11); neither review is done.** **Isolation guard (forward fix `20261217001000`, Codex direction) implemented for review 2026-12-08 ET (§12); not merged, not on hosted.** *(History; superseded by the next sentence.)* **Isolation guard merged as #275 (`488222b`, 2026-12-09 03:36:34 UTC) without the pre-merge hosted push or readback §12.6 called for. Hosted state of `20261217001000` and production READY are not verified. Release readback prepared (§12.7).**
 **Authority:** owner instruction of 2026-12-07 ET, verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Phase 7 M1-B dispute money context — 2026-12-07"), recorded as [DEC-2026-084](DECISION-LOG.md) (K-8, M1-B part). Design: [M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) revision 3 §4. Defect: [M1 record](PHASE-7-AUDIT-COMPLETENESS-M1.md) §5.1 D-2. Builds on [M1-A](PHASE-7-AUDIT-COMPLETENESS-M1A.md) (#269, merged as `1dbd70f`; migration `20261215001000` on hosted). Governs: MPS §9 ("related financial event"), MPS §6.5, AGENTS approved configuration ("disputes held").
 **Base:** `main` `1dbd70f` (#269 merged), as Codex observed, verified before branching; rebased onto `c89485d` (#270, homepage only, no database file) before the PR. **Branch:** `claude/phase7-m1b-implementation`. **Date:** 2026-12-07 (America/New_York).
@@ -620,3 +621,35 @@ After Codex's full money review, Josh and the bookkeeper each confirm F-1..F-9 (
 The order deviations stand as recorded in §10.1, §12.7 and §11.4 F-8: applied on hosted and merged before the money review, and the guard reached hosted with no pre-merge readback.
 
 Phase 7 is not accepted. O3b stays postponed and Sentry dormant. Nothing was activated, and no payment, booking, scheduler, email, alert or webhook change was made.
+
+## 13. Codex full money review disposition (2026-12-11 ET)
+
+**Source.** Codex's source review in the [Phase 7 closeout handoff](PHASE-7-FINAL-CLOSEOUT-HANDOFF.md) §3.2 (PR #286, head `5ad170a`). It is recorded here as Codex's technical disposition. It is not a GitHub approval, an owner policy approval, a finance sign-off, a fresh local test run or a new hosted verification.
+
+**Scope reviewed at `1c44709`:**
+- migrations `20261216001000` and `20261217001000`;
+- the private context table and helper;
+- the restated `admin_decide_dispute`;
+- SQL 144 and SQL 145;
+- `scripts/m1b-dispute-context-concurrency.mjs`;
+- the relevant money and dispute lock paths and the unchanged definition pins.
+
+**Result: no blocking finding.** Each item, as §3.2 states it:
+
+| Item | Disposition |
+|---|---|
+| B-1 | **Accepted.** Context is recorded for admin decisions through `admin_decide_dispute`, not for homeowner appeals. Appeals are not covered financial-context transitions; that coverage limit is kept and goes into the remaining audit disposition. A later admin decision includes the then-current appeal blocker |
+| B-5 | **Accepted.** An obligation `FOR SHARE` suits this read-only capture. The inspected obligation writers take a conflicting update lock; lifecycle paths serialize on the request before the obligation; both forced orders and races are tested. A change to those writers requires revisiting the trace |
+| Isolation guard (`20261217001000`) | **Accepted.** Authorization and request-key errors keep precedence. Every isolation level other than READ COMMITTED, READ UNCOMMITTED included, is refused before dispute reads, locks or replay |
+| Context semantics | **Accepted.** The before/after booleans copy only the lifecycle dispute/completion blocker. They are not payout eligibility, a financial authorization, a release, a journal entry or a payout |
+| Lock-trace correction | **Accepted.** Refund authorization and release may meet the recorder at the obligation lock rather than the request advisory lock the plan asserted. That documented deviation needs no further implementation |
+| Privacy and atomicity | No participant reader or API-role grant; private helper; no additional financial detail returned; written with the decision and rolled back with it; replay unchanged under READ COMMITTED |
+| Money behavior | Context only. No payout or refund rule is authorized or changed. Unchanged money and matcher fingerprints remain required evidence, not a waiver of finance review |
+
+**V-3 ruling.** The recorded server, role, database and function configuration plus the explicit guard are sufficient configuration evidence for this release. No further production RPC probe (V-3b) is required to close Phase 7. Effective PostgREST isolation has not been directly observed, and that limit stays. The first controlled dispute-decision scenario before financial activation must exercise the real app/RPC path. A `55000` refusal there is a stop condition, not a reason to relax the guard.
+
+**What it does not clear:** M1-A, the historical review backlog (register item 1), audit Q-1..Q-5, earlier missing evidence, or the finance review.
+
+**Still open:**
+- Josh's and the bookkeeper's separate verbatim F-1..F-9 statements, each naming the reviewed commit (§11.4, §12.8). Neither exists.
+- Under DEC-2026-086 (Phase 7 delivery milestone closed with exceptions), they are a hard blocker before booking or payment activation. Any finding is fixed forward and re-reviewed.

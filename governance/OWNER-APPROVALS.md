@@ -13,6 +13,61 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Phase 7 delivery milestone closed with exceptions; Phase 8 transition — 2026-12-11
+
+Josh approved the Phase 7 boundary amendment proposed in [PR #286](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/pull/286) §5 ([closeout handoff](PHASE-7-FINAL-CLOSEOUT-HANDOFF.md), head `5ad170a`) on 2026-12-11 (America/New_York). Recorded as [DEC-2026-086](DECISION-LOG.md). The approval, verbatim:
+
+> I approve the Phase 7 boundary amendment in PR #286 §5:
+> close the delivered Phase 7 milestone with the named exceptions
+> and transition to Phase 8. All carried pre-booking gates remain
+> mandatory. No finance sign-off or production activation is implied.
+
+The §5 statement it approves, as written in #286 at `5ad170a`, verbatim:
+
+> I accept Phase 7's delivered engineering milestone with the exceptions in this handoff and authorize transition to Phase 8. I amend the phase-boundary timing as specified in §4; I am not declaring the original Phase 7 gate fully passed. The carried acceptance, security, finance, communications and operational gates remain mandatory before booking/payment activation. I approve no hosted action, service activation or financial sign-off through this statement. O3b stays postponed and Sentry dormant.
+
+The same instruction's directions, verbatim:
+
+> Finish #284/#285 reconciliation and exact-head checks, preserving
+> both records. Incorporate Codex's review dispositions from #286.
+>
+> Prepare the final Phase 7 acceptance/status reconciliation with
+> my approval recorded verbatim and every carryover linked to the
+> existing follow-up register. Do not add Phase 7 enhancements.
+>
+> Keep K-10, runbook adoption and identified admin-access decisions
+> explicit where still unresolved. Do not invent approvals.
+>
+> Then prepare one bounded Phase 8 security/recovery inventory and
+> implementation sequence. No hosted writes, merge or activation.
+> Return the final closeout for release review.
+
+**What it settles.**
+- The Phase 7 delivered engineering milestone is closed with the exceptions named in #286 §4.
+- Phase 8 may start.
+- The destination and deadline of each #286 §4 row become the approved boundary timing.
+
+**What it is not.**
+- Not a declaration that the original roadmap Phase 7 gate passed ("staged failures and SLA breaches create the correct alert, queue item, audit event, and user communication"). That gate's evidence is carried as acceptance debt, before booking activation.
+- Not approval of the scope-freeze exit scope (card K-1), which stays unapproved.
+- Not the M1-B finance sign-off by Josh or by the bookkeeper. Each must still give a separate verbatim F-1..F-9 statement.
+- Not a waiver of any carried gate.
+- Not any hosted action, service, booking, payment, scheduler or email activation.
+- Not the merge of any PR.
+
+**Still unresolved (#286 §5: "A separate answer is needed"; this instruction gives none):**
+- K-10 (does DEC-2026-069 approval D cover ongoing manual production scans?);
+- K-12 (runbook adoption, X-7);
+- AG-1 (an identified-account decision on the second hosted admin; the 2026-12-10 recipient move did not settle it).
+
+Substantive decisions that a §4 row only times also stay open. They include:
+- K-4 wording;
+- K-9's T-10 alert yes/no, decided before the `offer_terms` gate opens;
+- the K-11 email-activation card;
+- PD-9's purge policy.
+
+**Unchanged:** O3b spending stays postponed (Hobby plan, known log-retention gap). Sentry stays dormant.
+
 ## Homeowner early-access experience — 2026-09-28
 
 Josh approved the [homeowner early-access experience v0.1](HOMEOWNER-EARLY-ACCESS-EXPERIENCE.md) on 2026-09-28 ET: public form composition, optional account step, signed-in waiting home, and route/state sweep. The [reconciliation](HOMEOWNER-EARLY-ACCESS-RECONCILIATION.md) records MDS/roadmap precedence and remaining R0 gates. Design approval does not activate live collection, booking, hosted email, deployment or domain changes.
