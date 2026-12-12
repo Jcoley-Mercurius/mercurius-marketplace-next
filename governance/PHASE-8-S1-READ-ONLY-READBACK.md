@@ -1,6 +1,6 @@
 # Phase 8 slice S1: read-only security and recovery readback, prepared (TRACE-170)
 
-**Status:** PR #291, REVISED AFTER CODEX REVIEW OF `f5bbd5a` (follow-up to PR #290, merged as `main` `2fdf8a8`), FOR REVIEW. **No hosted read has been run.** This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
+**Status:** PR #291 merged as `main` `7842e26`. **R4 and R7 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8).** No other hosted read has been run. This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
 **Authority:**
 - The owner's instruction of 2026-12-12 ET, in part: "Prepare S1 for Codex review … Prepare narrowly scoped SELECT-only scripts and read-only inspection steps, with expected results, permitted output and stop conditions. Account identities needed for the owner's access decision must stay out of repository files and public PR output. Do not execute hosted reads yet."
 - The owner's relay of Codex's review of `b22f128`, 2026-12-12 ET: five change requests, applied in PR #290 at `688aefb`.
@@ -8,7 +8,7 @@
 - The owner's relay of Codex's review of `f5bbd5a`, 2026-12-12 ET: "Revise PR #291 in place under TRACE-170." It asks for the R5 target binding ("Before starting Vercel env ls, verify that the local link identifies the owner-authorized team and project. Require the returned team/project to match for both populated and empty output. A syntactically valid listing for another project must be refused without exposing values or value fragments"), GitHub Actions commands bound to `Jcoley-Mercurius/mercurius-marketplace-next`, and the Q4, Q7, Q8 and N1 dispositions (§6). "Keep R8 out." "No production reads or writes, local DB reset, merge, deployment, paid setup, or activation is authorized."
 
 Phase 7 stays closed with named exceptions ([DEC-2026-086](DECISION-LOG.md)). Its carried pre-booking obligations stay in the [register](PHASE-7-FOLLOW-UP-REGISTER.md), unchanged. Booking, payment, scheduler and email stay closed. Sentry stays dormant and O3b's spending stays postponed. As relayed: M1-B source review is complete with no blocker; Josh's and the bookkeeper's separate finance sign-offs remain outstanding.
-**Base:** `main` `2fdf8a8` (#290). **Prepared by:** Claude, 2026-12-12 ET; follow-up and its revision the same day.
+**Base:** `main` `2fdf8a8` (#290). **Prepared by:** Claude, 2026-12-12 ET; follow-up and its revision the same day. R4 and R7 were recorded on a branch from `main` `7842e26`.
 
 ## 1. State verified before work (no hosted read)
 
@@ -295,12 +295,115 @@ Replace `<script-commit>`, `<baseline-commit>` and `<date>`. Proposed: `<script-
 
 ## 8. Results
 
-Not run. Filled in after authorization:
+**R4 and R7 run on 2026-12-12 ET, once each. R0 checks below cover those two reads only.** Every other read in this record is not run and not authorized: R1, R2, R2b, R3, R5, R6 and R8.
+
+**Authorization** (the owner, 2026-12-12 ET, verbatim):
+> I authorize Phase 8 S1 R4 (deployed Edge function metadata) and R7 (backup and PITR status) against the verified production Supabase project, once each on December 12, 2026 ET only. Proceed only after main CI run 49024318735 passes on 7842e26. Use the pinned filter from reviewed commit b8fb5d1 and record only permitted output in §8. If CI fails or the authorization date expires before a read starts, stop and report back. This authorization covers R4 and R7 only.
+
+An earlier draft of the authorization had `[date]` unfilled. No read ran under it; the agent asked for the date first.
+
+### R0 preconditions (for R4 and R7)
+
+| Check | Observation |
+|---|---|
+| `main` CI | Run 49024318735, push, on `7842e26` (#291 merge): **success**, attempt 1, six jobs (backend, lifecycle, application, browser 1–3), completed 2026-12-12T21:12:45Z. Neither read started before it passed |
+| `<script-commit>` | `b8fb5d1b139f5e02ea2adcf72d63aa592a26d308` (PR #291's reviewed head, a parent of `7842e26`). The S1 worktree `HEAD` equals it; `git status --porcelain scripts/` is empty |
+| §9 blobs | All six `git hash-object` values match §9, on disk at `<script-commit>`. They are identical on `main` `7842e26`, which carries this record unchanged |
+| Migration baseline | `git diff --name-only 2fdf8a8 origin/main -- supabase/migrations`: empty. `git diff --stat 2fdf8a8 b8fb5d1 -- supabase/migrations`: empty |
+| Filter tests (offline) | `npx vitest run scripts/phase8-s1-filter.test.mjs` at `<script-commit>`: 144 of 144 pass |
+| Linked project | The main checkout's `supabase/.temp/project-ref` equals the production ref recorded earlier, and the host of the Supabase URL in `.env.local`. The ref was passed to the filter and not printed. It is not recorded |
+| CLI version | Checked by the filter before each listing (`supabase@2.116.0`). Both reads passed the check (exit 0) |
+| Commands | From the main checkout: `node <S1 worktree>/scripts/phase8-s1-filter.mjs functions --project-ref <ref>`, then `… backups --project-ref <ref>`. No other hosted command ran |
+
+### R4 Edge function deployed state
+
+Read 2026-12-12, started 21:13:15Z, exit 0. Filter output, verbatim:
+
+```
+beta-access ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+checkout-request ACTIVE v107 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+create-checkout ACTIVE v102 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+customer-portal ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+job-lifecycle-worker ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+list-payment-methods ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+loyalty-recommend ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+refund-invoice ACTIVE v91 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+stripe-webhook ACTIVE v103 verify_jwt=false updated=2026-11-27T16:01:46.589Z
+vendor-application-notify ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+vendor-invite ACTIVE v102 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+```
+
+| Comparison | Observation |
+|---|---|
+| Slugs | 11 deployed. The same 11 slugs as the [2026-09-03 inventory](EDGE-FUNCTION-INVENTORY.json) and as `supabase/functions/`. None missing, none extra |
+| Status and JWT | All ACTIVE. `verify_jwt=true` for all except `stripe-webhook` (`false`). Matches the inventory |
+| Versions | Every function is 90 or 91 versions above the inventory. +90: six functions v11 → v101 (`beta-access`, `customer-portal`, `job-lifecycle-worker`, `list-payment-methods`, `loyalty-recommend`, `vendor-application-notify`), `stripe-webhook` v13 → v103, `refund-invoice` v1 → v91. +91: `checkout-request` v16 → v107, `create-checkout` and `vendor-invite` v11 → v102. **Recorded:** each function was deployed again after 2026-09-03 |
+| Update time | All 11 share one update time, 2026-11-27T16:01:46.589Z. **Recorded, not explained.** The listing does not show who or what made the deployments, whether the code changed, or which commit they came from. Explaining it is a follow-up for Codex to scope |
+| `vendor-application-notify` | Still deployed and ACTIVE (v101). Undeploying it is S2's separate instruction (G3-09); P8-2 stands. It was not invoked, and its URL was not requested |
+
+No function was downloaded, deployed, deleted or invoked.
+
+### R7 Backups and recovery evidence
+
+Read 2026-12-12, started 21:13:50Z, exit 0. Filter output, verbatim:
+
+```
+read_at=2026-12-12T21:14:39.019Z
+capability: region=us-east-2 pitr_enabled=false walg_enabled=true
+listing: backups=8 COMPLETED:physical=8
+backup 2026-12-05T09:31:07.415Z COMPLETED physical
+backup 2026-12-06T09:31:05.063Z COMPLETED physical
+backup 2026-12-07T09:31:01.795Z COMPLETED physical
+backup 2026-12-08T09:31:05.816Z COMPLETED physical
+backup 2026-12-09T09:31:03.678Z COMPLETED physical
+backup 2026-12-10T09:31:01.419Z COMPLETED physical
+backup 2026-12-11T09:30:58.800Z COMPLETED physical
+backup 2026-12-12T09:30:55.586Z COMPLETED physical
+freshness: latest_completed=2026-12-12T09:30:55.586Z age_hours=11.73 not_completed_in_listing=0
+coverage: completed_span=2026-12-05T09:31:07.415Z..2026-12-12T09:30:55.586Z max_gap_hours=24.00 (including latest to read_at)
+coverage: physical_window=absent
+coverage: database only (Storage objects, Edge secrets and Vercel environment are not in database backups)
+drill: not observable from a listing; RPO 24 h is not demonstrated by this read (F-3)
+```
+
+**Exact gaps**, computed after the read from the listed times above (no further read). The filter rounds to two decimals, so `max_gap_hours=24.00` hides a gap over 24 h:
+
+| From → to (UTC) | Gap |
+|---|---|
+| 12-05 09:31:07.415 → 12-06 09:31:05.063 | 23.99935 h (−2.352 s) |
+| 12-06 09:31:05.063 → 12-07 09:31:01.795 | 23.99909 h (−3.268 s) |
+| **12-07 09:31:01.795 → 12-08 09:31:05.816** | **24.00112 h (+4.021 s)** |
+| 12-08 09:31:05.816 → 12-09 09:31:03.678 | 23.99941 h (−2.138 s) |
+| 12-09 09:31:03.678 → 12-10 09:31:01.419 | 23.99937 h (−2.259 s) |
+| 12-10 09:31:01.419 → 12-11 09:30:58.800 | 23.99927 h (−2.619 s) |
+| 12-11 09:30:58.800 → 12-12 09:30:55.586 | 23.99911 h (−3.214 s) |
+| 12-12 09:30:55.586 → `read_at` 21:14:39.019 | 11.72873 h |
+
+The four kinds of evidence, each from its own lines only:
+
+| Evidence | Recorded | Basis |
+|---|---|---|
+| Capability | **Observed:** automatic daily physical backups, 8 listed, all COMPLETED. **PITR off** (`pitr_enabled=false`); WAL-G on. The listing does not show a retention setting. **The plan name and PITR add-on are not observed:** the owner's dashboard observation is pending, and no plan is inferred from the listing | `capability:` and `listing:` lines |
+| Freshness | **Observed on 2026-12-12 only:** latest completed backup 2026-12-12T09:30:55.586Z, 11.73 h before `read_at`; 0 backups not completed. One sample; this does not show sustained freshness | `freshness:` line |
+| Usable recovery coverage | **Observed as listed:** completed span 2026-12-05T09:31:07.415Z to 2026-12-12T09:30:55.586Z (8 daily points); no physical (PITR) window. **One gap exceeds 24 h, by 4.021 s** (12-07 → 12-08); the other six are 2–3.3 s under 24 h. Listed times are when each backup was recorded, not proven restore points. Database only: Storage objects (F-2), Edge secrets and Vercel environment are outside these backups. This does not show that a restore succeeds | `coverage:` lines; the gap table |
+| Restore-drill evidence | **Not evidenced.** No restore drill exists (F-3, S8). **RPO 24 h is not demonstrated** | `drill:` line |
+
+**Conclusion, as far as the recording rule allows:** daily backup capability and same-day freshness were observed on 2026-12-12. Listed coverage is daily, with one interval 4.021 s over 24 h. That interval is recorded as falling short of a strict 24 h reading, and it goes to the owner as **P8-D2**. It is not classed as acceptable here. RPO 24 h is not demonstrated until F-3. Nothing was changed: no restore, PITR, add-on or plan change.
+
+### Deviations
+
+- None from the R4 or R7 procedure. Each read ran once, through the filter, with exit 0; no refusal and no retry.
+- The gap table is computed from printed times. It is not a filter output line; it exists because the filter's two-decimal rounding hides a sub-minute excess.
+
+### Still to fill in after separate authorization
+
+Not run:
 - R0 commits, migration-baseline check, CLI versions and blob check;
 - R1 baseline values and `ALL` md5, or "not run" (then R2's baseline rows and R3 are "not compared");
 - R2 rows (counts only; the admin count and whether the snapshot labels matched; each approved bucket's aggregate object count, with no identifier, path or content);
 - R3 `ALL` comparison and differing object names and components;
-- R4–R7 filtered outputs, with R7 recorded under the four evidence rows; for Vercel, "link check passed" without the ids;
+- R5 and R6 outputs; for Vercel, "link check passed" without the ids;
+- the owner's plan and PITR add-on observation (R7);
 - the owner's AG-1 decision, verbatim without the label;
 - deviations.
 

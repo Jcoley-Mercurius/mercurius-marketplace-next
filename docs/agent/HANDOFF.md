@@ -1,3 +1,12 @@
+# Phase 8 S1: R4 and R7 run (TRACE-170) — 2026-12-12 ET
+
+- **Base:** `main` `7842e26` (#291 merge); `main` CI 49024318735 success, attempt 1, six jobs, before either read. Scripts from `b8fb5d1` (worktree `../mm-phase8-s1b`, §9 blobs match). Branch `claude/phase8-s1-r4-r7-evidence`, worktree `../mm-phase8-s1-evidence`. The main checkout's two uncommitted edits were not touched.
+- **Done** ([S1 record §8](../../governance/PHASE-8-S1-READ-ONLY-READBACK.md)), once each through the filter, exit 0:
+  - R4: the same 11 slugs as the inventory and `supabase/functions/`; all ACTIVE; `verify_jwt=true` except `stripe-webhook`. Every version is +90 or +91 over 2026-09-03, and all 11 share the update time 2026-11-27T16:01:46.589Z, not explained. `vendor-application-notify` is still deployed (S2);
+  - R7: 8 daily physical backups, all COMPLETED; PITR off; latest 11.73 h before the read. One interval is 24 h + 4.021 s (12-07 → 12-08), hidden by the filter's rounding: P8-D2 for the owner. Four evidence rows kept separate; RPO 24 h not demonstrated (no drill).
+- **Next:** Codex review of the §8 record; the owner's plan and PITR add-on observation; any other S1 read needs its own authorization.
+- **Unchanged:** no other hosted read, no reset, write, restore, deploy, invocation, merge, paid setup or activation. AG-1 open. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
+
 # Phase 8 S1: PR #291 revised after Codex review of `f5bbd5a` (TRACE-170) — 2026-12-12 ET
 
 - **Base:** `main` `2fdf8a8`, unchanged; PR #291 open at `f5bbd5a` with PR CI 49006326923 success (attempt 1) when the revision started. Same branch and worktree (`../mm-phase8-s1b`). The main checkout's two uncommitted edits were not touched.
