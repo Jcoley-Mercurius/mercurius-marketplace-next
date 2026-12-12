@@ -567,6 +567,12 @@ test("route access: anonymous, vendor and homeowner sessions cannot open the adm
 
   // A vendor and a homeowner are sent away before the admin layout renders.
   for (const role of ["vendor", "homeowner"] as const) {
+    // Unload the previous page before switching sessions. Otherwise its still-running header can
+    // send a request under the next session's cookie: the fixture then answers the role lookup for
+    // the new token while the header's user is still the previous account, a mixed identity that a
+    // real sign-in cannot produce (the vendor-id read seen in CI runs 48903217479 and 48908500985).
+    await page.goto("about:blank");
+    if (role === "homeowner") expect(reads).toHaveLength(0);  // every vendor-session read, late ones included
     await page.context().clearCookies();
     await syntheticSession(page.context(), role);
     // The proxy redirects before any admin page renders; the public home page's own load is not under test.
@@ -574,7 +580,6 @@ test("route access: anonymous, vendor and homeowner sessions cannot open the adm
     await expect(page).toHaveURL("http://127.0.0.1:3103/");
     await expect(page.getByRole("navigation", { name: "admin navigation" })).toHaveCount(0);
     await expect(page.getByRole("region", { name: "In-app notices only" })).toHaveCount(0);
-    if (role === "vendor") expect(reads).toHaveLength(0);
   }
   // The only reads are the homeowner's own header bell, never an admin's rows.
   for (const url of reads) expect(url.searchParams.get("user_id")).toBe(`eq.${HOMEOWNER}`);
