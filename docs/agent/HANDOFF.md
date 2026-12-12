@@ -1,3 +1,34 @@
+# Phase 7 O2 step F, first authorized production SLA scan (TRACE-162) — 2026-12-11 ET
+
+- **Base:** as step G below (`main` `1c44709`; `dpl_3sCSRAELno9772KJFjVrsgE3Sp91` READY). Same branch and PR #285.
+- **Owner:** "Go ahead with F, run the first SLA scan"; after the finding below, "Option 1, record Dec 3 then I'll press Scan now".
+- **Finding:** an unrecorded production scan from 2026-12-03 23:17:25 UTC: the recipient account (admin); `complete`; all rules `0/0/0/0/0`; it wrote only its run. No authorization or record at the time; Josh later confirmed "I pressed the scan" (a recheck showed no new run). Recorded in [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §9.11 (commit `f1e8d6c`). Runbook §1 and register item 8 corrected with dated notes.
+- **Scan:** Josh pressed Scan now once: "Scan complete, 0 newly recorded, 0 already recorded". DB: new run 23:56:17 UTC, `complete`, every rule `0/0/0/0/0`; observations 0; alerts `TEST=1` only; O2 readback identical in all 16 rows.
+- **Limitation:** the T-5/T-8 → alert link is not exercised in production (nothing overdue).
+- **Next:** Codex review of PR #285; K-10 (one scan vs ongoing manual scans); runbook adoption (X-7); item 11 release verification. O2 rollout steps A–G are all done.
+- **Unchanged:** Phase 7 not accepted. M1-B full Codex money review and both finance sign-offs outstanding. O3b postponed. Sentry dormant. No second scan, purge, acknowledgement, push, redeploy, merge, CI rerun, email or activation.
+
+# Phase 7 O2 step G, first production webhook check (TRACE-162) — 2026-12-11 ET
+
+- **Base:** `main` `1c44709` (#283 merged 16:09:30 UTC; CI 48821739708 success, not rerun). Branch `claude/phase7-o2-step-g-webhook-check` (records only), worktree `../mm-o2-step-g`. The main checkout's uncommitted edits and open PR #284 were not touched. #284 also edits this file and the register, so whichever merges second keeps both entries.
+- **Owner:** authorized one manual webhook-failure check through `/admin/alerts` as the configured recipient, plus read-only before/after verification. Excluded: webhook processing or retry, payment changes, acknowledgements, messages, SLA scan.
+- **Observed ([O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §9.10):**
+  - Vercel: `www` → `dpl_3sCSRAELno9772KJFjVrsgE3Sp91`, READY, production, `1c44709` (ready 16:11:13 UTC); alert files unchanged since step 4;
+  - before (23:28 UTC): readback identical to §9.9 (R3 `1/1/1/2`, R4 `1/2`, R5 `1/0/1`); counts-only read: 0 webhook events of any status, predicted `listed 0`;
+  - Josh, one click: "Webhook check complete, 0 failing events found, count still 0". So `listed 0, created 0, already_alerted 0, over_limit 0`; the equation holds (the page shows "complete" only when it does);
+  - after (23:29:55 UTC): readback identical in all 16 rows; counts unchanged. No alert created or acknowledged.
+- **Limitation:** an empty check leaves no database trace; the run is evidenced by Josh's report. Real-failure alerting is not exercised in production (W-2 reassessed before payment activation).
+- **Next:** F, the first production SLA scan (V5), on Josh's separate authorization.
+- **Unchanged:** Phase 7 not accepted. M1-B full Codex money review and both finance sign-offs outstanding. O3b postponed. Sentry dormant. No push, redeploy, merge, CI rerun, scan, webhook processing, payment change, email or activation.
+
+# Phase 7 CI repair merged; `mds.spec.ts` row closed (TRACE-162) — 2026-12-11 ET
+
+- **Base:** `main` `1c44709` (#283 merged by the owner 16:09:30 UTC; no open PRs). Branch `claude/phase7-ci-mds-closeout` (records only), worktree `../mm-mds-closeout`.
+- **Evidence:** exact-head `pull_request` run 48816806472 on `11f90ed` succeeded; the next `main` run 48821739708 on `1c44709` succeeded (attempt 1, all six jobs, browser shard 2 included). None rerun.
+- **Done:** register CI row closed on its acceptance evidence; header, next task and log updated. No Codex review of #283 is recorded.
+- **Next:** G (first webhook check) and F (first SLA scan, V5), each on Josh's separate authorization.
+- **Unchanged:** Phase 7 not accepted. M1-B Codex money review and both finance sign-offs outstanding. O3b postponed. Sentry dormant. No hosted action, merge, email, scheduler, payment or booking change.
+
 # Phase 7 CI repair: `mds.spec.ts:96` axe scan of a fading sheet (TRACE-162) — 2026-12-11 ET
 
 - **Base:** `main` `a11cd73` (#282 merged 2026-12-10 22:38:26 UTC; no open PRs). Branch `claude/phase7-ci-mds-sheet-settle`, worktree `../mm-mds-settle`.
