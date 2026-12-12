@@ -1,3 +1,11 @@
+# Phase 7 CI repair merged; `admin-notifications.spec.ts` row closed (TRACE-162) — 2026-12-12 ET
+
+- **Base:** `main` `71da298` (#288 merged by the owner 2026-12-12 03:19:01 UTC; no open PRs). Branch `claude/register-close-bell-race` (records only), worktree `../mm-bell-race`.
+- **Evidence:** exact-head `pull_request` run 48918545118 on `038b39b` succeeded; the next `main` run 48924381366 on `71da298` succeeded (attempt 1, all six jobs, browser shard 1 included). None rerun.
+- **Done:** register CI row closed with the corrected cause (mixed vendor/homeowner identity from the test's cookie switch); header, next task and log updated; Phase 8 inventory D-3 notes the repair. No Codex review of #288 is recorded.
+- **Next:** Phase 8 slice S0, Codex review of the Phase 8 inventory and the owner's authorization of its first slice.
+- **Unchanged:** original Phase 7 gate not passed; carried gates pre-booking; K-10, K-12, AG-1 open. M1-B finance sign-offs outstanding. O3b postponed. Sentry dormant. No hosted action, merge or activation.
+
 # Phase 7 closed with named exceptions; Phase 8 inventory (TRACE-162, TRACE-170) — 2026-12-11 ET
 
 - **Base:** `main` `1c44709` (CI 48821739708 success). Branch `claude/phase7-closeout-phase8-inventory`, worktree `../mm-p7-closeout`: #285 head `2df2469` (which now contains #284) with #286 `5ad170a` merged, then the closeout records. Records only.
