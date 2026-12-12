@@ -2,7 +2,7 @@
 
 - **Base:** as step G below (`main` `1c44709`; `dpl_3sCSRAELno9772KJFjVrsgE3Sp91` READY). Same branch and PR #285.
 - **Owner:** "Go ahead with F, run the first SLA scan"; after the finding below, "Option 1, record Dec 3 then I'll press Scan now".
-- **Finding:** an unrecorded production scan from 2026-12-03 23:17:25 UTC: the recipient account (admin); `complete`; all rules `0/0/0/0/0`; it wrote only its run. No authorization or record; unexplained. Recorded in [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §9.11 (commit `f1e8d6c`). Runbook §1 and register item 8 corrected with dated notes.
+- **Finding:** an unrecorded production scan from 2026-12-03 23:17:25 UTC: the recipient account (admin); `complete`; all rules `0/0/0/0/0`; it wrote only its run. No authorization or record at the time; Josh later confirmed "I pressed the scan" (a recheck showed no new run). Recorded in [O2](../../governance/PHASE-7-OPERATOR-ALERTS-O2.md) §9.11 (commit `f1e8d6c`). Runbook §1 and register item 8 corrected with dated notes.
 - **Scan:** Josh pressed Scan now once: "Scan complete, 0 newly recorded, 0 already recorded". DB: new run 23:56:17 UTC, `complete`, every rule `0/0/0/0/0`; observations 0; alerts `TEST=1` only; O2 readback identical in all 16 rows.
 - **Limitation:** the T-5/T-8 → alert link is not exercised in production (nothing overdue).
 - **Next:** Codex review of PR #285; K-10 (one scan vs ongoing manual scans); runbook adoption (X-7); item 11 release verification. O2 rollout steps A–G are all done.
