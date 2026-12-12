@@ -21,6 +21,14 @@
 - **Next:** F, the first production SLA scan (V5), on Josh's separate authorization.
 - **Unchanged:** Phase 7 not accepted. M1-B full Codex money review and both finance sign-offs outstanding. O3b postponed. Sentry dormant. No push, redeploy, merge, CI rerun, scan, webhook processing, payment change, email or activation.
 
+# Phase 7 CI repair merged; `mds.spec.ts` row closed (TRACE-162) — 2026-12-11 ET
+
+- **Base:** `main` `1c44709` (#283 merged by the owner 16:09:30 UTC; no open PRs). Branch `claude/phase7-ci-mds-closeout` (records only), worktree `../mm-mds-closeout`.
+- **Evidence:** exact-head `pull_request` run 48816806472 on `11f90ed` succeeded; the next `main` run 48821739708 on `1c44709` succeeded (attempt 1, all six jobs, browser shard 2 included). None rerun.
+- **Done:** register CI row closed on its acceptance evidence; header, next task and log updated. No Codex review of #283 is recorded.
+- **Next:** G (first webhook check) and F (first SLA scan, V5), each on Josh's separate authorization.
+- **Unchanged:** Phase 7 not accepted. M1-B Codex money review and both finance sign-offs outstanding. O3b postponed. Sentry dormant. No hosted action, merge, email, scheduler, payment or booking change.
+
 # Phase 7 CI repair: `mds.spec.ts:96` axe scan of a fading sheet (TRACE-162) — 2026-12-11 ET
 
 - **Base:** `main` `a11cd73` (#282 merged 2026-12-10 22:38:26 UTC; no open PRs). Branch `claude/phase7-ci-mds-sheet-settle`, worktree `../mm-mds-settle`.
