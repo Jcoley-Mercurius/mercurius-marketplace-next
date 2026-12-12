@@ -50,7 +50,7 @@ State key:
 | **D. CI gates** (MTS §12 sequence; roadmap) |||||
 | D-1 | Lint, secret scan, typecheck, unit, production dependency audit, build | Present | CI `application` job | None |
 | D-2 | Clean database reset, SQL/RLS, concurrency, clean replay, Edge checks | Present | CI `backend`, `lifecycle` | None |
-| D-3 | E2E/axe | Present | CI `browser`, three shards, `test:a11y` | Flaky tests (P8-6; `mds.spec.ts:96` repaired by #283); CI time budget (register row) |
+| D-3 | E2E/axe | Present | CI `browser`, three shards, `test:a11y` | Flaky tests (P8-6; `mds.spec.ts:96` repaired by #283; `admin-notifications.spec.ts:580` late vendor bell read in run 48903217479, register CI row); CI time budget (register row) |
 | D-4 | Visual regression | Partial | `@visual` tests exist (`npm run test:visual`); CI runs `--grep-invert @visual` | Decide baselines and runner, then add to CI |
 | D-5 | Migration drift against hosted | Absent | Local clean replay only; hosted provenance is unestablished (closeout §2) | Read-only schema comparison of hosted against `main`'s replay, authorized per run |
 | D-6 | Preview deployment after CI (MTS §12) | Absent by decision | `vercel.json` disables non-`main` deploys because previews share production data (DEC-2026-037) | Depends on E-1 |
