@@ -1,3 +1,18 @@
+# Phase 8 S1 follow-up after Codex review of `688aefb` (TRACE-170) — 2026-12-12 ET
+
+- **Base:** `main` `2fdf8a8` (#290 merged 17:02:35 UTC; PR CI 48994053432 and `main` CI 49001258832 success, attempt 1; no open PRs). Branch `claude/phase8-s1-followup`, worktree `../mm-phase8-s1b`. The main checkout's two uncommitted edits were not touched.
+- **Done** ([S1 record](../../governance/PHASE-8-S1-READ-ONLY-READBACK.md)):
+  - the filter builds pinned commands (Supabase CLI 2.116.0, Vercel CLI 69.1.0) and checks their versions;
+  - it validates the Vercel listing shape taken from the CLI's bundled source, and explicit backup time formats and units;
+  - it reports upstream failures as metadata only;
+  - the fingerprint adds schema grant options and type owner;
+  - R2 and R2b agree with zero admins;
+  - script, migration-baseline and serving-deployment references are kept separate;
+  - Q1, Q6 and N2 are recorded as ruled; R8 stays out.
+- **Evidence (local only, no reset):** 112 filter tests (offline); the merged filter reproduces all seven review cases; synthetic checks 36/36, and the merged fingerprint misses all five new grant-option and owner cases; admin snapshot agreement at 0, 1 and 2 admins and after a swap, all rolled back.
+- **Next:** Codex review of the follow-up, then the owner's §7 authorization of selected reads.
+- **Unchanged:** no hosted read, reset, write, merge, deployment, paid setup or activation. M1-B source review complete with no blocker, as relayed; Josh's and the bookkeeper's finance sign-offs outstanding. K-10, K-12, AG-1 open. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
+
 # Phase 8 S1 preparation revised after Codex review of `b22f128` (TRACE-170) — 2026-12-12 ET
 
 - **Base:** `main` `b7da289`, unchanged. PR #290 revised in place on branch `claude/phase8-s1-read-only-prep`, worktree `../mm-phase8-s1`.

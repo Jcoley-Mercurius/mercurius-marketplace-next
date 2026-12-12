@@ -1,34 +1,57 @@
 #!/usr/bin/env node
-// TRACE-170 (Phase 8 slice S1): output filter for the read-only Management API and CLI reads in
-// governance/PHASE-8-S1-READ-ONLY-READBACK.md §3. It prints only the fields that record permits.
-// Fail-closed: every required field is checked for presence and type. A missing or malformed field
-// refuses the whole output (exit 2); it is never shown as a default such as `false` or `?`.
+// TRACE-170 (Phase 8 slice S1): runs the read-only Management API and CLI listings of
+// governance/PHASE-8-S1-READ-ONLY-READBACK.md §3 and prints only the fields that record permits.
 //
-// Hosted reads run the command through the filter, so its exit status and stderr are seen:
-//   node scripts/phase8-s1-filter.mjs functions     -- npx supabase functions list --project-ref <ref> -o json --agent no
-//   node scripts/phase8-s1-filter.mjs secret-names  -- npx supabase secrets list --project-ref <ref> -o json --agent no
-//   node scripts/phase8-s1-filter.mjs backups       -- npx supabase backups list --project-ref <ref> -o json --agent no
-//   node <repo>/scripts/phase8-s1-filter.mjs env-names -- npx -y vercel@latest env ls --environment <env>
-// Saved files (and tests) use stdin instead:
+// Fail-closed:
+// - The filter builds each command itself, with a pinned CLI version, and checks that version
+//   before the listing. It accepts no free-form command and no listing on stdin.
+// - Every required field is checked for presence, type, format and unit. A missing or malformed
+//   field, an unknown output line or an impossible time refuses the whole output (exit 2).
+// - When a command fails, only approved metadata is printed (exit status, byte and line counts, one
+//   error class). Raw stderr and stdout are never printed, and nothing is written to disk.
+//
+// Hosted reads (only under the owner's S1 authorization):
+//   node scripts/phase8-s1-filter.mjs functions    --project-ref <ref>     (Supabase CLI 2.116.0)
+//   node scripts/phase8-s1-filter.mjs secret-names --project-ref <ref>
+//   node scripts/phase8-s1-filter.mjs backups      --project-ref <ref>
+//   node scripts/phase8-s1-filter.mjs env-names    --environment <production|preview|development>
+//                                                  (Vercel CLI 69.1.0, from a linked scratch directory)
+// Saved SQL output:
 //   node scripts/phase8-s1-filter.mjs scan < <saved SQL output>
 //
-// Exit status: 0 printed; 2 refused (empty, unexpected shape, missing or malformed field);
-// 3 identity or secret pattern found (line numbers only); 4 the upstream command failed.
+// Exit status: 0 printed; 2 refused; 3 identity or secret pattern found (line numbers only);
+// 4 the version check or the listing command failed.
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+
+export const PINNED = Object.freeze({ supabase: "2.116.0", vercel: "69.1.0" });
 
 const NAME = /^[A-Z][A-Z0-9_]*$/;
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
-const STATUS = /^[A-Z][A-Z_]*$/;
-const EMPTY_ENV = /No Environment Variables found/i;
+const PROJECT_REF = /^[a-z]{20}$/;
+const ENVIRONMENTS = ["production", "preview", "development"];
+const FUNCTION_STATUS = ["ACTIVE", "REMOVED", "THROTTLED"]; // Management API enum (FunctionResponse)
+const BACKUP_STATUS = ["COMPLETED", "FAILED", "PENDING", "REMOVED", "ARCHIVED", "CANCELLED"]; // V1BackupsResponse
+const EARLIEST = Date.UTC(2020, 0, 1); // no plausible project time is earlier; catches seconds read as ms
+const SKEW_MS = 5 * 60 * 1000; // a time later than read_at + 5 min is impossible; catches ms read as seconds
+const NAMES_ONLY = "names_only=true (a name's presence does not show its value or whether the feature it gates is armed)";
 const PATTERNS = {
   email: /[^\s@,"|]+@[^\s@,"|]+\.[a-z]{2,}/i,
   uuid: /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i,
   jwt: /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/,
   key: /\b(sk|rk|pk)_(live|test)_[A-Za-z0-9]+|\bre_[A-Za-z0-9]{16,}|\bwhsec_[A-Za-z0-9]+|\bsbp_[A-Za-z0-9]{20,}/,
 };
+// Upstream failures are reported as one of these classes, never as text.
+const ERROR_CLASSES = [
+  ["not_linked", /not linked|isn.t linked|supabase link|vercel link|project ref/i],
+  ["auth", /unauthori[sz]ed|forbidden|\b40[13]\b|access token|not logged in|log ?in|credentials/i],
+  ["not_found", /not found|\b404\b/i],
+  ["rate_limited", /rate limit|too many requests|\b429\b/i],
+  ["network", /ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|network|dial tcp|TLS|certificate/i],
+];
 
-class Refusal extends Error {
+export class Refusal extends Error {
   constructor(code, reason, lines = []) {
     super(reason);
     this.code = code;
@@ -37,23 +60,12 @@ class Refusal extends Error {
 }
 const refuse = (reason) => { throw new Refusal(2, reason); };
 
-function scanHits(text) {
+export function scanHits(text) {
   const hits = [];
   text.split("\n").forEach((line, i) => {
     for (const [name, re] of Object.entries(PATTERNS)) if (re.test(line)) hits.push(`line ${i + 1}: ${name}`);
   });
   return hits;
-}
-
-function parseJson(stdout) {
-  // The CLI may print a status line before the JSON; the JSON value must run to the end of output.
-  const start = stdout.search(/[[{]/);
-  if (start < 0) refuse("no JSON in output");
-  try {
-    return JSON.parse(stdout.slice(start));
-  } catch {
-    return refuse("output is not one JSON value");
-  }
 }
 
 const isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -62,107 +74,223 @@ function field(obj, key, check, what) {
   if (!check(obj[key])) refuse(`malformed ${what}`);
   return obj[key];
 }
-const any = () => true;
 const bool = (v) => typeof v === "boolean";
+const oneOf = (list) => (v) => typeof v === "string" && list.includes(v);
 const str = (re) => (v) => typeof v === "string" && re.test(v);
-function utc(value, what) {
-  // Precise UTC. Numbers are Unix seconds (< 1e12) or milliseconds; strings must parse as a date.
-  let ms;
-  if (typeof value === "number" && Number.isFinite(value) && value > 0) ms = value < 1e12 ? value * 1000 : value;
-  else if (typeof value === "string" && !Number.isNaN(Date.parse(value))) ms = Date.parse(value);
-  else refuse(`malformed ${what}`);
-  return new Date(ms).toISOString();
+const int = (v) => Number.isSafeInteger(v);
+
+function parseJson(stdout) {
+  // Supabase CLI prints JSON only on stdout with `-o json`; anything before or after it is refused.
+  const text = stdout.trim();
+  if (!/^[[{]/.test(text)) refuse("output is not a JSON value");
+  try {
+    return JSON.parse(text);
+  } catch {
+    return refuse("output is not one JSON value");
+  }
 }
 
-function jsonArray(stdout, what) {
-  const value = parseJson(stdout);
-  if (!Array.isArray(value)) refuse(`expected a JSON array of ${what}`);
-  return value;
+// ---- Times: explicit formats and units, precise UTC, no guessing ----
+// A time is { ns: BigInt nanoseconds since the epoch, iso: UTC text with the source's precision }.
+const RFC3339 = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}(?::?\d{2})?)$/;
+const pad = (n, w = 2) => String(n).padStart(w, "0");
+
+function isoFromMs(ms, fraction) {
+  const d = new Date(ms);
+  const base = `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+  return `${base}${fraction ? `.${fraction}` : ""}Z`;
 }
 
-const modes = {
-  functions({ stdout }) {
-    const rows = jsonArray(stdout, "functions").map((f, i) => {
+function checkRange(t, what, nowMs) {
+  const ms = Number(t.ns / 1_000_000n);
+  if (ms < EARLIEST) refuse(`${what} is before 2020-01-01 (wrong unit or format)`);
+  if (ms > nowMs + SKEW_MS) refuse(`${what} is after read_at (wrong unit or format)`);
+  return t;
+}
+
+// RFC 3339 text with an explicit offset; `T` or a space between date and time; up to 9 fraction
+// digits, kept as given. Refused: no offset, a date alone, numbers, impossible calendar values.
+export function parseRfc3339(value, what, nowMs) {
+  if (typeof value !== "string") refuse(`malformed ${what} (not RFC 3339 text)`);
+  const m = RFC3339.exec(value);
+  if (!m) refuse(`malformed ${what} (not RFC 3339 with an explicit offset)`);
+  const [, y, mo, d, h, mi, s, frac = "", off] = m;
+  const [Y, M, D, H, MI, S] = [y, mo, d, h, mi, s].map(Number);
+  const daysInMonth = new Date(Date.UTC(Y, M, 0)).getUTCDate();
+  if (M < 1 || M > 12 || D < 1 || D > daysInMonth || H > 23 || MI > 59 || S > 59) refuse(`impossible ${what}`);
+  let offsetMin = 0;
+  if (off !== "Z") {
+    const digits = off.slice(1).replace(":", "");
+    const oh = Number(digits.slice(0, 2));
+    const om = digits.length > 2 ? Number(digits.slice(2)) : 0;
+    if (oh > 14 || om > 59) refuse(`impossible ${what} offset`);
+    offsetMin = (off[0] === "-" ? -1 : 1) * (oh * 60 + om);
+  }
+  const secondsMs = Date.UTC(Y, M - 1, D, H, MI, S) - offsetMin * 60_000;
+  const ns = BigInt(secondsMs) * 1_000_000n + BigInt(frac.padEnd(9, "0") || "0");
+  return checkRange({ ns, iso: isoFromMs(secondsMs, frac) }, what, nowMs);
+}
+
+// Integer Unix seconds (no fraction shown) or integer Unix milliseconds (3 digits shown).
+export function parseUnix(value, unit, what, nowMs) {
+  if (!int(value)) refuse(`malformed ${what} (not an integer of Unix ${unit})`);
+  const ms = unit === "seconds" ? value * 1000 : value;
+  const t = { ns: BigInt(ms) * 1_000_000n, iso: isoFromMs(ms, unit === "seconds" ? "" : pad(((ms % 1000) + 1000) % 1000, 3)) };
+  return checkRange(t, what, nowMs);
+}
+
+const hours = (ns) => (Number(ns) / 3.6e12).toFixed(2);
+const nowTime = (nowMs) => ({ ns: BigInt(nowMs) * 1_000_000n, iso: new Date(nowMs).toISOString() });
+
+// ---- Vercel CLI 69.1.0 `env ls` output, from its bundled source ----
+// stdout: "\n" + table + "\n". The table header is the five dim column titles below, separated by
+// at least four spaces, the first indented one space; each row is " " + name + padding, a value
+// column (up to 19 characters of a Config value, a System value, or "Hidden" for Secrets: its content
+// is never read or printed here), the type,
+// the environments ("Production, Preview" plus an optional " (branch)") and "<n><unit> ago".
+// stderr: "> Environment Variables found for <team>/<project> [<elapsed>]", or the same starting
+// "No Environment Variables found" with nothing on stdout, optionally after a "Vercel CLI" banner.
+const SGR = /\x1b\[[0-9;]*m/g;
+const CONTROL = /[\x00-\x08\x0b-\x1f\x7f]/;
+const VERCEL_HEADER = /^ name {4,}value {4,}type {4,}environments(?: \(git branch\))? {4,}created *$/;
+const VERCEL_BANNER = new RegExp(`^Vercel CLI ${PINNED.vercel.replaceAll(".", "\\.")}(?: \\(native\\))?$`); // seen locally: "(native)"
+const VERCEL_STATUS = /^> (No )?Environment Variables found for [A-Za-z0-9._-]+\/[A-Za-z0-9._-]+ \[(?:\d+ms|\d+[smhd])\]$/;
+const ENV_LABEL = "(?:Production|Preview|Development|[a-z0-9][a-z0-9-]*)";
+const ENV_CELL = new RegExp(`^${ENV_LABEL}(?:, ${ENV_LABEL})*(?: \\([^()]+\\))? {4,}$`);
+const CREATED_CELL = /^(?:\d+(?:ms|s|m|h|d) ago)?$/;
+
+function cleanLines(text, what) {
+  const plain = text.replace(SGR, "");
+  if (CONTROL.test(plain.replaceAll("\n", ""))) refuse(`${what} contains control characters`);
+  return plain.split("\n");
+}
+
+export function parseVercelEnvList(stdout, stderr, environment) {
+  if (!ENVIRONMENTS.includes(environment)) refuse("environment must be production, preview or development");
+  const status = [];
+  cleanLines(stderr, "stderr").forEach((raw, i) => {
+    const line = raw.trimEnd();
+    if (line === "" || VERCEL_BANNER.test(line)) return;
+    if (!VERCEL_STATUS.test(line)) refuse(`stderr line ${i + 1} is not an approved Vercel ${PINNED.vercel} status line`);
+    status.push(line.startsWith("> No ") ? "empty" : "found");
+  });
+  if (status.length !== 1) refuse(`expected one Vercel status line, found ${status.length}`);
+  const out = cleanLines(stdout, "stdout").map((l) => l.trimEnd());
+  if (status[0] === "empty") {
+    if (out.some((l) => l !== "")) refuse("output after an empty-listing message");
+    return ["env=0 (empty listing)", NAMES_ONLY];
+  }
+  while (out.length && out[0] === "") out.shift();
+  while (out.length && out[out.length - 1] === "") out.pop();
+  if (!out.length || !VERCEL_HEADER.test(out[0])) refuse("no Vercel 69.1.0 table header");
+  const header = out[0];
+  const cols = ["name", "value", "type", "environments", "created"].map((c) => header.indexOf(c, 1));
+  const [nameAt, valueAt, typeAt, envAt, createdAt] = cols;
+  const rows = out.slice(1);
+  if (!rows.length) refuse("a found message with no rows");
+  const title = environment[0].toUpperCase() + environment.slice(1);
+  const names = new Set();
+  rows.forEach((line, i) => {
+    const at = `row ${i + 1}`;
+    const row = line.padEnd(header.length); // an empty last cell was trimmed with its gap
+    if (row.slice(0, nameAt) !== " ") refuse(`${at} is not a table row`);
+    const nameCell = /^([A-Z][A-Z0-9_]*) {4,}$/.exec(row.slice(nameAt, valueAt));
+    if (!nameCell) refuse(`${at} does not start with an environment-variable name and column gap`);
+    if (!/ {4,}$/.test(row.slice(valueAt, typeAt))) refuse(`${at} has a malformed value column`); // content never read
+    if (!/^(?:Secret|Config|System) {4,}$/.test(row.slice(typeAt, envAt))) refuse(`${at} has a malformed type column`);
+    const envCell = row.slice(envAt, createdAt);
+    if (!ENV_CELL.test(envCell)) refuse(`${at} has a malformed environments column`);
+    if (!envCell.trimEnd().replace(/ \([^()]+\)$/, "").split(", ").includes(title)) refuse(`${at} is not in the requested environment`);
+    if (!CREATED_CELL.test(row.slice(createdAt).trim())) refuse(`${at} has a malformed created column`);
+    names.add(nameCell[1]);
+  });
+  return [...[...names].sort(), NAMES_ONLY];
+}
+
+// ---- Modes ----
+export const parsers = {
+  functions({ stdout }, { now }) {
+    const list = parseJson(stdout);
+    if (!Array.isArray(list)) refuse("expected a JSON array of functions");
+    const rows = list.map((f, i) => {
       const at = `function ${i + 1}`;
       const slug = field(f, "slug", str(SLUG), `${at} slug`);
-      const status = field(f, "status", str(STATUS), `${at} status`);
-      const version = field(f, "version", (v) => Number.isInteger(v) && v >= 0, `${at} version`);
+      const status = field(f, "status", oneOf(FUNCTION_STATUS), `${at} status`);
+      const version = field(f, "version", (v) => int(v) && v >= 0, `${at} version`);
       const verifyJwt = field(f, "verify_jwt", bool, `${at} verify_jwt`);
-      const updated = utc(field(f, "updated_at", any, `${at} updated_at`), `${at} updated_at`);
-      return `${slug} ${status} v${version} verify_jwt=${verifyJwt} updated=${updated}`;
+      const updated = parseUnix(field(f, "updated_at", int, `${at} updated_at`), "milliseconds", `${at} updated_at`, now);
+      return `${slug} ${status} v${version} verify_jwt=${verifyJwt} updated=${updated.iso}`;
     });
     return rows.length ? rows.sort() : ["functions=0 (empty listing)"];
   },
 
   "secret-names"({ stdout }) {
     // The value column is a digest of the secret; it is never read or printed.
-    const names = jsonArray(stdout, "secrets").map((s, i) => field(s, "name", str(NAME), `secret ${i + 1} name`));
-    return names.length ? names.sort() : ["secrets=0 (empty listing)"];
+    const list = parseJson(stdout);
+    if (!Array.isArray(list)) refuse("expected a JSON array of secrets");
+    const names = list.map((s, i) => {
+      field(s, "value", (v) => typeof v === "string", `secret ${i + 1} value field`); // presence only
+      return field(s, "name", str(NAME), `secret ${i + 1} name`);
+    });
+    return names.length ? [...names.sort(), NAMES_ONLY] : ["secrets=0 (empty listing)", NAMES_ONLY];
   },
 
-  backups({ stdout }) {
+  backups({ stdout }, { now }) {
+    // Units: inserted_at is RFC 3339 text with an offset; physical-window bounds are integer Unix seconds.
     const b = parseJson(stdout);
     if (!isObject(b)) refuse("expected a backups object");
     const region = field(b, "region", str(/^[a-z0-9-]+$/), "region");
     const pitr = field(b, "pitr_enabled", bool, "pitr_enabled");
     const walg = field(b, "walg_enabled", bool, "walg_enabled");
     const list = field(b, "backups", Array.isArray, "backups[]");
-    const items = list.map((item, i) => ({
-      at: utc(field(item, "inserted_at", any, `backup ${i + 1} inserted_at`), `backup ${i + 1} inserted_at`),
-      status: field(item, "status", str(STATUS), `backup ${i + 1} status`),
-      kind: field(item, "is_physical_backup", bool, `backup ${i + 1} is_physical_backup`) ? "physical" : "logical",
-    })).sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0));
-    let windowLine = "physical_window=absent";
-    if (Object.hasOwn(b, "physical_backup_data")) {
-      const p = b.physical_backup_data;
-      if (!isObject(p)) refuse("malformed physical_backup_data");
-      const end = (key) => (Object.hasOwn(p, key) && p[key] !== null ? utc(p[key], `physical_backup_data.${key}`) : "none");
-      windowLine = `physical_window=${end("earliest_physical_backup_date_unix")}..${end("latest_physical_backup_date_unix")}`;
-    }
-    const readAt = new Date().toISOString();
-    const completed = items.filter((x) => x.status === "COMPLETED");
-    const latest = completed.length ? completed[completed.length - 1].at : null;
+    const window = field(b, "physical_backup_data", isObject, "physical_backup_data");
+    const items = list.map((item, i) => {
+      const at = `backup ${i + 1}`;
+      field(item, "id", int, `${at} id`); // validated, never printed
+      return {
+        time: parseRfc3339(field(item, "inserted_at", (v) => typeof v === "string", `${at} inserted_at`), `${at} inserted_at`, now),
+        status: field(item, "status", oneOf(BACKUP_STATUS), `${at} status`),
+        kind: field(item, "is_physical_backup", bool, `${at} is_physical_backup`) ? "physical" : "logical",
+      };
+    }).sort((x, y) => (x.time.ns < y.time.ns ? -1 : x.time.ns > y.time.ns ? 1 : 0));
+
+    const bound = (key) => {
+      if (!Object.hasOwn(window, key) || window[key] === null) return null;
+      return parseUnix(window[key], "seconds", `physical_backup_data.${key}`, now);
+    };
+    const earliest = bound("earliest_physical_backup_date_unix");
+    const latest = bound("latest_physical_backup_date_unix");
+    if ((earliest === null) !== (latest === null)) refuse("physical window has one bound without the other");
+    if (pitr && earliest === null) refuse("pitr_enabled=true without a physical window");
+    if (earliest && earliest.ns > latest.ns) refuse("physical window starts after it ends");
+
+    const read = nowTime(now);
     const counts = {};
     for (const x of items) counts[`${x.status}:${x.kind}`] = (counts[`${x.status}:${x.kind}`] ?? 0) + 1;
+    const completed = items.filter((x) => x.status === "COMPLETED");
+    const last = completed.at(-1);
+    let maxGap = 0n;
+    completed.forEach((x, i) => { if (i > 0 && x.time.ns - completed[i - 1].time.ns > maxGap) maxGap = x.time.ns - completed[i - 1].time.ns; });
+    if (last && read.ns - last.time.ns > maxGap) maxGap = read.ns - last.time.ns;
     return [
-      `read_at=${readAt}`,
-      `region=${region}`,
-      `pitr_enabled=${pitr}`,
-      `walg_enabled=${walg}`,
+      `read_at=${read.iso}`,
+      `capability: region=${region} pitr_enabled=${pitr} walg_enabled=${walg}`,
       items.length
-        ? `backups=${items.length} ${Object.entries(counts).sort().map(([k, n]) => `${k}=${n}`).join(" ")}`
-        : "backups=0 (empty listing)",
-      ...items.map((x) => `backup ${x.at} ${x.status} ${x.kind}`),
-      latest
-        ? `latest_completed=${latest} age_hours=${((Date.parse(readAt) - Date.parse(latest)) / 3.6e6).toFixed(2)}`
-        : "latest_completed=none",
-      windowLine,
+        ? `listing: backups=${items.length} ${Object.entries(counts).sort().map(([k, n]) => `${k}=${n}`).join(" ")}`
+        : "listing: backups=0 (empty listing)",
+      ...items.map((x) => `backup ${x.time.iso} ${x.status} ${x.kind}`),
+      last
+        ? `freshness: latest_completed=${last.time.iso} age_hours=${hours(read.ns - last.time.ns)} not_completed_in_listing=${items.length - completed.length}`
+        : `freshness: latest_completed=none not_completed_in_listing=${items.length}`,
+      completed.length
+        ? `coverage: completed_span=${completed[0].time.iso}..${last.time.iso} max_gap_hours=${hours(maxGap)} (including latest to read_at)`
+        : "coverage: completed_span=none",
+      earliest
+        ? `coverage: physical_window=${earliest.iso}..${latest.iso} span_hours=${hours(latest.ns - earliest.ns)} end_lag_hours=${hours(read.ns - latest.ns)}`
+        : "coverage: physical_window=absent",
+      "coverage: database only (Storage objects, Edge secrets and Vercel environment are not in database backups)",
+      "drill: not observable from a listing; RPO 24 h is not demonstrated by this read (F-3)",
     ];
-  },
-
-  "env-names"({ stdout, stderr }) {
-    // `vercel env ls` table output only. Never `--json`: Vercel CLI 69 prints readable values with it.
-    // A listing is a table whose header names the `name` and `environments` columns, or the CLI's
-    // empty-listing message. Anything else (an error, a prompt, help text, JSON) is refused.
-    if (/^\s*[[{]/.test(stdout)) refuse("JSON is not accepted for environment names");
-    const lines = stdout.split("\n");
-    const header = lines.findIndex((l) => /^\s*name\s+.*\benvironments?\b/i.test(l));
-    if (header < 0) {
-      const rest = stdout.trim();
-      if (rest === "" && EMPTY_ENV.test(stderr)) return ["env=0 (empty listing)"];
-      if (rest !== "" && rest.split("\n").every((l) => /^\s*(>\s*)?No Environment Variables found\b/i.test(l) || /^\s*Vercel CLI \d/.test(l))) {
-        return ["env=0 (empty listing)"];
-      }
-      refuse("not an environment-variable listing (no table header and no empty-listing message)");
-    }
-    const names = new Set();
-    for (const line of lines.slice(header + 1)) {
-      if (line.trim() === "") continue;
-      const token = line.trim().split(/\s+/)[0];
-      if (!NAME.test(token)) refuse("listing row does not start with an environment-variable name");
-      names.add(token);
-    }
-    return names.size ? [...names].sort() : ["env=0 (empty listing)"];
   },
 
   scan({ stdout }) {
@@ -172,39 +300,80 @@ const modes = {
     return [`clean: ${stdout.split("\n").filter(Boolean).length} lines, no email, uuid, JWT or key pattern`];
   },
 };
+parsers["env-names"] = ({ stdout, stderr }, { environment }) => parseVercelEnvList(stdout, stderr, environment);
 
-function readInput(argv) {
-  const dash = argv.indexOf("--");
-  if (dash < 0) {
-    const stdout = readFileSync(0, "utf8");
-    if (stdout.trim() === "") refuse("empty input (an upstream command may have failed; run it through `--`)");
-    return { stdout, stderr: "" };
-  }
-  const [cmd, ...args] = argv.slice(dash + 1);
-  if (!cmd) refuse("no command after --");
-  const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 300_000 });
-  const stdout = r.stdout ?? "";
+// ---- Pinned commands ----
+const npx = (pkg, version, args) => ({ cmd: "npx", args: ["-y", `${pkg}@${version}`, ...args] });
+export const COMMANDS = {
+  functions: ({ projectRef }) => npx("supabase", PINNED.supabase, ["functions", "list", "--project-ref", projectRef, "-o", "json", "--agent", "no"]),
+  "secret-names": ({ projectRef }) => npx("supabase", PINNED.supabase, ["secrets", "list", "--project-ref", projectRef, "-o", "json", "--agent", "no"]),
+  backups: ({ projectRef }) => npx("supabase", PINNED.supabase, ["backups", "list", "--project-ref", projectRef, "-o", "json", "--agent", "no"]),
+  "env-names": ({ environment }) => npx("vercel", PINNED.vercel, ["env", "ls", "--environment", environment]),
+};
+const PACKAGE = { functions: "supabase", "secret-names": "supabase", backups: "supabase", "env-names": "vercel" };
+// Environment additions only: no colour, update notice, "next steps" guidance or CLI telemetry.
+const CHILD_ENV = {
+  NO_COLOR: "1", FORCE_COLOR: "0", NO_UPDATE_NOTIFIER: "1", VERCEL_GUIDANCE_DISABLED: "1",
+  VERCEL_TELEMETRY_DISABLED: "1", DO_NOT_TRACK: "1",
+};
+
+export function failureMetadata(r, step) {
   const stderr = r.stderr ?? "";
-  if (r.error || r.status !== 0) {
-    // Preserve the failure. Nothing from stdout is shown; stderr is shown only if it scans clean.
-    const why = r.error ? `could not run (${r.error.code ?? r.error.message})` : r.signal ? `killed by ${r.signal}` : `exit ${r.status}`;
-    const hits = scanHits(stderr);
-    const detail = hits.length ? [`stderr withheld; ${hits.length} pattern hit(s):`, ...hits]
-      : stderr.trim() ? ["stderr:", ...stderr.trim().split("\n").slice(0, 20)] : ["stderr: empty"];
-    throw new Refusal(4, `upstream command failed: ${why}`, detail);
-  }
-  if (stdout.trim() === "" && !EMPTY_ENV.test(stderr)) refuse("upstream command printed nothing");
-  return { stdout, stderr };
+  const why = r.error ? `could_not_run=${r.error.code ?? "error"}` : r.signal ? `signal=${r.signal}` : `exit=${r.status}`;
+  const cls = r.error ? "spawn" : (ERROR_CLASSES.find(([, re]) => re.test(stderr))?.[0] ?? "unclassified");
+  return new Refusal(4, `${step} failed`, [
+    `${step}: ${why} stdout_bytes=${Buffer.byteLength(r.stdout ?? "")} stderr_lines=${stderr.split("\n").filter((l) => l.trim()).length} error_class=${cls}`,
+  ]);
 }
 
-const mode = process.argv[2];
-try {
-  if (!Object.hasOwn(modes, mode ?? "")) refuse(`unknown mode ${JSON.stringify(mode)}; use ${Object.keys(modes).join(", ")}`);
-  const lines = modes[mode](readInput(process.argv.slice(3)));
-  process.stdout.write(`${lines.join("\n")}\n`);
-} catch (e) {
-  if (!(e instanceof Refusal)) throw e;
-  if (e.lines.length) process.stdout.write(`${e.lines.join("\n")}\n`);
-  process.stderr.write(`phase8-s1-filter: ${e.message}; nothing from the command's output was printed\n`);
-  process.exit(e.code);
+export function parseArgs(mode, argv) {
+  const opts = {};
+  for (let i = 0; i < argv.length; i += 2) {
+    const [key, value] = [argv[i], argv[i + 1]];
+    if (key === "--project-ref" && PACKAGE[mode] === "supabase" && PROJECT_REF.test(value ?? "")) opts.projectRef = value;
+    else if (key === "--environment" && mode === "env-names" && ENVIRONMENTS.includes(value)) opts.environment = value;
+    else refuse(`unexpected or malformed argument at position ${i + 1}`);
+  }
+  if (PACKAGE[mode] === "supabase" && !opts.projectRef) refuse("--project-ref <20 lower-case letters> is required");
+  if (mode === "env-names" && !opts.environment) refuse("--environment production|preview|development is required");
+  return opts;
+}
+
+// Runs the version check, then the listing, then the parser. `spawn` is injectable for tests.
+export function execute(mode, opts, { spawn = spawnSync, now = Date.now } = {}) {
+  const run = ({ cmd, args }) => spawn(cmd, args, {
+    encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 300_000,
+    stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...CHILD_ENV },
+  });
+  const pkg = PACKAGE[mode];
+  const version = run(npx(pkg, PINNED[pkg], ["--version"]));
+  if (version.error || version.status !== 0) throw failureMetadata(version, "version check");
+  const reported = (version.stdout ?? "").trim().split("\n").at(-1)?.trim().replace(/^v/, "");
+  if (reported !== PINNED[pkg]) refuse(`version check: ${pkg} did not report ${PINNED[pkg]}`);
+  const r = run(COMMANDS[mode](opts));
+  if (r.error || r.status !== 0) throw failureMetadata(r, "listing");
+  return parsers[mode]({ stdout: r.stdout ?? "", stderr: r.stderr ?? "" }, { ...opts, now: now() });
+}
+
+export function main(argv, { stdin = () => readFileSync(0, "utf8"), ...deps } = {}) {
+  const [mode, ...rest] = argv;
+  if (mode === "scan") {
+    if (rest.length) refuse("scan takes no arguments; it reads saved output on stdin");
+    const text = stdin();
+    if (text.trim() === "") refuse("empty input");
+    return parsers.scan({ stdout: text });
+  }
+  if (!Object.hasOwn(COMMANDS, mode ?? "")) refuse(`unknown mode; use ${[...Object.keys(COMMANDS), "scan"].join(", ")}`);
+  return execute(mode, parseArgs(mode, rest), deps);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    process.stdout.write(`${main(process.argv.slice(2)).join("\n")}\n`);
+  } catch (e) {
+    if (!(e instanceof Refusal)) throw e;
+    if (e.lines.length) process.stdout.write(`${e.lines.join("\n")}\n`);
+    process.stderr.write(`phase8-s1-filter: ${e.message}; nothing from the command's output was printed\n`);
+    process.exit(e.code);
+  }
 }

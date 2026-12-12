@@ -41,9 +41,11 @@ admin_posture as (
     || '|never_signed_in=' || count(*) filter (where a.last_sign_in_at is null) as v
   from admins a
 ),
--- Same expression as the owner-only script: equal labels mean both reads saw the same admin accounts.
+-- Same expressions as the owner-only script: equal label and count mean both reads saw the same admin
+-- accounts. With no admin account the label is 'none' and the count 0 in both.
 admin_snapshot as (
-  select coalesce(left(md5('phase8-s1-admins|' || string_agg(a.id::text, ',' order by a.id::text collate "C")), 12), 'none') as label from admins a
+  select coalesce(left(md5('phase8-s1-admins|' || string_agg(a.id::text, ',' order by a.id::text collate "C")), 12), 'none') as label,
+    count(*) as n from admins a
 ),
 -- Database webhooks: triggers whose function is supabase_functions.http_request. Arguments hold the
 -- URL and headers (possibly a key), so only the trigger, its table and slug booleans are returned.
@@ -74,8 +76,9 @@ union all select 'A1', 'admin accounts with no auth.users row',
   (select count(*)::text from public.user_roles ur where ur.role = 'admin' and not exists(select 1 from auth.users u where u.id = ur.user_id)), '0'
 union all select 'A1', 'admin accounts: posture counts', (select v from admin_posture),
   'owner_address=1; banned, deleted, anonymous = 0; other values recorded for the owner-only AG-1 review'
-union all select 'A1', 'admin snapshot label (compare with the owner-only read; do not record)', (select label from admin_snapshot),
-  'equal to the label the owner sees in R2b'
+union all select 'A1', 'admin snapshot label and admin count (compare with the owner-only read; do not record the label)',
+  (select label || '|admins=' || n from admin_snapshot),
+  'equal to the snapshot_label and admin_count the owner sees in R2b'
 union all select 'A1', 'alert recipient rows | holding admin',
   (select count(*)::text from recipient) || '|' || (select count(*)::text from recipient r join public.user_roles ur on ur.user_id = r.user_id and ur.role = 'admin'),
   '1|1'
@@ -156,4 +159,4 @@ union all select 'B2', 'storage.objects policies (count | md5)',
 -- Context for every comparison.
 union all select 'Z', 'server major version', current_setting('server_version_num')::int / 10000 || '', '17 (supabase/config.toml)'
 union all select 'Z', 'migrations recorded | latest',
-  (select count(*)::text || '|' || max(version) from supabase_migrations.schema_migrations), 'R1 baseline (253|20261217001000 at main b7da289)';
+  (select count(*)::text || '|' || max(version) from supabase_migrations.schema_migrations), 'R1 baseline (253|20261217001000 at main 2fdf8a8)';

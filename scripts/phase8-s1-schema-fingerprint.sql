@@ -12,10 +12,13 @@
 -- Components:
 --   relation: kind|owner=|rls=|force=|cols=|cons=|idx=|pol=|grants=|trg=|view=
 --   function: kind|owner=|secdef=|def=|exec=
---   schema:   owner=|usage and create per client role
+--   type:     kind|owner=|def=
+--   schema:   owner=|eff=|acl=
 --   auth_trigger: owner of the function=|enabled=|def=
--- grants, column grants and exec list anon, authenticated, service_role and PUBLIC, without the
--- grantor; a trailing `*` marks WITH GRANT OPTION. trg= covers each trigger's full definition
+-- grants, column grants, exec and schema acl list anon, authenticated, service_role and PUBLIC,
+-- without the grantor; a trailing `*` marks WITH GRANT OPTION. Schema eff= is each client role's
+-- effective USAGE and CREATE (role membership included); acl= is the schema's own USAGE and CREATE
+-- grants with their grant options. trg= covers each trigger's full definition
 -- (timing, events, UPDATE OF columns, row/statement level, WHEN, transition tables, deferrability,
 -- function and arguments, via pg_get_triggerdef) and its enabled state, as one md5.
 --
@@ -26,7 +29,7 @@
 -- Usage (only under the owner's S1 authorization):
 --   npx supabase db query --linked -o csv -f scripts/phase8-s1-schema-fingerprint.sql > <git-ignored file>
 with
-app_ns as (select oid, nspname, nspowner from pg_namespace where nspname in ('public', 'private')),
+app_ns as (select oid, nspname, nspowner, nspacl from pg_namespace where nspname in ('public', 'private')),
 roles as (select unnest(array['anon', 'authenticated', 'service_role']) as r),
 ext as (select classid, objid from pg_depend where deptype = 'e'),
 rels as (
@@ -102,7 +105,7 @@ fn_rows as (
 ),
 type_rows as (
   select n.nspname || '.' || t.typname as name,
-    t.typtype::text || '|' || case t.typtype
+    t.typtype::text || '|owner=' || pg_get_userbyid(t.typowner) || '|def=' || case t.typtype
       when 'e' then md5(coalesce((select string_agg(e.enumlabel, ',' order by e.enumsortorder) from pg_enum e where e.enumtypid = t.oid), ''))
       when 'd' then md5(format_type(t.typbasetype, t.typtypmod) || ':' || t.typnotnull::text || ':' || coalesce((select string_agg(pg_get_constraintdef(c.oid), ',' order by c.conname collate "C") from pg_constraint c where c.contypid = t.oid), ''))
       when 'c' then md5(coalesce((select string_agg(a.attname || ':' || format_type(a.atttypid, a.atttypmod), ',' order by a.attnum) from pg_attribute a where a.attrelid = t.typrelid and a.attnum > 0 and not a.attisdropped), ''))
@@ -121,8 +124,13 @@ auth_trg as (
 ),
 schema_rows as (
   select n.nspname as name,
-    'owner=' || pg_get_userbyid(n.nspowner) || '|'
-    || (select string_agg(r || ':' || has_schema_privilege(r, n.oid, 'usage')::text || ':' || has_schema_privilege(r, n.oid, 'create')::text, ',' order by r) from roles) as fp
+    'owner=' || pg_get_userbyid(n.nspowner)
+    || '|eff=' || (select string_agg(r || ':' || has_schema_privilege(r, n.oid, 'usage')::text || ':' || has_schema_privilege(r, n.oid, 'create')::text, ',' order by r collate "C") from roles)
+    || '|acl=' || coalesce((select string_agg(g.who || ':' || g.privilege_type || case when g.is_grantable then '*' else '' end, ','
+          order by g.who collate "C", g.privilege_type collate "C")
+        from (select case when a.grantee = 0 then 'PUBLIC' else pg_get_userbyid(a.grantee) end as who, a.privilege_type, a.is_grantable
+              from aclexplode(coalesce(n.nspacl, acldefault('n', n.nspowner))) a) g
+        where g.who = 'PUBLIC' or g.who in (select r from roles)), 'none') as fp
   from app_ns n
 ),
 pub_rows as (
