@@ -1,6 +1,6 @@
 # Phase 8 slice S1: read-only security and recovery readback, prepared (TRACE-170)
 
-**Status:** PR #291 merged as `main` `7842e26`. **R4 and R7 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8).** **R1, the local synthetic baseline, run on 2026-12-12 ET under its own separate authorization (§8): an exact replay of `2fdf8a8`'s 253 migrations.** **R2 and R3 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8): R2 equal to the baseline; R3 valid, with 13 differing objects recorded as open findings R3-1 and R3-2.** **Follow-up of 2026-12-13 ET (offline and local only, §8):** R3-1 explained by CRLF in the 11 function bodies (Codex disposition), with a reproducible local check; R3-2 stays open, with an offline-derived candidate grant list; follow-up read R3-F prepared, revised to 14 rows without the Storage migration probe, and dry-run locally; **not run on hosted and not authorized**. No other hosted read has been run. This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
+**Status:** PR #291 merged as `main` `7842e26`. **R4 and R7 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8).** **R1, the local synthetic baseline, run on 2026-12-12 ET under its own separate authorization (§8): an exact replay of `2fdf8a8`'s 253 migrations.** **R2 and R3 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8): R2 equal to the baseline; R3 valid, with 13 differing objects recorded as open findings R3-1 and R3-2.** **Follow-up of 2026-12-13 ET (offline and local only, §8):** R3-1 explained by CRLF in the 11 function bodies (Codex disposition), with a reproducible local check; R3-2 stays open, with an offline-derived candidate grant list; follow-up read R3-F prepared, revised to 14 rows without the Storage migration probe, and dry-run locally. **R3-F run on 2026-12-13 ET under the owner's authorization of that read only (§8): both ACL hashes equal to R3 hosted, so the offline candidate is confirmed by direct read and the grants are unchanged since R3; R3-2 stays open for Codex review.** No other hosted read has been run. This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
 **Authority:**
 - The owner's instruction of 2026-12-12 ET, in part: "Prepare S1 for Codex review … Prepare narrowly scoped SELECT-only scripts and read-only inspection steps, with expected results, permitted output and stop conditions. Account identities needed for the owner's access decision must stay out of repository files and public PR output. Do not execute hosted reads yet."
 - The owner's relay of Codex's review of `b22f128`, 2026-12-12 ET: five change requests, applied in PR #290 at `688aefb`.
@@ -369,7 +369,7 @@ Replace `<script-commit>`, `<baseline-commit>` and `<date>`. Proposed: `<script-
 
 ## 8. Results
 
-**R4 and R7 run on 2026-12-12 ET, once each. R0 checks below cover those two reads only.** **R1 (local only) run on 2026-12-12 ET under a separate authorization, with its own R0 checks ([R1 local baseline](#r1-local-baseline-local-synthetic-only) below).** **R2 and R3 run on 2026-12-12 ET, once each, with their own R0 checks ([R2 and R3](#r2-and-r3-hosted-once-each) below).** Every other read in this record is not run and not authorized: R2b, R5, R6 and R8.
+**R4 and R7 run on 2026-12-12 ET, once each. R0 checks below cover those two reads only.** **R1 (local only) run on 2026-12-12 ET under a separate authorization, with its own R0 checks ([R1 local baseline](#r1-local-baseline-local-synthetic-only) below).** **R2 and R3 run on 2026-12-12 ET, once each, with their own R0 checks ([R2 and R3](#r2-and-r3-hosted-once-each) below).** **R3-F run on 2026-12-13 ET, once, with its own R0 checks ([R3-F](#r3-f-hosted-once) below).** Every other read in this record is not run and not authorized: R2b, R5, R6 and R8.
 
 **Authorization** (the owner, 2026-12-12 ET, verbatim):
 > I authorize Phase 8 S1 R4 (deployed Edge function metadata) and R7 (backup and PITR status) against the verified production Supabase project, once each on December 12, 2026 ET only. Proceed only after main CI run 49024318735 passes on 7842e26. Use the pinned filter from reviewed commit b8fb5d1 and record only permitted output in §8. If CI fails or the authorization date expires before a read starts, stop and report back. This authorization covers R4 and R7 only.
@@ -755,6 +755,73 @@ The R3-1 check, `scripts/phase8-s1-r3-1-crlf-check.sql`, the fingerprint script 
   - The first revised run errored: `ORDER BY ... collate "C"` inside a `DISTINCT` aggregate is invalid. The CLI exited 1 with empty stdout, the filter refused the empty input, and the shape check failed with all 14 keys missing. That is the intended refusal. The aggregate was rewritten as an ordered aggregate over a `DISTINCT` subquery before the recorded runs.
   - In the first draft, `npx` in the fresh worktree resolved the global CLI 2.111.0. Every recorded run here used the repository's 2.116.0 binary from the main checkout's `node_modules`. For the hosted run, R0 requires 2.116.0.
 
+### R3-F (hosted, once)
+
+**Authorization** (the owner, 2026-12-13 ET, verbatim):
+> I authorize Phase 8 S1 read R3-F only, once on December 13, 2026 ET, against the verified production Supabase project mercurius-marketplace.
+>
+> Confirm merge-commit CI run 49139965744 passed on 9c4e1c1 and the migration files still match the pinned baseline at 2fdf8a8. Use Supabase CLI 2.116.0 and the reviewed R3-F SQL from commit 8a1cff351688fabb66bc2b39f119157a3c7e4565. Verify its §9 blob and preserve my unrelated checkout edits.
+>
+> Follow the runbook's scan and output checks, including the expected header and 14 row keys. Record only permitted results in §8. Treat any hash different from the original hosted hash, including a return to the baseline hash, as a new observation. Keep R3-2 open for review.
+>
+> If a preflight check fails or the date expires, stop and report back. This authorizes no retry, additional hosted read, write, reset, merge, deployment, or activation.
+
+**R0 for R3-F** (2026-12-13 ET, 12:28 to 12:50 EST, before the read):
+
+| Check | Observation |
+|---|---|
+| Date | 2026-12-13 12:28 EST at the start, 12:50 EST at the last check: inside the authorization's date |
+| Current `main` | `git fetch origin`: `origin/main` is `9c4e1c1e04770d0e1bf7d1fcc1d2c838d30f63e9` (#295 merge; parents `3bd17ba` and `8a1cff3`), at the first check and again just before the read |
+| `main` CI | Run 49139965744, push, on `9c4e1c1`: in progress at the first check; then **success**, attempt 1, six jobs (backend, lifecycle, application, browser 1–3), completed 17:48:56Z |
+| Migration baseline | `git diff --name-only 2fdf8a8 origin/main -- supabase/migrations`: empty, at the first check and again just before the read. `git diff --stat 2fdf8a8 8a1cff3 -- supabase/migrations`: empty. `origin/main` has 253 files, latest `20261217001000` |
+| `<script-commit>` | The S1 worktree `HEAD` is `8a1cff351688fabb66bc2b39f119157a3c7e4565`; `git status --porcelain scripts/` is empty |
+| §9 blob | `scripts/phase8-s1-r3f-storage-grants.sql`: `71a2b0dd84f9ccca92c56245707ffe86cbb12c3d` at `8a1cff3`, on `origin/main` `9c4e1c1` and on disk, equal to §9. The other seven §9 blobs (including the filter, `8f75cd6f…`) also match on disk |
+| CLI | `npx supabase --version` in the main checkout: `2.116.0` (the repository's pinned dev dependency in `node_modules`) |
+| Linked project | Checked from local files only, with no Management API call. The main checkout's `supabase/.temp/project-ref` equals `linked-project.json`'s `ref` (name `mercurius-marketplace`) and the host of the Supabase URL in `.env.local`. The ref is not recorded |
+| Owner edits | The main checkout's two uncommitted edits (`governance/POSTHOG-ANALYTICS.md`, `governance/TRACEABILITY.md`) were not touched: no branch switch, stash, commit or reset. This record was edited in a separate worktree from `origin/main` `9c4e1c1` |
+
+**Command**, from the main checkout (only as the working directory for the link), with the absolute script path into the S1 worktree at `8a1cff3`: `npx supabase db query --linked -o csv -f <S1 worktree>/scripts/phase8-s1-r3f-storage-grants.sql > .phase5-local/phase8-s1/hosted-r3f.csv`. Started 2026-12-13T17:50:47Z (12:50:47 EST), exit 0, 15 lines, 852 bytes. It ran once. No other hosted command ran.
+
+**Checks before any value was read:**
+- `scan`: exit 0 (clean) on the output, and on the stderr file, which holds only the CLI's login and update notices;
+- shape check (§3), exactly as written: header check exit 0; key check exit 0 (the 14 keys equal the expected list, in order).
+
+**Output** (header and the 14 data rows verbatim; md5 of the file `f4d5635f6e8678e199e2564501669a03`):
+
+```text
+kind,object,value
+acl_hash,storage.buckets,041cf8e8f22f867a6977a74526c67d7f|equal to R3 hosted
+acl_hash,storage.objects,041cf8e8f22f867a6977a74526c67d7f|equal to R3 hosted
+acl_source,storage.buckets,explicit relacl
+acl_source,storage.objects,explicit relacl
+grant_option,storage.buckets,none
+grant_option,storage.objects,none
+grants,storage.buckets PUBLIC,none
+grants,storage.buckets anon,"DELETE,INSERT,SELECT,UPDATE"
+grants,storage.buckets authenticated,"DELETE,INSERT,SELECT,UPDATE"
+grants,storage.buckets service_role,"DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+grants,storage.objects PUBLIC,none
+grants,storage.objects anon,"DELETE,INSERT,SELECT,UPDATE"
+grants,storage.objects authenticated,"DELETE,INSERT,SELECT,UPDATE"
+grants,storage.objects service_role,"DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+```
+
+**Comparison** with §3's expected values and with R3:
+
+| Row | Hosted (2026-12-13 ET) | Result |
+|---|---|---|
+| `acl_hash`, each table | `041cf8e8f22f867a6977a74526c67d7f|equal to R3 hosted` | **Equal to the original R3 hosted hash.** Not a `CHANGED` observation |
+| `acl_source`, each table | `explicit relacl` | As expected; not `owner default` |
+| `grant_option`, each table | `none` | As expected; no grant option |
+| `grants` `PUBLIC`, each table | `none` | As expected; no `PUBLIC` grant |
+| `grants` `anon`, `authenticated`, each table | `DELETE,INSERT,SELECT,UPDATE` | Equal to the offline candidate |
+| `grants` `service_role`, each table | `DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE` | Equal to the offline candidate |
+
+**Reading (R3-2 stays open):**
+- The offline candidate (§8, R3-2) is **confirmed by direct read**: hosted `anon` and `authenticated` hold `DELETE`, `INSERT`, `SELECT` and `UPDATE` on `storage.buckets` and `storage.objects`, and lack `MAINTAIN`, `REFERENCES`, `TRIGGER` and `TRUNCATE`, which the local replay grants. `service_role` holds all eight on both sides.
+- Both hashes equal R3's hosted value, so the direct grants are **unchanged since R3** (2026-12-12 ET). No `CHANGED`, `PUBLIC` grant, grant option or owner default was observed, so no new observation is recorded.
+- This establishes **what** differs, not why or when. Only direct ACL entries were read, not grants through role membership. **R3-2 stays open for Codex review** (Q7); the difference is not classed as acceptable, and nothing was changed. R3's rows, the candidate table and the local dry run above are unchanged.
+
 ### Deviations
 
 - None from the R4 or R7 procedure. Each read ran once, through the filter, with exit 0; no refusal and no retry.
@@ -767,13 +834,16 @@ The R3-1 check, `scripts/phase8-s1-r3-1-crlf-check.sql`, the fingerprint script 
 - **R2/R3, link check:** the production link was verified from local files: the project-ref, `linked-project.json` and the `.env.local` URL host. No Management API call was made to confirm it, since none was authorized.
 - **R2/R3, extra scan:** `scan` was also run on the two stderr files before they were read (CLI notices only). The runbook names only the SQL outputs.
 - **R2/R3, no other deviation:** each read ran once with exit 0, from `<script-commit>` with matching blobs, against the reused R1 baseline. No retry and no edited SQL.
+- **R3-F, CI wait:** at the first check, `main` CI run 49139965744 on `9c4e1c1` was still in progress. The read waited until it completed with success; the date, `origin/main` and the migration diff were checked again just before the read.
+- **R3-F, extra scan:** as for R2/R3, `scan` was also run on the stderr file before it was read (CLI notices only).
+- **R3-F, no other deviation:** the read ran once with exit 0, from `8a1cff3` with the §9 blob. No retry and no edited SQL.
 
 ### Still to fill in after separate authorization
 
 Not run:
 - R0 checks for the hosted reads R5 and R6;
 - R2b (owner-only), and Josh's private comparison of the R2 and R2b snapshot labels: record "matched" or "differed" only;
-- explaining R3-2: R3-F is prepared (§3) and needs Codex review and its own authorization (§7, block 3). R3-1 is explained by Codex's disposition and needs no hosted read (§8);
+- explaining R3-2: R3-F has run once (2026-12-13 ET, [R3-F](#r3-f-hosted-once) above) and observed the grants directly; **R3-2 stays open for Codex review**. R3-1 is explained by Codex's disposition and needs no hosted read (§8);
 - R5 and R6 outputs; for Vercel, "link check passed" without the ids;
 - the dashboard's PITR add-on billing status (R7; the plan is recorded as Pro, owner-verified);
 - the owner's AG-1 decision, verbatim without the label;
