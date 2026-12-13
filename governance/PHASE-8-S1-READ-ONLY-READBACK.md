@@ -1,11 +1,12 @@
 # Phase 8 slice S1: read-only security and recovery readback, prepared (TRACE-170)
 
-**Status:** PR #291 merged as `main` `7842e26`. **R4 and R7 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8).** **R1, the local synthetic baseline, run on 2026-12-12 ET under its own separate authorization (§8): an exact replay of `2fdf8a8`'s 253 migrations.** **R2 and R3 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8): R2 equal to the baseline; R3 valid, with 13 differing objects recorded as open findings R3-1 and R3-2.** No other hosted read has been run. This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
+**Status:** PR #291 merged as `main` `7842e26`. **R4 and R7 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8).** **R1, the local synthetic baseline, run on 2026-12-12 ET under its own separate authorization (§8): an exact replay of `2fdf8a8`'s 253 migrations.** **R2 and R3 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8): R2 equal to the baseline; R3 valid, with 13 differing objects recorded as open findings R3-1 and R3-2.** **Follow-up of 2026-12-13 ET (offline and local only, §8):** R3-1 explained by CRLF in the 11 function bodies (Codex disposition), with a reproducible local check; R3-2 stays open, with an offline-derived candidate grant list; follow-up read R3-F prepared and dry-run locally, **not run on hosted and not authorized**. No other hosted read has been run. This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
 **Authority:**
 - The owner's instruction of 2026-12-12 ET, in part: "Prepare S1 for Codex review … Prepare narrowly scoped SELECT-only scripts and read-only inspection steps, with expected results, permitted output and stop conditions. Account identities needed for the owner's access decision must stay out of repository files and public PR output. Do not execute hosted reads yet."
 - The owner's relay of Codex's review of `b22f128`, 2026-12-12 ET: five change requests, applied in PR #290 at `688aefb`.
 - The owner's relay of Codex's review of `688aefb`, 2026-12-12 ET: "Prepare one focused follow-up patch with regression evidence": fail-closed output filtering with the complete Vercel listing shape and a pinned CLI version; schema USAGE/CREATE grant options and type ownership in the fingerprint; separate script, migration-baseline and serving-deployment references; zero-admin agreement between R2 and R2b; explicit backup time formats and units. Also: "S1 may proceed before the full Phase 8 sequence is approved, after technical clearance and Josh's explicit authorization for the selected reads", "Keep R8 out", and "This prompt authorizes repository preparation and synthetic tests only. No hosted reads or writes, local DB reset, merge, deployment, paid setup, or activation."
 - The owner's relay of Codex's review of `f5bbd5a`, 2026-12-12 ET: "Revise PR #291 in place under TRACE-170." It asks for the R5 target binding ("Before starting Vercel env ls, verify that the local link identifies the owner-authorized team and project. Require the returned team/project to match for both populated and empty output. A syntactically valid listing for another project must be refused without exposing values or value fragments"), GitHub Actions commands bound to `Jcoley-Mercurius/mercurius-marketplace-next`, and the Q4, Q7, Q8 and N1 dispositions (§6). "Keep R8 out." "No production reads or writes, local DB reset, merge, deployment, paid setup, or activation is authorized."
+- The owner's instruction of 2026-12-13 ET, relaying Codex's dispositions of R3-1 and R3-2, in part: "Record Codex's R3-1 disposition in the existing S1 evidence: explained by CRLF in the 11 function bodies. Preserve the original mismatch and add a reproducible offline check, including the pricing_server_now control. Drop the function checks from R3-F." "Keep R3-2 open. Record the candidate grant lists and matching hashes as offline-derived evidence. Prepare and test locally a single SELECT-only R3-F that checks direct grants and grant options on storage.buckets and storage.objects for PUBLIC, anon, authenticated and service_role. Include the canonical ACL hash for each table so it can be compared to the original R3 snapshot. If the hash has changed, record the new observation separately. Keep any Storage migration metadata only if you can explain what the local-versus-hosted comparison would establish." "This authorizes repository work and a read-only local dry run only. No hosted reads, changes, resets, or activation."
 
 Phase 7 stays closed with named exceptions ([DEC-2026-086](DECISION-LOG.md)). Its carried pre-booking obligations stay in the [register](PHASE-7-FOLLOW-UP-REGISTER.md), unchanged. Booking, payment, scheduler and email stay closed. Sentry stays dormant and O3b's spending stays postponed. As relayed: M1-B source review is complete with no blocker; Josh's and the bookkeeper's separate finance sign-offs remain outstanding.
 **Base:** `main` `2fdf8a8` (#290). **Prepared by:** Claude, 2026-12-12 ET; follow-up and its revision the same day. R4 and R7 were recorded on a branch from `main` `7842e26`.
@@ -119,6 +120,60 @@ Josh opens the label row himself, in his own terminal and not through the agent,
 - **Recorded on a difference:** each differing object name and which component differs (e.g. `owner=`, `grants=`, `trg=`, `acl=`). No hosted definition is printed or fetched to "see why". Explaining it is a follow-up read for Codex to scope. **Unexplained drift stays open (Q7):** no difference is classed as acceptable in S1. Locally `public` is owned by `pg_database_owner`; a hosted project created earlier may show another owner, which is recorded as a schema `owner=` difference.
 - **Stop:** the `session` rows differ, which makes the comparison invalid. Record that and stop R3.
 - **Not covered (stated limits):** Supabase-managed schema internals (`auth`, `storage` tables, `realtime`), extension versions, Edge function code, default privileges for future objects, PostgREST's exposed-schema setting, type USAGE grants, range types, and schema grants to roles other than the four client roles.
+
+### R3-F Storage grants follow-up for R3-2: `scripts/phase8-s1-r3f-storage-grants.sql` (hosted SQL, one statement; prepared 2026-12-13 ET, not authorized)
+
+- **Purpose:** to observe directly the grants R3 reduced to `grants=041cf8e8…` on `storage.buckets` and `storage.objects`. The offline candidate is in §8. R3-F reads **no function**: R3-1 needs no hosted read (§8).
+- **What it reads:**
+  - for each of the two tables, the direct ACL entries (`pg_class.relacl`, or the owner's default when it is NULL) to `PUBLIC`, `anon`, `authenticated` and `service_role`, each privilege marked `*` when it carries WITH GRANT OPTION;
+  - whether `relacl` is explicit or the owner default;
+  - the **canonical ACL hash**, built exactly as R3's `grants=` component and compared in SQL with R3's two recorded values;
+  - Storage's own migration history (`storage.migrations`): count, latest id, an md5 over the ordered `id:name` list, and the names of any migration after the R1 baseline's latest id (62).
+- **Guard on `storage.migrations`:** it is read only if `has_table_privilege` allows it, through `query_to_xml`. A permission refusal therefore cannot fail the grant rows; the row prints `not readable by <role>`.
+- **What it does not read:** no row of either table, no role setting, no function. Grants inherited through role membership are not read either: only direct ACL entries.
+- **Command:** from the main checkout, `npx supabase db query --linked -o csv -f <S1 worktree>/scripts/phase8-s1-r3f-storage-grants.sql > .phase5-local/phase8-s1/hosted-r3f.csv`, then `scan`. Supabase CLI 2.116.0.
+- **Output:** a header and 15 rows:
+  - 8 `grants` rows: one per table and grantee;
+  - 2 `grant_option` rows;
+  - 2 `acl_source` rows;
+  - 2 `acl_hash` rows;
+  - 1 `storage_migrations` row.
+- **Allowed output (repository and PR):** every row verbatim. It holds role names, privilege names, `none`, fixed labels, md5s, and Storage migration count, ids and names. These are public platform migration names. Nothing else is read.
+- **Expected, if the offline candidate is right:**
+
+  | Row | Expected |
+  |---|---|
+  | `grants` `anon`, `authenticated` (each table) | `DELETE,INSERT,SELECT,UPDATE` |
+  | `grants` `service_role` (each table) | `DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE` |
+  | `grants` `PUBLIC`; `grant_option` | `none`; `none` |
+  | `acl_source` | `explicit relacl` |
+  | `acl_hash` (each table) | `041cf8e8f22f867a6977a74526c67d7f|equal to R3 hosted` |
+  | `storage_migrations` | No expectation; read as below |
+
+- **What the Storage migration comparison would establish** (hosted against the R1 stack's `63|62|49e607faba84a833e8fb96489738f24a`, storage-api `v1.70.3`). It identifies the Storage schema version on each side. By itself, it never shows who changed a grant or when.
+
+  | Result | What it establishes |
+  |---|---|
+  | `equal to R1 baseline` | Both sides have the same Storage migration history. A Storage version difference therefore cannot explain R3-2: the grant change happened outside that history. R3-2 stays open |
+  | Later migrations listed after 62 | Consistent with a version difference. It becomes an explanation only if the public storage-api source of those named migrations contains these revokes. That check is offline, after the read. Until then R3-2 stays open |
+  | Fewer migrations, or a different list | Recorded as its own observation |
+  | `not readable by …` | No comparison. The grant rows are unaffected |
+
+- **Recording:**
+  - R3-F's rows go in a new dated table in §8. R3's rows and the candidate are not edited.
+  - `acl_hash` `equal to R3 hosted`: the candidate is confirmed by direct read, and the grants are unchanged since R3. That establishes **what** differs, not why. R3-2 stays open for Codex.
+  - `CHANGED`: recorded **as a separate new observation**. The R3 snapshot and the candidate stand as recorded, and the candidate is neither confirmed nor refuted.
+- **Stop conditions:**
+  - the common stop conditions (§3);
+  - an R0 check fails:
+    - the blob differs from §9;
+    - a migration has been added to `main` after `2fdf8a8` (a repository migration could then change these grants);
+    - the linked project is not the authorized production project;
+    - the CLI is not 2.116.0;
+  - the statement returns an error: record its SQLSTATE and class only. No retry and no edited SQL;
+  - the output is not a header plus 15 rows of the five kinds: record its line count and stop, without interpreting it;
+  - `CHANGED`, a `PUBLIC` grant, any grant option, or `owner default`: record it. No further read.
+  - **Whatever the result:** no GRANT, REVOKE or other write in S1.
 
 ### R4 Edge function deployed state (Management API)
 
@@ -292,6 +347,9 @@ Replace `<script-commit>`, `<baseline-commit>` and `<date>`. Proposed: `<script-
 >
 > I will run the owner-only admin review myself in the Supabase dashboard. I will compare its snapshot label with the readback's privately on my own screen, and report only the admin count and whether they matched. I will give my AG-1 decision separately, by ordinal within that snapshot. Any later account action needs a fresh private identification and its own authorization. I will also report the plan and PITR add-on from the dashboard.
 > Not authorized: any write; any migration, push or dry run; any account, role or permission change; any function deploy, undeploy, download or invocation; any secret or environment change, pull or JSON listing; listing or downloading storage objects; any backup restore or PITR, add-on or plan change; platform-access reads; CI reruns; merge; deployment; activation. Booking, payment, scheduler and email stay closed. Sentry stays dormant. O3b stays postponed.
+
+**Block 3, R3-F (prepared 2026-12-13 ET; after Codex review of this revision).** Replace `<date>` and `<script-commit>`. `<script-commit>` is this revision's reviewed head. It is a separate authorization; blocks 1 and 2 are not reused.
+> I authorize Phase 8 S1 read R3-F only, once, on <date> ET, against the verified production Supabase project. Before running, verify current `main` and its CI, confirm that no migration has been added to `main` after `2fdf8a8`, and verify the §9 blob of `scripts/phase8-s1-r3f-storage-grants.sql` at reviewed commit <script-commit>. Run that script once with Supabase CLI 2.116.0 and `supabase db query --linked`, write its output to the git-ignored S1 folder, and pass the filter scan before reading it. Record its permitted rows in §8 and compare each table's ACL hash with the R3 snapshot; if a hash has changed, record it as a separate new observation. R3-2 stays open. This authorization covers R3-F only. Not authorized: any other hosted read; any GRANT, REVOKE or other write; a retry or edited SQL; a reset; merge; deployment; activation.
 
 ## 8. Results
 
@@ -565,6 +623,108 @@ All 11 were last defined in migrations dated 2026-08-09 to 2026-08-15. Ten are S
 
 Nothing was changed, and no hosted definition or grant list was read to explain either finding.
 
+#### R3 follow-up: R3-1 disposition, R3-2 offline evidence, R3-F dry run (2026-12-13 ET; offline and local only)
+
+The two findings above stay as recorded on 2026-12-12; their text and tables are unchanged. This follow-up ran **no hosted read**. The hosted md5s used here are copied from R3's recorded output. The only database reads were SELECT statements on the local `phase5-isolated` stack, with `default_transaction_read_only=on`; the R3-F guard test also used a read-only transaction that was rolled back. That stack is still the R1 replay:
+- before the reads: `schema_migrations` `253|20261217001000`, fingerprint `ALL` `51dd014a…`;
+- after them: both unchanged.
+
+##### R3-1: explained by CRLF in the 11 function bodies (Codex disposition)
+
+**Disposition, as relayed by the owner:** R3-1 is explained by CRLF in the 11 function bodies. The original mismatch above is preserved as observed.
+
+**Mechanism:**
+- R3's `def=` is `md5(pg_get_functiondef(oid))`.
+- `pg_get_functiondef` rebuilds the header (`CREATE OR REPLACE FUNCTION … AS $function$`) with LF line ends, and copies the stored body (`prosrc`) unchanged.
+- No file in `supabase/migrations/` contains a CR byte (`grep -lU $'\r'` finds none).
+- So a hosted body created from a CRLF copy of the same source keeps a CR before each LF, in the body only.
+
+**Reproducible check:** `scripts/phase8-s1-r3-1-crlf-check.sql`.
+- One SELECT, local only.
+- It embeds R3's baseline and hosted md5s for the 11 functions and the control, and prints names, booleans and LF counts only.
+- Command: `PGOPTIONS='-c default_transaction_read_only=on' psql "<local db url>" -AtX -f scripts/phase8-s1-r3-1-crlf-check.sql`.
+- Columns: does the local definition's md5 equal R3's baseline? Does it equal R3's hosted md5, (a) as stored, (b) with the body's LFs turned into CRLFs, (c) with every LF turned into CRLF, header included? The last column counts the LFs in the body.
+
+| Function | as stored = baseline | as stored = hosted | body CRLF = hosted | all CRLF = hosted | body LFs |
+|---|---|---|---|---|---|
+| `find_eligible_packages(uuid, text, text, text, uuid)` | true | false | **true** | false | 36 |
+| `find_public_eligible_providers(text, text, text)` | true | false | **true** | false | 32 |
+| `get_completed_job_counts(uuid[])` | true | false | **true** | false | 23 |
+| `get_vendor_earnings_metrics(uuid)` | true | false | **true** | false | 41 |
+| `get_vendor_operational_metrics(uuid)` | true | false | **true** | false | 74 |
+| `offer_next_for_request(uuid)` | true | false | **true** | false | 20 |
+| `refresh_custom_package_price_review_from_package()` | true | false | **true** | false | 10 |
+| `refresh_custom_package_price_review_from_tier()` | true | false | **true** | false | 17 |
+| `resolve_package_tier_price(uuid, uuid)` | true | false | **true** | false | 56 |
+| `stamp_invoice_released_at()` | true | false | **true** | false | 11 |
+| `start_request_matching(uuid)` | true | false | **true** | false | 23 |
+| **Control:** `pricing_server_now()` | true | **true** | true | false | **0** |
+
+All functions are in `public`. The output's sha256 over two identical runs is `7a443af0…`.
+
+**Reading:**
+- **The 11 functions.** Each hosted md5 is reproduced exactly from the local definition by turning the body's LFs into CRLFs. No other form tried reproduces it: neither the definition as stored nor one with the header's LFs converted too.
+- **The control.** `pricing_server_now()` was last defined in `20260809120000`, the same migration as `resolve_package_tier_price`, and its R3 md5 is equal on both sides. Its body, `SELECT now();`, is on one line and has no LF, so a CRLF source could not show up in it; the transform leaves its md5 unchanged.
+- **The header.** "All CRLF" is false for every row, the control included. The hosted headers carry LF, as `pg_get_functiondef` generates them.
+- **Supplementary check.** An ad-hoc tokenizer (not a committed script) read the 11 local bodies, handling comments and quoted, `E''` and dollar-quoted literals. It printed counts only: 81 literals, **0 spanning a line break**. On that reading, the CRs sit only in whitespace and comments and change no literal value. This is a heuristic, not reviewed evidence. Codex can ask for it as a script.
+- **Not established:** how the CRs reached hosted, meaning which migrations were applied from a CRLF copy, and when. No hosted definition was fetched.
+- **Later R3 runs.** The fingerprint is unchanged, so these 11 rows keep differing until hosted is redefined from an LF source. That would be a write, needing its own authorization. A later comparison can rerun this check instead of raising R3-1 again.
+- **R3-F.** It carries no function check (the owner's instruction).
+
+##### R3-2: stays open; offline-derived candidate grant list
+
+R3's `grants=` is an md5 over `<grantee>:<PRIVILEGE>[*]` entries for `PUBLIC`, `anon`, `authenticated` and `service_role`, joined with `,` in collate "C" order (the fingerprint's `acl` CTE). Both tables carry the same list on each side.
+
+| Side | Grant list (each table) | md5 | Source |
+|---|---|---|---|
+| R3 baseline | `anon`, `authenticated`, `service_role` each: `DELETE`, `INSERT`, `MAINTAIN`, `REFERENCES`, `SELECT`, `TRIGGER`, `TRUNCATE`, `UPDATE`. No grant option; `PUBLIC` none | `5f2f532e0401b04a7aedca2cae39f0b8` | Read directly from the local R1 stack's `relacl` with R3's expression |
+| R3 hosted, **candidate** | `anon`, `authenticated` each: `DELETE`, `INSERT`, `SELECT`, `UPDATE`. `service_role`: all eight. No grant option; `PUBLIC` none | `041cf8e8f22f867a6977a74526c67d7f` | **Offline search; not read from hosted** |
+
+The exact strings, which reproduce both md5s with `printf %s '<list>' | md5sum`:
+
+```text
+baseline:  anon:DELETE,anon:INSERT,anon:MAINTAIN,anon:REFERENCES,anon:SELECT,anon:TRIGGER,anon:TRUNCATE,anon:UPDATE,authenticated:DELETE,authenticated:INSERT,authenticated:MAINTAIN,authenticated:REFERENCES,authenticated:SELECT,authenticated:TRIGGER,authenticated:TRUNCATE,authenticated:UPDATE,service_role:DELETE,service_role:INSERT,service_role:MAINTAIN,service_role:REFERENCES,service_role:SELECT,service_role:TRIGGER,service_role:TRUNCATE,service_role:UPDATE
+candidate: anon:DELETE,anon:INSERT,anon:SELECT,anon:UPDATE,authenticated:DELETE,authenticated:INSERT,authenticated:SELECT,authenticated:UPDATE,service_role:DELETE,service_role:INSERT,service_role:MAINTAIN,service_role:REFERENCES,service_role:SELECT,service_role:TRIGGER,service_role:TRUNCATE,service_role:UPDATE
+```
+
+**How the candidate was found** (offline; the scratch programs are not committed):
+1. **125 hand-written variants.** Each role with all eight privileges, with seven (no `MAINTAIN`, as after a `GRANT ALL` made before PG17), or with none, and grant option on or off per role. **None matched hosted.** A missing `MAINTAIN` alone does not explain R3-2.
+2. **An exhaustive search.** In R3's exact format, with `PUBLIC` holding nothing, each of `anon`, `authenticated` and `service_role` independently held any subset of the eight PG17 table privileges, with grant option on all or none of them: 133,432,831 lists. Exactly two matched:
+   - the baseline list, which the search recovered as a check on itself;
+   - the candidate above.
+
+**What this does and does not establish:**
+- An md5 match is strong evidence that the candidate is the string R3 hashed. But it is derived, not observed, and it is not a hosted read.
+- If the candidate is right, hosted `anon` and `authenticated` lack `MAINTAIN`, `REFERENCES`, `TRIGGER` and `TRUNCATE` on both tables, which the local replay grants. The match says nothing about why or when.
+- R3-2 **stays open** (Q7). The candidate is neither an explanation nor classed as acceptable, though it would grant clients fewer privileges than the replay does.
+- R3-F (§3) is prepared to observe the grants directly.
+
+##### R3-F local dry run (R1 stack; read-only)
+
+- **Runs:**
+  - psql with `default_transaction_read_only=on`: exit 0;
+  - `supabase db query --db-url <local> -o csv`, the client the hosted run would use, with the repository's pinned CLI 2.116.0: exit 0, 16 lines;
+  - `scan` clean on stdout and stderr; stderr holds the CLI's update notice only;
+  - two CLI runs gave byte-identical output (md5 `77c12811…`).
+- **Output** on the local baseline:
+  - `grants`: `PUBLIC` `none` on both tables; `anon`, `authenticated` and `service_role` each `DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE` on both;
+  - `grant_option`: `none`, both;
+  - `acl_source`: `explicit relacl`, both;
+  - `acl_hash`: `5f2f532e0401b04a7aedca2cae39f0b8|equal to R3 baseline, not R3 hosted`, both. This is R3's baseline value, so R3-F's hash is R3's `grants=` expression;
+  - `storage_migrations`: `63|62|49e607faba84a833e8fb96489738f24a|after 62: none|equal to R1 baseline`.
+- **Branches exercised with SELECT only:**
+  - **Guard:** `set local role authenticated` inside a read-only transaction, rolled back (`authenticated` cannot select `storage.migrations`). Result: `not readable by authenticated`, with the grant and hash rows unchanged.
+  - **Literal ACLs**, in a scratch copy with the catalog source replaced by literal `aclitem[]` values:
+
+    | Literal ACL | Result |
+    |---|---|
+    | The candidate, plus an owner entry | `041cf8e8…|equal to R3 hosted` and the candidate lists. The owner entry is excluded |
+    | `service_role` with grant options | `CHANGED`, with `grant_option` `service_role` |
+    | `PUBLIC` `SELECT` added | `CHANGED` |
+    | NULL `relacl` | `owner default`, every grantee `none`, `-|CHANGED` |
+
+- **Deviation:** in the fresh worktree, the first CLI run resolved the global CLI 2.111.0 through `npx`. It was rerun with the repository's 2.116.0 (the main checkout's `node_modules`), and the recorded output is from 2.116.0. For the hosted run, R0 requires 2.116.0.
+
 ### Deviations
 
 - None from the R4 or R7 procedure. Each read ran once, through the filter, with exit 0; no refusal and no retry.
@@ -583,7 +743,7 @@ Nothing was changed, and no hosted definition or grant list was read to explain 
 Not run:
 - R0 checks for the hosted reads R5 and R6;
 - R2b (owner-only), and Josh's private comparison of the R2 and R2b snapshot labels: record "matched" or "differed" only;
-- explaining R3-1 and R3-2: a follow-up read for Codex to scope;
+- explaining R3-2: R3-F is prepared (§3) and needs Codex review and its own authorization (§7, block 3). R3-1 is explained by Codex's disposition and needs no hosted read (§8);
 - R5 and R6 outputs; for Vercel, "link check passed" without the ids;
 - the dashboard's PITR add-on billing status (R7; the plan is recorded as Pro, owner-verified);
 - the owner's AG-1 decision, verbatim without the label;
@@ -601,6 +761,13 @@ Not run:
 | `scripts/phase8-s1-fingerprint-mutation-check.mjs` | `d915f4da042bdf94aeed5889dd828a9b63081378` |
 | `scripts/phase8-s1-schema-fingerprint.sql` | `63127b8fe0c68215cb70a2b1f8e4366dd941be9d` |
 | `scripts/phase8-s1-security-readback.sql` | `b245788e4827d88fdb2e903dc54dd1ab490bc900` |
+
+**Added 2026-12-13 ET (R3 follow-up).** The six blobs above are unchanged. R3-F's blob is checked at its own R0. The CRLF check is local only and listed for reproduction.
+
+| Script | Blob |
+|---|---|
+| `scripts/phase8-s1-r3f-storage-grants.sql` | `840a3cb385a0d1e02eb22d070743125850508c76` |
+| `scripts/phase8-s1-r3-1-crlf-check.sql` | `727bb7b7c88f3e0604747674f6a382ce80dab900` |
 
 ## 10. Verification done in this follow-up (local only)
 
