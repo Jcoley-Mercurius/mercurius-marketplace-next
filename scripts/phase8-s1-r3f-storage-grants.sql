@@ -7,20 +7,21 @@
 --   authenticated and service_role: each privilege, with `*` when it carries WITH GRANT OPTION;
 --   the canonical ACL hash: md5 over the same list, built exactly as R3's grants= component
 --   (scripts/phase8-s1-schema-fingerprint.sql), compared in SQL with R3's two recorded values;
---   Storage's own migration history (storage.migrations), as a count, the latest id, an md5 over the
---   ordered id:name list and the names of any migration after the R1 baseline's latest id. It is read
---   only if the session may select it, through query_to_xml, so a permission refusal cannot fail the
---   grant rows. Otherwise it prints `not readable`.
--- It never reads a row of storage.objects or storage.buckets, a role setting or anything outside these.
+--   which grantees hold any grant option; whether relacl is explicit or the owner's default.
+-- It reads only pg_class for these two tables: never a row of storage.objects or storage.buckets,
+-- storage.migrations, a role setting or anything else.
 -- Effective privileges through role membership are not read: only direct ACL entries.
 --
--- Output: kind | object | value. Role names, privilege names, booleans, counts, migration ids and names,
--- and md5s only.
+-- Output: kind | object | value, 14 rows in this order of keys (kind, object), collate "C":
+--   acl_hash, acl_source, grant_option: storage.buckets, storage.objects (6 rows);
+--   grants: storage.buckets and storage.objects, each with PUBLIC, anon, authenticated, service_role (8 rows).
+-- Values: role names, privilege names, `none`, fixed labels and md5s only.
 --
 -- R3 values the hash is compared with (from the recorded R3 run, 2026-12-12 ET):
 --   R3 hosted:   041cf8e8f22f867a6977a74526c67d7f (both tables)
 --   R3 baseline: 5f2f532e0401b04a7aedca2cae39f0b8 (both tables; local R1 replay)
--- R1 baseline Storage migrations (local storage-api v1.70.3): 63|62|49e607faba84a833e8fb96489738f24a.
+-- Any hash other than R3 hosted, including a return to the R3 baseline, is labelled CHANGED: it is a
+-- separate new observation, never a confirmation of R3.
 --
 -- Usage (hosted, only under the owner's authorization of R3-F):
 --   npx supabase db query --linked -o csv -f scripts/phase8-s1-r3f-storage-grants.sql > <git-ignored file>
@@ -44,15 +45,7 @@ canon as (
       order by p.who collate "C", p.privilege_type collate "C")) as h
   from acl_src s left join picked p on p.tbl = s.tbl
   group by s.tbl
-),
-mig as (
-  select case when has_table_privilege('storage.migrations', 'SELECT') then
-    (xpath('/row/v/text()', query_to_xml(
-      'select count(*)::text || ''|'' || coalesce(max(id)::text, ''-'') || ''|''
-         || coalesce(md5(string_agg(id::text || '':'' || name, '','' order by id)), ''-'')
-         || ''|after 62: '' || coalesce(string_agg(case when id > 62 then id::text || '' '' || name end, '', '' order by id), ''none'') as v
-       from storage.migrations', false, true, '')))[1]::text
-  else 'not readable by ' || current_user end as v
+
 )
 select kind, object, value from (
 select 'grants' as kind, s.tbl || ' ' || g.who as object,
@@ -60,8 +53,8 @@ select 'grants' as kind, s.tbl || ' ' || g.who as object,
     order by p.privilege_type collate "C") from picked p where p.tbl = s.tbl and p.who = g.who), 'none') as value
 from acl_src s cross join grantees g
 union all
-select 'grant_option', s.tbl, coalesce((select string_agg(distinct p.who, ',' order by p.who) from picked p
-  where p.tbl = s.tbl and p.is_grantable), 'none')
+select 'grant_option', s.tbl, coalesce((select string_agg(d.who, ',' order by d.who collate "C")
+  from (select distinct p.who from picked p where p.tbl = s.tbl and p.is_grantable) d), 'none')
 from acl_src s
 union all
 select 'acl_source', s.tbl, case when s.relacl is null then 'owner default (relacl null)' else 'explicit relacl' end
@@ -69,13 +62,8 @@ from acl_src s
 union all
 select 'acl_hash', c.tbl, coalesce(c.h, '-') || '|' || case c.h
   when '041cf8e8f22f867a6977a74526c67d7f' then 'equal to R3 hosted'
-  when '5f2f532e0401b04a7aedca2cae39f0b8' then 'equal to R3 baseline, not R3 hosted'
-  else 'CHANGED: equal to neither R3 value' end
+  when '5f2f532e0401b04a7aedca2cae39f0b8' then 'CHANGED from R3 hosted: equal to R3 baseline'
+  else 'CHANGED from R3 hosted: equal to neither R3 value' end
 from canon c
-union all
-select 'storage_migrations', 'count|max id|md5(id:name)|after 62', m.v || case
-  when m.v like '63|62|49e607faba84a833e8fb96489738f24a|%' then '|equal to R1 baseline'
-  when m.v like 'not readable%' then '' else '|differs from R1 baseline' end
-from mig m
 ) r
 order by kind collate "C", object collate "C";
