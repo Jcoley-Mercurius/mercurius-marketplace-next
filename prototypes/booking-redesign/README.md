@@ -36,12 +36,12 @@ links each walkthrough. **Scenarios** in the top banner toggles the failure case
 
 ### Walkthroughs
 
-1. **Single fixed-price service.** Services → House Cleaning → ZIP 33904. You see the price on step 1, then details, then review. Edit a line from review. Request service, then the confirmation offers checkout. After checkout the request shows a waiting state.
+1. **Single fixed-price service.** Services → House Cleaning → ZIP 33904. You see the price on step 1, then details (address, dates, phone), then a review with nothing left to fill in. Edit a line from review. Request service, then the confirmation offers checkout. After checkout the request shows a waiting state.
 2. **Quote from a provider profile.** Provider "Gulfside Home Care" → Pressure Washing. The provider is shown as Preferred and the line as Quote required, with no checkout. In My requests: R-1038 quote ready, R-1035 revised quote with a diff, R-1032 expired quote with recovery.
 3. **Mixed Plan Builder plan with a ZIP change.** Plan Builder (33904) → Check this plan → change the ZIP to 33912. Pool becomes unavailable and cleaning goes from $160 to $170 with an explanation. The bar shortcut jumps to Pool; remove it or register interest. With "Price changes on submit" on, the final recheck stops submission until you accept.
 4. **Booking closed or unavailable.** Try 34102 (outside Lee County), 33924 (waitlist), Window Cleaning (no providers), "Admitted" off (early access), "Availability check fails" (Retry), or a preferred provider at 33957 (offer any provider).
 5. **Interrupted submission.** Turn on "Response lost on submit" and submit. You see the unknown state. Reload, then "Check and finish submitting" twice. It still yields one request, and the confirmation shows the count for that submission reference.
-6. **Managing a booking.** R-1041 scheduled: reschedule and cancel sheets show the fee and refund for the selected time before the visit (the prototype control "Appointment is … away"). R-1044 payment failed: retry. R-1046 provider unable: choose what happens next. R-1027 completed: receipt, review, report, book again. R-1030 weekly lawn: a change to one visit is separate from a change to future visits, which needs approval.
+6. **Managing a booking.** R-1041 scheduled: reschedule and cancel sheets show the fee and refund for the selected time before the visit (the prototype control "Appointment is … away"). R-1044 payment failed: retry. R-1046 provider unable: choose what happens next. After a visit ("Provider marks it complete" in the prototype controls) the homeowner confirms completion or reports a problem. R-1027 completed: receipt, review, report, book again. R-1030 weekly lawn: a change to one visit is separate from a change to future visits, which needs approval.
 
 Each request detail page has **Prototype controls** to move it through accept,
 unable, schedule, expire, resend and complete.
@@ -108,7 +108,10 @@ Layout B is carried through on phone and desktop for ZIP entry, review and booki
 - A next-action block on detail ("who acts next" plus one primary action)
 - Preferred/Confirmed and Preferred/Assigned qualifiers
 - Policy sheets that show the fee or refund for this visit
-- Requests grouped as Needs you, Waiting and Done
+- Requests grouped as Needs your answer (problems and soonest expiry first), Upcoming visits, Waiting on someone else, and Done
+- Phone number collected with the address on step 2, so the review step has no required fields
+- "What happens next" steps on each confirmation card
+- A completion step where the homeowner confirms the visit or reports a problem (existing "Completion pending" state)
 
 ## Product decisions and server capabilities needed
 
@@ -152,11 +155,12 @@ These are things the prototype assumes and the authorities don't yet settle:
 ## Checks actually run
 
 `capture/after.mjs` on Playwright Chromium against the local prototype:
-**78 passed, 0 failed, 0 console errors.** Results are in `screenshots/after/results.json`; 60 screenshots.
+**85 passed, 0 failed, 0 console errors.** Results are in `screenshots/after/results.json`; 61 screenshots.
+`capture/_sweep.mjs` checked every route and step at 320 px and 390 px: no horizontal overflow, and no control under 44 px tall.
 
 - Walkthroughs 1–6, including the scenario cases above, with assertions on price, status, focus and request counts
 - axe (WCAG 2.0/2.1/2.2 A and AA) on step 1, details with errors, review, confirmation, revised quote, blocked plan, dashboard and booking detail: no violations
-- No horizontal overflow at 390 px
+- No horizontal overflow at 390 px on step 1, details and review, or at 320 px on details and the dashboard
 - Keyboard:
   - every tabbed control had a visible focus style (13 checked)
   - focus moves to the step heading on navigation, and to the error summary on errors
@@ -181,6 +185,21 @@ PW_CHROMIUM=/opt/pw-browsers/chromium node prototypes/booking-redesign/capture/a
 ```
 
 Leave out `PW_CHROMIUM` where the project's own Playwright browser is installed.
+
+## Second review pass (2026-12-13)
+
+A second review of the first version found and fixed these:
+
+- **Sideways scrolling on a phone.** The details step overflowed by 24 px at 390 px, and every page overflowed at 320 px. The first pass only checked step 1 and review.
+- **Undersized tap targets.** The cadence select (40 px) and "What's included" (32 px) are now 44 px.
+- **Dashboard grouping.** Scheduled visits and the active plan were listed under "Needs you", so 8 of 10 requests looked urgent. They now sit under "Upcoming visits"; the six that need an answer are sorted with problems and the soonest expiry first, and each card says what happened and shows its expiry.
+- **Status wording.** A ready quote said "Quote required" and a provider who couldn't take a request said "Matching". They now use the existing labels "Quote ready" and "Provider choice needed".
+- **A required field on the review step.** The phone number was asked for at the moment of submitting. It moved to step 2.
+- **Missing completion step.** The prototype skipped from scheduled to completed. The homeowner now confirms completion or reports a problem, as the existing lifecycle expects.
+- **Confirmation wording.** "An eligible provider responds either way" was replaced with what paying now does and doesn't do, plus the steps that follow.
+- **Recurring plan detail.** It showed "Visit: Not set" for a plan with a confirmed next visit, and the weekly visits fell on different weekdays.
+
+One thing to confirm: the completion screen says a report holds the provider's payout during review. That follows the payout rule, but what happens if the homeowner never confirms is not stated in the authorities, so the prototype says nothing about it.
 
 ## Next
 

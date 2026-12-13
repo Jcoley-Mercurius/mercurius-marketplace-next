@@ -286,3 +286,25 @@ html.kb-open .actionbar { position: static; box-shadow: none; }
 .footer { border-top: 1px solid var(--border); padding: 24px 0 120px; color: var(--muted-fg); font-size: .8125rem; }
 @media print { .scenario-toggle, .scenario-panel, .proto-banner { display: none; } }
 @media (max-width: 560px) { .proto-banner { flex-wrap: nowrap; justify-content: space-between; text-align: left; } .proto-banner .long { display: none; } }
+
+/* Review pass: reflow at 320px, 44px targets, dashboard cards */
+.grid2 > *, .field, .control { min-width: 0; }
+input[type=date].control { padding-left: 8px; padding-right: 6px; }
+@media (max-width: 380px) { .grid2 { grid-template-columns: 1fr; } .brand-name { display: none; } }
+h1 { overflow-wrap: anywhere; }
+select.control, .line select { min-height: 44px; }
+details > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.req-item a { grid-template-columns: 1fr; gap: 6px; }
+.req-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.req-name { font-size: 1rem; }
+.req-lead { font-size: .9375rem; }
+.req-deadline { display: inline-block; font-size: .75rem; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--status-warning-bg); color: var(--status-warning); white-space: nowrap; }
+.steps { list-style: none; margin: 4px 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: .8125rem; color: var(--muted-fg); }
+.steps li + li::before { content: "→"; margin-right: 6px; color: var(--muted-fg); font-weight: 400; }
+.steps li.now { color: var(--foreground); font-weight: 600; }
+.header-nav a { min-width: 0; }
+@media (max-width: 380px) { .header-row { gap: 4px; } .header-nav { gap: 0; } .header-nav a { padding: 10px 6px; font-size: .8125rem; } .wrap { padding: 0 12px; } }
+.flow, .lines { grid-template-columns: minmax(0, 1fr); }
+.flow > *, .lines > * { min-width: 0; }
+.line .spread { flex-wrap: wrap; }
+@media (max-width: 380px) { .actionbar { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; } }

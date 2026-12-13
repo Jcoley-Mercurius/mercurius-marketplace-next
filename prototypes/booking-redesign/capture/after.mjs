@@ -85,17 +85,16 @@ for (const [label, vp, sc] of [["phone", { width: 390, height: 844 }, 2], ["desk
   await page.getByRole("link", { name: "Enter the service street address." }).click();
   ok(`errors (${label}): link moves focus to field`, await page.evaluate(() => document.activeElement?.id === "street"));
   ok(`errors (${label}): field described by its error`, (await page.locator("#street").getAttribute("aria-describedby"))?.includes("street-err"));
-  await page.locator("#street").fill("123 Synthetic Test Lane");
+  await page.locator("#street").fill("123 Synthetic Test Lane"); await page.locator("#phone").fill("239-555-0100");
   await page.locator("#q-house-cleaning-bathrooms").selectOption("2");
   await tap(page.getByRole("checkbox", { name: /Inside fridge/ }));
   await page.waitForTimeout(600);
-  if (label === "phone") await shot(page, `${label}-05-details`, true);
+  if (label === "phone") { await shot(page, `${label}-05-details`, true); await noOverflow(page, "details"); await page.setViewportSize({ width: 320, height: 844 }); await noOverflow(page, "details at 320px"); await page.setViewportSize(vp); }
   // reload in the same tab keeps the draft
   await page.reload(); await page.waitForTimeout(800);
   ok(`draft survives reload (${label})`, (await page.locator("#street").inputValue()) === "123 Synthetic Test Lane");
   await page.getByRole("button", { name: "Continue to review" }).click();
   await page.waitForTimeout(300);
-  await page.locator("#phone").fill("239-555-0100");
   await shot(page, `${label}-06-review-fixed`, label === "desktop");
   if (label === "phone") { await axe(page, "review"); await noOverflow(page, "review"); }
   // edit one line in place
@@ -106,7 +105,7 @@ for (const [label, vp, sc] of [["phone", { width: 390, height: 844 }, 2], ["desk
   await page.waitForTimeout(1200);
   const edited = await page.locator("#line-house-cleaning .line-price").innerText();
   ok(`edit line rechecks price (${label})`, /\$215\.00/.test(edited), edited.replace(/\s+/g, " "));
-  ok(`edit keeps other fields (${label})`, (await page.locator("#phone").inputValue()) === "239-555-0100");
+  ok(`edit keeps other fields (${label})`, /239-555-0100/.test(await page.locator("main").innerText()));
   await page.getByRole("button", { name: "Request service" }).click();
   await page.waitForURL(/#\/book\/done\//, { timeout: 8000 });
   await page.waitForTimeout(300);
@@ -136,11 +135,10 @@ for (const [label, vp, sc] of [["phone", { width: 390, height: 844 }, 2], ["desk
   ok("walkthrough 2: quote required at first result", /Quote required/.test(await page.locator("#line-pressure-washing").innerText()));
   await shot(page, "phone-12-check-quote");
   await page.locator("[data-action=to-details]").click();
-  await page.locator("#street").fill("123 Synthetic Test Lane");
+  await page.locator("#street").fill("123 Synthetic Test Lane"); await page.locator("#phone").fill("239-555-0100");
   await tap(page.getByRole("checkbox", { name: "Driveway" }));
   await page.locator("#q-pressure-washing-area").selectOption("medium");
   await page.getByRole("button", { name: "Continue to review" }).click();
-  await page.locator("#phone").fill("239-555-0100");
   await shot(page, "phone-13-review-quote", true);
   await page.getByRole("button", { name: "Request service" }).click();
   await page.waitForURL(/#\/book\/done\//); await page.waitForTimeout(300);
@@ -197,11 +195,10 @@ for (const [label, vp, sc] of [["phone", { width: 390, height: 844 }, 2], ["desk
   }
   await page.locator("#pq-house-cleaning").count();
   await page.locator("[data-action=to-details]").click();
-  await page.locator("#street").fill("123 Synthetic Test Lane");
+  await page.locator("#street").fill("123 Synthetic Test Lane"); await page.locator("#phone").fill("239-555-0100");
   await page.locator("#q-house-cleaning-bathrooms").selectOption("2");
   await page.locator("#q-lawn-mowing-lot").selectOption("standard");
   await page.getByRole("button", { name: "Continue to review" }).click();
-  await page.locator("#phone").fill("239-555-0100");
   await shot(page, `${label}-22-review-plan`, true);
   // refreshed terms on submit
   await page.evaluate(() => localStorage.setItem("mm-proto-scenario-v1", JSON.stringify({ priceChangeOnSubmit: true })));
@@ -252,9 +249,8 @@ for (const [label, vp, sc] of [["phone", { width: 390, height: 844 }, 2], ["desk
   const { context, page } = await fresh();
   await go(page, "#/book?service=pest-control&zip=33904"); await settle(page); await page.waitForTimeout(900);
   await page.locator("[data-action=to-details]").click();
-  await page.locator("#street").fill("123 Synthetic Test Lane");
+  await page.locator("#street").fill("123 Synthetic Test Lane"); await page.locator("#phone").fill("239-555-0100");
   await page.getByRole("button", { name: "Continue to review" }).click();
-  await page.locator("#phone").fill("239-555-0100");
   await page.evaluate(() => localStorage.setItem("mm-proto-scenario-v1", JSON.stringify({ submitLost: true })));
   await page.getByRole("button", { name: "Request service" }).click(); await page.waitForTimeout(1600);
   ok("lost response: unknown state + recovery label", await page.getByRole("button", { name: "Check and finish submitting" }).count() === 1);
@@ -282,7 +278,13 @@ for (const [label, vp, sc] of [["phone", { width: 390, height: 844 }, 2], ["desk
   const { context, page } = await fresh(vp, sc);
   await go(page, "#/requests"); await page.waitForTimeout(300);
   await shot(page, `${label}-33-dashboard`, true);
-  if (label === "phone") await axe(page, "dashboard");
+  if (label === "phone") {
+    await axe(page, "dashboard");
+    const groupOf = (id) => page.locator(`section:has(a[href="#/requests/${id}"]) h2`).first().innerText();
+    ok("dashboard: scheduled visit sits under Upcoming, not Needs your answer", /Upcoming/.test(await groupOf("R-1041")) && /Upcoming/.test(await groupOf("R-1030")));
+    ok("dashboard: problems lead the Needs your answer list", /R-1044|R-1046|R-1032/.test(await page.locator(".req-item a").first().getAttribute("href")));
+    await page.setViewportSize({ width: 320, height: 844 }); await noOverflow(page, "dashboard at 320px"); await page.setViewportSize(vp);
+  }
   await go(page, "#/requests/R-1041"); await page.waitForTimeout(300);
   await shot(page, `${label}-34-detail-scheduled`, label === "desktop");
   if (label === "phone") {
@@ -299,6 +301,11 @@ for (const [label, vp, sc] of [["phone", { width: 390, height: 844 }, 2], ["desk
     ok("cancel at 36h shows 50% refund", /\$90\.00 of \$180\.00/.test(await page.locator(".sheet").innerText()));
     await shot(page, "phone-36-cancel-36h");
     await page.getByRole("button", { name: "Keep visit" }).click();
+    await page.getByRole("button", { name: "Provider marks it complete" }).click(); await page.waitForTimeout(400);
+    ok("after the visit: homeowner is asked to confirm, with report as the alternative", /Completion pending/.test(await page.locator(".page-head").innerText()) && await page.locator(".next").getByRole("button", { name: "Report a problem" }).count() === 1);
+    await shot(page, "phone-36b-completion-pending");
+    await page.getByRole("button", { name: "Confirm visit completed" }).click(); await page.waitForTimeout(400);
+    ok("confirming completion closes the request with a receipt", /Completed/.test(await page.locator(".page-head").innerText()) && /Receipt/.test(await page.locator("main").innerText()));
     await go(page, "#/requests/R-1027"); await page.waitForTimeout(300);
     ok("completed: receipt + review + report + book again", /Receipt/.test(await page.locator("main").innerText()) && await page.getByRole("button", { name: "Report a problem" }).count() === 1 && await page.getByRole("link", { name: "Book this again" }).count() >= 1);
     await shot(page, "phone-37-completed", true);
@@ -344,13 +351,12 @@ for (const [label, vp, sc] of [["phone", { width: 390, height: 844 }, 2], ["desk
   }
   const inPage = seen.filter((s) => s.tag !== "BODY"); // BODY = focus left for the browser UI between cycles
   ok("keyboard: every tabbed control has a visible focus style", inPage.every((s) => s.visible), inPage.filter((s) => !s.visible).map((s) => s.id).join(", ") || `${inPage.length} controls`);
-  // Simulated on-screen keyboard on the review step
+  // Simulated on-screen keyboard on the details step
   await page.locator("#pq-house-cleaning").selectOption("3"); await page.waitForTimeout(700);
   await page.locator("[data-action=to-details]").click();
   await page.locator("#street").fill("123 Synthetic Test Lane");
   await page.locator("#q-house-cleaning-bathrooms").selectOption("1");
-  await page.getByRole("button", { name: "Continue to review" }).click();
-  await page.getByRole("button", { name: "Request service" }).click(); await page.waitForTimeout(400); // phone missing -> error
+  await page.getByRole("button", { name: "Continue to review" }).click(); await page.waitForTimeout(400); // phone missing -> error
   await page.getByRole("link", { name: /phone number/ }).click();
   await page.setViewportSize({ width: 390, height: 500 }); // ~344px keyboard
   await page.waitForTimeout(300);
@@ -367,7 +373,7 @@ for (const [label, vp, sc] of [["phone", { width: 390, height: 844 }, 2], ["desk
   await page.locator("#phone").fill("239-555-0100");
   await page.locator("#phone").press("Tab");
   await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
-  ok("keyboard closed: primary action back in reach", await inViewport(page, "[data-action=submit]"));
+  ok("keyboard closed: primary action back in reach", await inViewport(page, "[data-form=details] button[type=submit]"));
   await context.close();
 }
 

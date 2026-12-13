@@ -181,7 +181,7 @@
       { ...base, id: "R-1030", serviceId: "lawn-mowing", cadence: "weekly", model: "fixed", status: "plan_active", payment: "per_visit", price: { total: 40 }, assignedProviderId: "caloosa",
         answers: { lot: "standard" }, submittedAt: now - 30 * 24 * H, plan: { anchor: day(-21, 0) },
         visits: [
-          { id: "V-3", at: now - 7 * 24 * H, state: "completed", payment: "paid", amount: 40 },
+          { id: "V-3", at: day(-5, 8), state: "completed", payment: "paid", amount: 40 },
           { id: "V-4", at: day(2, 8), end: day(2, 10), state: "scheduled", payment: "paid", amount: 40 },
           { id: "V-5", at: day(9, 8), state: "proposed", payment: "not_due", amount: 40 },
         ],

@@ -227,7 +227,7 @@
   function field({ id, label, required, help, control }) {
     const err = ui.errors[id];
     const describedBy = [help ? `${id}-help` : "", err ? `${id}-err` : ""].filter(Boolean).join(" ");
-    return `<div class="field"><label for="${id}">${esc(label)}${required ? ` <span class="req">(required)</span>` : ` <span class="req">(optional)</span>`}</label>${help ? `<p class="help" id="${id}-help">${esc(help)}</p>` : ""}${control(describedBy ? `aria-describedby="${describedBy}"` : "", err ? `aria-invalid="true"` : "")}${err ? `<p class="err" id="${id}-err">${esc(err)}</p>` : ""}</div>`;
+    return `<div class="field"><label for="${id}">${esc(label)}${required === true ? ` <span class="req">(required)</span>` : required === false ? ` <span class="req">(optional)</span>` : ""}</label>${help ? `<p class="help" id="${id}-help">${esc(help)}</p>` : ""}${control(describedBy ? `aria-describedby="${describedBy}"` : "", err ? `aria-invalid="true"` : "")}${err ? `<p class="err" id="${id}-err">${esc(err)}</p>` : ""}</div>`;
   }
   function flash() { return ui.flash ? `<div class="notice tone-${ui.flash.tone}" role="status">${esc(ui.flash.text)}</div>` : ""; }
 
@@ -238,7 +238,7 @@
     const id = `line-${line.serviceId}`;
     const provider = line.preferredProviderId ? PROVIDERS[line.preferredProviderId] : null;
     const cadenceControl = mode === "check" && svc.cadences.length > 1
-      ? `<label class="sr-only" for="cad-${svc.id}">How often: ${esc(svc.name)}</label><select class="control" id="cad-${svc.id}" data-line="${svc.id}" data-set="cadence" style="width:auto;min-height:40px;padding:6px 10px">${svc.cadences.map((c) => `<option value="${c}" ${c === line.cadence ? "selected" : ""}>${esc(freq(c))}</option>`).join("")}</select>`
+      ? `<label class="sr-only" for="cad-${svc.id}">How often: ${esc(svc.name)}</label><select class="control" id="cad-${svc.id}" data-line="${svc.id}" data-set="cadence" style="width:auto;min-height:44px;padding:6px 10px">${svc.cadences.map((c) => `<option value="${c}" ${c === line.cadence ? "selected" : ""}>${esc(freq(c))}</option>`).join("")}</select>`
       : `<span>${esc(freq(line.cadence))}</span>`;
     const priceQ = svc.priceQuestion && (mode === "check")
       ? `<div class="field" style="margin-top:8px"><label for="pq-${svc.id}">${esc(svc.priceQuestion.label)} <span class="req">(sets the price)</span></label><select class="control" id="pq-${svc.id}" data-line="${svc.id}" data-answer="${svc.priceQuestion.key}" ${st.needsAnswer && ui.errors[`pq-${svc.id}`] ? 'aria-invalid="true"' : ""}><option value="">Choose…</option>${svc.priceQuestion.options.map(([v, l]) => `<option value="${v}" ${line.answers[svc.priceQuestion.key] === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>` : "";
@@ -268,7 +268,7 @@
         ${priceQ}
         ${answersSummary ? `<p class="small muted">${esc(answersSummary)}</p>` : ""}
         ${addonNames.length ? `<p class="small">Add-ons: ${esc(addonNames.join(", "))}</p>` : ""}
-        ${mode === "review" && svc.includes ? `<details><summary class="small" style="min-height:32px;cursor:pointer">What’s included</summary><ul class="small" style="margin:6px 0 0;padding-left:18px">${svc.includes.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></details>` : ""}
+        ${mode === "review" && svc.includes ? `<details><summary class="small" >What’s included</summary><ul class="small" style="margin:6px 0 0;padding-left:18px">${svc.includes.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></details>` : ""}
         ${st.commit && mode !== "check" ? `<p class="commit"><b>${st.model === "Quote" ? "Quote request:" : "Fixed price:"}</b> ${esc(st.commit)}</p>` : ""}
       </div>
       ${actions || mode === "review" ? `<div class="line-actions">${actions}${mode === "review" && !(st.actions || []).length ? `<button type="button" class="btn btn-outline btn-sm" data-action="edit-line" data-line="${svc.id}">Edit ${esc(svc.name)}</button>` : ""}</div>` : ""}
@@ -516,6 +516,9 @@
           ${ui.photos.length ? `<p class="small">${ui.photos.length} photo${ui.photos.length === 1 ? "" : "s"} attached: ${esc(ui.photos.join(", "))}</p>` : ""}
           </div></details>
       </section>
+      <section class="card stack" aria-labelledby="contact-d-h"><h2 id="contact-d-h" style="font-size:1.0625rem">Contact</h2>
+        ${field({ id: "phone", label: "Phone for visit updates", required: true, help: "For updates about this request.", control: (d, inv) => `<input class="control" id="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" value="${esc(draft.phone)}" data-bind="phone" ${d} ${inv}>` })}
+      </section>
       ${actionBar({ primary: `<button type="submit" class="btn btn-commitment btn-lg btn-block">Continue to review</button>`, note: "Next: review each service. Nothing is sent yet." })}
     </form>
     <aside class="side card" aria-label="Request summary"><h2 style="font-size:1rem;margin-bottom:12px">Your request · ${esc(draft.zip)}</h2>${summaryHtml()}<p style="margin-top:12px"><button type="button" class="btn btn-outline btn-sm" data-action="to-check">Edit services</button></p></aside></div></div>`;
@@ -562,8 +565,9 @@
         <div><dt>Preferred dates</dt><dd>${esc(fmtWindow(draft.window))}<br><span class="xs muted">A preference until a provider confirms a time.</span></dd></div>
         <div><dt>Access</dt><dd>${esc(draft.access)}</dd></div>
         ${ui.photos.length ? `<div><dt>Photos</dt><dd>${ui.photos.length} attached</dd></div>` : ""}</dl></section>
-      <section class="card stack" aria-labelledby="contact-h"><h2 id="contact-h" style="font-size:1.0625rem">Contact</h2>
-        ${s.signedIn ? `<p class="small">Signed in as <b>Test Homeowner</b> (homeowner@example.invalid).</p>${field({ id: "phone", label: "Phone for visit updates", required: true, control: (d, inv) => `<input class="control" id="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" value="${esc(draft.phone)}" data-bind="phone" ${d} ${inv}>` })}`
+      <section class="card" aria-labelledby="contact-h"><h2 id="contact-h" style="font-size:1.0625rem">Contact</h2>
+        <dl class="facts"><div><dt>Phone</dt><dd>${esc(draft.phone)} <button type="button" class="btn btn-link" data-action="to-details" data-focus="#phone" style="min-height:44px" aria-label="Edit phone number">Edit</button></dd></div></dl>
+        ${s.signedIn ? `<p class="small">Signed in as <b>Test Homeowner</b> (homeowner@example.invalid).</p>`
           : `<p class="small">Sign in or create an account to submit. Everything you’ve entered stays on this page when you come back.</p>`}
       </section>
       ${remaining.length ? `<section class="card card-mint" aria-labelledby="commit-h"><h2 id="commit-h" style="font-size:1.0625rem">What “Request service” does</h2><ul class="small" style="margin:8px 0 0;padding-left:18px;display:grid;gap:6px">${commitItems}</ul><p class="small" style="margin-top:8px"><b>Nothing is charged when you submit.</b> Your whole plan is submitted together; every service must be available first.</p></section>` : ""}
@@ -630,6 +634,7 @@
       const v = l.answers[q.key];
       if (q.required && (v == null || v === "" || (Array.isArray(v) && !v.length))) e[`q-${l.serviceId}-${q.key}`] = `${byId[l.serviceId].name}: answer “${q.label.replace(/\?$/, "")}”.`;
     }));
+    if (!/^[\d\s().+-]{10,20}$/.test(draft.phone.trim())) e.phone = "Enter a phone number for visit updates, such as 239-555-0100.";
     return e;
   }
 
@@ -654,8 +659,9 @@
           : outcomeOf(l)?.o?.kind === "unavailable" ? `${byId[l.serviceId].name} is not available yet in your area. Remove it to submit the rest.`
           : `${byId[l.serviceId].name}: ${st.label}. ${st.detail}`;
       });
-      if (!/^[\d\s().+-]{10,20}$/.test(draft.phone.trim())) e.phone = "Enter a phone number for visit updates, such as 239-555-0100.";
       if (Object.keys(e).length) { showErrors(e); return; }
+      const de = validateDetails(); // details are validated on step 2; this catches a draft restored without them
+      if (Object.keys(de).length) { draft.step = "details"; saveDraft(); showErrors(de); return; }
       ui.errors = {};
       // Final recheck: price and availability may have changed since the preview.
       ui.busy = true; render();
@@ -706,7 +712,17 @@
   }
 
   // ------------------------------------------------------------------ confirmation
+  // Adds where the request belongs on the dashboard and the one line of context its card shows.
   function requestPresentation(r) {
+    const p = presentBase(r);
+    if (r.reported && r.status !== "cancelled") p.pill = ["warning", "Issue reported"];
+    p.group = ["completed", "cancelled"].includes(r.status) ? "done" : ["scheduled", "plan_active"].includes(r.status) ? "upcoming" : p.tone === "act" || p.tone === "problem" ? "act" : "wait";
+    const nextVisit = r.visits?.find((v) => v.state === "scheduled");
+    p.context = r.status === "scheduled" ? fmtAppt(r.appointment) : nextVisit ? `Next visit ${fmtAppt({ start: nextVisit.at, end: nextVisit.end })}` : r.price ? (r.cadence === "one-time" ? money(r.price.total) : `${money(r.price.total)} ${unit(r.cadence)}`) : r.quote ? `Quote ${money(quoteTotal(r.quote))}` : "Quote required";
+    p.deadline = r.status === "quote_ready" ? r.quote.expiresAt : null;
+    return p;
+  }
+  function presentBase(r) {
     const svc = byId[r.serviceId];
     const prov = r.assignedProviderId ? PROVIDERS[r.assignedProviderId] : null;
     const pref = r.preferredProviderId ? PROVIDERS[r.preferredProviderId] : null;
@@ -716,20 +732,20 @@
       case "submitted":
       case "offer_pending":
         if (checkoutEligible) return { pill: ["neutral", "Submitted"], headline: "Request received — checkout available", who: "You can pay now", tone: "act",
-          body: `This single fixed-price request can be paid now (${money(r.price.total)}). An eligible provider responds either way; you’ll see their answer here.`, primary: { label: `Continue to checkout · ${money(r.price.total)}`, href: `#/checkout/${r.id}` } };
+          body: `This single fixed-price request can be paid now (${money(r.price.total)}). You can also wait until a provider accepts. Paying doesn’t set a visit time, and cancelling before a time is set is refunded in full.`, primary: { label: `Continue to checkout · ${money(r.price.total)}`, href: `#/checkout/${r.id}` } };
         if (r.payment === "paid") return { pill: ["neutral", "Submitted"], headline: "Paid — waiting for a provider", who: pref ? `${pref.name} (your preferred provider) responds next` : "An eligible provider responds next", tone: "wait",
           body: "We’ve offered your request to an eligible provider. Once they accept, they confirm a visit time within your preferred dates.", primary: null };
         return { pill: ["neutral", r.status === "submitted" ? "Submitted" : "Matching"], headline: "Request received", who: pref ? `${pref.name} (your preferred provider) responds next` : "An eligible provider responds next", tone: "wait",
           body: r.model === "quote" ? "Once a provider accepts, they review your details and send an itemized quote. Nothing is priced or charged until you approve it." : isPlan ? "Once a provider accepts the plan, Mercurius sets the visit schedule with them. Each visit is confirmed and paid on its own." : "We’ve offered your request to an eligible provider. You’ll be notified when they respond.", primary: null };
       case "provider_unable":
-        return { pill: ["warning", "Matching"], headline: "Provider choice needed", who: "You decide next", tone: "problem",
-          body: `${pref?.name ?? "The provider"} can’t take this request. We only offer it to another eligible provider if you say so.`, primary: { label: "Offer it to another eligible provider", action: "consent-any" } };
+        return { pill: ["warning", "Provider choice needed"], headline: `${pref?.name ?? "The provider"} can’t take this request`, who: "You decide next", tone: "problem",
+          body: `${pref?.name ?? "The provider"} isn’t able to do this one. We only offer it to another eligible provider if you say so.`, primary: { label: "Offer it to another eligible provider", action: "consent-any" } };
       case "provider_confirmed":
         if (r.payment === "failed") return { pill: ["warning", "Provider confirmed"], headline: "Payment didn’t go through", who: "You act next", tone: "problem", body: `Nothing was charged. ${prov.name} is holding your request; try again or use another card.`, primary: { label: `Try payment again · ${money(r.price.total)}`, href: `#/checkout/${r.id}` } };
         if (r.payment === "due") return { pill: ["success", "Provider confirmed"], headline: "Ready for checkout", who: "You act next", tone: "act", body: `${prov.name} accepted. Pay ${money(r.price.total)} to hold the visit; the provider then confirms a time.`, primary: { label: `Continue to checkout · ${money(r.price.total)}`, href: `#/checkout/${r.id}` } };
         return { pill: ["success", "Provider confirmed"], headline: "Provider is confirming a visit time", who: `${prov.name} acts next`, tone: "wait", body: `Paid. ${prov.name} picks a time within your preferred dates; you’ll see it here once it’s confirmed.`, primary: null };
       case "quote_ready":
-        return { pill: ["info", "Quote required"], headline: r.quote.version > 1 ? "Review revised quote" : "Review quote", who: "You decide next", tone: "act",
+        return { pill: ["info", "Quote ready"], headline: r.quote.version > 1 ? "Review revised quote" : "Review quote", who: "You decide next", tone: "act",
           body: `${prov.name} sent ${r.quote.version > 1 ? `a revised quote (version ${r.quote.version}). Version ${r.quote.version - 1} no longer applies.` : "an itemized quote."} It expires ${stamp.format(new Date(r.quote.expiresAt))} ET (in about ${Math.max(1, hoursUntil(r.quote.expiresAt))} hours).`, primary: { label: r.quote.version > 1 ? "Review revised quote" : "Review quote", action: "scroll-quote" } };
       case "quote_expired":
         return { pill: ["neutral", "Expired"], headline: "Quote expired", who: "You decide next", tone: "problem", body: "This quote expired after 24 hours. Your request has not been cancelled.", primary: { label: "Ask for an updated quote", action: "requote" } };
@@ -740,6 +756,8 @@
         return { pill: ["success", "Provider confirmed"], headline: "Provider is confirming a visit time", who: `${prov.name} acts next`, tone: "wait", body: "Paid. You’ll see the confirmed time here.", primary: null };
       case "scheduled":
         return { pill: ["success", "Scheduled"], headline: "Visit scheduled", who: `${prov.name} visits ${fmtAppt(r.appointment)}`, tone: "act", body: r.rescheduleAsked ? "You asked for a different time. Your current appointment stays until the provider agrees and Mercurius records the new time." : "The time below is confirmed. Need a change? See what each option costs before you confirm it.", primary: { label: `Message ${prov.name}`, action: "scroll-messages" } };
+      case "completion_pending":
+        return { pill: ["info", "Completion pending"], headline: "Did the visit go as expected?", who: "You confirm next", tone: "act", body: `${prov.name} marked the visit on ${fmtDate(r.appointment.start)} complete. Confirm it to close the request, or report a problem and Mercurius holds the provider’s payout while it’s reviewed.`, primary: { label: "Confirm visit completed", action: "confirm-complete" } };
       case "completed":
         return { pill: ["success", "Completed"], headline: "Visit completed", who: r.reviewed ? "Nothing needed from you" : "You can leave a review", tone: "act", body: `Completed ${fmtDate(r.appointment.start)}. Your receipt is below.`, primary: r.reviewed ? { label: "Book this again", href: `#/book?service=${r.serviceId}&zip=${r.zip}&provider=${r.assignedProviderId}` } : { label: "Leave a review", action: "review" } };
       case "cancelled":
@@ -767,6 +785,7 @@
         const showCheckout = r.payment === "due" && r.status === "submitted";
         return `<li class="line"><div class="line-top"><div><p class="line-name">${esc(svc.name)}</p><p class="line-meta">${esc(r.id)} · ${esc(freq(r.cadence))}</p></div><p class="line-price tabular">${r.price ? esc(money(r.price.total)) : "Quote"}<small>${r.price ? esc(unit(r.cadence)) : "no price yet"}</small></p></div>
           <div class="line-body"><p>${pill(...p.pill)}</p><p><b>Next:</b> ${esc(p.who)}.</p><p class="small">${esc(p.body)}</p>
+          <p class="xs muted" style="margin-top:10px;font-weight:600">What happens next</p><ol class="steps">${laterSteps(r).map((t, i) => `<li${i === 0 ? ' class="now"' : ""}>${esc(t)}</li>`).join("")}</ol>
           <p class="small muted">Preferred dates: ${esc(fmtWindow(r.preferredWindow))} — not an appointment yet.${r.preferredProviderId ? ` Preferred provider: ${esc(PROVIDERS[r.preferredProviderId].name)} — not assigned until they accept.` : ""}</p></div>
           <div class="line-actions">${showCheckout ? `<a class="btn btn-commitment btn-sm" href="#/checkout/${r.id}">Continue to checkout · ${esc(money(r.price.total))}</a>` : ""}<a class="btn ${showCheckout ? "btn-outline" : "btn-default"} btn-sm" href="#/requests/${r.id}">Open request ${esc(r.id)}</a></div>
           ${!showCheckout && !r.single && r.model === "fixed" && r.cadence === "one-time" ? `<p class="xs muted" style="margin-top:8px">Online payment opens once a provider confirms, because this plan has more than one service.</p>` : ""}</li>`;
@@ -778,12 +797,23 @@
   // ------------------------------------------------------------------ dashboard
   function viewRequests() {
     const rows = server.list();
-    const groups = { act: [], wait: [], done: [] };
-    rows.forEach((r) => { const p = requestPresentation(r); (["completed", "cancelled"].includes(r.status) ? groups.done : p.tone === "act" || p.tone === "problem" ? groups.act : groups.wait).push([r, p]); });
-    const item = ([r, p]) => `<li class="req-item"><a href="#/requests/${r.id}"><span><b>${esc(byId[r.serviceId].name)}</b> <span class="xs muted">${esc(r.id)} · ${esc(freq(r.cadence))}</span></span>${pill(...p.pill)}<span class="next-line">${esc(p.primary ? p.primary.label : p.headline)} →</span></a></li>`;
-    const section = (title, list, empty) => `<section aria-labelledby="g-${title}" class="stack"><h2 id="g-${title}" style="font-size:1.0625rem">${esc(title)} <span class="muted small">(${list.length})</span></h2>${list.length ? `<ul class="req-list">${list.map(item).join("")}</ul>` : `<p class="small muted">${esc(empty)}</p>`}</section>`;
-    return `<div class="wrap stack-lg" style="max-width:760px"><div class="page-head"><p class="eyebrow">My requests</p><h1 data-focus-on-load tabindex="-1">Your requests and visits</h1><p>Each request shows its status and the one thing to do next.</p></div>
-      ${section("Needs you", groups.act, "Nothing needs your action.")}
+    const groups = { act: [], upcoming: [], wait: [], done: [] };
+    rows.forEach((r) => { const p = requestPresentation(r); groups[p.group].push([r, p]); });
+    // Problems first, then whatever expires soonest.
+    groups.act.sort(([, a], [, b]) => (a.tone === "problem" ? 0 : 1) - (b.tone === "problem" ? 0 : 1) || (a.deadline ?? Infinity) - (b.deadline ?? Infinity));
+    groups.upcoming.sort(([a], [b]) => (a.appointment?.start ?? a.visits?.find((v) => v.state === "scheduled")?.at ?? Infinity) - (b.appointment?.start ?? b.visits?.find((v) => v.state === "scheduled")?.at ?? Infinity));
+    const item = ([r, p]) => {
+      const action = p.group === "act" ? p.primary.label : p.group === "upcoming" ? "View or change" : p.group === "done" && p.primary ? p.primary.label : "Open request";
+      const lead = p.group === "upcoming" ? p.context : p.group === "wait" ? `${p.headline} · ${p.who}` : p.headline;
+      return `<li class="req-item"><a href="#/requests/${r.id}"><span class="req-head"><b class="req-name">${esc(byId[r.serviceId].name)}</b>${pill(...p.pill)}</span>
+        <span class="req-lead">${esc(lead)}${p.deadline ? ` <span class="req-deadline">Expires in ${Math.max(1, hoursUntil(p.deadline))} h</span>` : ""}</span>
+        <span class="xs muted">${esc(r.id)} · ${esc(freq(r.cadence))}${p.group === "upcoming" ? "" : ` · ${esc(p.context)}`}</span>
+        <span class="next-line">${esc(action)} →</span></a></li>`;
+    };
+    const section = (title, list, empty) => `<section aria-labelledby="g-${title.replace(/\W+/g, "-")}" class="stack"><h2 id="g-${title.replace(/\W+/g, "-")}" style="font-size:1.0625rem">${esc(title)} <span class="muted small">(${list.length})</span></h2>${list.length ? `<ul class="req-list">${list.map(item).join("")}</ul>` : `<p class="small muted">${esc(empty)}</p>`}</section>`;
+    return `<div class="wrap stack-lg" style="max-width:760px"><div class="page-head"><p class="eyebrow">My requests</p><h1 data-focus-on-load tabindex="-1">Your requests and visits</h1><p>Anything that needs you is first. Each request shows its status and the one thing to do next.</p></div>
+      ${section("Needs your answer", groups.act, "Nothing needs your answer right now.")}
+      ${section("Upcoming visits", groups.upcoming, "No visits scheduled yet.")}
       ${section("Waiting on someone else", groups.wait, "Nothing in progress.")}
       ${section("Done", groups.done, "No completed requests yet.")}
       ${rows.length ? "" : `<div class="card"><h2>No requests yet</h2><p class="muted">Check what’s available at your ZIP to get started.</p><p style="margin-top:12px"><a class="btn btn-default" href="#/services">Browse services</a></p></div>`}</div>`;
@@ -809,13 +839,14 @@
       <div class="detail"><div class="stack-lg">
         <section class="next tone-${p.tone === "act" ? "act" : p.tone}" aria-labelledby="next-h"><p class="eyebrow">${esc(p.who)}</p><h2 id="next-h" style="margin-top:4px">${esc(p.headline)}</h2><p class="small" style="margin-top:6px">${esc(p.body)}</p>${primaryBtn ? `<div style="margin-top:12px">${primaryBtn}</div>` : ""}
           ${r.status === "provider_unable" ? `<div class="row" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" data-action="cancel-request" data-id="${r.id}">Cancel this request</button></div>` : ""}
+          ${r.status === "completion_pending" ? `<div class="row" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" data-action="report" data-id="${r.id}">Report a problem</button></div>` : ""}
           ${r.payment === "failed" ? `<div class="row" style="margin-top:8px"><a class="btn btn-ghost btn-sm" href="#/requests/${r.id}?help=payment">Get help with payment</a></div>` : ""}
           ${["quote_expired", "quote_declined"].includes(r.status) ? `<div class="row" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" data-action="cancel-request" data-id="${r.id}">Cancel this request</button></div>` : ""}
         </section>
         ${r.quote && ["quote_ready", "quote_expired"].includes(r.status) ? quoteSection(r) : ""}
         ${isPlan && r.visits ? planSection(r) : ""}
         <section class="card" aria-labelledby="facts-h"><h2 id="facts-h" style="font-size:1.0625rem">Details</h2><dl class="facts" style="margin-top:6px">
-          <div><dt>Visit</dt><dd>${r.appointment && r.status !== "cancelled" ? `<b>${esc(fmtAppt(r.appointment))}</b> <span class="qualifier confirmed">Confirmed</span>` : `${esc(fmtWindow(r.preferredWindow))} <span class="qualifier">Preferred</span><br><span class="xs muted">Not an appointment until the provider confirms a time.</span>`}</dd></div>
+          <div><dt>${isPlan && r.visits ? "Next visit" : "Visit"}</dt><dd>${isPlan && r.visits ? (() => { const n = r.visits.find((v) => v.state === "scheduled"); return n ? `<b>${esc(fmtAppt({ start: n.at, end: n.end }))}</b> <span class="qualifier confirmed">Confirmed</span>` : "Mercurius is setting the next visit"; })() : r.appointment && r.status !== "cancelled" ? `<b>${esc(fmtAppt(r.appointment))}</b> <span class="qualifier confirmed">Confirmed</span>` : `${esc(fmtWindow(r.preferredWindow))} <span class="qualifier">Preferred</span><br><span class="xs muted">Not an appointment until the provider confirms a time.</span>`}</dd></div>
           <div><dt>Provider</dt><dd>${prov ? `<b>${esc(prov.name)}</b> <span class="qualifier confirmed">Assigned</span>` : pref ? `${esc(pref.name)} <span class="qualifier">Preferred</span><br><span class="xs muted">Not assigned until they accept.</span>` : "Not assigned yet"}</dd></div>
           <div><dt>Price</dt><dd>${r.price ? `${esc(money(r.price.total))} ${esc(unit(r.cadence))} · fixed price` : r.quote ? `Quote: ${esc(money(quoteTotal(r.quote)))} (${r.status === "quote_expired" ? "expired" : "awaiting your answer"})` : "Quote required — no price yet"}</dd></div>
           <div><dt>Payment</dt><dd>${esc(paymentText)}</dd></div>
@@ -826,7 +857,7 @@
         ${manageSection(r)}
         <section class="card" id="messages" tabindex="-1" aria-labelledby="msg-h"><h2 id="msg-h" style="font-size:1.0625rem">Messages</h2>
           ${canMessage ? `${(r.messages || []).length ? `<ul class="stack" style="list-style:none;padding:0;margin:10px 0 0">${r.messages.map((m) => `<li class="small"><b>${esc(m.from)}</b> <span class="xs muted">${esc(stamp.format(new Date(m.at)))} ET</span><br>${esc(m.text)}</li>`).join("")}</ul>` : `<p class="small muted" style="margin-top:6px">No messages yet.</p>`}
-            <form data-form="message" data-id="${r.id}" class="stack" style="margin-top:12px">${field({ id: "msg", label: `Message ${prov.name}`, required: false, control: (d) => `<textarea class="control" id="msg" maxlength="2000" ${d}></textarea>` })}<button class="btn btn-outline btn-sm" type="submit">Send message</button></form>`
+            <form data-form="message" data-id="${r.id}" class="stack" style="margin-top:12px">${field({ id: "msg", label: `Message ${prov.name}`, control: (d) => `<textarea class="control" id="msg" maxlength="2000" ${d}></textarea>` })}<button class="btn btn-outline btn-sm" type="submit">Send message</button></form>`
           : `<p class="small" style="margin-top:6px">Messages open once a provider accepts this request.</p>`}
           <p class="small" style="margin-top:12px"><a href="#/requests/${r.id}?help=1">Get help with this request</a> · Support replies within one business day.</p>
         </section>
@@ -866,7 +897,7 @@
   function planSection(r) {
     const rows = r.visits.map((v) => {
       const label = { completed: ["success", "Completed"], scheduled: ["success", "Scheduled"], proposed: ["neutral", "Not confirmed yet"], skipped: ["neutral", "Skip requested"] }[v.state];
-      return `<li class="spread" style="padding:10px 0;border-bottom:1px solid var(--border)"><span><b>${esc(dateFmt.format(new Date(v.at)))}</b>${v.end ? ` <span class="small">${esc(timeFmt.format(new Date(v.at)))}–${esc(timeFmt.format(new Date(v.end)))} ET</span>` : ""}<br><span class="xs muted">${esc(money(v.amount))} · ${esc(v.payment === "paid" ? "paid" : "not due yet")}</span></span><span>${pill(...label)}${v.state === "scheduled" ? `<br><button type="button" class="btn btn-ghost btn-sm" data-action="visit-change" data-id="${r.id}" data-visit="${v.id}">Change this visit</button>` : ""}</span></li>`;
+      return `<li class="spread" style="padding:10px 0;border-bottom:1px solid var(--border)"><span><b>${esc(dateFmt.format(new Date(v.at)))}</b>${v.end ? ` <span class="small">${esc(timeFmt.format(new Date(v.at)))}–${esc(timeFmt.format(new Date(v.end)))} ET</span>` : ""}<br><span class="xs muted">${esc(money(v.amount))} · ${esc(v.payment === "paid" ? "paid" : "not due yet")}</span></span><span>${pill(...label)}${v.state === "scheduled" ? `<br><button type="button" class="btn btn-outline btn-sm" style="margin-top:6px" data-action="visit-change" data-id="${r.id}" data-visit="${v.id}">Change this visit</button>` : ""}</span></li>`;
     }).join("");
     return `<section class="card" id="visits" tabindex="-1" aria-labelledby="plan-h"><h2 id="plan-h" style="font-size:1.0625rem">Plan and visits</h2>
       <dl class="facts" style="margin-top:6px"><div><dt>Cadence</dt><dd><b>${esc(freq(r.cadence))}</b></dd></div><div><dt>Per visit</dt><dd><b>${esc(money(r.price.total))}</b> · each visit is confirmed and paid on its own</dd></div></dl>
@@ -886,9 +917,8 @@
     return "";
   }
 
-  function timeline(r) {
-    const done = r.timeline.map((t) => `<li class="done"><time>${esc(stamp.format(new Date(t.at)))} ET</time>${esc(t.text)}</li>`);
-    const later = {
+  function laterSteps(r) {
+    return {
       submitted: ["Provider responds", r.model === "quote" ? "Quote sent to you" : "Payment", "Visit time confirmed", "Visit"],
       offer_pending: ["Provider responds", "Payment", "Visit time confirmed", "Visit"],
       provider_unable: ["You choose", "Provider responds", "Payment", "Visit"],
@@ -898,8 +928,13 @@
       quote_declined: ["New quote or cancel"],
       quote_accepted: r.payment === "paid" ? ["Visit time confirmed", "Visit"] : ["Payment", "Visit time confirmed", "Visit"],
       scheduled: ["Visit", "You confirm completion"],
+      completion_pending: ["You confirm completion"],
       completed: [], cancelled: [], plan_active: ["Next visit"],
     }[r.status] || [];
+  }
+  function timeline(r) {
+    const done = r.timeline.map((t) => `<li class="done"><time>${esc(stamp.format(new Date(t.at)))} ET</time>${esc(t.text)}</li>`);
+    const later = laterSteps(r);
     return [...done, ...later.map((t, i) => `<li class="${i === 0 ? "now" : "later"}">${i === 0 ? "<span class=\"sr-only\">Current step: </span>" : ""}${esc(t)}</li>`)].join("");
   }
 
@@ -933,7 +968,7 @@
       if (move === "schedule") { const d = new Date(now + 3 * 24 * H); d.setUTCHours(14, 0, 0, 0); r.status = "scheduled"; r.appointment = { start: d.getTime(), end: d.getTime() + 2 * H }; tl("Visit time confirmed"); }
       if (move === "expire") { r.status = "quote_expired"; r.quote.expiresAt = now - 1; tl("Quote expired after 24 hours"); }
       if (move === "resend") { r.status = "quote_ready"; r.quote = { ...r.quote, previous: { version: r.quote.version, items: r.quote.items, taxAmount: r.quote.taxAmount }, version: r.quote.version + 1, expiresAt: now + 24 * H, sentAt: now, revisedReason: "Updated after your request; prices rechecked.", items: [...r.quote.items.slice(0, 1), ...r.quote.items.slice(1)] }; tl(`Quote revised (version ${r.quote.version}) — the earlier version no longer applies`); }
-      if (move === "complete") { r.status = "completed"; tl("Visit completed"); tl("You confirmed completion"); }
+      if (move === "complete") { r.status = "completion_pending"; r.appointment = { start: now - 3 * H, end: now - H }; tl(`${PROVIDERS[r.assignedProviderId].name} marked the visit complete`); }
     });
     ui.flash = null;
     render({ focus: "#next-h" });
@@ -1148,7 +1183,7 @@
         if (b.getAttribute("aria-disabled") === "true") { announce("Still checking availability."); break; }
         const pq = draft.lines.filter((l) => outcomeOf(l)?.o?.kind === "needs_answer");
         if (pq.length) { showErrors(Object.fromEntries(pq.map((l) => [`pq-${l.serviceId}`, `${byId[l.serviceId].name}: choose ${byId[l.serviceId].priceQuestion.label.toLowerCase()} to see the price.`]))); break; }
-        ui.errors = {}; ui.flash = null; draft.step = "details"; saveDraft(); render({ top: true }); announce("Step 2 of 3: Your home and timing"); break;
+        ui.errors = {}; ui.flash = null; draft.step = "details"; saveDraft(); render(b.dataset.focus ? { focus: b.dataset.focus } : { top: true }); announce("Step 2 of 3: Your home and timing"); break;
       }
       case "to-check": ui.errors = {}; ui.flash = null; draft.step = "check"; saveDraft(); render({ top: true }); announce("Step 1 of 3: Price and availability"); break;
       case "to-details-back": case "back-details": break;
@@ -1177,6 +1212,7 @@
       case "advance": advance(id, b.dataset.move); break;
       case "consent-any": await server.update(id, (x) => { x.status = "offer_pending"; x.preferredProviderId = null; x.timeline.push({ at: Date.now(), text: "You allowed any eligible provider; offered to another provider" }); }); ui.flash = { tone: "success", text: "We’re offering your request to another eligible provider." }; render({ focus: "#next-h" }); break;
       case "cancel-request": openSheet({ title: "Cancel this request?", body: `<p class="small">${r.payment === "paid" ? "No visit time is set, so what you paid is refunded in full after Mercurius reviews it." : "Nothing has been charged, so there’s nothing to refund."}</p>`, actions: [{ label: "Keep request", kind: "outline", run: () => {} }, { label: "Cancel request", kind: "destructive", run: async () => { await server.update(id, (x) => { x.status = "cancelled"; x.cancelNote = x.payment === "paid" ? "Cancelled before a visit time was set. Full refund, reviewed by Mercurius before it’s sent." : "Cancelled before anything was charged."; if (x.payment === "paid") x.payment = "refund_review"; x.timeline.push({ at: Date.now(), text: "You cancelled the request" }); }); render({ focus: "#next-h" }); } }] }); break;
+      case "confirm-complete": await server.update(id, (x) => { x.status = "completed"; x.timeline.push({ at: Date.now(), text: "You confirmed completion" }); }); ui.flash = { tone: "success", text: "Thanks. The request is complete and your receipt is below." }; render({ focus: "#next-h" }); break;
       case "scroll-quote": { const el = document.getElementById("quote"); el.focus(); el.scrollIntoView({ block: "start" }); break; }
       case "scroll-messages": { const el = document.getElementById("messages"); el.focus(); el.scrollIntoView({ block: "start" }); break; }
       case "scroll-visits": { const el = document.getElementById("visits"); el.focus(); el.scrollIntoView({ block: "start" }); break; }
@@ -1189,7 +1225,7 @@
       case "plan-change": openSheet({ title: "Change future visits", body: `<div class="stack"><div class="notice tone-info"><strong>Needs Mercurius and provider approval</strong>Changing how often, the price or the provider for future visits is reviewed by Mercurius operations and the provider. Visits already confirmed stay as they are until the change is approved.</div><div class="field"><label for="pc-cad">New cadence</label><select class="control" id="pc-cad">${byId[r.serviceId].cadences.map((c) => `<option ${c === r.cadence ? "selected" : ""}>${esc(freq(c))}</option>`).join("")}</select></div><p class="help">New capability: today homeowners can only ask to stop future visits; this request type would need to be built.</p></div>`, actions: [{ label: "Cancel", kind: "outline", run: () => {} }, { label: "Send change request", kind: "commitment", run: async () => { await server.update(id, (x) => x.timeline.push({ at: Date.now(), text: "You asked Mercurius to change future visits" })); ui.flash = { tone: "success", text: "Change request sent to Mercurius. Your confirmed visits are unchanged." }; render({ focus: "#next-h" }); } }] }); break;
       case "plan-stop": openSheet({ title: "Ask to stop future visits?", body: `<p class="small">Mercurius stops the plan after reviewing your request. Visits already confirmed follow the normal cancellation rules on their own.</p>`, actions: [{ label: "Keep plan", kind: "outline", run: () => {} }, { label: "Ask to stop", kind: "destructive", run: async () => { await server.update(id, (x) => x.timeline.push({ at: Date.now(), text: "You asked to stop future visits" })); ui.flash = { tone: "success", text: "Stop request sent. Mercurius confirms once it’s processed." }; render({ focus: "#next-h" }); } }] }); break;
       case "review": openSheet({ title: "Leave a review", body: `<fieldset><legend class="label">Rating</legend><div class="chips" style="margin-top:6px">${[1, 2, 3, 4, 5].map((n) => `<label class="chip"><input type="radio" name="stars" value="${n}" ${n === 5 ? "checked" : ""}><span>${n} star${n > 1 ? "s" : ""}</span></label>`).join("")}</div></fieldset><div class="field" style="margin-top:12px"><label for="rv">Comments <span class="req">(optional)</span></label><textarea class="control" id="rv"></textarea></div>`, actions: [{ label: "Cancel", kind: "outline", run: () => {} }, { label: "Send review", kind: "commitment", run: async () => { await server.update(id, (x) => { x.reviewed = true; x.timeline.push({ at: Date.now(), text: "You left a review" }); }); render({ focus: "#next-h" }); } }] }); break;
-      case "report": openSheet({ title: "Report a problem", body: `<div class="field"><label for="rp">What went wrong?</label><textarea class="control" id="rp"></textarea><p class="help">Reporting holds the provider’s payout while Mercurius reviews it.</p></div>`, actions: [{ label: "Cancel", kind: "outline", run: () => {} }, { label: "Send report", kind: "commitment", run: async () => { await server.update(id, (x) => x.timeline.push({ at: Date.now(), text: "You reported a problem; Mercurius is reviewing" })); ui.flash = { tone: "success", text: "Report sent. Support replies within one business day." }; render({ focus: "#next-h" }); } }] }); break;
+      case "report": openSheet({ title: "Report a problem", body: `<div class="field"><label for="rp">What went wrong?</label><textarea class="control" id="rp"></textarea><p class="help">Reporting holds the provider’s payout while Mercurius reviews it.</p></div>`, actions: [{ label: "Cancel", kind: "outline", run: () => {} }, { label: "Send report", kind: "commitment", run: async () => { await server.update(id, (x) => { x.reported = true; x.timeline.push({ at: Date.now(), text: "You reported a problem; Mercurius is reviewing" }); }); ui.flash = { tone: "success", text: "Report sent. Support replies within one business day." }; render({ focus: "#next-h" }); } }] }); break;
       default: break;
     }
   });

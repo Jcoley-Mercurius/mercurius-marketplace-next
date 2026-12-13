@@ -41,6 +41,16 @@
       "detail": ""
     },
     {
+      "name": "no horizontal overflow: details",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: details at 320px",
+      "pass": true,
+      "detail": ""
+    },
+    {
       "name": "draft survives reload (phone)",
       "pass": true,
       "detail": ""
@@ -301,6 +311,21 @@
       "detail": ""
     },
     {
+      "name": "dashboard: scheduled visit sits under Upcoming, not Needs your answer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "dashboard: problems lead the Needs your answer list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: dashboard at 320px",
+      "pass": true,
+      "detail": ""
+    },
+    {
       "name": "axe: booking detail",
       "pass": true,
       "detail": ""
@@ -322,6 +347,16 @@
     },
     {
       "name": "cancel at 36h shows 50% refund",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "after the visit: homeowner is asked to confirm, with report as the alternative",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "confirming completion closes the request with a receipt",
       "pass": true,
       "detail": ""
     },
@@ -413,6 +448,6 @@
     "booking detail": []
   },
   "consoleErrors": [],
-  "passed": 78,
+  "passed": 85,
   "failed": 0
 }

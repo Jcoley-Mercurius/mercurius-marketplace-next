@@ -2,7 +2,8 @@
 
 - **Base:** `main` `3bd17ba`. Branch `claude/intelligent-turing-67q7tb`. No change under `src/`, `supabase/` or tests.
 - **Done:** a standalone, local, synthetic prototype of the homeowner booking journey, with before/after evidence and a handoff, in [`prototypes/booking-redesign/`](../../prototypes/booking-redesign/README.md). Claude Design was unavailable here, so it is plain HTML/JS. It includes an audit of three friction points against the current `/request`, a plan-ledger layout chosen over step pages, and six walkthroughs including the failure cases.
-- **Evidence:** `capture/after.mjs` 78/78 passed, axe clean on 8 screens, 0 console errors; `capture/before.mjs` ran against a local build with stubbed Supabase. No real device, screen reader or user session.
+- **Evidence:** `capture/after.mjs` 78/78 passed at first commit (85/85 after the second pass), axe clean on 8 screens, 0 console errors; `capture/before.mjs` ran against a local build with stubbed Supabase. No real device, screen reader or user session.
+- **Second review pass (same day):** fixed phone-width overflow (details step; all pages at 320 px), undersized tap targets, dashboard grouping, two status labels, a required field on the review step, and a missing completion-confirmation step. Checks now 85/85 plus a route sweep at 320 and 390 px. Details in the README.
 - **Next:** Josh's design review. Then Codex assigns a traceability entry and the first slice (local price and availability on step 1). Eight open product and capability decisions are listed in the README.
 - **Unchanged:** booking, payment, scheduler and email closed; no hosted read or write, deploy or PR.
 
