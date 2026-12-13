@@ -1,0 +1,453 @@
+{
+  "checks": [
+    {
+      "name": "walkthrough 1: fixed price shown on step 1",
+      "pass": true,
+      "detail": "$160.00 per visit"
+    },
+    {
+      "name": "axe: check (fixed)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: check",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "walkthrough 1 (phone): step heading focused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "errors (phone): summary focused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: details with errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "errors (phone): link moves focus to field",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "errors (phone): field described by its error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: details",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: details at 320px",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "draft survives reload (phone)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: review",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: review",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "edit line rechecks price (phone)",
+      "pass": true,
+      "detail": "$215.00 one-time"
+    },
+    {
+      "name": "edit keeps other fields (phone)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: confirmation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "confirmation offers checkout for single fixed (phone)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "after payment, waiting state (phone)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "walkthrough 1: fixed price shown on step 1",
+      "pass": true,
+      "detail": "$160.00 per visit"
+    },
+    {
+      "name": "walkthrough 1 (desktop): step heading focused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "errors (desktop): summary focused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "errors (desktop): link moves focus to field",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "errors (desktop): field described by its error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "draft survives reload (desktop)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "edit line rechecks price (desktop)",
+      "pass": true,
+      "detail": "$215.00 one-time"
+    },
+    {
+      "name": "edit keeps other fields (desktop)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "confirmation offers checkout for single fixed (desktop)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "after payment, waiting state (desktop)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "walkthrough 2: preference kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "walkthrough 2: quote required at first result",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "walkthrough 2: no checkout for a quote",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "walkthrough 2: quote ready next action",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "revised quote shows what changed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: revised quote",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "approved quote leads to checkout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "expired quote: request not cancelled + recovery",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "walkthrough 3 (phone): plan carried (3 lines)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ZIP change: pool unavailable (phone)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ZIP change: cleaning price change explained (phone)",
+      "pass": true,
+      "detail": "House Cleaning |  | How often: House Cleaning | One-time"
+    },
+    {
+      "name": "axe: plan blocked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bar shortcut focuses the blocked line",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "blocked line removed, others kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "refreshed price stops submit and asks to review (phone)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "plan confirmation: 2 requests, no checkout (phone)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "walkthrough 3 (desktop): plan carried (3 lines)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ZIP change: pool unavailable (desktop)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ZIP change: cleaning price change explained (desktop)",
+      "pass": true,
+      "detail": "House Cleaning |  | How often: House Cleaning | One-time"
+    },
+    {
+      "name": "refreshed price stops submit and asks to review (desktop)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "plan confirmation: 2 requests, no checkout (desktop)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "outside Lee County explained",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "waitlist ZIP offers the list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "unavailable service: label + next steps",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "not admitted: preview + early access",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "failed check shows retry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "retry recovers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preferred provider can’t serve: choice offered",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "lost response: unknown state + recovery label",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "lost response: notice focused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "unknown state survives reload",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "two retries still yield one request",
+      "pass": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "server holds exactly one pest-control request",
+      "pass": true,
+      "detail": "rows=1"
+    },
+    {
+      "name": "axe: dashboard",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "dashboard: scheduled visit sits under Upcoming, not Needs your answer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "dashboard: problems lead the Needs your answer list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: dashboard at 320px",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: booking detail",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "scheduled detail: confirmed vs preferred labelled",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reschedule at 36h shows $25 fee before confirming",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape closes sheet and returns focus",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cancel at 36h shows 50% refund",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "after the visit: homeowner is asked to confirm, with report as the alternative",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "confirming completion closes the request with a receipt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "completed: receipt + review + report + book again",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "plan shows cadence, next visit and per-visit price",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "future-visit change marked as needing approval",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "payment failed: nothing charged + retry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "failed again stays recoverable",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "retry payment succeeds",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "provider unable: one choice offered",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "before home size: primary still continues",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard: every tabbed control has a visible focus style",
+      "pass": true,
+      "detail": "13 controls"
+    },
+    {
+      "name": "keyboard open: sticky bar steps aside",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard open: focused field not covered",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard open: its error not covered",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard closed: primary action back in reach",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "measures": {
+    "fixedFieldsBeforePrice": {
+      "carriedZip": true,
+      "filledByHomeowner": 1,
+      "note": "ZIP carried from Services; home size sets the price"
+    },
+    "priceVisibleWithoutScroll": true,
+    "primaryVisibleWithoutScroll": true,
+    "blockedShortcutVisible": true,
+    "tapsToResolveBlocked": 2
+  },
+  "axe": {
+    "check (fixed)": [],
+    "details with errors": [],
+    "review": [],
+    "confirmation": [],
+    "revised quote": [],
+    "plan blocked": [],
+    "dashboard": [],
+    "booking detail": []
+  },
+  "consoleErrors": [],
+  "passed": 85,
+  "failed": 0
+}

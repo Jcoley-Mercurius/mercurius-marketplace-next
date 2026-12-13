@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="robots" content="noindex">
+  <title>Mercurius booking redesign · prototype</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <div class="proto-banner"><span>Design prototype · synthetic data<span class="long"> · nothing is booked, charged or sent</span></span> <button type="button" class="scenario-toggle" aria-controls="scenario-panel" aria-expanded="false">Scenarios</button></div>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a href="#/" class="brand" aria-label="Mercurius prototype home"><span class="brand-mark" aria-hidden="true">M</span><span class="brand-name">Mercurius</span></a>
+      <nav aria-label="Prototype" class="header-nav">
+        <a href="#/services">Services</a>
+        <a href="#/plan">Plan<span class="long"> Builder</span></a>
+        <a href="#/requests"><span class="long">My r</span><span class="short">R</span>equests</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="sheet-root"></div>
+  <aside id="scenario-panel" class="scenario-panel" hidden aria-label="Prototype scenario controls"></aside>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

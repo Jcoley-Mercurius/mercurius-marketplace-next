@@ -1,3 +1,12 @@
+# Booking redesign prototype for design review (no trace yet) — 2026-12-13 ET
+
+- **Base:** `main` `3bd17ba`. Branch `claude/intelligent-turing-67q7tb`. No change under `src/`, `supabase/` or tests.
+- **Done:** a standalone, local, synthetic prototype of the homeowner booking journey, with before/after evidence and a handoff, in [`prototypes/booking-redesign/`](../../prototypes/booking-redesign/README.md). Claude Design was unavailable here, so it is plain HTML/JS. It includes an audit of three friction points against the current `/request`, a plan-ledger layout chosen over step pages, and six walkthroughs including the failure cases.
+- **Evidence:** `capture/after.mjs` 78/78 passed at first commit (85/85 after the second pass), axe clean on 8 screens, 0 console errors; `capture/before.mjs` ran against a local build with stubbed Supabase. No real device, screen reader or user session.
+- **Second review pass (same day):** fixed phone-width overflow (details step; all pages at 320 px), undersized tap targets, dashboard grouping, two status labels, a required field on the review step, and a missing completion-confirmation step. Checks now 85/85 plus a route sweep at 320 and 390 px. Details in the README.
+- **Next:** Josh's design review. Then Codex assigns a traceability entry and the first slice (local price and availability on step 1). Eight open product and capability decisions are listed in the README.
+- **Unchanged:** booking, payment, scheduler and email closed; no hosted read or write, deploy or PR.
+
 # Phase 8 S1: R4 and R7 run (TRACE-170) — 2026-12-12 ET
 
 - **Base:** `main` `7842e26` (#291 merge); `main` CI 49024318735 success, attempt 1, six jobs, before either read. Scripts from `b8fb5d1` (worktree `../mm-phase8-s1b`, §9 blobs match). Branch `claude/phase8-s1-r4-r7-evidence`, worktree `../mm-phase8-s1-evidence`. The main checkout's two uncommitted edits were not touched.
