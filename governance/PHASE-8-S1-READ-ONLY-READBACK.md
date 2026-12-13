@@ -852,8 +852,8 @@ grants,storage.objects service_role,"DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TR
 
 **Supabase Edge secrets: refused by the filter (exit 2); no names recorded.**
 - Command, once, from the main checkout: `node <S1 worktree>/scripts/phase8-s1-filter.mjs secret-names --project-ref <ref>`. Started just after the last R0 check at 16:04:23 EST (21:04Z); the exact start time was not captured.
-- Filter output, its only line: `phase8-s1-filter: malformed secret 1 name; nothing from the command's output was printed`. Exit 2. The filter printed no metadata line (byte or line counts) for this refusal; §3's common stop condition expects one, so that is recorded as observed.
-- Meaning, from the filter source at `b8fb5d1` (offline): the CLI's output parsed as a JSON array; the first entry, in the CLI's order, has a string `value` field (presence only), but its `name` is missing, not a string, or does not match `^[A-Z][A-Z0-9_]*$`. Which of these, and which secret, is not known: nothing from the output was shown.
+- Filter output, its only line: `phase8-s1-filter: malformed secret 1 name; nothing from the command's output was printed`. Exit 2. No metadata line was printed. At `b8fb5d1` the filter prints a metadata line (exit status, byte and line counts, error class) only when the version check or the listing command fails (exit 4, `failureMetadata`). A parser refusal (exit 2) prints its one-line reason only. §3's common stop condition names both exits in one sentence, so its "metadata line" applies to exit 4 only. Recorded as a wording point, not a filter fault.
+- Meaning, from the filter source at `b8fb5d1` (offline): the CLI's output parsed as a JSON array; the first entry, in the CLI's order, is an object with a string `value` field (presence only), and its `name` field **exists but failed type or format validation**: it is not a string, or it does not match `^[A-Z][A-Z0-9_]*$`. An absent field would have been refused as `missing secret 1 name`. Which of the two, and which secret, is not known: nothing from the output was shown.
 - Per §3, the read stopped. It was not retried, and the filter was not changed. **Names present, names missing and unused names for this source are not observed.** The 14 expected names are neither confirmed nor shown missing.
 
 **GitHub Actions, repository `Jcoley-Mercurius/mercurius-marketplace-next`:**
@@ -881,7 +881,7 @@ grants,storage.objects service_role,"DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TR
 - **R3-F, extra scan:** as for R2/R3, `scan` was also run on the stderr file before it was read (CLI notices only).
 - **R3-F, no other deviation:** the read ran once with exit 0, from `8a1cff3` with the §9 blob. No retry and no edited SQL.
 - **R5, CI wait:** at the first check, `main` CI run 49160919967 on `f2d2c49` was still in progress. No listing started until it completed with success; `origin/main` and the migration diff were checked again just before the first listing.
-- **R5, Supabase refusal:** the filter refused the secret listing (exit 2, "malformed secret 1 name") and printed no metadata line. The read stopped; no retry, no filter change. Why a name fails the filter's pattern is open for Codex review. Resolving it needs a reviewed filter change or a reviewed explanation, and a separate authorization to list again.
+- **R5, Supabase refusal:** the filter refused the secret listing (exit 2, "malformed secret 1 name": the name field exists but failed type or format validation). The read stopped; no retry, no filter change. Why a name fails the filter's pattern is open for Codex review. Resolving it needs a reviewed filter change or a reviewed explanation, and a separate authorization to list again.
 - **R5, Vercel not run:** the owner-prepared scratch link had not been supplied. The three Vercel listings did not run.
 
 ### Still to fill in after separate authorization
