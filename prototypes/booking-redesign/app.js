@@ -87,7 +87,8 @@
     }
     syncScenarioPanel();
   }
-  window.addEventListener("hashchange", () => { onEnter(); render(); });
+  // A message belongs to the page it was shown on, unless it was set for the page being opened.
+  window.addEventListener("hashchange", () => { if (ui.flash && !ui.flash.carry) ui.flash = null; if (ui.flash) delete ui.flash.carry; onEnter(); render(); });
 
   /** Entry points carry service, ZIP, cadence and provider into a fresh draft. */
   function onEnter() {
@@ -230,6 +231,45 @@
     return `<div class="field"><label for="${id}">${esc(label)}${required === true ? ` <span class="req">(required)</span>` : required === false ? ` <span class="req">(optional)</span>` : ""}</label>${help ? `<p class="help" id="${id}-help">${esc(help)}</p>` : ""}${control(describedBy ? `aria-describedby="${describedBy}"` : "", err ? `aria-invalid="true"` : "")}${err ? `<p class="err" id="${id}-err">${esc(err)}</p>` : ""}</div>`;
   }
   function flash() { return ui.flash ? `<div class="notice tone-${ui.flash.tone}" role="status">${esc(ui.flash.text)}</div>` : ""; }
+
+  // PROPOSAL: suggestions. One tap to accept, one tap to decline; never pre-selected, always priced.
+  const PAIRS = { "house-cleaning": ["pressure-washing", "pest-control", "window-cleaning"], "pool-service": ["lawn-mowing", "pressure-washing"], "lawn-mowing": ["pest-control", "pool-service"], "pest-control": ["lawn-mowing", "ac-maintenance"], "ac-maintenance": ["pest-control", "house-cleaning"], "pressure-washing": ["house-cleaning", "window-cleaning"], "handyman": ["ac-maintenance", "pressure-washing"], "window-cleaning": ["house-cleaning", "pressure-washing"] };
+  function priceHint(serviceId, zip, extra = {}) {
+    const svc = byId[serviceId];
+    const o = window.MM.evaluate({ serviceId, cadence: svc.defaultCadence, answers: {}, addons: [], ...extra }, zip);
+    const cad = extra.cadence || svc.defaultCadence;
+    if (o.kind === "fixed") return `${money(o.total)} ${unit(cad)}`;
+    if (o.kind === "needs_answer") return `from ${money(o.from)} ${unit(cad)}`;
+    if (o.kind === "quote") return "free quote";
+    return null;
+  }
+  function pairedServices(serviceIds, zip, max = 2) {
+    const seen = new Set(serviceIds); const out = [];
+    serviceIds.forEach((id) => (PAIRS[id] || []).forEach((p) => { if (!seen.has(p) && priceHint(p, zip)) { seen.add(p); out.push(p); } }));
+    return out.slice(0, max);
+  }
+  function suggestions(mode) {
+    const off = draft.dismissed || [];
+    const out = [];
+    draft.lines.filter(bookable).forEach((l) => {
+      const svc = byId[l.serviceId]; const o = outcomeOf(l).o;
+      if (o.kind !== "fixed") return;
+      // A regular plan, only when the homeowner hasn't chosen the cadence themselves.
+      if (l.cadence === "one-time" && !l.cadenceChosen) {
+        const c = svc.cadences.filter((x) => x !== "one-time").map((x) => [x, window.MM.evaluate({ ...selection(l), cadence: x }, draft.zip)]).filter(([, e]) => e.kind === "fixed" && e.total < o.total).sort((a, b) => (b[0] === svc.defaultCadence) - (a[0] === svc.defaultCadence))[0];
+        if (c) out.push({ id: `cad-${svc.id}`, title: `Make ${svc.name} a regular visit`, body: `${freq(c[0])}: ${money(c[1].total)} per visit instead of ${money(o.total)} one-time. Each visit is confirmed and paid on its own, and you can ask to stop future visits.`, button: `Switch to ${freq(c[0]).toLowerCase()}`, attrs: `data-action="sg-cadence" data-line="${svc.id}" data-cadence="${c[0]}"` });
+      }
+      const extra = svc.addons.find((a) => !l.addons.includes(a.id));
+      if (mode === "review" && extra && !l.addons.length) out.push({ id: `addon-${svc.id}`, title: `Add ${extra.name.toLowerCase()} to ${svc.name}?`, body: `${money(extra.amount)} more ${unit(l.cadence)}, done in the same visit.`, button: `Add ${extra.name.toLowerCase()} · ${money(extra.amount)}`, attrs: `data-action="sg-addon" data-line="${svc.id}" data-addon="${extra.id}"` });
+    });
+    if (mode === "check") pairedServices(draft.lines.map((l) => l.serviceId), draft.zip).forEach((id) => out.push({ id: `pair-${id}`, title: `${byId[id].name} is available at ${draft.zip}`, body: `${byId[id].blurb}. ${priceHint(id, draft.zip).replace(/^./, (c) => c.toUpperCase())}. One request and one set of home details covers both.`, button: `Add ${byId[id].name}`, attrs: `data-action="sg-add" data-svc="${id}"` }));
+    return out.filter((x) => !off.includes(x.id)).slice(0, mode === "review" ? 1 : 3);
+  }
+  function suggestionsHtml(mode) {
+    const list = suggestions(mode);
+    if (!list.length) return "";
+    return `<section class="suggest" aria-labelledby="sg-h"><h2 id="sg-h">${mode === "review" ? "Before you send" : "Worth considering"}</h2><ul>${list.map((x) => `<li id="sg-${x.id}" tabindex="-1"><p class="sg-title">${esc(x.title)}</p><p class="small">${esc(x.body)}</p><div class="row"><button type="button" class="btn btn-outline btn-sm" ${x.attrs}>${esc(x.button)}</button><button type="button" class="btn btn-ghost btn-sm" data-action="sg-dismiss" data-sg="${x.id}" aria-label="No thanks: ${esc(x.title)}">No thanks</button></div></li>`).join("")}</ul></section>`;
+  }
 
   function lineCard(line, { mode }) {
     const svc = byId[line.serviceId];
@@ -465,6 +505,7 @@
       ${covered ? `<div class="row" style="justify-content:space-between"><h2 style="font-size:1.0625rem">${draft.lines.length > 1 ? `${draft.lines.length} services` : "At this ZIP"}</h2><span class="preview-tag">Preview · rechecked before you submit</span></div>` : ""}
       ${notAdmitted ? `<div class="notice tone-info" role="status"><strong>Booking opens by invitation</strong>You can see prices for ${esc(c.zip)}, but requests here are open only to invited homeowners for now. Join early access and we’ll invite you when a spot opens. Joining doesn’t create a request.</div>` : ""}
       ${covered || draft.lines.length > 1 ? `<ul class="lines">${draft.lines.map((l) => lineCard(l, { mode: "check" })).join("")}</ul>` : ""}
+      ${covered && !notAdmitted && allReady() ? suggestionsHtml("check") : ""}
       ${covered ? addServiceControl() : ""}
       ${actionBar({ primary, note: covered && !notAdmitted && !allBlocked ? "Next: address and preferred dates. Nothing is sent yet." : "" })}
     </div>
@@ -500,7 +541,7 @@
         <p class="small">${esc(zipLine)} <button type="button" class="btn btn-link" data-action="to-check" style="min-height:44px">Change ZIP</button></p>
       </section>
       <section class="card stack" aria-labelledby="when-h"><h2 id="when-h" style="font-size:1.0625rem">Preferred dates</h2>
-        <p class="help" id="when-help">Eastern Time. This is a preference: the provider confirms the actual visit time, and you’ll see it on the request.</p>
+        <p class="help" id="when-help">Eastern Time. This is a preference: the provider confirms the actual visit time, and you’ll see it on the request. A range of three or more days gives a provider more room to fit you in.</p>
         <div class="grid2">${field({ id: "win-start", label: "From", required: true, control: (d, inv) => `<input class="control" type="date" id="win-start" min="${minDate}" value="${esc(w.start)}" data-bind="window.start" ${d} ${inv}>` })}
         ${field({ id: "win-end", label: "To", required: true, control: (d, inv) => `<input class="control" type="date" id="win-end" min="${esc(w.start || minDate)}" value="${esc(w.end)}" data-bind="window.end" ${d} ${inv}>` })}</div>
         <fieldset><legend class="label">Time of day</legend><div class="chips" style="margin-top:6px">${["Morning", "Afternoon", "Anytime"].map((t) => `<label class="chip"><input type="radio" name="tod" value="${t}" data-bind="window.timeOfDay" ${w.timeOfDay === t ? "checked" : ""}><span>${t}</span></label>`).join("")}</div></fieldset>
@@ -559,7 +600,7 @@
       ${draft.unknown ? `<div class="notice tone-warning" id="unknown-notice" tabindex="-1" role="alert"><strong>We couldn’t confirm whether your request was saved</strong>Select “Check and finish submitting”. It resends exactly what you submitted with the same reference. If it was already saved, you’ll see it; nothing is created twice.</div>` : ""}
       ${draft.conflict ? `<div class="notice tone-warning" role="alert"><strong>A request from this form was already saved with different details</strong>Check your requests first. If you still need this one too, submit it as a new request.<div class="row" style="margin-top:8px"><a class="btn btn-outline btn-sm" href="#/requests">View your requests</a><button type="button" class="btn btn-default btn-sm" data-action="submit-new">Submit as a new request</button></div></div>` : ""}
       <ul class="lines">${draft.lines.map((l) => lineCard(l, { mode: "review" })).join("")}</ul>
-      ${addServiceControlReview()}
+      ${blocked || draft.unknown ? "" : suggestionsHtml("review")}
       <section class="card" aria-labelledby="visit-h"><div class="spread"><h2 id="visit-h" style="font-size:1.0625rem">Visit preferences</h2><button type="button" class="btn btn-ghost btn-sm" data-action="to-details" aria-label="Edit address and dates">Edit</button></div>
         <dl class="facts" style="margin-top:6px"><div><dt>Address</dt><dd>${esc(draft.address.street)}${draft.address.unit ? `, ${esc(draft.address.unit)}` : ""}<br>${esc(CITY[draft.zip] || "")}, FL ${esc(draft.zip)}</dd></div>
         <div><dt>Preferred dates</dt><dd>${esc(fmtWindow(draft.window))}<br><span class="xs muted">A preference until a provider confirms a time.</span></dd></div>
@@ -596,7 +637,7 @@
         { label: `Remove ${svc.name}`, kind: "destructive", run: () => { removeLine(serviceId); } },
         { label: "Cancel", kind: "outline", run: () => {} },
         { label: "Save and recheck", kind: "commitment", run: (root) => {
-          const cad = root.querySelector("#ed-cad"); if (cad) line.cadence = cad.value;
+          const cad = root.querySelector("#ed-cad"); if (cad) { if (cad.value !== line.cadence) line.cadenceChosen = true; line.cadence = cad.value; }
           const pq = root.querySelector("#ed-pq"); if (pq) line.answers[svc.priceQuestion.key] = pq.value;
           root.querySelectorAll("[data-ed-q]").forEach((el) => { line.answers[el.dataset.edQ] = el.value; });
           line.addons = [...root.querySelectorAll("[data-ed-addon]:checked")].map((el) => el.dataset.edAddon);
@@ -719,7 +760,8 @@
     p.group = ["completed", "cancelled"].includes(r.status) ? "done" : ["scheduled", "plan_active"].includes(r.status) ? "upcoming" : p.tone === "act" || p.tone === "problem" ? "act" : "wait";
     const nextVisit = r.visits?.find((v) => v.state === "scheduled");
     p.context = r.status === "scheduled" ? fmtAppt(r.appointment) : nextVisit ? `Next visit ${fmtAppt({ start: nextVisit.at, end: nextVisit.end })}` : r.price ? (r.cadence === "one-time" ? money(r.price.total) : `${money(r.price.total)} ${unit(r.cadence)}`) : r.quote ? `Quote ${money(quoteTotal(r.quote))}` : "Quote required";
-    p.deadline = r.status === "quote_ready" ? r.quote.expiresAt : null;
+    p.deadline = r.status === "quote_ready" ? r.quote.expiresAt : r.status === "completion_pending" ? (r.completedAt || Date.now()) + 48 * H : null;
+    p.deadlineLabel = r.status === "completion_pending" ? "Report window closes in" : "Expires in";
     return p;
   }
   function presentBase(r) {
@@ -736,7 +778,7 @@
         if (r.payment === "paid") return { pill: ["neutral", "Submitted"], headline: "Paid — waiting for a provider", who: pref ? `${pref.name} (your preferred provider) responds next` : "An eligible provider responds next", tone: "wait",
           body: "We’ve offered your request to an eligible provider. Once they accept, they confirm a visit time within your preferred dates.", primary: null };
         return { pill: ["neutral", r.status === "submitted" ? "Submitted" : "Matching"], headline: "Request received", who: pref ? `${pref.name} (your preferred provider) responds next` : "An eligible provider responds next", tone: "wait",
-          body: r.model === "quote" ? "Once a provider accepts, they review your details and send an itemized quote. Nothing is priced or charged until you approve it." : isPlan ? "Once a provider accepts the plan, Mercurius sets the visit schedule with them. Each visit is confirmed and paid on its own." : "We’ve offered your request to an eligible provider. You’ll be notified when they respond.", primary: null };
+          body: r.model === "quote" ? "Once a provider accepts, they review your details and send an itemized quote. Nothing is priced or charged until you approve it." : isPlan ? "Once a provider accepts the plan, Mercurius sets the visit schedule with them. Each visit is confirmed and paid on its own." : "We’ve offered your request to an eligible provider. Each provider has up to four hours to answer an offer, and you’ll be notified as soon as they do.", primary: null };
       case "provider_unable":
         return { pill: ["warning", "Provider choice needed"], headline: `${pref?.name ?? "The provider"} can’t take this request`, who: "You decide next", tone: "problem",
           body: `${pref?.name ?? "The provider"} isn’t able to do this one. We only offer it to another eligible provider if you say so.`, primary: { label: "Offer it to another eligible provider", action: "consent-any" } };
@@ -755,9 +797,10 @@
         if (r.payment === "due") return { pill: ["success", "Provider confirmed"], headline: "Quote approved — ready for checkout", who: "You act next", tone: "act", body: `You approved ${money(r.price.total)}. Pay to hold the visit; the provider then confirms a time.`, primary: { label: `Continue to checkout · ${money(r.price.total)}`, href: `#/checkout/${r.id}` } };
         return { pill: ["success", "Provider confirmed"], headline: "Provider is confirming a visit time", who: `${prov.name} acts next`, tone: "wait", body: "Paid. You’ll see the confirmed time here.", primary: null };
       case "scheduled":
-        return { pill: ["success", "Scheduled"], headline: "Visit scheduled", who: `${prov.name} visits ${fmtAppt(r.appointment)}`, tone: "act", body: r.rescheduleAsked ? "You asked for a different time. Your current appointment stays until the provider agrees and Mercurius records the new time." : "The time below is confirmed. Need a change? See what each option costs before you confirm it.", primary: { label: `Message ${prov.name}`, action: "scroll-messages" } };
+        return { pill: ["success", "Scheduled"], headline: "Visit scheduled", who: `${prov.name} visits ${fmtAppt(r.appointment)}`, tone: "act", body: r.rescheduleAsked ? "You asked for a different time. Your current appointment stays until the provider agrees and Mercurius records the new time." : (() => { const s0 = r.appointment.start; const f = (t) => stamp.format(new Date(t)); const now = Date.now();
+          return `The time below is confirmed. ${now < s0 - 48 * H ? `Changing the time is free until ${f(s0 - 48 * H)} ET, then $25.` : now < s0 - 24 * H ? `Changing the time now costs $25, until ${f(s0 - 24 * H)} ET.` : "It’s less than 24 hours away, so a new time isn’t guaranteed."} ${now < s0 - 72 * H ? `Cancelling is fully refunded until ${f(s0 - 72 * H)} ET.` : now < s0 - 24 * H ? `Cancelling now refunds 50%, until ${f(s0 - 24 * H)} ET.` : ""}`; })(), primary: { label: `Message ${prov.name}`, action: "scroll-messages" } };
       case "completion_pending":
-        return { pill: ["info", "Completion pending"], headline: "Did the visit go as expected?", who: "You confirm next", tone: "act", body: `${prov.name} marked the visit on ${fmtDate(r.appointment.start)} complete. Confirm it to close the request, or report a problem and Mercurius holds the provider’s payout while it’s reviewed.`, primary: { label: "Confirm visit completed", action: "confirm-complete" } };
+        return { pill: ["info", "Completion pending"], headline: "Did the visit go as expected?", who: "You confirm next", tone: "act", body: `${prov.name} marked the visit complete. Confirming tells Mercurius the work is done so ${prov.name} can be paid. If something isn’t right, report it by ${stamp.format(new Date((r.completedAt || Date.now()) + 48 * H))} ET (48 hours after completion) and the payment is held while Mercurius reviews it. If we don’t hear from you within 72 hours, Mercurius reviews the visit.`, primary: { label: "Confirm visit completed", action: "confirm-complete" } };
       case "completed":
         return { pill: ["success", "Completed"], headline: "Visit completed", who: r.reviewed ? "Nothing needed from you" : "You can leave a review", tone: "act", body: `Completed ${fmtDate(r.appointment.start)}. Your receipt is below.`, primary: r.reviewed ? { label: "Book this again", href: `#/book?service=${r.serviceId}&zip=${r.zip}&provider=${r.assignedProviderId}` } : { label: "Leave a review", action: "review" } };
       case "cancelled":
@@ -790,6 +833,7 @@
           <div class="line-actions">${showCheckout ? `<a class="btn btn-commitment btn-sm" href="#/checkout/${r.id}">Continue to checkout · ${esc(money(r.price.total))}</a>` : ""}<a class="btn ${showCheckout ? "btn-outline" : "btn-default"} btn-sm" href="#/requests/${r.id}">Open request ${esc(r.id)}</a></div>
           ${!showCheckout && !r.single && r.model === "fixed" && r.cadence === "one-time" ? `<p class="xs muted" style="margin-top:8px">Online payment opens once a provider confirms, because this plan has more than one service.</p>` : ""}</li>`;
       }).join("")}</ul>
+      ${(() => { const zip = rows[0]?.zip; const ids = pairedServices(rows.map((r) => r.serviceId), zip, 2); return ids.length ? `<section class="suggest" aria-labelledby="ww-h"><h2 id="ww-h">While you wait</h2><ul>${ids.map((id) => `<li><p class="sg-title">${esc(byId[id].name)} is available at ${esc(zip)}</p><p class="small">${esc(byId[id].blurb)}. ${esc(priceHint(id, zip).replace(/^./, (c) => c.toUpperCase()))}.</p><div class="row"><a class="btn btn-outline btn-sm" href="#/book?service=${id}&zip=${zip}">Check ${esc(byId[id].name)}</a></div></li>`).join("")}</ul></section>` : ""; })()}
       <section class="card"><h2 style="font-size:1rem">If something comes up</h2><p class="small" style="margin-top:6px">Every request page has its status, who acts next, messages once a provider accepts, and help. Support replies within one business day, Monday–Friday, 9 a.m.–5 p.m. Eastern Time.</p></section>
       <div class="row"><a class="btn btn-outline" href="#/requests">All my requests</a><a class="btn btn-ghost" href="#/services">Start another request</a></div></div>`;
   }
@@ -806,12 +850,12 @@
       const action = p.group === "act" ? p.primary.label : p.group === "upcoming" ? "View or change" : p.group === "done" && p.primary ? p.primary.label : "Open request";
       const lead = p.group === "upcoming" ? p.context : p.group === "wait" ? `${p.headline} · ${p.who}` : p.headline;
       return `<li class="req-item"><a href="#/requests/${r.id}"><span class="req-head"><b class="req-name">${esc(byId[r.serviceId].name)}</b>${pill(...p.pill)}</span>
-        <span class="req-lead">${esc(lead)}${p.deadline ? ` <span class="req-deadline">Expires in ${Math.max(1, hoursUntil(p.deadline))} h</span>` : ""}</span>
+        <span class="req-lead">${esc(lead)}${p.deadline ? ` <span class="req-deadline">${esc(p.deadlineLabel)} ${Math.max(1, hoursUntil(p.deadline))} h</span>` : ""}</span>
         <span class="xs muted">${esc(r.id)} · ${esc(freq(r.cadence))}${p.group === "upcoming" ? "" : ` · ${esc(p.context)}`}</span>
         <span class="next-line">${esc(action)} →</span></a></li>`;
     };
     const section = (title, list, empty) => `<section aria-labelledby="g-${title.replace(/\W+/g, "-")}" class="stack"><h2 id="g-${title.replace(/\W+/g, "-")}" style="font-size:1.0625rem">${esc(title)} <span class="muted small">(${list.length})</span></h2>${list.length ? `<ul class="req-list">${list.map(item).join("")}</ul>` : `<p class="small muted">${esc(empty)}</p>`}</section>`;
-    return `<div class="wrap stack-lg" style="max-width:760px"><div class="page-head"><p class="eyebrow">My requests</p><h1 data-focus-on-load tabindex="-1">Your requests and visits</h1><p>Anything that needs you is first. Each request shows its status and the one thing to do next.</p></div>
+    return `<div class="wrap stack-lg" style="max-width:760px"><div class="page-head"><p class="eyebrow">My requests</p><h1 data-focus-on-load tabindex="-1">Your requests and visits</h1><p>${groups.act.length ? `${groups.act.length} ${groups.act.length === 1 ? "request needs" : "requests need"} your answer.` : "Nothing needs your answer right now."} ${groups.upcoming.length ? `Next visit: ${esc(requestPresentation(groups.upcoming[0][0]).context.replace(/^Next visit /, ""))}.` : ""}</p></div>
       ${section("Needs your answer", groups.act, "Nothing needs your answer right now.")}
       ${section("Upcoming visits", groups.upcoming, "No visits scheduled yet.")}
       ${section("Waiting on someone else", groups.wait, "Nothing in progress.")}
@@ -854,6 +898,7 @@
           ${summarizeAnswers(r) ? `<div><dt>Your answers</dt><dd>${esc(summarizeAnswers(r))}</dd></div>` : ""}
         </dl></section>
         ${r.status === "completed" ? receiptSection(r) : ""}
+        ${extrasSection(r)}
         ${manageSection(r)}
         <section class="card" id="messages" tabindex="-1" aria-labelledby="msg-h"><h2 id="msg-h" style="font-size:1.0625rem">Messages</h2>
           ${canMessage ? `${(r.messages || []).length ? `<ul class="stack" style="list-style:none;padding:0;margin:10px 0 0">${r.messages.map((m) => `<li class="small"><b>${esc(m.from)}</b> <span class="xs muted">${esc(stamp.format(new Date(m.at)))} ET</span><br>${esc(m.text)}</li>`).join("")}</ul>` : `<p class="small muted" style="margin-top:6px">No messages yet.</p>`}
@@ -881,6 +926,27 @@
       <p class="small muted" style="margin-top:8px">Deposit: ${esc(money(q.deposit || 0))}. Payment is due after you approve, before the visit is scheduled. Sent ${esc(stamp.format(new Date(q.sentAt)))} ET.</p>
       ${expired ? "" : `<div class="row" style="margin-top:12px"><button type="button" class="btn btn-commitment" data-action="approve-quote" data-id="${r.id}">Approve quote · ${esc(money(quoteTotal(q)))}</button><button type="button" class="btn btn-outline" data-action="decline-quote" data-id="${r.id}">Decline</button><a class="btn btn-ghost" href="#messages">Ask a question</a></div><p class="xs muted" style="margin-top:6px">Declining doesn’t cancel the request.</p>`}
     </section>`;
+  }
+
+  // PROPOSAL: suggestions after booking. Adding to a confirmed visit needs the provider's agreement.
+  function extrasSection(r) {
+    const svc = byId[r.serviceId];
+    if (r.status === "scheduled" && r.model === "fixed") {
+      const open = svc.addons.filter((a) => !(r.addons || []).includes(a.id) && !(r.addonAsks || []).includes(a.id));
+      const asked = (r.addonAsks || []).map((id) => svc.addons.find((a) => a.id === id)?.name).filter(Boolean);
+      if (!open.length && !asked.length) return "";
+      return `<section class="suggest" aria-labelledby="ex-h"><h2 id="ex-h">Add to this visit</h2><ul><li>${asked.length ? `<p class="small"><b>Asked:</b> ${esc(asked.join(", "))}. ${esc(PROVIDERS[r.assignedProviderId].name)} confirms whether it fits; nothing is charged until they do.</p>` : ""}
+        ${open.length ? `<p class="small">While ${esc(PROVIDERS[r.assignedProviderId].name)} is already there. They confirm it fits before anything is added or charged.</p><div class="row">${open.map((a) => `<button type="button" class="btn btn-outline btn-sm" data-action="ask-addon" data-id="${r.id}" data-addon="${a.id}">Ask to add ${esc(a.name.toLowerCase())} · ${esc(money(a.amount))}</button>`).join("")}</div>` : ""}</li></ul></section>`;
+    }
+    if (r.status === "completed") {
+      const items = [];
+      const rec = svc.cadences.find((c) => c === svc.defaultCadence && c !== "one-time") || svc.cadences.find((c) => c !== "one-time");
+      const hint = rec && r.cadence === "one-time" && svc.model === "fixed" ? priceHint(r.serviceId, r.zip, { cadence: rec, answers: r.answers || {} }) : null;
+      if (hint) items.push(`<li><p class="sg-title">Keep it up with ${esc(PROVIDERS[r.assignedProviderId].name)}</p><p class="small">${esc(freq(rec))}: ${esc(hint)}. Each visit is confirmed and paid on its own, and you can ask to stop future visits.</p><div class="row"><a class="btn btn-outline btn-sm" href="#/book?service=${r.serviceId}&zip=${r.zip}&cadence=${rec}&provider=${r.assignedProviderId}">Set up ${esc(freq(rec).toLowerCase())} visits</a></div></li>`);
+      pairedServices([r.serviceId], r.zip, 1).forEach((id) => items.push(`<li><p class="sg-title">${esc(byId[id].name)} is available at ${esc(r.zip)}</p><p class="small">${esc(byId[id].blurb)}. ${esc(priceHint(id, r.zip).replace(/^./, (c) => c.toUpperCase()))}.</p><div class="row"><a class="btn btn-outline btn-sm" href="#/book?service=${id}&zip=${r.zip}">Check ${esc(byId[id].name)}</a></div></li>`));
+      return items.length ? `<section class="suggest" aria-labelledby="ex-h"><h2 id="ex-h">What’s next for your home</h2><ul>${items.join("")}</ul></section>` : "";
+    }
+    return "";
   }
 
   function receiptSection(r) {
@@ -968,7 +1034,7 @@
       if (move === "schedule") { const d = new Date(now + 3 * 24 * H); d.setUTCHours(14, 0, 0, 0); r.status = "scheduled"; r.appointment = { start: d.getTime(), end: d.getTime() + 2 * H }; tl("Visit time confirmed"); }
       if (move === "expire") { r.status = "quote_expired"; r.quote.expiresAt = now - 1; tl("Quote expired after 24 hours"); }
       if (move === "resend") { r.status = "quote_ready"; r.quote = { ...r.quote, previous: { version: r.quote.version, items: r.quote.items, taxAmount: r.quote.taxAmount }, version: r.quote.version + 1, expiresAt: now + 24 * H, sentAt: now, revisedReason: "Updated after your request; prices rechecked.", items: [...r.quote.items.slice(0, 1), ...r.quote.items.slice(1)] }; tl(`Quote revised (version ${r.quote.version}) — the earlier version no longer applies`); }
-      if (move === "complete") { r.status = "completion_pending"; r.appointment = { start: now - 3 * H, end: now - H }; tl(`${PROVIDERS[r.assignedProviderId].name} marked the visit complete`); }
+      if (move === "complete") { r.status = "completion_pending"; r.completedAt = now; r.appointment = { start: now - 3 * H, end: now - H }; tl(`${PROVIDERS[r.assignedProviderId].name} marked the visit complete`); }
     });
     ui.flash = null;
     render({ focus: "#next-h" });
@@ -1124,7 +1190,7 @@
     const line = t.dataset.line ? draft.lines.find((l) => l.serviceId === t.dataset.line) : null;
     if (t.dataset.bind && t.type === "radio") { setPath(draft, t.dataset.bind, t.value); saveDraft(); return; }
     if (t.dataset.bind === "window.start") { if (draft.window.end < draft.window.start) draft.window.end = draft.window.start; saveDraft(); render(); return; }
-    if (line && t.dataset.set === "cadence") { line.cadence = t.value; saveDraft(); runPreview([line.serviceId]); return; }
+    if (line && t.dataset.set === "cadence") { line.cadence = t.value; line.cadenceChosen = true; saveDraft(); runPreview([line.serviceId]); return; }
     if (line && t.dataset.answer) {
       line.answers[t.dataset.answer] = t.value; saveDraft(); delete ui.errors[t.id];
       if (byId[line.serviceId].priceQuestion?.key === t.dataset.answer) runPreview([line.serviceId]);
@@ -1178,6 +1244,10 @@
       case "remove-line": removeLine(b.dataset.line); break;
       case "interest": { const l = draft.lines.find((x) => x.serviceId === b.dataset.line); l.interest = true; saveDraft(); ui.flash = { tone: "success", text: `We’ll email you if ${byId[l.serviceId].name.toLowerCase()} opens in ${draft.zip}. That didn’t create a request.` }; render({ focus: `#line-${l.serviceId}` }); break; }
       case "any-provider": { const l = draft.lines.find((x) => x.serviceId === b.dataset.line); l.anyProvider = true; saveDraft(); runPreview([l.serviceId]); break; }
+      case "sg-dismiss": { draft.dismissed = [...(draft.dismissed || []), b.dataset.sg]; saveDraft(); render({ focus: "#step-h" }); announce("Suggestion removed."); break; }
+      case "sg-cadence": { const l = draft.lines.find((x) => x.serviceId === b.dataset.line); const was = l.cadence; l.cadence = b.dataset.cadence; l.cadenceChosen = true; saveDraft(); ui.flash = { tone: "success", text: `${byId[l.serviceId].name} is now ${freq(l.cadence).toLowerCase()}. Change it back any time before you send (it was ${freq(was).toLowerCase()}).` }; runPreview([l.serviceId]).then(() => render({ focus: `#line-${l.serviceId}` })); break; }
+      case "sg-addon": { const l = draft.lines.find((x) => x.serviceId === b.dataset.line); l.addons = [...l.addons, b.dataset.addon]; saveDraft(); ui.flash = { tone: "success", text: `Added to ${byId[l.serviceId].name}. The price below includes it.` }; runPreview([l.serviceId]).then(() => render({ focus: `#line-${l.serviceId}` })); break; }
+      case "sg-add": { const v = b.dataset.svc; draft.lines.push(newLine(v)); saveDraft(); ui.flash = null; runPreview([v]).then(() => render({ focus: `#line-${v}` })); announce(`${byId[v].name} added.`); break; }
       case "add-service": { const v = main.querySelector("#add-svc").value; if (v) { draft.lines.push(newLine(v)); saveDraft(); runPreview([v]); } break; }
       case "to-details": {
         if (b.getAttribute("aria-disabled") === "true") { announce("Still checking availability."); break; }
@@ -1207,12 +1277,14 @@
         b.setAttribute("aria-disabled", "true"); b.innerHTML = '<span class="spin" aria-hidden="true"></span> Processing…';
         const row = await server.checkout(id);
         ui.flash = row.payment === "paid" ? { tone: "success", text: `Paid ${money(row.price.total)}. The provider confirms a visit time next.` } : { tone: "warning", text: "Payment didn’t go through. Nothing was charged." };
+        ui.flash.carry = true;
         go(`#/requests/${id}`); break;
       }
       case "advance": advance(id, b.dataset.move); break;
       case "consent-any": await server.update(id, (x) => { x.status = "offer_pending"; x.preferredProviderId = null; x.timeline.push({ at: Date.now(), text: "You allowed any eligible provider; offered to another provider" }); }); ui.flash = { tone: "success", text: "We’re offering your request to another eligible provider." }; render({ focus: "#next-h" }); break;
       case "cancel-request": openSheet({ title: "Cancel this request?", body: `<p class="small">${r.payment === "paid" ? "No visit time is set, so what you paid is refunded in full after Mercurius reviews it." : "Nothing has been charged, so there’s nothing to refund."}</p>`, actions: [{ label: "Keep request", kind: "outline", run: () => {} }, { label: "Cancel request", kind: "destructive", run: async () => { await server.update(id, (x) => { x.status = "cancelled"; x.cancelNote = x.payment === "paid" ? "Cancelled before a visit time was set. Full refund, reviewed by Mercurius before it’s sent." : "Cancelled before anything was charged."; if (x.payment === "paid") x.payment = "refund_review"; x.timeline.push({ at: Date.now(), text: "You cancelled the request" }); }); render({ focus: "#next-h" }); } }] }); break;
-      case "confirm-complete": await server.update(id, (x) => { x.status = "completed"; x.timeline.push({ at: Date.now(), text: "You confirmed completion" }); }); ui.flash = { tone: "success", text: "Thanks. The request is complete and your receipt is below." }; render({ focus: "#next-h" }); break;
+      case "ask-addon": { const a = byId[server.get(id).serviceId].addons.find((x) => x.id === b.dataset.addon); await server.update(id, (x) => { x.addonAsks = [...(x.addonAsks || []), a.id]; x.timeline.push({ at: Date.now(), text: `You asked to add ${a.name.toLowerCase()} (${money(a.amount)})` }); }); ui.flash = { tone: "success", text: `We asked ${PROVIDERS[server.get(id).assignedProviderId].name} to add ${a.name.toLowerCase()}. Nothing is charged until they confirm.` }; render({ focus: "#ex-h" }); break; }
+      case "confirm-complete": await server.update(id, (x) => { x.status = "completed"; x.timeline.push({ at: Date.now(), text: "You confirmed completion" }); }); ui.flash = { tone: "success", text: "Thanks for confirming. The request is complete and your receipt is below." }; render({ focus: "#next-h" }); break;
       case "scroll-quote": { const el = document.getElementById("quote"); el.focus(); el.scrollIntoView({ block: "start" }); break; }
       case "scroll-messages": { const el = document.getElementById("messages"); el.focus(); el.scrollIntoView({ block: "start" }); break; }
       case "scroll-visits": { const el = document.getElementById("visits"); el.focus(); el.scrollIntoView({ block: "start" }); break; }

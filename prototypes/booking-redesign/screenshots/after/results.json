@@ -16,6 +16,16 @@
       "detail": ""
     },
     {
+      "name": "suggestions: a paired service is offered with a price, and can be declined",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "suggestions: No thanks removes it and it stays removed after reload",
+      "pass": true,
+      "detail": ""
+    },
+    {
       "name": "walkthrough 1 (phone): step heading focused",
       "pass": true,
       "detail": ""
@@ -331,6 +341,16 @@
       "detail": ""
     },
     {
+      "name": "scheduled detail: free-change and refund deadlines shown up front",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "scheduled detail: add-on is a request, not a charge",
+      "pass": true,
+      "detail": ""
+    },
+    {
       "name": "scheduled detail: confirmed vs preferred labelled",
       "pass": true,
       "detail": ""
@@ -356,12 +376,22 @@
       "detail": ""
     },
     {
+      "name": "completion: 48-hour report window and 72-hour review are stated",
+      "pass": true,
+      "detail": ""
+    },
+    {
       "name": "confirming completion closes the request with a receipt",
       "pass": true,
       "detail": ""
     },
     {
       "name": "completed: receipt + review + report + book again",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "completed: a regular plan with the same provider is offered with its price",
       "pass": true,
       "detail": ""
     },
@@ -448,6 +478,6 @@
     "booking detail": []
   },
   "consoleErrors": [],
-  "passed": 85,
+  "passed": 91,
   "failed": 0
 }

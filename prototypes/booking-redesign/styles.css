@@ -308,3 +308,12 @@ details > summary { min-height: 44px; display: flex; align-items: center; cursor
 .flow > *, .lines > * { min-width: 0; }
 .line .spread { flex-wrap: wrap; }
 @media (max-width: 380px) { .actionbar { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; } }
+
+/* PROPOSAL: suggestions (guided, optional, priced, dismissible) */
+.suggest { border-radius: var(--radius-xl); background: var(--band-mint); box-shadow: 0 0 0 1px var(--accent-border); padding: 14px 16px; }
+.suggest h2 { font-size: .8125rem; text-transform: none; color: var(--sage-dark); font-weight: 700; }
+.suggest ul { list-style: none; margin: 0; padding: 0; }
+.suggest li { padding: 10px 0; display: grid; gap: 6px; }
+.suggest li + li { border-top: 1px solid var(--accent-border); }
+.suggest li:last-child { padding-bottom: 0; }
+.sg-title { font-weight: 600; }

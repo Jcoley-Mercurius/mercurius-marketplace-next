@@ -175,7 +175,7 @@
         preferredWindow: { start: day(2, 0), end: day(4, 0), timeOfDay: "Morning" }, appointment: { start: day(3, 9), end: day(3, 11) }, submittedAt: now - 3 * 24 * H,
         messages: [{ from: "Gulfside Home Care", at: now - 20 * H, text: "See you Tuesday morning. We’ll bring our own supplies." }],
         timeline: [{ at: now - 3 * 24 * H, text: "Request received" }, { at: now - 70 * H, text: "Gulfside Home Care accepted" }, { at: now - 69 * H, text: "Paid $180.00" }, { at: now - 40 * H, text: "Visit time confirmed" }] },
-      { ...base, id: "R-1027", serviceId: "house-cleaning", cadence: "one-time", model: "fixed", status: "completed", payment: "paid", price: { total: 215 }, assignedProviderId: "gulfside", addons: ["fridge"],
+      { ...base, id: "R-1027", serviceId: "house-cleaning", cadence: "one-time", model: "fixed", status: "completed", answers: { bedrooms: "3", bathrooms: "2" }, payment: "paid", price: { total: 215 }, assignedProviderId: "gulfside", addons: ["fridge"],
         appointment: { start: day(-6, 9), end: day(-6, 11) }, submittedAt: now - 12 * 24 * H,
         timeline: [{ at: now - 12 * 24 * H, text: "Request received" }, { at: now - 11 * 24 * H, text: "Paid $215.00" }, { at: now - 6 * 24 * H, text: "Visit completed" }, { at: now - 5 * 24 * H, text: "You confirmed completion" }] },
       { ...base, id: "R-1030", serviceId: "lawn-mowing", cadence: "weekly", model: "fixed", status: "plan_active", payment: "per_visit", price: { total: 40 }, assignedProviderId: "caloosa",
