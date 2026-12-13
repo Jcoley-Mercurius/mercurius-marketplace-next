@@ -21,8 +21,9 @@
 // Saved SQL output:
 //   node scripts/phase8-s1-filter.mjs scan < <saved SQL output>
 //
-// Exit status: 0 printed; 2 refused; 3 identity or secret pattern found (line numbers only);
-// 4 the version check or the listing command failed.
+// Exit status: 0 printed; 2 refused; 3 identity or secret pattern found (line numbers only, or for
+// secret names, counts and pattern kinds only); 4 the version check or the listing command failed.
+// A secret-name format refusal (exit 2) prints one metadata line: counts and character categories.
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -78,6 +79,40 @@ export function scanHits(text) {
   });
   return hits;
 }
+
+// Names of the identity or secret patterns a string matches (kinds only, never the match).
+const scanKinds = (text) => Object.entries(PATTERNS).filter(([, re]) => re.test(text)).map(([kind]) => kind);
+
+// Why a name fails NAME, as character classes only. A name can fall in several categories.
+// Nothing derived from the name other than these labels is returned.
+export const NAME_CATEGORIES = [
+  "empty", "too_long", "leading_digit", "leading_underscore", "lowercase", "whitespace", "hyphen", "dot",
+  "other_punctuation", "control", "non_ascii", "unclassified",
+];
+export function nameCategories(name) {
+  const cats = new Set();
+  if (name.length === 0) cats.add("empty");
+  if (name.length > 256) cats.add("too_long"); // the Management API's create-time maximum
+  if (/^[0-9]/.test(name)) cats.add("leading_digit");
+  if (/^_/.test(name)) cats.add("leading_underscore");
+  if (/[a-z]/.test(name)) cats.add("lowercase");
+  if (/ /.test(name)) cats.add("whitespace");
+  if (/-/.test(name)) cats.add("hyphen");
+  if (/\./.test(name)) cats.add("dot");
+  // ASCII punctuation (0x21-0x2F, 0x3A-0x40, 0x5B-0x5E, 0x60, 0x7B-0x7E) other than "-" and ".".
+  if (/[\x21-\x2c\x2f\x3a-\x40\x5b-\x5e\x60\x7b-\x7e]/.test(name)) cats.add("other_punctuation");
+  if (/[\u0000-\u001f\u007f]/.test(name)) cats.add("control");
+  if (/[^\u0000-\u007f]/.test(name)) cats.add("non_ascii");
+  if (!cats.size && (!NAME.test(name) || name.length > 256)) cats.add("unclassified");
+  return NAME_CATEGORIES.filter((c) => cats.has(c));
+}
+// "a:2,b:1" in a fixed order, so the line does not depend on the input's order.
+const tally = (labels) => {
+  const order = [...NAME_CATEGORIES, ...Object.keys(PATTERNS)];
+  const counts = new Map();
+  for (const l of labels) counts.set(l, (counts.get(l) ?? 0) + 1);
+  return [...counts].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)).map(([l, n]) => `${l}:${n}`).join(",");
+};
 
 const isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 function field(obj, key, check, what) {
@@ -281,12 +316,29 @@ export const parsers = {
 
   "secret-names"({ stdout }) {
     // The value column is a digest of the secret; it is never read or printed.
+    // Supabase CLI 2.116.0 prints the Management API's SecretResponse array sorted by name. Its
+    // contract types `name` as any string (create-time rules: at most 256 characters, no SUPABASE_
+    // prefix), which is wider than what this filter prints. Shape is checked per entry first;
+    // then every name is scanned and format-checked, and a failure is reported by category and
+    // count only: no name, value or digest, and no position in the sorted list.
     const list = parseJson(stdout);
     if (!Array.isArray(list)) refuse("expected a JSON array of secrets");
     const names = list.map((s, i) => {
       field(s, "value", (v) => typeof v === "string", `secret ${i + 1} value field`); // presence only
-      return field(s, "name", str(NAME), `secret ${i + 1} name`);
+      return field(s, "name", (v) => typeof v === "string", `secret ${i + 1} name (not a string)`);
     });
+    const scanned = names.map(scanKinds).filter((kinds) => kinds.length);
+    if (scanned.length) {
+      throw new Refusal(3, "STOP: identity or secret pattern found in a secret name; do not show or record this output", [
+        `name_scan: entries_hit=${scanned.length} entries=${names.length} kinds=${tally(scanned.flat())}`,
+      ]);
+    }
+    const failed = names.filter((n) => !NAME.test(n) || n.length > 256).map(nameCategories);
+    if (failed.length) {
+      throw new Refusal(2, "secret names failed format validation; no name was printed", [
+        `name_check: failed=${failed.length} entries=${names.length} pattern=^[A-Z][A-Z0-9_]{0,255}$ categories=${tally(failed.flat())}`,
+      ]);
+    }
     return names.length ? [...names.sort(), NAMES_ONLY] : ["secrets=0 (empty listing)", NAMES_ONLY];
   },
 

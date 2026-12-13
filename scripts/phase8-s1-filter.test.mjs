@@ -9,8 +9,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import {
-  COMMANDS, PINNED, Refusal, VERCEL_TARGET, checkVercelLink, execute, main, parseRfc3339, parseUnix,
-  parseVercelEnvList, parsers,
+  COMMANDS, NAME_CATEGORIES, PINNED, Refusal, VERCEL_TARGET, checkVercelLink, execute, main, nameCategories,
+  parseRfc3339, parseUnix, parseVercelEnvList, parsers,
 } from "./phase8-s1-filter.mjs";
 
 const FILTER = fileURLToPath(new URL("./phase8-s1-filter.mjs", import.meta.url));
@@ -212,12 +212,106 @@ describe("secret-names", () => {
     expect(parse("secret-names", "[]")).toEqual({ code: 0, lines: ["secrets=0 (empty listing)", NAMES_ONLY] });
   });
   it.each([
-    ["missing name", [{ value: digest }]],
-    ["missing value field", [{ name: "SITE_URL" }]],
-    ["lower-case name", [{ name: "site_url", value: digest }]],
-    ["non-object entry", ["SITE_URL"]],
-    ["object, not array", { name: "SITE_URL", value: digest }],
-  ])("refuses %s", (_, v) => expectRefused(parse("secret-names", json(v))));
+    ["missing name", [{ value: digest }], /^missing secret 1 name/],
+    ["missing value field", [{ name: "SITE_URL" }], /^missing secret 1 value field/],
+    ["non-object entry", ["SITE_URL"], /^missing secret 1 value field/],
+    ["object, not array", { name: "SITE_URL", value: digest }, /expected a JSON array/],
+    ["numeric name", [{ name: 7, value: digest }], /^malformed secret 1 name \(not a string\)$/],
+    ["null name", [{ name: null, value: digest }], /^malformed secret 1 name \(not a string\)$/],
+    ["non-string name after a valid one", [{ name: "SITE_URL", value: digest }, { name: ["X"], value: digest }], /^malformed secret 2 name \(not a string\)$/],
+    ["non-string value", [{ name: "SITE_URL", value: 1 }], /^malformed secret 1 value field$/],
+  ])("refuses %s (shape: type, not format), without a metadata line", (_, v, reason) => expectRefused(parse("secret-names", json(v)), reason));
+
+  // Supabase CLI 2.116.0 (`apps/cli/src/legacy/commands/secrets/list/list.handler.ts`): `-o json`
+  // prints the SecretResponse array sorted by name, indented, fields in alphabetical order,
+  // `updated_at` optional. The API types `name` as any string (OpenAPI `SecretResponse`).
+  const cliJson = (secrets) => `${JSON.stringify([...secrets].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)), null, 2)}\n`;
+  const entry = (name, updated) => (updated ? { name, updated_at: "2026-11-27T16:01:46.589Z", value: digest } : { name, value: digest });
+
+  it("accepts the CLI's contract shape (sorted, indented, optional updated_at) and prints names only", () => {
+    const r = parse("secret-names", cliJson([entry("SUPABASE_URL", true), entry("BETA_ACCESS_CODE"), entry("SITE_URL", true)]));
+    expect(r).toEqual({ code: 0, lines: ["BETA_ACCESS_CODE", "SITE_URL", "SUPABASE_URL", NAMES_ONLY] });
+    expect(r.lines.join("\n")).not.toContain(digest);
+  });
+
+  // Synthetic names only. Each failing name is checked never to appear in the output.
+  it.each([
+    ["", ["empty"]],
+    ["X".repeat(257), ["too_long"]],
+    ["1PASSWORD_KEY", ["leading_digit"]],
+    ["_PRIVATE", ["leading_underscore"]],
+    ["site_url", ["lowercase"]],
+    ["Site_Url", ["lowercase"]],
+    ["SITE URL", ["whitespace"]],
+    ["SITE-URL", ["hyphen"]],
+    ["SITE.URL", ["dot"]],
+    ["SITE|URL", ["other_punctuation"]],
+    ["SITE$URL", ["other_punctuation"]],
+    ["SITE\tURL", ["control"]],
+    ["SITÉ_URL", ["non_ascii"]],
+    ["9a-b.c d", ["leading_digit", "lowercase", "whitespace", "hyphen", "dot"]],
+  ])("refuses a format failure of %j with categories only: %j", (name, cats) => {
+    const r = parse("secret-names", cliJson([entry("SITE_URL"), entry(name, true)]));
+    expect(r.code).toBe(2);
+    expect(r.reason).toBe("secret names failed format validation; no name was printed");
+    const counts = cats.map((c) => `${c}:1`).join(",");
+    expect(r.lines).toEqual([`name_check: failed=1 entries=2 pattern=^[A-Z][A-Z0-9_]{0,255}$ categories=${counts}`]);
+    if (name.length > 1) expect(r.lines.join("\n")).not.toContain(name);
+    expect(r.lines.join("\n")).not.toContain("SITE_URL");
+    expect(r.lines.join("\n")).not.toContain(digest);
+  });
+
+  it("counts every failing name, in a fixed category order, and does not depend on input order or position", () => {
+    const names = ["lower_one", "lower_two", "DASH-NAME", "SITE_URL", "BETA_TOKEN_SECRET"];
+    const a = parse("secret-names", cliJson(names.map((n) => entry(n))));
+    const b = parse("secret-names", json(names.reverse().map((n) => entry(n))));
+    const line = "name_check: failed=3 entries=5 pattern=^[A-Z][A-Z0-9_]{0,255}$ categories=lowercase:2,hyphen:1";
+    expect(a.lines).toEqual([line]);
+    expect(b.lines).toEqual([line]);
+    expect(a.reason).not.toMatch(/secret \d/);
+  });
+
+  it("stops with exit 3 and pattern kinds only when a name carries an identity or key pattern", () => {
+    const keyLike = ["sk", "live", "A".repeat(24)].join("_");
+    const r = parse("secret-names", cliJson([entry("SITE_URL"), entry(ADDRESS), entry(keyLike), entry(`TOKEN-${ZERO_ID}`)]));
+    expect(r.code).toBe(3);
+    expect(r.lines).toEqual(["name_scan: entries_hit=3 entries=4 kinds=email:1,uuid:1,key:1"]);
+    for (const s of [ADDRESS, keyLike, ZERO_ID, "SITE_URL", digest]) expect(r.lines.join("\n")).not.toContain(s);
+  });
+
+  it("the scan runs before the format check, so a pattern stops the read even with other format failures", () => {
+    const r = parse("secret-names", cliJson([entry("lower_case"), entry(ADDRESS)]));
+    expect(r.code).toBe(3);
+    expect(r.lines).toEqual(["name_scan: entries_hit=1 entries=2 kinds=email:1"]);
+  });
+
+  it("through main(): the format refusal exits 2 with the metadata line on stdout and no name", () => {
+    const r = run("secret-names", { projectRef: REF }, { status: 0, stdout: cliJson([entry("SITE_URL"), entry("lower_case")]), stderr: "" });
+    expect(r.code).toBe(2);
+    expect(r.lines).toEqual(["name_check: failed=1 entries=2 pattern=^[A-Z][A-Z0-9_]{0,255}$ categories=lowercase:1"]);
+    expect(r.lines.join("\n")).not.toContain("lower_case");
+  });
+});
+
+describe("nameCategories", () => {
+  it("returns no category for a conforming name and at least one for every non-conforming name", () => {
+    expect(nameCategories("SUPABASE_DB_URL")).toEqual([]);
+    for (let c = 0; c < 0x80; c += 1) {
+      for (const name of [String.fromCharCode(c), `A${String.fromCharCode(c)}`]) {
+        const cats = nameCategories(name);
+        if (/^[A-Z][A-Z0-9_]*$/.test(name)) expect(cats).toEqual([]);
+        else {
+          expect(cats.length).toBeGreaterThan(0);
+          expect(cats).not.toContain("unclassified");
+        }
+      }
+    }
+  });
+  it("labels come from the fixed list only", () => {
+    for (const name of ["", "a", "_", "1", "-", ".", " ", "\u0000", "é", "x".repeat(300)]) {
+      for (const c of nameCategories(name)) expect(NAME_CATEGORIES).toContain(c);
+    }
+  });
 });
 
 describe("time formats and units", () => {
