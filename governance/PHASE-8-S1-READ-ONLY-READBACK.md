@@ -1,6 +1,6 @@
 # Phase 8 slice S1: read-only security and recovery readback, prepared (TRACE-170)
 
-**Status:** PR #291 merged as `main` `7842e26`. **R4 and R7 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8).** **R1, the local synthetic baseline, run on 2026-12-12 ET under its own separate authorization (§8): an exact replay of `2fdf8a8`'s 253 migrations.** No other hosted read has been run. This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
+**Status:** PR #291 merged as `main` `7842e26`. **R4 and R7 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8).** **R1, the local synthetic baseline, run on 2026-12-12 ET under its own separate authorization (§8): an exact replay of `2fdf8a8`'s 253 migrations.** **R2 and R3 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8): R2 equal to the baseline; R3 valid, with 13 differing objects recorded as open findings R3-1 and R3-2.** No other hosted read has been run. This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
 **Authority:**
 - The owner's instruction of 2026-12-12 ET, in part: "Prepare S1 for Codex review … Prepare narrowly scoped SELECT-only scripts and read-only inspection steps, with expected results, permitted output and stop conditions. Account identities needed for the owner's access decision must stay out of repository files and public PR output. Do not execute hosted reads yet."
 - The owner's relay of Codex's review of `b22f128`, 2026-12-12 ET: five change requests, applied in PR #290 at `688aefb`.
@@ -295,7 +295,7 @@ Replace `<script-commit>`, `<baseline-commit>` and `<date>`. Proposed: `<script-
 
 ## 8. Results
 
-**R4 and R7 run on 2026-12-12 ET, once each. R0 checks below cover those two reads only.** **R1 (local only) run on 2026-12-12 ET under a separate authorization, with its own R0 checks ([R1 local baseline](#r1-local-baseline-local-synthetic-only) below).** Every other read in this record is not run and not authorized: R2, R2b, R3, R5, R6 and R8.
+**R4 and R7 run on 2026-12-12 ET, once each. R0 checks below cover those two reads only.** **R1 (local only) run on 2026-12-12 ET under a separate authorization, with its own R0 checks ([R1 local baseline](#r1-local-baseline-local-synthetic-only) below).** **R2 and R3 run on 2026-12-12 ET, once each, with their own R0 checks ([R2 and R3](#r2-and-r3-hosted-once-each) below).** Every other read in this record is not run and not authorized: R2b, R5, R6 and R8.
 
 **Authorization** (the owner, 2026-12-12 ET, verbatim):
 > I authorize Phase 8 S1 R4 (deployed Edge function metadata) and R7 (backup and PITR status) against the verified production Supabase project, once each on December 12, 2026 ET only. Proceed only after main CI run 49024318735 passes on 7842e26. Use the pinned filter from reviewed commit b8fb5d1 and record only permitted output in §8. If CI fails or the authorization date expires before a read starts, stop and report back. This authorization covers R4 and R7 only.
@@ -461,6 +461,110 @@ Locally, the hosted-only expectations are not baseline values: A1 `user_roles` i
 
 **After:** the `2fdf8a8` worktree was removed (`git worktree remove`). The stack stays at `253|20261217001000`.
 
+### R2 and R3 (hosted, once each)
+
+**Authorization** (the owner, verbatim). The first one, for December 13, 2026 ET, arrived on December 12 ET. The agent stopped without running anything and reported back:
+> I authorize Phase 8 S1 reads R2 and R3 only, once each, on December 13, 2026 ET, against the verified production Supabase project.
+>
+> Before running, verify current main, confirm CI run 49055054496 passed on merge commit 61463d9, and confirm the migration files still match the pinned baseline at 2fdf8a8. Use Supabase CLI 2.116.0 and the two reviewed SQL scripts from b8fb5d1b139f5e02ea2adcf72d63aa592a26d308. Verify the §9 script blobs and reuse the R1 baseline from PR #293. No new reset.
+>
+> Follow the S1 runbook and record the permitted R2 observations and R3 comparison in §8. If the R3 session settings differ, report the comparison as invalid. Record unexplained drift as an open finding. Keep the admin snapshot label private.
+>
+> This authorization covers R2 and R3 only. R2b, R5, other hosted reads, writes, and activation require separate authorization. If the date or preflight conditions are not met, stop and report back.
+
+A second instruction kept the main checkout's two uncommitted files untouched and asked for a separate evidence worktree from verified `origin/main`. The governing authorization then replaced the first one:
+> I authorize R2 and R3 once each against the verified production Supabase project on December 12, 2026 ET. This replaces the December 13 authorization. Cancel the background wait so there's only one execution path. Run the existing preflight and proceed only if every check passes. Leave both uncommitted files untouched and use the separate evidence worktree.
+
+The agent had started a background wait for December 13 ET. It cancelled that wait before the preflight, so only one execution path remained.
+
+**R0 for R2 and R3** (2026-12-12 ET, 22:19 to 22:20 EST, before either read):
+
+| Check | Observation |
+|---|---|
+| Date | 2026-12-12 22:19 EST, inside the governing authorization's date |
+| Current `main` | `git fetch origin`: `origin/main` is `61463d9b15b4089f36a0bdefac99503e1b26c5e3` (#293 merge, the R1 record) |
+| `main` CI | Run 49055054496, push, on `61463d9`: **success**, attempt 1, six jobs (backend, lifecycle, application, browser 1–3) |
+| Migration baseline | `git diff --name-only 2fdf8a8 origin/main -- supabase/migrations`: empty. `git diff --stat 2fdf8a8 b8fb5d1 -- supabase/migrations`: empty. `origin/main` has 253 files, latest `20261217001000` |
+| `<script-commit>` | The S1 worktree `HEAD` is `b8fb5d1b139f5e02ea2adcf72d63aa592a26d308`; `git status --porcelain scripts/` is empty |
+| §9 blobs | All six match §9 at `b8fb5d1` and on `main` `61463d9`. On disk: `phase8-s1-security-readback.sql` `b245788e…`, `phase8-s1-schema-fingerprint.sql` `63127b8f…` |
+| Filter tests (offline) | `npx vitest run scripts/phase8-s1-filter.test.mjs` at `<script-commit>`: 144 of 144 pass |
+| CLI | `npx supabase --version` in the main checkout: `2.116.0` (the repository's pinned dev dependency) |
+| Linked project | Checked from local files only, with no Management API call. The main checkout's `supabase/.temp/project-ref` equals the production ref recorded earlier, equals `linked-project.json`'s `ref` (name `mercurius-marketplace`), and equals the host of the Supabase URL in `.env.local`. The ref is not recorded |
+| R1 baseline | Reused from PR #293, no new reset: `.phase5-local/phase8-s1/baseline-readback.csv` (32 lines) and `baseline-fingerprint.csv` (1,199 lines) in the main checkout (git-ignored). `ALL` `51dd014a…`, `migrations` and `session` rows as recorded in R1 above |
+| Owner edits | The main checkout's two uncommitted edits (`governance/POSTHOG-ANALYTICS.md`, `governance/TRACEABILITY.md`) were not touched: no branch switch, stash, commit or reset. This record was edited in a separate worktree from `origin/main` `61463d9` |
+
+**Commands**, from the main checkout (only as the working directory for the link), with absolute script paths into the S1 worktree at `b8fb5d1`:
+- R2: `npx supabase db query --linked -o csv -f <S1 worktree>/scripts/phase8-s1-security-readback.sql > .phase5-local/phase8-s1/hosted-readback.csv`. Started 2026-12-13T03:20:25Z (22:20:25 EST, December 12), exit 0, 32 lines.
+- R3: `npx supabase db query --linked -o csv -f <S1 worktree>/scripts/phase8-s1-schema-fingerprint.sql > .phase5-local/phase8-s1/hosted-fingerprint.csv`. Started 2026-12-13T03:20:46Z (22:20:46 EST, December 12), exit 0, 1,199 lines.
+
+Each ran once. `scan` was clean on both outputs and on both stderr files, which hold only the CLI's login and update notices. No other hosted command ran.
+
+#### R2 Security readback
+
+The agent read the output with the label row excluded (`grep -v -F 'admin snapshot label'`), and read the count from the label row alone (`grep -o -E 'admins=[0-9]+'`). The label was not displayed, repeated or recorded (N1).
+
+| Step | Hosted (2026-12-12 ET) | Against expectation or R1 baseline |
+|---|---|---|
+| A1 users per role | `admin=2`, `homeowner=30`, `vendor=17` | `admin=2` as expected. DEC-2026-025's model is one administrator: recorded, **no account action** |
+| A1 admin count (label row) | `admins=2` | Agrees with A1. **Label comparison with R2b: not done.** R2b is not authorized; Josh's private comparison is pending |
+| A1 admins with no `auth.users` row | `0` | As expected |
+| A1 admin posture counts | `owner_address=1`, `verified_mfa=0`, `unconfirmed=0`, `banned=0`, `deleted=0`, `anonymous=0`, `sso=0`, `other_roles=2`, `contractor_linked=2`, `never_signed_in=1` | `owner_address=1` and `banned`, `deleted`, `anonymous` = 0, as expected. The rest are recorded for AG-1. `verified_mfa=0`: no admin account has verified MFA. MTS leaves the MFA decision open, so there is no rule to test against (§4) |
+| A1 alert recipient rows, holding admin | `1|1` | As expected |
+| A2 public tables without RLS | `none` | As expected |
+| A2 public tables anon can read or write | The same 11 tables as the baseline | **Equal to baseline** |
+| A2 private schema usage (anon, authenticated) | `false|false` | As expected |
+| A2 private relations open to clients | `none` | As expected |
+| A2 SECURITY DEFINER functions without `search_path` | `none` | **Equal to baseline.** Meets the ruled requirement (Q7) |
+| A2 public functions anon can execute | `9|e8af37f325194f745bdd3f40e5a7bc63` | **Equal to baseline** |
+| A2 public views without `security_invoker` | `none` | **Equal to baseline** |
+| A2 realtime publication tables | `public.loyalty_accounts`, `public.loyalty_transactions`, `public.messages`, `public.notifications` | **Equal to baseline** |
+| A4 database webhooks | `none` | As expected |
+| A4 functions calling `/functions/v1/` or `net.http_` | `none` | **Equal to baseline** |
+| A4 cron jobs | `none` | **Equal to baseline.** The scheduler is not activated (PD-1) |
+| A5 `record_match_offer` exists, definer, md5 | `true|true|cb5f13eef28b16f441fd6f4ae9fb53b3` | **Equal to baseline** |
+| A5 triggers executing it; `trg_record_match_offer` anywhere | `none`; `0` | As expected. No P8-3 trigger finding |
+| A5 execute: anon, authenticated, public | `false|false|false` | **Equal to baseline** |
+| B2 bucket ids | `job-photos`, `vendor-documents`, `vendor-documents-quarantine`, `vendor-gallery`, `vendor-logos`, `vendor-media` | The six buckets in migrations; none `NOT IN MIGRATIONS` |
+| B2 bucket settings | Each equal to the script's expected public flag, size limit and MIME types | As expected. `vendor-gallery` and `vendor-logos` are public with no size or MIME limit, as C-1 records |
+| B2 aggregate objects per approved bucket (Q8) | `vendor-documents` 36, `vendor-media` 148, `vendor-logos` 0, `vendor-gallery` 0, `job-photos` 0, `vendor-documents-quarantine` 0 | Counts only. No identifier, path or content was read |
+| B2 objects outside the six buckets | `0` | As expected |
+| B2 `storage.objects` policies | `22|a05f76eb65f86a16df849aef92b5b008` | **Equal to baseline** |
+| Z server major; migrations | `17`; `253|20261217001000` | As expected; **equal to baseline** |
+
+**R2 result:** every row compared with the baseline is equal. Diffing the full baseline and hosted outputs (label row excluded) shows differences only in the hosted-only rows: A1 role and posture counts, recipient rows, and the B2 object counts, where the local baseline holds no data. **No R2 finding.** The admin count is 2, and the label comparison waits for R2b.
+
+#### R3 Schema fingerprint
+
+| Row | R1 baseline | Hosted | Result |
+|---|---|---|---|
+| `session` | `"$user", public, extensions` \| 17 | `"$user", public, extensions` \| 17 | **Equal: the comparison is valid** |
+| `migrations` | `253|20261217001000|f1029df8f0c60f961283e4260d379257` | `253|20261217001000|f1029df8f0c60f961283e4260d379257` | **Equal** |
+| `ALL` | 1,195 objects, `51dd014a540f37f3d95d595c82b2bd16` | 1,195 objects, `8abff68e4efe43a7d62e42af9172cb5c` | **Different** |
+
+`diff <(sort baseline-fingerprint.csv) <(sort hosted-fingerprint.csv)`: **13 objects differ**. Each exists on both sides, so no object is missing or extra. The other 1,182 objects are identical.
+
+**Finding R3-1 (open): 11 public functions differ in `def=` only.** Owner (`postgres`), SECURITY DEFINER flag and execute grants are equal on both sides. Only the definition md5 differs. The "last defined in" column comes from a text search of `supabase/migrations/` in this worktree. It is repository context, not a hosted read and not an explanation.
+
+| Function | `secdef` | Execute | Last defined in migration (repository) |
+|---|---|---|---|
+| `public.find_eligible_packages(uuid, text, text, text, uuid)` | true | authenticated, service_role | `20260815120000` |
+| `public.find_public_eligible_providers(text, text, text)` | true | anon, authenticated, service_role | `20260815140000` |
+| `public.offer_next_for_request(uuid)` | true | authenticated, service_role | `20260815120000` |
+| `public.start_request_matching(uuid)` | true | authenticated, service_role | `20260815120000` |
+| `public.get_completed_job_counts(uuid[])` | true | anon, authenticated, service_role | `20260810140000` |
+| `public.get_vendor_operational_metrics(uuid)` | true | authenticated, service_role | `20260810220000` |
+| `public.get_vendor_earnings_metrics(uuid)` | true | service_role | `20260810230000` |
+| `public.stamp_invoice_released_at()` | false | service_role | `20260810230000` |
+| `public.refresh_custom_package_price_review_from_package()` | true | service_role | `20260809200000` |
+| `public.refresh_custom_package_price_review_from_tier()` | true | service_role | `20260809200000` |
+| `public.resolve_package_tier_price(uuid, uuid)` | true | anon, authenticated, service_role | `20260809120000` (defined twice) |
+
+All 11 were last defined in migrations dated 2026-08-09 to 2026-08-15. Ten are SECURITY DEFINER, and three can be executed by `anon`. The hosted definitions were not printed or fetched (§3 R3). Finding out whether the difference is in behaviour, formatting, or an out-of-band hosted change is a follow-up read for Codex to scope.
+
+**Finding R3-2 (open): `storage.buckets` and `storage.objects` differ in `grants=` only.** Both changed from the same grants md5 (`5f2f532e…`) to the same other md5 (`041cf8e8…`). Owner (`supabase_storage_admin`), RLS, `force` and policies are equal, and the `storage.objects` policy component (`22:6a1a01f3…`) matches, as R2's B2 policy md5 does. These are Supabase-managed tables. One unverified possibility is a difference in platform storage version between the local CLI stack and hosted. Per Q7 it is **not** classed as acceptable, and it stays open until explained.
+
+Nothing was changed, and no hosted definition or grant list was read to explain either finding.
+
 ### Deviations
 
 - None from the R4 or R7 procedure. Each read ran once, through the filter, with exit 0; no refusal and no retry.
@@ -469,13 +573,17 @@ Locally, the hosted-only expectations are not baseline values: A1 `user_roles` i
 - **R1, CLI path:** `scripts/phase5-db.sh` puts `.phase5-local/tools-linux/node_modules/.bin` on its `PATH` and then requires `supabase --version` to be `2.116.0`. A fresh worktree has no such directory. In the main checkout, `.phase5-local/tools-linux` is a dangling link to another worktree. Either way the global CLI (`2.111.0`) is found, and the script exits 1 at its version check before doing anything. To proceed, the `2fdf8a8` worktree's git-ignored `.phase5-local/tools-linux/node_modules` was linked to the main checkout's `node_modules` (the repository's pinned `supabase` 2.116.0). Then the version check passed. No tracked file changed. §3 R1's replay step does not mention this. It is a procedure gap for Codex, not a change to the baseline.
 - **R1, §10 indicative values:** §10 describes the earlier local stack as `250|20261214001000`, "three behind `main`", yet its fingerprint `ALL` (`51dd014a…`, 1,195 objects) equals this exact replay of 253 migrations. Its indicative readback values also equal the replay's. The three later migrations add private tables and functions and replace `public.admin_decide_dispute`, all of which the fingerprint covers (they appear in the baseline). The likely explanation is that those migrations' objects had been applied to the old stack outside `schema_migrations`. This cannot be checked now, because the reset replaced that stack. §10 is unchanged. Its values stay indicative only, and the baseline is this R1 replay.
 - **R1, `main` moved:** `main` is `5f0763d`, not `2fdf8a8`. The commits in between (#291, #292) touch no migration, so per R0 step 2 this is recorded, not a stop.
+- **R2/R3, authorization date:** the first authorization named December 13 ET and arrived on December 12 ET, so nothing ran under it. A background wait for December 13 was started, then cancelled at the owner's instruction when the December 12 authorization replaced the first one. Both reads ran on December 12 ET (03:20Z December 13).
+- **R2/R3, link check:** the production link was verified from local files: the project-ref, `linked-project.json` and the `.env.local` URL host. No Management API call was made to confirm it, since none was authorized.
+- **R2/R3, extra scan:** `scan` was also run on the two stderr files before they were read (CLI notices only). The runbook names only the SQL outputs.
+- **R2/R3, no other deviation:** each read ran once with exit 0, from `<script-commit>` with matching blobs, against the reused R1 baseline. No retry and no edited SQL.
 
 ### Still to fill in after separate authorization
 
 Not run:
-- R0 commits, migration-baseline check, CLI versions and blob check for the hosted reads R2, R3, R5 and R6;
-- R2 rows (counts only; the admin count and whether the snapshot labels matched; each approved bucket's aggregate object count, with no identifier, path or content);
-- R3 `ALL` comparison and differing object names and components;
+- R0 checks for the hosted reads R5 and R6;
+- R2b (owner-only), and Josh's private comparison of the R2 and R2b snapshot labels: record "matched" or "differed" only;
+- explaining R3-1 and R3-2: a follow-up read for Codex to scope;
 - R5 and R6 outputs; for Vercel, "link check passed" without the ids;
 - the dashboard's PITR add-on billing status (R7; the plan is recorded as Pro, owner-verified);
 - the owner's AG-1 decision, verbatim without the label;
