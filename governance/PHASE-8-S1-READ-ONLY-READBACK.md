@@ -1,6 +1,6 @@
 # Phase 8 slice S1: read-only security and recovery readback, prepared (TRACE-170)
 
-**Status:** PR #291 merged as `main` `7842e26`. **R4 and R7 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8).** **R1, the local synthetic baseline, run on 2026-12-12 ET under its own separate authorization (§8): an exact replay of `2fdf8a8`'s 253 migrations.** **R2 and R3 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8): R2 equal to the baseline; R3 valid, with 13 differing objects recorded as open findings R3-1 and R3-2.** **Follow-up of 2026-12-13 ET (offline and local only, §8):** R3-1 explained by CRLF in the 11 function bodies (Codex disposition), with a reproducible local check; R3-2 stays open, with an offline-derived candidate grant list; follow-up read R3-F prepared, revised to 14 rows without the Storage migration probe, and dry-run locally. **R3-F run on 2026-12-13 ET under the owner's authorization of that read only (§8): both ACL hashes equal to R3 hosted, so the offline candidate is confirmed by direct read and the grants are unchanged since R3; R3-2 stays open for Codex review.** **R5 run in part on 2026-12-13 ET under the owner's authorization of that read only (§8): GitHub Actions repository secrets 0 and variables 0; the Supabase Edge secret listing refused by the filter (exit 2, "malformed secret 1 name"), no names recorded; the three Vercel listings not run, because no owner-prepared scratch link was supplied.** No other hosted read has been run. This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
+**Status:** PR #291 merged as `main` `7842e26`. **R4 and R7 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8).** **R1, the local synthetic baseline, run on 2026-12-12 ET under its own separate authorization (§8): an exact replay of `2fdf8a8`'s 253 migrations.** **R2 and R3 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8): R2 equal to the baseline; R3 valid, with 13 differing objects recorded as open findings R3-1 and R3-2.** **Follow-up of 2026-12-13 ET (offline and local only, §8):** R3-1 explained by CRLF in the 11 function bodies (Codex disposition), with a reproducible local check; R3-2 stays open, with an offline-derived candidate grant list; follow-up read R3-F prepared, revised to 14 rows without the Storage migration probe, and dry-run locally. **R3-F run on 2026-12-13 ET under the owner's authorization of that read only (§8): both ACL hashes equal to R3 hosted, so the offline candidate is confirmed by direct read and the grants are unchanged since R3; R3-2 stays open for Codex review.** **R5 run in part on 2026-12-13 ET under the owner's authorization of that read only (§8): GitHub Actions repository secrets 0 and variables 0; the Supabase Edge secret listing refused by the filter (exit 2, "malformed secret 1 name"), no names recorded; the three Vercel listings not run, because no owner-prepared scratch link was supplied.** **PR #299 (secret-name category diagnostics, proposed) merged as `main` `431ae72`. Q10 withhold-and-count prepared offline on 2026-12-13 ET at the owner's instruction (§3 R5, §10): Codex review pending, not in force. Fresh wording for the Supabase retry and the Vercel listings is in §7 blocks 4 and 5; neither is authorized. GitHub Actions R5 is complete (0 and 0).** No other hosted read has been run. This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
 **Authority:**
 - The owner's instruction of 2026-12-12 ET, in part: "Prepare S1 for Codex review … Prepare narrowly scoped SELECT-only scripts and read-only inspection steps, with expected results, permitted output and stop conditions. Account identities needed for the owner's access decision must stay out of repository files and public PR output. Do not execute hosted reads yet."
 - The owner's relay of Codex's review of `b22f128`, 2026-12-12 ET: five change requests, applied in PR #290 at `688aefb`.
@@ -8,6 +8,7 @@
 - The owner's relay of Codex's review of `f5bbd5a`, 2026-12-12 ET: "Revise PR #291 in place under TRACE-170." It asks for the R5 target binding ("Before starting Vercel env ls, verify that the local link identifies the owner-authorized team and project. Require the returned team/project to match for both populated and empty output. A syntactically valid listing for another project must be refused without exposing values or value fragments"), GitHub Actions commands bound to `Jcoley-Mercurius/mercurius-marketplace-next`, and the Q4, Q7, Q8 and N1 dispositions (§6). "Keep R8 out." "No production reads or writes, local DB reset, merge, deployment, paid setup, or activation is authorized."
 - The owner's instruction of 2026-12-13 ET, relaying Codex's dispositions of R3-1 and R3-2, in part: "Record Codex's R3-1 disposition in the existing S1 evidence: explained by CRLF in the 11 function bodies. Preserve the original mismatch and add a reproducible offline check, including the pricing_server_now control. Drop the function checks from R3-F." "Keep R3-2 open. Record the candidate grant lists and matching hashes as offline-derived evidence. Prepare and test locally a single SELECT-only R3-F that checks direct grants and grant options on storage.buckets and storage.objects for PUBLIC, anon, authenticated and service_role. Include the canonical ACL hash for each table so it can be compared to the original R3 snapshot. If the hash has changed, record the new observation separately. Keep any Storage migration metadata only if you can explain what the local-versus-hosted comparison would establish." "This authorizes repository work and a read-only local dry run only. No hosted reads, changes, resets, or activation."
 - The owner's instruction of 2026-12-13 ET revising PR #295 in place, in part: "Remove the storage.migrations probe from R3-F. … validate the expected row keys as well as the count. Treat any difference from the original hosted hash, including a return to the baseline hash, as a separate observation. R3-2 stays open." "No hosted read or merge is authorized."
+- The owner's instruction of 2026-12-13 ET, after PR #299 merged, in part: "Prepare the Q10 change offline: emit conforming Supabase secret names only, withhold and count contract-valid names outside the output pattern, and label any such listing partial. Keep whole-list refusal for invalid response structure or possible secret or identity matches. Add synthetic tests and return the exact commit for Codex review." "Prepare fresh, separate authorization wording for the Supabase retry and the remaining Vercel names-only reads. Keep GitHub Actions R5 marked complete, preserve my unrelated checkout edits, and leave the Storage grants finding open. This prompt authorizes offline preparation only."
 
 Phase 7 stays closed with named exceptions ([DEC-2026-086](DECISION-LOG.md)). Its carried pre-booking obligations stay in the [register](PHASE-7-FOLLOW-UP-REGISTER.md), unchanged. Booking, payment, scheduler and email stay closed. Sentry stays dormant and O3b's spending stays postponed. As relayed: M1-B source review is complete with no blocker; Josh's and the bookkeeper's separate finance sign-offs remain outstanding.
 **Base:** `main` `2fdf8a8` (#290). **Prepared by:** Claude, 2026-12-12 ET; follow-up and its revision the same day. R4 and R7 were recorded on a branch from `main` `7842e26`.
@@ -39,7 +40,8 @@ Each read names its tool, what it may print, what is expected, and when to stop.
 
 **Common stop conditions (every read):**
 - the scan finds an email, uuid, JWT or key pattern (filter exit 3): discard that output unseen and stop the read;
-- the filter refuses the output (exit 2), or reports that the version check or command failed (exit 4): record the filter's one-line reason and any metadata line it prints, then stop that read. At `b8fb5d1` a metadata line (exit status, byte and line counts, error class) is printed for exit 4 only; under the proposed secret-name change (R5), a secret-name format refusal (exit 2) also prints one `name_check` line of counts and categories. The filter never prints the command's stderr or stdout text;
+- the filter refuses the output (exit 2), or reports that the version check or command failed (exit 4): record the filter's one-line reason and any metadata line it prints, then stop that read. At `b8fb5d1` a metadata line (exit status, byte and line counts, error class) is printed for exit 4 only; under the proposed Q10 change (R5), a secret-name contract refusal (exit 2) also prints one `name_contract` line of counts, and a secret-name pattern hit (exit 3) one `name_scan` line of counts and pattern kinds. The filter never prints the command's stderr or stdout text;
+- under the proposed Q10 change only: a secret-name listing whose first line is `listing: partial` (exit 0) is **not** a stop. Record its two label lines and the printed names (R5);
 - any prompt asks to confirm a change, or a command would write, deploy, invoke, pull or restore anything: stop the read;
 - the linked project is not the production project the authorization names: stop everything;
 - an authentication or permission error: stop the read and report it. Do not re-authenticate to a different account.
@@ -239,8 +241,21 @@ Josh opens the label row himself, in his own terminal and not through the agent,
     1. Shape per entry, as before: object, string `value` present (never read), `name` present. A non-string `name` is refused as `malformed secret <n> name (not a string)`, with no metadata line.
     2. Every string name is scanned for the identity and key patterns first. A hit stops with exit 3 and one line, `name_scan: entries_hit=<n> entries=<n> kinds=<kind>:<n>,…`. The line holds no name, no match and no position.
     3. Every name is then checked against `^[A-Z][A-Z0-9_]*$`, and names over 256 characters also fail. Any failure refuses with exit 2 and one line, `name_check: failed=<n> entries=<n> pattern=^[A-Z][A-Z0-9_]{0,255}$ categories=<category>:<n>,…`, in a fixed category order. The categories are character classes only: `empty`, `too_long`, `leading_digit`, `leading_underscore`, `lowercase`, `whitespace`, `hyphen`, `dot`, `other_punctuation`, `control`, `non_ascii` (`unclassified` exists as a fallback; tests show no ASCII case reaches it). No name, value, digest or position in the sorted list is printed. At `b8fb5d1` the position was printed (`secret <n>`), and with sorted output a position hints at the name.
-  - **Not proposed here (question for Codex, Q10 in §6):** accepting contract-valid names that fail the pattern, printing the conforming names and only counting the rest by category. That would let one listing complete, but it changes the fail-closed rule for this read.
-- **Record:** per source, the names; names expected but missing; names present but unused by code (candidates for S7's rotation inventory, not deletion). A valid empty listing is recorded as `0`.
+  - **Not proposed here (question for Codex, Q10 in §6):** accepting contract-valid names that fail the pattern, printing the conforming names and only counting the rest by category. That would let one listing complete, but it changes the fail-closed rule for this read. *(Superseded by the Q10 bullet below, at the owner's instruction.)*
+- **Q10, prepared 2026-12-13 ET at the owner's instruction (Codex review pending; not in force).** It revises the proposal above, merged as `main` `431ae72`: a name outside the pattern is withheld and counted, and the listing completes, labelled partial. The checks run in this order:
+  1. **Structure (unchanged).** The output is a JSON array of objects. Each object has a string `value` (presence only) and a string `name`. Anything else refuses the whole listing (exit 2, no metadata line).
+  2. **Scan (unchanged).** Every name is scanned for the email, uuid, JWT and key patterns, including names that would be withheld. Any hit stops the whole listing (exit 3, one `name_scan` line of counts and pattern kinds).
+  3. **Contract.**
+     - Length: a name over 256 characters is one the API cannot create, so the whole listing is refused (exit 2, `name_contract: over_256=<n> entries=<n>`). Characters are counted in code points, as the contract's `maxLength` counts them.
+     - Uniqueness: a repeated name refuses the whole listing (exit 2, `name_contract: repeated_entries=<n> entries=<n>`). At `b8fb5d1` and `431ae72`, a repeated name was printed twice (§10).
+  4. **Withhold and count.**
+     - Names that match `^[A-Z][A-Z0-9_]{0,255}$` are printed, sorted.
+     - Any other name is valid under the contract, but it is **withheld**: never printed, only counted under the same character categories.
+     - When a name is withheld, the listing still exits 0. Its first two lines are `listing: partial printed=<n> withheld=<n> entries=<n> pattern=^[A-Z][A-Z0-9_]{0,255}$` and `withheld: categories=<category>:<n>,… (…)`, followed by the names and the names-only note.
+     - A listing with nothing withheld prints exactly what `b8fb5d1` printed: the names and the note, with no label.
+  - **What a partial listing still shows.** Every expected name in the table above conforms to the pattern, so a withheld name is never one of them. "Expected but missing" therefore stays exact for the printed names. A partial listing cannot show what a withheld name is, whether it is a variant of an expected name (for example a lower-case or hyphenated spelling), or whether function code reads it.
+  - **Unchanged residual (outside Q10's scope).** A conforming name is printed with no content check beyond the four patterns. A value saved as an upper-case-only name that matches no key pattern would be printed. The same was true at `b8fb5d1`.
+- **Record:** per source, the names; names expected but missing; names present but unused by code (candidates for S7's rotation inventory, not deletion). A valid empty listing is recorded as `0`. For a Supabase listing labelled partial (Q10), also record its two label lines verbatim. Withheld names are not recorded, and no other read, flag or tool is used to identify them.
 - **What names cannot show:** a name's presence does not show its value, whether the value is correct, or whether a feature it gates is armed. Every filtered listing ends with that note. S1 records presence and absence only; armed state comes from the gate's own evidence, outside S1.
 - **Stop:**
   - Never `vercel env pull`, `vercel env add`/`rm`/`update`/`run`, `supabase secrets set`/`unset`, or any decrypt option.
@@ -351,7 +366,7 @@ Three relayed reviews (all 2026-12-12) bear on the questions. Below, each questi
 | N2 | Baseline: `main` at authorization, or the serving commit? | Review of `688aefb`: "Keep the reviewed script SHA and pinned main migration-baseline SHA separate … Keep any later authorized serving-deployment observation separate from both SHAs." | **Ruled.** Baseline is a pinned `main` commit for migrations; a serving-deployment observation, if ever authorized, is a separate record (§2) |
 | N3 | Vercel `env ls` rules written from help text? | Same text as Q9 | Replaced by rules from Vercel CLI 69.1.0's bundled source (R5) |
 | R5 | Target binding for the Vercel and GitHub listings | Review of `f5bbd5a`: "Require the returned team/project to match for both populated and empty output … Bind the GitHub Actions names-only commands to Jcoley-Mercurius/mercurius-marketplace-next explicitly and name that repository in the authorization draft." | Applied (R0, R5, §7). Regression cases in §10 |
-| Q10 | R5 Supabase secret names: the filter's name pattern is narrower than Supabase CLI 2.116.0's contract (any string) | Open, 2026-12-13 ET. The owner: "Investigate the Supabase CLI 2.116.0 response contract offline using source and synthetic fixtures. If a parser change is warranted, propose it separately for Codex review with regression tests and safe diagnostics that report the failure category without exposing names, values, or digests. Do not retry the production listing." | Proposed: category diagnostics with fail-closed refusal kept (R5, §10). For Codex: (a) clear the diagnostics; (b) decide whether contract-valid names that fail the pattern should be withheld and counted, with the listing completing, instead of refused. A new listing needs the owner's separate authorization |
+| Q10 | R5 Supabase secret names: the filter's name pattern is narrower than Supabase CLI 2.116.0's contract (any string) | Open, 2026-12-13 ET. The owner: "Investigate the Supabase CLI 2.116.0 response contract offline using source and synthetic fixtures. If a parser change is warranted, propose it separately for Codex review with regression tests and safe diagnostics that report the failure category without exposing names, values, or digests. Do not retry the production listing." | Proposed: category diagnostics with fail-closed refusal kept (R5, §10). For Codex: (a) clear the diagnostics; (b) decide whether contract-valid names that fail the pattern should be withheld and counted, with the listing completing, instead of refused. A new listing needs the owner's separate authorization. **2026-12-13 ET, after PR #299 merged as `431ae72`:** the owner: "Prepare the Q10 change offline: emit conforming Supabase secret names only, withhold and count contract-valid names outside the output pattern, and label any such listing partial. Keep whole-list refusal for invalid response structure or possible secret or identity matches." Prepared (R5, §10). For Codex: clear or revise Q10, including exit 0 for a partial listing and the two added whole-listing refusals (a name over 256 characters, a repeated name). Whether Codex cleared #299's diagnostics is not relayed here. Retrying the listing needs the owner's separate authorization (§7 block 4) |
 
 ## 7. Exact authorization wording for the owner (after Codex review)
 
@@ -376,6 +391,18 @@ Replace `<script-commit>`, `<baseline-commit>` and `<date>`. Proposed: `<script-
 
 **Block 3, R3-F (prepared 2026-12-13 ET, revised the same day; after Codex review of this revision).** Replace `<date>` and `<script-commit>`. `<script-commit>` is this revision's reviewed head. It is a separate authorization; blocks 1 and 2 are not reused.
 > I authorize Phase 8 S1 read R3-F only, once, on <date> ET, against the verified production Supabase project. Before running, verify current `main` and its CI, confirm that no migration has been added to `main` after `2fdf8a8`, and verify the §9 blob of `scripts/phase8-s1-r3f-storage-grants.sql` at reviewed commit <script-commit>. Run that script once with Supabase CLI 2.116.0 and `supabase db query --linked`, write its output to the git-ignored S1 folder, and pass the filter scan before reading it. Before reading any value, confirm the header and the 14 expected row keys in order, as §3 R3-F specifies; if the header, count or keys differ, stop and record only the line count and which check failed. Record the 14 permitted rows in §8 and compare each table's ACL hash with the original R3 hosted hash. Any difference from it, including a return to the baseline hash, is recorded as a separate new observation. R3-2 stays open. This authorization covers R3-F only. Not authorized: any other hosted read; any GRANT, REVOKE or other write; a retry or edited SQL; a reset; merge; deployment; activation.
+
+**Block 4: R5 Supabase Edge secret names, retry.** Prepared 2026-12-13 ET, for use after Codex clears Q10.
+- Replace `<date>` and `<filter-commit>`. `<filter-commit>` is the Codex-cleared Q10 commit, and its filter blob must match §9.
+- This is a separate authorization. It does not reuse R5's authorization of 2026-12-13 ET, blocks 1 to 3, or block 5.
+> I authorize Phase 8 S1 R5, Supabase Edge secret names only, once, on <date> ET, against the verified production Supabase project. Before running, verify current `main` and its exact-commit CI, verify the §9 blob of `scripts/phase8-s1-filter.mjs` at reviewed commit <filter-commit>, and check the linked project from local files only. Run `node scripts/phase8-s1-filter.mjs secret-names --project-ref <ref>` from that commit once; the filter checks Supabase CLI 2.116.0 before the listing. Record what the filter prints in §8: the names, or, for a listing labelled partial, its two label lines and the printed names; then the expected-but-missing names. Do not try to identify a withheld name by any other read, flag or tool. If the filter refuses (exit 2), finds a pattern (exit 3) or reports a failure (exit 4), record only its one-line reason and metadata line, and stop; do not retry. Keep values, value fragments and digests out of the record. GitHub Actions R5 is complete (0 secrets, 0 variables, 2026-12-13 ET) and is not run again. R3-2 stays open. Not authorized: the Vercel listings; any other hosted read; `supabase secrets set` or `unset`; any write; a retry or edited filter; merge; deployment; activation.
+
+**Block 5: R5 Vercel names only.** Prepared 2026-12-13 ET.
+- Replace `<date>` and `<filter-commit>`.
+- The filter's `env-names` path is identical at `b8fb5d1` (reviewed for R5, blob `8f75cd6f…`), at `431ae72` and in the Q10 change (§10). So `<filter-commit>` may be `b8fb5d1` or a later Codex-cleared commit; its filter blob must match §9.
+- The owner prepares the scratch link by hand (§3 R5) and supplies its directory, team id and project id at run time. None of them is recorded.
+- This is a separate authorization from block 4: either can be given without the other.
+> I authorize Phase 8 S1 R5, Vercel environment-variable names only, on <date> ET, for `mercurius-projects/mercurius-marketplace-next`: one listing each for production, preview and development, through `scripts/phase8-s1-filter.mjs env-names` from reviewed commit <filter-commit>, with Vercel CLI 69.1.0. I have prepared the scratch link by hand as §3 R5 describes and will give its directory, team id and project id at run time; do not record them. Before the first listing, verify current `main` and its exact-commit CI, the §9 filter blob, and that `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `NOW_ORG_ID` and `NOW_PROJECT_ID` are unset. Record "link check passed", the names per environment and the expected-but-missing names in §8. A link-check or target refusal stops all three listings. Any other refusal or failure stops that listing: record only its one-line reason and do not retry. Never use `vercel link`, `vercel env pull`, `vercel env ls --json` or the Vercel MCP environment tools. Keep values and value fragments out of the record. GitHub Actions R5 is complete and is not run again. R3-2 stays open. Not authorized: the Supabase listing; any other hosted read; any environment or project change; any write; merge; deployment; activation.
 
 ## 8. Results
 
@@ -900,7 +927,7 @@ Not run:
 - R0 checks for the hosted read R6 (R5's are recorded above);
 - R2b (owner-only), and Josh's private comparison of the R2 and R2b snapshot labels: record "matched" or "differed" only;
 - explaining R3-2: R3-F has run once (2026-12-13 ET, [R3-F](#r3-f-hosted-once) above) and observed the grants directly; **R3-2 stays open for Codex review**. R3-1 is explained by Codex's disposition and needs no hosted read (§8);
-- R5: the Supabase Edge secret names (refused by the filter on 2026-12-13 ET) and the three Vercel listings (not run; for Vercel, "link check passed" without the ids). GitHub Actions is recorded above (0 and 0);
+- R5: the Supabase Edge secret names (refused by the filter on 2026-12-13 ET; retry wording in §7 block 4) and the three Vercel listings (not run; wording in §7 block 5; for Vercel, "link check passed" without the ids). **GitHub Actions R5 is complete** (0 secrets and 0 variables, recorded above) and is not run again;
 - R6 output;
 - the dashboard's PITR add-on billing status (R7; the plan is recorded as Pro, owner-verified);
 - the owner's AG-1 decision, verbatim without the label;
@@ -933,7 +960,62 @@ Not run:
 | `scripts/phase8-s1-filter.mjs` | `333b33313074b5d74c4b6d017871cd4d92f02230` (proposed) |
 | `scripts/phase8-s1-filter.test.mjs` | `258d819c324c827e8f4321006ec62ea0a2f32448` (proposed) |
 
+PR #299 merged these two blobs as `main` `431ae72` (checked 2026-12-13 ET).
+
+**Proposed 2026-12-13 ET (Q10 withhold-and-count; Codex review pending).**
+- If Codex clears Q10, these two replace the rows above for the block 4 listing. Until a clearance is relayed, the reviewed filter is `8f75cd6f…` at `b8fb5d1`.
+- The `env-names` code is the same in all three filters, so block 5 may use `b8fb5d1`.
+- The SQL scripts and the mutation check are unchanged.
+
+| Script | Blob |
+|---|---|
+| `scripts/phase8-s1-filter.mjs` | `3af3616817b539b76c77604eec96073f184c3ebd` (proposed) |
+| `scripts/phase8-s1-filter.test.mjs` | `b140fc810b83d932507dd1ac976d42b9e00b954b` (proposed) |
+
 ## 10. Verification done in this follow-up (local only)
+
+### Q10 withhold-and-count (2026-12-13 ET; offline only)
+
+No hosted command ran. The production listing was not retried. All inputs are synthetic. The base is `main` `431ae72`.
+
+- **Contract, rechecked:** Supabase CLI public source at tag `v2.116.0`, read through the GitHub API.
+  - `openapi.json`, `SecretResponse`: `name` and `value` are required strings, and `updated_at` is an optional string. No pattern or length is set.
+  - `CreateSecretBody`: `name` has `maxLength` 256 and pattern `^(?!SUPABASE_).*`, with no `minLength`. So an empty name is contract-valid; Q10 withholds it as `empty`.
+  - `list.handler.ts`: `-o json` prints `encodeGoJson(sortSecrets(response))`, sorted with JavaScript `<` on `name`, with alphabetical keys and Go escapes. This is the shape recorded for #299.
+- **Review of PR #299 at `431ae72`:**
+  - Its two blobs match §9's proposed rows, and its tests pass 168 of 168.
+  - Between `b8fb5d1` and `431ae72`, the filter diff touches only secret-name code: `env-names` and the link check are unchanged.
+  - Two points, both addressed in Q10:
+    1. It counted length in UTF-16 code units, while the contract's `maxLength` counts code points. Only names with astral characters are affected. Q10 counts code points.
+    2. A repeated name was printed twice, at `b8fb5d1` as well. Q10 refuses the listing.
+- **Filter tests** (`npx vitest run scripts/phase8-s1-filter.test.mjs`): 180 of 180 pass. #299's format-refusal cases are replaced by these:
+  - withholding, one case per category (including a newline name), with the conforming names printed and the partial label;
+  - counting across entries in a fixed category order, the same whatever the input order, with no position;
+  - every name withheld (`printed=0`);
+  - a fully conforming listing unchanged and unlabelled;
+  - the label printed before every name;
+  - over 256 characters refused: upper-case, lower-case and astral names;
+  - code-point counting: 256 `X` printed; 256 astral characters (512 code units) withheld, not refused;
+  - repeated names refused: conforming, withheld, and three times;
+  - the scan before withholding, and before the contract checks (exit 3);
+  - a partial listing and a contract refusal through `execute()` with a fake spawn.
+- **Against `431ae72`:** the same test file run against `main`'s filter gives 26 failures and 154 passes. The 26 are exactly the new withhold, partial-label, contract and uniqueness cases.
+- **Replay** of synthetic CLI-shaped listings through the three filters (labels abbreviated; Q10's `withheld:` line ends with its fixed note):
+
+  | Synthetic listing | `b8fb5d1` | `431ae72` (#299) | Q10 |
+  |---|---|---|---|
+  | Conforming names only | exit 0, names | exit 0, names | exit 0, the same names, no label |
+  | Digit-first name (sorts first) | exit 2, `malformed secret 1 name` | exit 2, `categories=leading_digit:1` | exit 0, `partial printed=1 withheld=1`, `leading_digit:1`, the conforming name |
+  | Lower-case name (sorts last of 3) | exit 2, `malformed secret 3 name` | exit 2, `categories=lowercase:1` | exit 0, `partial printed=2 withheld=1`, `lowercase:1` |
+  | Two lower-case and one hyphenated, one conforming | exit 2, `malformed secret 1 name` | exit 2, `failed=3`, `lowercase:2,hyphen:1` | exit 0, `partial printed=1 withheld=3`, `lowercase:2,hyphen:1` |
+  | Every name withheld | exit 2 | exit 2 | exit 0, `partial printed=0 withheld=2`, no name |
+  | Non-string name first | exit 2, `malformed secret 1 name` | exit 2, `… (not a string)` | exit 2, `… (not a string)` |
+  | Name over 256 characters | **exit 0, printed** | exit 2, `too_long:1` | exit 2, `name_contract: over_256=1` |
+  | Repeated name | **exit 0, printed twice** | **exit 0, printed twice** | exit 2, `name_contract: repeated_entries=1` |
+  | Address-shaped name | exit 2, `malformed secret 2 name` | exit 3, `name_scan … email:1` | exit 3, `name_scan … email:1` |
+
+- **Lint and scan:** `npx eslint` on both files is clean, and the repository diff passes `scan`.
+- **Owner edits:** the main checkout's two uncommitted edits (`governance/POSTHOG-ANALYTICS.md`, `governance/TRACEABILITY.md`) were not touched. This work was done in a separate worktree from `origin/main` `431ae72`.
 
 ### Proposed secret-name diagnostics after R5's Supabase refusal (2026-12-13 ET; offline only)
 

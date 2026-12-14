@@ -234,10 +234,17 @@ describe("secret-names", () => {
     expect(r.lines.join("\n")).not.toContain(digest);
   });
 
-  // Synthetic names only. Each failing name is checked never to appear in the output.
+  // Q10: a contract-valid name outside ^[A-Z][A-Z0-9_]{0,255}$ is withheld and counted by character
+  // class; the conforming names are printed and the listing is labelled partial on its first line.
+  // Synthetic names only. Each withheld name is checked never to appear in the output.
+  const PARTIAL = (printed, withheld, entries) =>
+    `listing: partial printed=${printed} withheld=${withheld} entries=${entries} pattern=^[A-Z][A-Z0-9_]{0,255}$`;
+  const WITHHELD = (counts) =>
+    `withheld: categories=${counts} (counted by character class only; no withheld name, value, digest or position is printed)`;
+  const expectNoneOf = (r, strings) => { for (const s of strings) expect(r.lines.join("\n")).not.toContain(s); };
+
   it.each([
     ["", ["empty"]],
-    ["X".repeat(257), ["too_long"]],
     ["1PASSWORD_KEY", ["leading_digit"]],
     ["_PRIVATE", ["leading_underscore"]],
     ["site_url", ["lowercase"]],
@@ -248,27 +255,76 @@ describe("secret-names", () => {
     ["SITE|URL", ["other_punctuation"]],
     ["SITE$URL", ["other_punctuation"]],
     ["SITE\tURL", ["control"]],
+    ["SITE\nURL", ["control"]],
     ["SITÉ_URL", ["non_ascii"]],
     ["9a-b.c d", ["leading_digit", "lowercase", "whitespace", "hyphen", "dot"]],
-  ])("refuses a format failure of %j with categories only: %j", (name, cats) => {
-    const r = parse("secret-names", cliJson([entry("SITE_URL"), entry(name, true)]));
-    expect(r.code).toBe(2);
-    expect(r.reason).toBe("secret names failed format validation; no name was printed");
-    const counts = cats.map((c) => `${c}:1`).join(",");
-    expect(r.lines).toEqual([`name_check: failed=1 entries=2 pattern=^[A-Z][A-Z0-9_]{0,255}$ categories=${counts}`]);
-    if (name.length > 1) expect(r.lines.join("\n")).not.toContain(name);
-    expect(r.lines.join("\n")).not.toContain("SITE_URL");
-    expect(r.lines.join("\n")).not.toContain(digest);
+  ])("withholds %j, counts it as %j, prints the conforming names and labels the listing partial", (name, cats) => {
+    const r = parse("secret-names", cliJson([entry("SITE_URL"), entry(name, true), entry("BETA_ACCESS_CODE")]));
+    expect(r).toEqual({
+      code: 0,
+      lines: [PARTIAL(2, 1, 3), WITHHELD(cats.map((c) => `${c}:1`).join(",")), "BETA_ACCESS_CODE", "SITE_URL", NAMES_ONLY],
+    });
+    if (name.length > 1) expectNoneOf(r, [name]);
+    expectNoneOf(r, [digest]);
   });
 
-  it("counts every failing name, in a fixed category order, and does not depend on input order or position", () => {
+  it("counts every withheld name, in a fixed category order, whatever the input order, with no position", () => {
     const names = ["lower_one", "lower_two", "DASH-NAME", "SITE_URL", "BETA_TOKEN_SECRET"];
     const a = parse("secret-names", cliJson(names.map((n) => entry(n))));
-    const b = parse("secret-names", json(names.reverse().map((n) => entry(n))));
-    const line = "name_check: failed=3 entries=5 pattern=^[A-Z][A-Z0-9_]{0,255}$ categories=lowercase:2,hyphen:1";
-    expect(a.lines).toEqual([line]);
-    expect(b.lines).toEqual([line]);
-    expect(a.reason).not.toMatch(/secret \d/);
+    const b = parse("secret-names", json([...names].reverse().map((n) => entry(n))));
+    const lines = [PARTIAL(2, 3, 5), WITHHELD("lowercase:2,hyphen:1"), "BETA_TOKEN_SECRET", "SITE_URL", NAMES_ONLY];
+    expect(a).toEqual({ code: 0, lines });
+    expect(b).toEqual({ code: 0, lines });
+    expectNoneOf(a, ["lower_one", "lower_two", "DASH-NAME", "secret 1", "secret 3", digest]);
+  });
+
+  it("labels a listing partial even when every name is withheld, and prints no name", () => {
+    const r = parse("secret-names", cliJson([entry("alpha"), entry("beta-2")]));
+    expect(r).toEqual({ code: 0, lines: [PARTIAL(0, 2, 2), WITHHELD("lowercase:2,hyphen:1"), NAMES_ONLY] });
+  });
+
+  it("a fully conforming listing is not labelled partial and its output is unchanged", () => {
+    const r = parse("secret-names", cliJson([entry("SITE_URL"), entry("SUPABASE_URL", true)]));
+    expect(r).toEqual({ code: 0, lines: ["SITE_URL", "SUPABASE_URL", NAMES_ONLY] });
+    expect(r.lines.join("\n")).not.toMatch(/partial|withheld/);
+  });
+
+  it("the partial label comes before every printed name", () => {
+    const r = parse("secret-names", cliJson([entry("AAA"), entry("aaa")]));
+    expect(r.lines[0]).toMatch(/^listing: partial /);
+    expect(r.lines.indexOf("AAA")).toBeGreaterThan(1);
+  });
+
+  // Whole-listing refusals are kept for structure, the contract, and identity or secret patterns.
+  it.each([
+    ["an upper-case name", "X".repeat(257)],
+    ["a lower-case name", "x".repeat(257)],
+    ["a name of 257 astral characters", "\u{1F511}".repeat(257)],
+  ])("refuses the whole listing for %s, over 256 characters (outside the contract)", (_, long) => {
+    const r = parse("secret-names", cliJson([entry("SITE_URL"), entry(long)]));
+    expect(r.code).toBe(2);
+    expect(r.reason).toBe("a secret name is outside Supabase CLI 2.116.0's contract (over 256 characters); no name was printed");
+    expect(r.lines).toEqual(["name_contract: over_256=1 entries=2"]);
+    expectNoneOf(r, ["SITE_URL", long.slice(0, 16), digest]);
+  });
+
+  it("counts length in characters (code points), as the contract's maxLength does", () => {
+    expect(parse("secret-names", cliJson([entry("X".repeat(256))]))).toEqual({ code: 0, lines: ["X".repeat(256), NAMES_ONLY] });
+    const astral = "\u{1F511}".repeat(256); // 256 characters, 512 UTF-16 code units: inside the contract
+    expect(parse("secret-names", cliJson([entry("SITE_URL"), entry(astral)])))
+      .toEqual({ code: 0, lines: [PARTIAL(1, 1, 2), WITHHELD("non_ascii:1"), "SITE_URL", NAMES_ONLY] });
+  });
+
+  it.each([
+    ["a repeated conforming name", ["SITE_URL", "SITE_URL", "BETA_ACCESS_CODE"], 1],
+    ["a repeated withheld name", ["site_url", "site_url", "SITE_URL"], 1],
+    ["a name repeated three times", ["X_1", "X_1", "X_1"], 2],
+  ])("refuses the whole listing for %s (names are not unique)", (_, names, repeats) => {
+    const r = parse("secret-names", json(names.map((n) => entry(n))));
+    expect(r.code).toBe(2);
+    expect(r.reason).toBe("secret names are not unique; no name was printed");
+    expect(r.lines).toEqual([`name_contract: repeated_entries=${repeats} entries=${names.length}`]);
+    expectNoneOf(r, [...names, digest]);
   });
 
   it("stops with exit 3 and pattern kinds only when a name carries an identity or key pattern", () => {
@@ -279,17 +335,31 @@ describe("secret-names", () => {
     for (const s of [ADDRESS, keyLike, ZERO_ID, "SITE_URL", digest]) expect(r.lines.join("\n")).not.toContain(s);
   });
 
-  it("the scan runs before the format check, so a pattern stops the read even with other format failures", () => {
-    const r = parse("secret-names", cliJson([entry("lower_case"), entry(ADDRESS)]));
+  it("the scan runs before withholding: a pattern in a would-be-withheld name stops the whole listing", () => {
+    const r = parse("secret-names", cliJson([entry("SITE_URL"), entry("lower_case"), entry(ADDRESS)]));
     expect(r.code).toBe(3);
-    expect(r.lines).toEqual(["name_scan: entries_hit=1 entries=2 kinds=email:1"]);
+    expect(r.lines).toEqual(["name_scan: entries_hit=1 entries=3 kinds=email:1"]);
+    expectNoneOf(r, ["SITE_URL", "lower_case", ADDRESS]);
   });
 
-  it("through main(): the format refusal exits 2 with the metadata line on stdout and no name", () => {
+  it("the scan runs before the contract checks: an over-long name with a pattern exits 3", () => {
+    const keyLike = ["sk", "live", "A".repeat(300)].join("_");
+    const r = parse("secret-names", cliJson([entry("SITE_URL"), entry(keyLike)]));
+    expect(r.code).toBe(3);
+    expect(r.lines).toEqual(["name_scan: entries_hit=1 entries=2 kinds=key:1"]);
+  });
+
+  it("through execute(): a partial listing exits 0 with the label, the conforming names only, and no withheld name", () => {
     const r = run("secret-names", { projectRef: REF }, { status: 0, stdout: cliJson([entry("SITE_URL"), entry("lower_case")]), stderr: "" });
-    expect(r.code).toBe(2);
-    expect(r.lines).toEqual(["name_check: failed=1 entries=2 pattern=^[A-Z][A-Z0-9_]{0,255}$ categories=lowercase:1"]);
+    expect(r.code).toBe(0);
+    expect(r.lines).toEqual([PARTIAL(1, 1, 2), WITHHELD("lowercase:1"), "SITE_URL", NAMES_ONLY]);
     expect(r.lines.join("\n")).not.toContain("lower_case");
+  });
+
+  it("through execute(): a contract refusal exits 2 with its metadata line only", () => {
+    const r = run("secret-names", { projectRef: REF }, { status: 0, stdout: cliJson([entry("SITE_URL"), entry("SITE_URL")]), stderr: "" });
+    expect(r.code).toBe(2);
+    expect(r.lines).toEqual(["name_contract: repeated_entries=1 entries=2"]);
   });
 });
 
