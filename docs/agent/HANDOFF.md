@@ -1,3 +1,19 @@
+# Phase 8 S1: R5 Vercel not run; S0/S1 handoff and S2 proposal for Codex (TRACE-170) — 2026-12-14 ET
+
+- **Base:** `main` `777cbbc` (#304). Branch `claude/phase8-s1-r5-vercel-handoff`, worktree `../mm-phase8-s1-vercel`. Filter worktree `../mm-phase8-s1b` at `b8fb5d1`. The main checkout's two uncommitted edits were not touched.
+- **R5 Vercel (owner authorization for 2026-12-14 ET, §7 block 5): not run.** R0 passed up to the link:
+  - `origin/main` `777cbbc`, no migration after `2fdf8a8`;
+  - §9 blobs match at `b8fb5d1`, 144/144 tests, `env-names` unchanged since;
+  - override variables unset; no other session on it.
+
+  The scratch link had not been prepared (the owner's answer), so no Vercel command ran. `main` CI run 49406140673 on `777cbbc`: success, attempt 1, six jobs (22:42:12Z). The authorization holds until the end of 2026-12-14 ET; after that, block 5 needs a new date.
+- **Done (records only):** [S1 record](../../governance/PHASE-8-S1-READ-ONLY-READBACK.md) §8 "R5 Vercel"; [S0/S1 handoff](../../governance/PHASE-8-S0-S1-CODEX-HANDOFF.md) with the remaining S1 findings S1-1..S1-9, proposed inventory states for S0, and a proposed S2 split:
+  - S2a: legacy `vendor-application-notify` source removal;
+  - S2b: column-scoped recipient update, audited admin insert, dedupe key.
+- **New offline observation:** the legacy function's source logs an applicant's business name and email when its mail transport is unset. Three of its four transport names are missing from Edge secrets as exact names.
+- **Next:** Codex reviews the handoff (questions Q-S0-1..Q-S2-5). The owner prepares the scratch link and gives a dated block 5, runs R2b and decides AG-1, and decides P8-D2.
+- **Unchanged:** no hosted read, write, reset, merge, deployment or activation. R3-2 open; AG-1, K-10, K-12 open. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
+
 # Booking redesign prototype for design review (no trace yet) — 2026-12-13 ET
 
 - **Base:** `main` `3bd17ba`. Branch `claude/intelligent-turing-67q7tb`. No change under `src/`, `supabase/` or tests.
