@@ -39,7 +39,7 @@ Each read names its tool, what it may print, what is expected, and when to stop.
 
 **Common stop conditions (every read):**
 - the scan finds an email, uuid, JWT or key pattern (filter exit 3): discard that output unseen and stop the read;
-- the filter refuses the output (exit 2), or reports that the version check or command failed (exit 4): record the filter's one-line reason and its metadata line (exit status, byte and line counts, error class) and stop that read. The filter never prints the command's stderr or stdout text;
+- the filter refuses the output (exit 2), or reports that the version check or command failed (exit 4): record the filter's one-line reason and any metadata line it prints, then stop that read. At `b8fb5d1` a metadata line (exit status, byte and line counts, error class) is printed for exit 4 only; under the proposed secret-name change (R5), a secret-name format refusal (exit 2) also prints one `name_check` line of counts and categories. The filter never prints the command's stderr or stdout text;
 - any prompt asks to confirm a change, or a command would write, deploy, invoke, pull or restore anything: stop the read;
 - the linked project is not the production project the authorization names: stop everything;
 - an authentication or permission error: stop the read and report it. Do not re-authenticate to a different account.
@@ -231,6 +231,15 @@ Josh opens the label row himself, in his own terminal and not through the agent,
   - The filter adds `NO_COLOR`, `NO_UPDATE_NOTIFIER`, `VERCEL_GUIDANCE_DISABLED` and `VERCEL_TELEMETRY_DISABLED` to the command's environment, so colour codes, update notices and "next steps" text do not appear.
   - The table's value column holds up to 19 characters of every non-Secret value. This is why the command is run only by the filter, which prints the name column alone.
 - **Supabase secret shape:** a JSON array of objects with a `name` (upper-case, digits, underscores) and a string `value` field, which is checked for presence and never printed.
+- **Proposed 2026-12-13 ET, after R5's Supabase refusal (Codex review pending; not in force).** The reviewed filter for any listing stays `b8fb5d1` (§9) until Codex clears this change. Offline contract of Supabase CLI 2.116.0, from its public source at tag `v2.116.0` (`apps/cli/src/legacy/commands/secrets/list/list.handler.ts`, its `SIDE_EFFECTS.md`, and `packages/api/src/generated/openapi.json`):
+  - `secrets list -o json` prints the Management API's `GET /v1/projects/{ref}/secrets` array **sorted by name** (JavaScript code-unit order) before encoding, as indented JSON with fields in alphabetical order: `name`, optional `updated_at`, `value`. `value` is a digest.
+  - The API types `SecretResponse.name` as a required **string with no pattern**. The only create-time rules (`CreateSecretBody`) are at most 256 characters and no `SUPABASE_` prefix. Names that are lower-case, mixed-case, hyphenated, dotted or digit-first, or that contain spaces, are valid under that contract. The filter's `^[A-Z][A-Z0-9_]*$` is narrower.
+  - So at `b8fb5d1`, `malformed secret 1 name` means: the first entry **in sorted order** has a `name` field that exists but is not a string or does not match the filter's pattern. A missing field is refused as `missing …`.
+  - Proposed parser change (fail-closed kept: the listing is still refused, and no name is printed when any name fails):
+    1. Shape per entry, as before: object, string `value` present (never read), `name` present. A non-string `name` is refused as `malformed secret <n> name (not a string)`, with no metadata line.
+    2. Every string name is scanned for the identity and key patterns first. A hit stops with exit 3 and one line, `name_scan: entries_hit=<n> entries=<n> kinds=<kind>:<n>,…`. The line holds no name, no match and no position.
+    3. Every name is then checked against `^[A-Z][A-Z0-9_]*$`, and names over 256 characters also fail. Any failure refuses with exit 2 and one line, `name_check: failed=<n> entries=<n> pattern=^[A-Z][A-Z0-9_]{0,255}$ categories=<category>:<n>,…`, in a fixed category order. The categories are character classes only: `empty`, `too_long`, `leading_digit`, `leading_underscore`, `lowercase`, `whitespace`, `hyphen`, `dot`, `other_punctuation`, `control`, `non_ascii` (`unclassified` exists as a fallback; tests show no ASCII case reaches it). No name, value, digest or position in the sorted list is printed. At `b8fb5d1` the position was printed (`secret <n>`), and with sorted output a position hints at the name.
+  - **Not proposed here (question for Codex, Q10 in §6):** accepting contract-valid names that fail the pattern, printing the conforming names and only counting the rest by category. That would let one listing complete, but it changes the fail-closed rule for this read.
 - **Record:** per source, the names; names expected but missing; names present but unused by code (candidates for S7's rotation inventory, not deletion). A valid empty listing is recorded as `0`.
 - **What names cannot show:** a name's presence does not show its value, whether the value is correct, or whether a feature it gates is armed. Every filtered listing ends with that note. S1 records presence and absence only; armed state comes from the gate's own evidence, outside S1.
 - **Stop:**
@@ -342,6 +351,7 @@ Three relayed reviews (all 2026-12-12) bear on the questions. Below, each questi
 | N2 | Baseline: `main` at authorization, or the serving commit? | Review of `688aefb`: "Keep the reviewed script SHA and pinned main migration-baseline SHA separate … Keep any later authorized serving-deployment observation separate from both SHAs." | **Ruled.** Baseline is a pinned `main` commit for migrations; a serving-deployment observation, if ever authorized, is a separate record (§2) |
 | N3 | Vercel `env ls` rules written from help text? | Same text as Q9 | Replaced by rules from Vercel CLI 69.1.0's bundled source (R5) |
 | R5 | Target binding for the Vercel and GitHub listings | Review of `f5bbd5a`: "Require the returned team/project to match for both populated and empty output … Bind the GitHub Actions names-only commands to Jcoley-Mercurius/mercurius-marketplace-next explicitly and name that repository in the authorization draft." | Applied (R0, R5, §7). Regression cases in §10 |
+| Q10 | R5 Supabase secret names: the filter's name pattern is narrower than Supabase CLI 2.116.0's contract (any string) | Open, 2026-12-13 ET. The owner: "Investigate the Supabase CLI 2.116.0 response contract offline using source and synthetic fixtures. If a parser change is warranted, propose it separately for Codex review with regression tests and safe diagnostics that report the failure category without exposing names, values, or digests. Do not retry the production listing." | Proposed: category diagnostics with fail-closed refusal kept (R5, §10). For Codex: (a) clear the diagnostics; (b) decide whether contract-valid names that fail the pattern should be withheld and counted, with the listing completing, instead of refused. A new listing needs the owner's separate authorization |
 
 ## 7. Exact authorization wording for the owner (after Codex review)
 
@@ -916,7 +926,41 @@ Not run:
 | `scripts/phase8-s1-r3f-storage-grants.sql` | `71a2b0dd84f9ccca92c56245707ffe86cbb12c3d` (revised; the first draft was `840a3cb3…`) |
 | `scripts/phase8-s1-r3-1-crlf-check.sql` | `727bb7b7c88f3e0604747674f6a382ce80dab900` |
 
+**Proposed 2026-12-13 ET (R5 secret-name diagnostics; Codex review pending).** If cleared, these two replace the filter and test rows above for any later listing. Until then the reviewed filter is `8f75cd6f…` at `b8fb5d1`. The SQL scripts and the mutation check are unchanged.
+
+| Script | Blob |
+|---|---|
+| `scripts/phase8-s1-filter.mjs` | `333b33313074b5d74c4b6d017871cd4d92f02230` (proposed) |
+| `scripts/phase8-s1-filter.test.mjs` | `258d819c324c827e8f4321006ec62ea0a2f32448` (proposed) |
+
 ## 10. Verification done in this follow-up (local only)
+
+### Proposed secret-name diagnostics after R5's Supabase refusal (2026-12-13 ET; offline only)
+
+No hosted command ran: the production listing was not retried. Inputs are synthetic.
+- **Contract source:** Supabase CLI public source at tag `v2.116.0`, read through the GitHub API: `list.handler.ts`, `secrets.format.ts`, `list/SIDE_EFFECTS.md`, `packages/api/src/generated/openapi.json` (`SecretResponse`, `CreateSecretBody`), and the recorded E2E fixture `GET_v1_projects___PROJECT_REF___secrets/default.response.json` (an empty array). `npx supabase --version` in the main checkout reports `2.116.0`. Details in R5 (§3).
+- **Filter tests** (`npx vitest run scripts/phase8-s1-filter.test.mjs`): 168 of 168 pass with the proposed filter. The earlier 144 are kept, except that the `b8fb5d1` case "refuses lower-case name" is replaced by the category cases. New cases:
+  - type versus format: a numeric, null or array `name` is refused as `malformed secret <n> name (not a string)` with no metadata line;
+  - the CLI's contract shape (sorted, indented, alphabetical fields, optional `updated_at`) is accepted and prints names only;
+  - one case per category, including a 257-character upper-case name, which `b8fb5d1` accepted and printed;
+  - counting across entries: the same line whatever the input order, and no position;
+  - exit 3 with pattern kinds only for an address, key-like or uuid-bearing name; the scan runs before the format check;
+  - the same refusal through `main()` with a fake spawn: exit 2, the metadata line only;
+  - every one-character and `A`+one-character ASCII name: no category if it conforms, and otherwise at least one, never `unclassified`.
+- **Against `b8fb5d1`:** the same test file run against the `b8fb5d1` filter: 23 fail, 145 pass. The 23 are exactly the new type, category, scan and `nameCategories` cases.
+- **Replay** of synthetic CLI-shaped listings through both filters:
+
+  | Synthetic listing | `b8fb5d1` | Proposed |
+  |---|---|---|
+  | Conforming names only | exit 0, names | exit 0, the same names |
+  | Digit-first name (sorts first) | exit 2, `malformed secret 1 name` | exit 2, `categories=leading_digit:1` |
+  | Hyphenated name sorting first | exit 2, `malformed secret 1 name` | exit 2, `categories=hyphen:1` |
+  | Lower-case name (sorts last of 3) | exit 2, `malformed secret 3 name` | exit 2, `categories=lowercase:1` |
+  | Mixed-case name sorting first | exit 2, `malformed secret 1 name` | exit 2, `categories=lowercase:1` |
+  | Non-string name first | exit 2, `malformed secret 1 name` | exit 2, `malformed secret 1 name (not a string)` |
+
+  The production message is reproduced by any string name that fails the pattern and sorts first, and by a non-string first name. Which applies in production is not known; R5's partial evidence (PR #298) is unchanged.
+- **Lint and scan:** `npx eslint` on both files: clean. The repository diff passes `scan`. A first draft's punctuation class held a literal `@` next to `.test` and tripped the email pattern; it was rewritten with hex ranges.
 
 ### Revision after Codex review of `f5bbd5a` (R5 target binding)
 
