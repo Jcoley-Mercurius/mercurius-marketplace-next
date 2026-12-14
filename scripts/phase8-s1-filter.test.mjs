@@ -210,22 +210,37 @@ describe("secret-names", () => {
   const cliJson = (secrets) => `${JSON.stringify([...secrets].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)), null, 2)}\n`;
   const entry = (name, updated) => (updated ? { name, updated_at: "2026-11-27T16:01:46.589Z", value: digest } : { name, value: digest });
   const STATUS = (status, printed, withheld, entries) =>
-    `listing: status=${status} printed=${printed} withheld=${withheld} entries=${entries} reviewed_names=14${entries ? "" : " (empty listing)"}`;
+    `listing: status=${status} printed=${printed} withheld=${withheld} entries=${entries} reviewed_names=18${entries ? "" : " (empty listing)"}`;
   const WITHHELD = (counts) =>
     `withheld: categories=${counts} (counted only; no withheld name, value, digest or position is printed)`;
   const expectNoneOf = (r, strings) => { for (const s of strings) expect(r.lines.join("\n")).not.toContain(s); };
 
   // The exact names reviewed in the S1 record, §3 R5 ("Read by function code"). Pinned here so a
   // change to the filter's list fails this test and needs its own review.
-  const REVIEWED_14 = [
+  const FIRST_REVIEWED_14 = [
     "BETA_ACCESS_CODE", "BETA_TOKEN_SECRET", "JOB_LIFECYCLE_ENABLED", "JOB_WORKER_SECRET", "LOVABLE_API_KEY",
     "MERCURIUS_MONEY_MODE", "RESEND_API_KEY", "SITE_URL", "STRIPE_SECRET_KEY", "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_URL", "TEAM_NOTIFICATION_EMAIL", "TEAM_NOTIFICATION_FROM",
   ];
-  it("prints only the exact reviewed R5 names, which are the 14 recorded in §3 R5", () => {
-    expect([...REVIEWED_SECRET_NAMES]).toEqual(REVIEWED_14);
+  // Added under TRACE-170 after the source check (S1 record §3 R5): read through helpers, which a
+  // literal Deno.env.get("…") search misses.
+  const WEBHOOK_REQUIRED = ["STRIPE_WEBHOOK_SECRET"]; // stripe-webhook, requireEdgeEnvironment
+  const INVITATION_CONDITIONAL = [ // vendor-invite/delivery.ts; the last two only in mode `hosted`
+    "MERCURIUS_INVITATION_MODE", "MERCURIUS_INVITATION_PROJECT_REF", "MERCURIUS_INVITATION_SITE_ORIGIN",
+  ];
+  const ADDED_4 = [...WEBHOOK_REQUIRED, ...INVITATION_CONDITIONAL];
+  const codeUnitSort = (a) => [...a].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));
+  const REVIEWED_18 = codeUnitSort([...FIRST_REVIEWED_14, ...ADDED_4]);
+  it("prints only the exact reviewed R5 names, which are the 18 recorded in §3 R5", () => {
+    expect(REVIEWED_18).toHaveLength(18);
+    expect([...REVIEWED_SECRET_NAMES]).toEqual(REVIEWED_18);
+    expect(new Set(REVIEWED_SECRET_NAMES).size).toBe(18);
+    expect([...REVIEWED_SECRET_NAMES]).toEqual(codeUnitSort(REVIEWED_SECRET_NAMES)); // the printed order
     expect(Object.isFrozen(REVIEWED_SECRET_NAMES)).toBe(true);
-    for (const n of REVIEWED_14) expect(n).toMatch(/^[A-Z][A-Z0-9_]*$/);
+    for (const n of REVIEWED_18) {
+      expect(n).toMatch(/^[A-Z][A-Z0-9_]*$/);
+      expect(parse("scan", n).code).toBe(0); // no reviewed name trips the identity or key scan
+    }
   });
 
   it("a listing of reviewed names only is status=complete, names only, never the digest", () => {
@@ -233,9 +248,18 @@ describe("secret-names", () => {
     expect(r).toEqual({ code: 0, lines: [STATUS("complete", 2, 0, 2), "BETA_TOKEN_SECRET", "SITE_URL", NAMES_ONLY] });
     expectNoneOf(r, [digest, "withheld:"]);
   });
-  it("all 14 reviewed names, in the CLI's contract shape, are printed and complete", () => {
-    const r = parse("secret-names", cliJson(REVIEWED_14.map((n, i) => entry(n, i % 2 === 0))));
-    expect(r).toEqual({ code: 0, lines: [STATUS("complete", 14, 0, 14), ...REVIEWED_14, NAMES_ONLY] });
+  it("all 18 reviewed names, in the CLI's contract shape, are printed and complete", () => {
+    const r = parse("secret-names", cliJson(REVIEWED_18.map((n, i) => entry(n, i % 2 === 0))));
+    expect(r).toEqual({ code: 0, lines: [STATUS("complete", 18, 0, 18), ...REVIEWED_18, NAMES_ONLY] });
+  });
+  it("prints the four added names (webhook secret and invitation settings) exactly, status=complete", () => {
+    const r = parse("secret-names", cliJson([entry("SUPABASE_URL"), ...ADDED_4.map((n) => entry(n, true))]));
+    expect(r).toEqual({ code: 0, lines: [STATUS("complete", 5, 0, 5), ...codeUnitSort(["SUPABASE_URL", ...ADDED_4]), NAMES_ONLY] });
+  });
+  it("an absent reviewed name is not withheld: the 14 alone, without the four added names, are complete", () => {
+    const r = parse("secret-names", cliJson(FIRST_REVIEWED_14.map((n) => entry(n))));
+    expect(r).toEqual({ code: 0, lines: [STATUS("complete", 14, 0, 14), ...FIRST_REVIEWED_14, NAMES_ONLY] });
+    expectNoneOf(r, ADDED_4);
   });
   it("a valid empty listing is status=complete with zero entries", () => {
     expect(parse("secret-names", "[]")).toEqual({ code: 0, lines: [STATUS("complete", 0, 0, 0), NAMES_ONLY] });
@@ -267,11 +291,12 @@ describe("secret-names", () => {
     expectNoneOf(r, [UPPER_ACCESS_KEY, UPPER_BASE32, "AKIA", digest]);
   });
 
-  it("withholds conforming names outside the reviewed list, including names other code reads", () => {
-    // Platform-provided and code-read names not in the reviewed 14 (S1 record §3 R5, Q10 finding).
-    const others = ["SUPABASE_DB_URL", "STRIPE_WEBHOOK_SECRET", "MERCURIUS_INVITATION_MODE"];
+  it("withholds conforming names outside the reviewed list, including names no function reads", () => {
+    // A platform-provided name; two names _shared/env.ts's type allows but no caller reads; and
+    // near-variants of the added names (S1 record §3 R5).
+    const others = ["SUPABASE_DB_URL", "NEXT_PUBLIC_SITE_URL", "VERCEL_URL", "STRIPE_WEBHOOK_SECRET_OLD", "MERCURIUS_INVITATION"];
     const r = parse("secret-names", cliJson([entry("SUPABASE_URL"), ...others.map((n) => entry(n))]));
-    expect(r).toEqual({ code: 0, lines: [STATUS("partial", 1, 3, 4), WITHHELD("unreviewed:3"), "SUPABASE_URL", NAMES_ONLY] });
+    expect(r).toEqual({ code: 0, lines: [STATUS("partial", 1, 5, 6), WITHHELD("unreviewed:5"), "SUPABASE_URL", NAMES_ONLY] });
     expectNoneOf(r, others);
   });
 
@@ -287,6 +312,20 @@ describe("secret-names", () => {
     const r = parse("secret-names", cliJson([entry("BETA_ACCESS_CODE"), entry(variant)]));
     expect(r).toEqual({ code: 0, lines: [STATUS("partial", 1, 1, 2), WITHHELD(`${cat}:1`), "BETA_ACCESS_CODE", NAMES_ONLY] });
     expect(r.lines).not.toContain("SITE_URL");
+  });
+
+  it.each([
+    ["lower-case", "STRIPE_WEBHOOK_SECRET", "stripe_webhook_secret", "lowercase"],
+    ["trailing space", "MERCURIUS_INVITATION_MODE", "MERCURIUS_INVITATION_MODE ", "whitespace"],
+    ["zero-width space", "STRIPE_WEBHOOK_SECRET", "STRIPE_WEBHOOK\u200bSECRET", "non_ascii"],
+    ["hyphen", "MERCURIUS_INVITATION_PROJECT_REF", "MERCURIUS-INVITATION-PROJECT-REF", "hyphen"],
+    ["prefix", "MERCURIUS_INVITATION_PROJECT_REF", "XMERCURIUS_INVITATION_PROJECT_REF", "unreviewed"],
+    ["suffix", "MERCURIUS_INVITATION_SITE_ORIGIN", "MERCURIUS_INVITATION_SITE_ORIGIN_2", "unreviewed"],
+  ])("matching is exact for the added names: a %s variant of %s is withheld", (_, name, variant, cat) => {
+    const r = parse("secret-names", cliJson([entry("SITE_URL"), entry(variant)]));
+    expect(r).toEqual({ code: 0, lines: [STATUS("partial", 1, 1, 2), WITHHELD(`${cat}:1`), "SITE_URL", NAMES_ONLY] });
+    expect(r.lines).not.toContain(name);
+    expectNoneOf(r, [variant]);
   });
 
   it.each([

@@ -91,12 +91,17 @@ const NAME_MAX = 256;
 const chars = (s) => [...s].length;
 const conforms = (name) => NAME.test(name) && chars(name) <= NAME_MAX;
 // Q10: the only Supabase Edge secret names this filter prints, exactly as reviewed in the S1 record
-// (§3 R5, "Read by function code"). Any other entry, even one matching NAME, is withheld and counted.
+// (§3 R5, "Read by function code"): the 14 first reviewed, plus four read through helpers and added
+// under TRACE-170 after a source check (STRIPE_WEBHOOK_SECRET, required by stripe-webhook; the three
+// MERCURIUS_INVITATION_* settings, read by vendor-invite only for its hosted delivery mode). Sorted in
+// code-unit order, as printed. Any other entry, even one matching NAME, is withheld and counted.
 // Changing this list changes what the filter may print, so it needs its own review.
 export const REVIEWED_SECRET_NAMES = Object.freeze([
   "BETA_ACCESS_CODE", "BETA_TOKEN_SECRET", "JOB_LIFECYCLE_ENABLED", "JOB_WORKER_SECRET", "LOVABLE_API_KEY",
-  "MERCURIUS_MONEY_MODE", "RESEND_API_KEY", "SITE_URL", "STRIPE_SECRET_KEY", "SUPABASE_ANON_KEY",
-  "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_URL", "TEAM_NOTIFICATION_EMAIL", "TEAM_NOTIFICATION_FROM",
+  "MERCURIUS_INVITATION_MODE", "MERCURIUS_INVITATION_PROJECT_REF", "MERCURIUS_INVITATION_SITE_ORIGIN",
+  "MERCURIUS_MONEY_MODE", "RESEND_API_KEY", "SITE_URL", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET",
+  "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_URL", "TEAM_NOTIFICATION_EMAIL",
+  "TEAM_NOTIFICATION_FROM",
 ]);
 const REVIEWED = new Set(REVIEWED_SECRET_NAMES);
 
