@@ -1,6 +1,6 @@
 # Phase 8 slice S1: read-only security and recovery readback, prepared (TRACE-170)
 
-**Status:** PR #291 merged as `main` `7842e26`. **R4 and R7 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8).** **R1, the local synthetic baseline, run on 2026-12-12 ET under its own separate authorization (§8): an exact replay of `2fdf8a8`'s 253 migrations.** **R2 and R3 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8): R2 equal to the baseline; R3 valid, with 13 differing objects recorded as open findings R3-1 and R3-2.** **Follow-up of 2026-12-13 ET (offline and local only, §8):** R3-1 explained by CRLF in the 11 function bodies (Codex disposition), with a reproducible local check; R3-2 stays open, with an offline-derived candidate grant list; follow-up read R3-F prepared, revised to 14 rows without the Storage migration probe, and dry-run locally. **R3-F run on 2026-12-13 ET under the owner's authorization of that read only (§8): both ACL hashes equal to R3 hosted, so the offline candidate is confirmed by direct read and the grants are unchanged since R3; R3-2 stays open for Codex review.** No other hosted read has been run. This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
+**Status:** PR #291 merged as `main` `7842e26`. **R4 and R7 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8).** **R1, the local synthetic baseline, run on 2026-12-12 ET under its own separate authorization (§8): an exact replay of `2fdf8a8`'s 253 migrations.** **R2 and R3 run on 2026-12-12 ET under the owner's authorization of those two reads only (§8): R2 equal to the baseline; R3 valid, with 13 differing objects recorded as open findings R3-1 and R3-2.** **Follow-up of 2026-12-13 ET (offline and local only, §8):** R3-1 explained by CRLF in the 11 function bodies (Codex disposition), with a reproducible local check; R3-2 stays open, with an offline-derived candidate grant list; follow-up read R3-F prepared, revised to 14 rows without the Storage migration probe, and dry-run locally. **R3-F run on 2026-12-13 ET under the owner's authorization of that read only (§8): both ACL hashes equal to R3 hosted, so the offline candidate is confirmed by direct read and the grants are unchanged since R3; R3-2 stays open for Codex review.** **R5 run in part on 2026-12-13 ET under the owner's authorization of that read only (§8): GitHub Actions repository secrets 0 and variables 0; the Supabase Edge secret listing refused by the filter (exit 2, "malformed secret 1 name"), no names recorded; the three Vercel listings not run, because no owner-prepared scratch link was supplied.** No other hosted read has been run. This authorizes nothing. S0 (Codex review of the [Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)), the inventory's slice sequence and every owner choice in it are **not** treated as approved.
 **Authority:**
 - The owner's instruction of 2026-12-12 ET, in part: "Prepare S1 for Codex review … Prepare narrowly scoped SELECT-only scripts and read-only inspection steps, with expected results, permitted output and stop conditions. Account identities needed for the owner's access decision must stay out of repository files and public PR output. Do not execute hosted reads yet."
 - The owner's relay of Codex's review of `b22f128`, 2026-12-12 ET: five change requests, applied in PR #290 at `688aefb`.
@@ -369,7 +369,7 @@ Replace `<script-commit>`, `<baseline-commit>` and `<date>`. Proposed: `<script-
 
 ## 8. Results
 
-**R4 and R7 run on 2026-12-12 ET, once each. R0 checks below cover those two reads only.** **R1 (local only) run on 2026-12-12 ET under a separate authorization, with its own R0 checks ([R1 local baseline](#r1-local-baseline-local-synthetic-only) below).** **R2 and R3 run on 2026-12-12 ET, once each, with their own R0 checks ([R2 and R3](#r2-and-r3-hosted-once-each) below).** **R3-F run on 2026-12-13 ET, once, with its own R0 checks ([R3-F](#r3-f-hosted-once) below).** Every other read in this record is not run and not authorized: R2b, R5, R6 and R8.
+**R4 and R7 run on 2026-12-12 ET, once each. R0 checks below cover those two reads only.** **R1 (local only) run on 2026-12-12 ET under a separate authorization, with its own R0 checks ([R1 local baseline](#r1-local-baseline-local-synthetic-only) below).** **R2 and R3 run on 2026-12-12 ET, once each, with their own R0 checks ([R2 and R3](#r2-and-r3-hosted-once-each) below).** **R3-F run on 2026-12-13 ET, once, with its own R0 checks ([R3-F](#r3-f-hosted-once) below).** **R5 run in part on 2026-12-13 ET with its own R0 checks ([R5](#r5-hosted-names-only) below): GitHub Actions secrets 0 and variables 0; the Supabase Edge secret listing refused by the filter (exit 2); Vercel not run (no owner-prepared scratch link).** Every other read in this record is not run and not authorized: R2b, R6 and R8.
 
 **Authorization** (the owner, 2026-12-12 ET, verbatim):
 > I authorize Phase 8 S1 R4 (deployed Edge function metadata) and R7 (backup and PITR status) against the verified production Supabase project, once each on December 12, 2026 ET only. Proceed only after main CI run 49024318735 passes on 7842e26. Use the pinned filter from reviewed commit b8fb5d1 and record only permitted output in §8. If CI fails or the authorization date expires before a read starts, stop and report back. This authorization covers R4 and R7 only.
@@ -822,6 +822,49 @@ grants,storage.objects service_role,"DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TR
 - Both hashes equal R3's hosted value, so the direct grants are **unchanged since R3** (2026-12-12 ET). No `CHANGED`, `PUBLIC` grant, grant option or owner default was observed, so no new observation is recorded.
 - This establishes **what** differs, not why or when. Only direct ACL entries were read, not grants through role membership. **R3-2 stays open for Codex review** (Q7); the difference is not classed as acceptable, and nothing was changed. R3's rows, the candidate table and the local dry run above are unchanged.
 
+### R5 (hosted, names only)
+
+**Authorization** (the owner, 2026-12-13 ET, verbatim):
+> I authorize Phase 8 S1 R5 only, on December 13, 2026 ET. Run each names-only listing once: Supabase Edge secrets for the verified production project, Vercel production/preview/development for mercurius-projects/mercurius-marketplace-next, and GitHub Actions repository secrets and variables for Jcoley-Mercurius/mercurius-marketplace-next.
+>
+> Verify current main and exact-commit CI before starting. At the last check, main was f2d2c49 and CI run 49160919967 was still running. Follow the S1 runbook's pinned filter, target checks, and Vercel scratch-link preflight. Preserve my unrelated checkout edits. Stop per the runbook if a target, version, or output check fails.
+>
+> Record names and expected-but-missing names by source in §8. Keep values, fragments, and digests out of the record. Keep R3-2 open. This authorizes R5 only.
+
+**R0 for R5** (2026-12-13 ET, 15:42 to 16:04 EST, before the first listing):
+
+| Check | Observation |
+|---|---|
+| Date | 2026-12-13 15:42 EST at the start, 16:04 EST at the last check: inside the authorization's date |
+| Current `main` | `git fetch origin`: `origin/main` is `f2d2c4944d2ad278f97144e9ddd3621f08d64e22` (#297 merge), at the first check and again just before the first listing |
+| `main` CI | Run 49160919967, push, on `f2d2c49`: in progress at the first check (backend job only); then **success**, attempt 1, six jobs (backend, lifecycle, application, browser 1–3), completed 21:04:02Z. No listing started before it passed |
+| Migration baseline | `git diff --name-only 2fdf8a8 origin/main -- supabase/migrations`: empty, at the first check and again just before the first listing |
+| `<script-commit>` | The S1 worktree `HEAD` is `b8fb5d1b139f5e02ea2adcf72d63aa592a26d308` (the filter's reviewed commit, as for R4 and R7); `git status --porcelain scripts/` is empty |
+| §9 blobs | The six original §9 blobs match on disk at `b8fb5d1` and on `origin/main` `f2d2c49`, including the filter `8f75cd6f563b606770632dfa2dad1e5dc29edf78` |
+| Filter tests (offline) | `npx vitest run scripts/phase8-s1-filter.test.mjs` at `b8fb5d1`: 144 of 144 pass |
+| Linked project | Checked from local files only, with no Management API call. The main checkout's `supabase/.temp/project-ref` equals `linked-project.json`'s `ref` and the host of the Supabase URL in `.env.local`. The ref was passed to the filter and not printed. It is not recorded |
+| CLI version | Checked by the filter before the Supabase listing (`supabase@2.116.0`): passed (the refusal below is the parser's exit 2, not the version check's exit 4) |
+| GitHub target | `GH_HOST` unset; `gh` authenticated to `github.com`. Both listings name `--repo Jcoley-Mercurius/mercurius-marketplace-next` |
+| Vercel overrides | `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `NOW_ORG_ID`, `NOW_PROJECT_ID`: none set in the shell |
+| Vercel scratch link | **Not prepared.** No owner-prepared scratch directory had been supplied when the other listings ran; see Vercel below |
+| Expected names (offline, `origin/main`) | No workflow under `.github/` references `secrets.` or `vars.`. `Deno.env.get` in `supabase/functions/` reads exactly the 14 names in §3 R5. `.env.example` lists 29 names |
+| Owner edits | The main checkout's two uncommitted edits (`governance/POSTHOG-ANALYTICS.md`, `governance/TRACEABILITY.md`) were not touched: no branch switch, stash, commit or reset. This record was edited in a separate worktree from `origin/main` `f2d2c49` |
+
+**Supabase Edge secrets: refused by the filter (exit 2); no names recorded.**
+- Command, once, from the main checkout: `node <S1 worktree>/scripts/phase8-s1-filter.mjs secret-names --project-ref <ref>`. Started just after the last R0 check at 16:04:23 EST (21:04Z); the exact start time was not captured.
+- Filter output, its only line: `phase8-s1-filter: malformed secret 1 name; nothing from the command's output was printed`. Exit 2. No metadata line was printed. At `b8fb5d1` the filter prints a metadata line (exit status, byte and line counts, error class) only when the version check or the listing command fails (exit 4, `failureMetadata`). A parser refusal (exit 2) prints its one-line reason only. §3's common stop condition names both exits in one sentence, so its "metadata line" applies to exit 4 only. Recorded as a wording point, not a filter fault.
+- Meaning, from the filter source at `b8fb5d1` (offline): the CLI's output parsed as a JSON array; the first entry, in the CLI's order, is an object with a string `value` field (presence only), and its `name` field **exists but failed type or format validation**: it is not a string, or it does not match `^[A-Z][A-Z0-9_]*$`. An absent field would have been refused as `missing secret 1 name`. Which of the two, and which secret, is not known: nothing from the output was shown.
+- Per §3, the read stopped. It was not retried, and the filter was not changed. **Names present, names missing and unused names for this source are not observed.** The 14 expected names are neither confirmed nor shown missing.
+
+**GitHub Actions, repository `Jcoley-Mercurius/mercurius-marketplace-next`:**
+- `gh secret list --repo Jcoley-Mercurius/mercurius-marketplace-next --app actions --json name --jq '.[].name'`: exit 0, no names. **Repository Actions secrets = 0.**
+- `gh variable list --repo Jcoley-Mercurius/mercurius-marketplace-next --json name --jq '.[].name'`: exit 0, no names. **Repository Actions variables = 0.**
+- Each ran once. Expected: none (no workflow references `secrets.` or `vars.`). Expected but missing: none. Present but unused: none. Environment-level and organization-level secrets and variables were not listed (stated limit).
+
+**Vercel `mercurius-projects/mercurius-marketplace-next`: not run.** §3 R5 and the §7 wording require a scratch link the owner prepares by hand from the dashboard ids. None had been supplied, so no Vercel command ran and the link check has not run.
+
+**Names cannot show values:** a name's presence does not show its value, whether the value is correct, or whether a feature it gates is armed. No value, value fragment or digest was read into this record.
+
 ### Deviations
 
 - None from the R4 or R7 procedure. Each read ran once, through the filter, with exit 0; no refusal and no retry.
@@ -837,14 +880,18 @@ grants,storage.objects service_role,"DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TR
 - **R3-F, CI wait:** at the first check, `main` CI run 49139965744 on `9c4e1c1` was still in progress. The read waited until it completed with success; the date, `origin/main` and the migration diff were checked again just before the read.
 - **R3-F, extra scan:** as for R2/R3, `scan` was also run on the stderr file before it was read (CLI notices only).
 - **R3-F, no other deviation:** the read ran once with exit 0, from `8a1cff3` with the §9 blob. No retry and no edited SQL.
+- **R5, CI wait:** at the first check, `main` CI run 49160919967 on `f2d2c49` was still in progress. No listing started until it completed with success; `origin/main` and the migration diff were checked again just before the first listing.
+- **R5, Supabase refusal:** the filter refused the secret listing (exit 2, "malformed secret 1 name": the name field exists but failed type or format validation). The read stopped; no retry, no filter change. Why a name fails the filter's pattern is open for Codex review. Resolving it needs a reviewed filter change or a reviewed explanation, and a separate authorization to list again.
+- **R5, Vercel not run:** the owner-prepared scratch link had not been supplied. The three Vercel listings did not run.
 
 ### Still to fill in after separate authorization
 
 Not run:
-- R0 checks for the hosted reads R5 and R6;
+- R0 checks for the hosted read R6 (R5's are recorded above);
 - R2b (owner-only), and Josh's private comparison of the R2 and R2b snapshot labels: record "matched" or "differed" only;
 - explaining R3-2: R3-F has run once (2026-12-13 ET, [R3-F](#r3-f-hosted-once) above) and observed the grants directly; **R3-2 stays open for Codex review**. R3-1 is explained by Codex's disposition and needs no hosted read (§8);
-- R5 and R6 outputs; for Vercel, "link check passed" without the ids;
+- R5: the Supabase Edge secret names (refused by the filter on 2026-12-13 ET) and the three Vercel listings (not run; for Vercel, "link check passed" without the ids). GitHub Actions is recorded above (0 and 0);
+- R6 output;
 - the dashboard's PITR add-on billing status (R7; the plan is recorded as Pro, owner-verified);
 - the owner's AG-1 decision, verbatim without the label;
 - deviations.
