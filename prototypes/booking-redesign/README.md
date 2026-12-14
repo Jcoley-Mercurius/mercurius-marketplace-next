@@ -155,7 +155,7 @@ These are things the prototype assumes and the authorities don't yet settle:
 ## Checks actually run
 
 `capture/after.mjs` on Playwright Chromium against the local prototype:
-**85 passed, 0 failed, 0 console errors.** Results are in `screenshots/after/results.json`; 61 screenshots.
+**91 passed, 0 failed, 0 console errors.** Results are in `screenshots/after/results.json`; 62 screenshots.
 `capture/_sweep.mjs` checked every route and step at 320 px and 390 px: no horizontal overflow, and no control under 44 px tall.
 
 - Walkthroughs 1–6, including the scenario cases above, with assertions on price, status, focus and request counts
@@ -199,7 +199,43 @@ A second review of the first version found and fixed these:
 - **Confirmation wording.** "An eligible provider responds either way" was replaced with what paying now does and doesn't do, plus the steps that follow.
 - **Recurring plan detail.** It showed "Visit: Not set" for a plan with a confirmed next visit, and the weekly visits fell on different weekdays.
 
-One thing to confirm: the completion screen says a report holds the provider's payout during review. That follows the payout rule, but what happens if the homeowner never confirms is not stated in the authorities, so the prototype says nothing about it.
+## Third pass: proactive guidance and suggestions (2026-12-13)
+
+Owner direction: guide the homeowner, suggest, and upsell where it helps providers earn more.
+Every suggestion here is optional, priced, one tap to accept and one tap to decline ("No thanks"
+is remembered for that request). Nothing is pre-selected and nothing blocks the primary action.
+
+| Where | What the homeowner sees | Revenue lever |
+|---|---|---|
+| Step 1 | "Worth considering": related services available at their ZIP with a price, added to the same request in one tap | Larger request |
+| Step 1 and review | For a one-time fixed service the homeowner didn't choose deliberately: the per-visit price of a regular plan | Recurring revenue |
+| Review | One add-on they haven't taken, with its price | Larger ticket |
+| Step 2 | A tip that a range of three or more days is easier for a provider to fit | Higher acceptance |
+| Confirmation | "While you wait": related services at the same ZIP | Second request |
+| Waiting | Each provider has up to four hours to answer an offer | Fewer support contacts |
+| Scheduled visit | The exact time a change stops being free and a cancellation stops being fully refunded; "Add to this visit" asks the provider for an add-on | Fewer fees and surprises; larger ticket |
+| After the visit | Confirm or report, with the deadlines below | Faster provider payout |
+| Completed | "Keep it up with [provider]": the regular-plan price, plus one related service | Repeat and recurring revenue |
+| My requests | A one-line summary of what needs an answer and the next visit | Faster answers |
+
+### Completion and payout wording
+
+The owner described the rule as 48 hours to confirm, with confirmation releasing the money. The
+written authorities say something slightly different, and the prototype follows them:
+
+- **48 hours** from the provider's completion is the window to report a problem (DEC-2026-009).
+- **72 hours** without an answer sends the visit to Mercurius review (DEC-2026-006). An earlier automatic confirmation at 72 hours was removed.
+- Funds become payout-eligible **48 hours after** the homeowner confirms (CFG, provider payout).
+
+If the owner wants "48 hours to confirm, then released on confirmation", that is a change to these decisions and needs recording before implementation.
+
+### New decisions these suggestions need
+
+9. **Service pairings.** Which services are suggested together. The prototype uses a hand-written list; no "popular with others" claims are made because there is no data behind them.
+10. **Adding to a confirmed visit.** A homeowner request for an add-on that the provider accepts or declines, with the price and payment changing only on acceptance. New server capability.
+11. **Regular-plan pricing.** The per-visit prices shown are synthetic. Real cadence prices come from provider offers; the promotions gate stays closed, so no discounts are implied.
+12. **Offer-window wording.** "Up to four hours to answer an offer" follows the exclusive four-hour offer rule. Confirm it is acceptable homeowner copy, given the rule against promising a universal response time.
+13. **Suggestion frequency.** Whether a declined suggestion should stay declined across requests (the prototype remembers it for one request only).
 
 ## Next
 

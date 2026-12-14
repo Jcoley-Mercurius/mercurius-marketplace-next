@@ -73,6 +73,13 @@ for (const [label, vp, sc] of [["phone", { width: 390, height: 844 }, 2], ["desk
     await axe(page, "check (fixed)");
     await noOverflow(page, "check");
   }
+  if (label === "phone") {
+    ok("suggestions: a paired service is offered with a price, and can be declined", await page.locator(".suggest li").count() >= 1 && /\$|quote/i.test(await page.locator(".suggest").innerText()) && await page.locator("[data-action=sg-dismiss]").count() >= 1);
+    const before = await page.locator(".suggest li").count();
+    await tap(page.locator("[data-action=sg-dismiss]")); await page.waitForTimeout(200);
+    ok("suggestions: No thanks removes it and it stays removed after reload", await page.locator(".suggest li").count() === before - 1 && (await page.reload(), await page.waitForTimeout(900), await page.locator(".suggest li").count()) === before - 1);
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
   await shot(page, `${label}-03-check-fixed`);
   await page.locator("[data-action=to-details]").click();
   await page.waitForTimeout(200);
@@ -289,6 +296,10 @@ for (const [label, vp, sc] of [["phone", { width: 390, height: 844 }, 2], ["desk
   await shot(page, `${label}-34-detail-scheduled`, label === "desktop");
   if (label === "phone") {
     await axe(page, "booking detail");
+    ok("scheduled detail: free-change and refund deadlines shown up front", /free until|costs \$25/.test(await page.locator(".next").innerText()));
+    await tap(page.getByRole("button", { name: /Ask to add inside oven/ })); await page.waitForTimeout(400);
+    ok("scheduled detail: add-on is a request, not a charge", /Nothing is charged until they confirm/.test(await page.locator("main").innerText()) && /Asked: Inside oven/.test(await page.locator(".suggest").innerText()));
+    await shot(page, "phone-34b-add-to-visit", true);
     ok("scheduled detail: confirmed vs preferred labelled", /Confirmed/.test(await page.locator(".facts").first().innerText()));
     await page.locator("#hrs").selectOption("36");
     await page.getByRole("button", { name: "Ask for a different time" }).click();
@@ -303,11 +314,13 @@ for (const [label, vp, sc] of [["phone", { width: 390, height: 844 }, 2], ["desk
     await page.getByRole("button", { name: "Keep visit" }).click();
     await page.getByRole("button", { name: "Provider marks it complete" }).click(); await page.waitForTimeout(400);
     ok("after the visit: homeowner is asked to confirm, with report as the alternative", /Completion pending/.test(await page.locator(".page-head").innerText()) && await page.locator(".next").getByRole("button", { name: "Report a problem" }).count() === 1);
+    ok("completion: 48-hour report window and 72-hour review are stated", /48 hours after completion/.test(await page.locator(".next").innerText()) && /72 hours/.test(await page.locator(".next").innerText()));
     await shot(page, "phone-36b-completion-pending");
     await page.getByRole("button", { name: "Confirm visit completed" }).click(); await page.waitForTimeout(400);
     ok("confirming completion closes the request with a receipt", /Completed/.test(await page.locator(".page-head").innerText()) && /Receipt/.test(await page.locator("main").innerText()));
     await go(page, "#/requests/R-1027"); await page.waitForTimeout(300);
     ok("completed: receipt + review + report + book again", /Receipt/.test(await page.locator("main").innerText()) && await page.getByRole("button", { name: "Report a problem" }).count() === 1 && await page.getByRole("link", { name: "Book this again" }).count() >= 1);
+    ok("completed: a regular plan with the same provider is offered with its price", /Set up every two weeks visits/.test(await page.locator(".suggest").innerText()) && /\$\d+\.00 per visit/.test(await page.locator(".suggest").innerText()));
     await shot(page, "phone-37-completed", true);
     await go(page, "#/requests/R-1030"); await page.waitForTimeout(300);
     ok("plan shows cadence, next visit and per-visit price", /Weekly/.test(await page.locator("#visits").innerText()) && /\$40\.00/.test(await page.locator("#visits").innerText()));
