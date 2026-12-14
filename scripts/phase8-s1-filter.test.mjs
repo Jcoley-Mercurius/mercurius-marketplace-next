@@ -9,7 +9,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import {
-  COMMANDS, NAME_CATEGORIES, PINNED, Refusal, VERCEL_TARGET, checkVercelLink, execute, main, nameCategories,
+  COMMANDS, NAME_CATEGORIES, PINNED, REVIEWED_SECRET_NAMES, Refusal, VERCEL_TARGET, checkVercelLink, execute, main,
+  nameCategories,
   parseRfc3339, parseUnix, parseVercelEnvList, parsers,
 } from "./phase8-s1-filter.mjs";
 
@@ -203,14 +204,43 @@ describe("functions", () => {
 
 describe("secret-names", () => {
   const digest = "a".repeat(64);
-  it("prints names only, never the digest, with the names-only note", () => {
+  // Supabase CLI 2.116.0 (`apps/cli/src/legacy/commands/secrets/list/list.handler.ts`): `-o json`
+  // prints the SecretResponse array sorted by name, indented, fields in alphabetical order,
+  // `updated_at` optional. The API types `name` as any string (OpenAPI `SecretResponse`).
+  const cliJson = (secrets) => `${JSON.stringify([...secrets].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)), null, 2)}\n`;
+  const entry = (name, updated) => (updated ? { name, updated_at: "2026-11-27T16:01:46.589Z", value: digest } : { name, value: digest });
+  const STATUS = (status, printed, withheld, entries) =>
+    `listing: status=${status} printed=${printed} withheld=${withheld} entries=${entries} reviewed_names=14${entries ? "" : " (empty listing)"}`;
+  const WITHHELD = (counts) =>
+    `withheld: categories=${counts} (counted only; no withheld name, value, digest or position is printed)`;
+  const expectNoneOf = (r, strings) => { for (const s of strings) expect(r.lines.join("\n")).not.toContain(s); };
+
+  // The exact names reviewed in the S1 record, §3 R5 ("Read by function code"). Pinned here so a
+  // change to the filter's list fails this test and needs its own review.
+  const REVIEWED_14 = [
+    "BETA_ACCESS_CODE", "BETA_TOKEN_SECRET", "JOB_LIFECYCLE_ENABLED", "JOB_WORKER_SECRET", "LOVABLE_API_KEY",
+    "MERCURIUS_MONEY_MODE", "RESEND_API_KEY", "SITE_URL", "STRIPE_SECRET_KEY", "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_URL", "TEAM_NOTIFICATION_EMAIL", "TEAM_NOTIFICATION_FROM",
+  ];
+  it("prints only the exact reviewed R5 names, which are the 14 recorded in §3 R5", () => {
+    expect([...REVIEWED_SECRET_NAMES]).toEqual(REVIEWED_14);
+    expect(Object.isFrozen(REVIEWED_SECRET_NAMES)).toBe(true);
+    for (const n of REVIEWED_14) expect(n).toMatch(/^[A-Z][A-Z0-9_]*$/);
+  });
+
+  it("a listing of reviewed names only is status=complete, names only, never the digest", () => {
     const r = parse("secret-names", json([{ name: "SITE_URL", value: digest }, { name: "BETA_TOKEN_SECRET", value: digest, updated_at: "2026-01-01T00:00:00Z" }]));
-    expect(r).toEqual({ code: 0, lines: ["BETA_TOKEN_SECRET", "SITE_URL", NAMES_ONLY] });
-    expect(r.lines.join("\n")).not.toContain(digest);
+    expect(r).toEqual({ code: 0, lines: [STATUS("complete", 2, 0, 2), "BETA_TOKEN_SECRET", "SITE_URL", NAMES_ONLY] });
+    expectNoneOf(r, [digest, "withheld:"]);
   });
-  it("accepts a valid empty listing", () => {
-    expect(parse("secret-names", "[]")).toEqual({ code: 0, lines: ["secrets=0 (empty listing)", NAMES_ONLY] });
+  it("all 14 reviewed names, in the CLI's contract shape, are printed and complete", () => {
+    const r = parse("secret-names", cliJson(REVIEWED_14.map((n, i) => entry(n, i % 2 === 0))));
+    expect(r).toEqual({ code: 0, lines: [STATUS("complete", 14, 0, 14), ...REVIEWED_14, NAMES_ONLY] });
   });
+  it("a valid empty listing is status=complete with zero entries", () => {
+    expect(parse("secret-names", "[]")).toEqual({ code: 0, lines: [STATUS("complete", 0, 0, 0), NAMES_ONLY] });
+  });
+
   it.each([
     ["missing name", [{ value: digest }], /^missing secret 1 name/],
     ["missing value field", [{ name: "SITE_URL" }], /^missing secret 1 value field/],
@@ -220,34 +250,49 @@ describe("secret-names", () => {
     ["null name", [{ name: null, value: digest }], /^malformed secret 1 name \(not a string\)$/],
     ["non-string name after a valid one", [{ name: "SITE_URL", value: digest }, { name: ["X"], value: digest }], /^malformed secret 2 name \(not a string\)$/],
     ["non-string value", [{ name: "SITE_URL", value: 1 }], /^malformed secret 1 value field$/],
-  ])("refuses %s (shape: type, not format), without a metadata line", (_, v, reason) => expectRefused(parse("secret-names", json(v)), reason));
+  ])("refuses %s (malformed response), without a metadata line", (_, v, reason) => expectRefused(parse("secret-names", json(v)), reason));
 
-  // Supabase CLI 2.116.0 (`apps/cli/src/legacy/commands/secrets/list/list.handler.ts`): `-o json`
-  // prints the SecretResponse array sorted by name, indented, fields in alphabetical order,
-  // `updated_at` optional. The API types `name` as any string (OpenAPI `SecretResponse`).
-  const cliJson = (secrets) => `${JSON.stringify([...secrets].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)), null, 2)}\n`;
-  const entry = (name, updated) => (updated ? { name, updated_at: "2026-11-27T16:01:46.589Z", value: digest } : { name, value: digest });
-
-  it("accepts the CLI's contract shape (sorted, indented, optional updated_at) and prints names only", () => {
-    const r = parse("secret-names", cliJson([entry("SUPABASE_URL", true), entry("BETA_ACCESS_CODE"), entry("SITE_URL", true)]));
-    expect(r).toEqual({ code: 0, lines: ["BETA_ACCESS_CODE", "SITE_URL", "SUPABASE_URL", NAMES_ONLY] });
-    expect(r.lines.join("\n")).not.toContain(digest);
+  // Regression: an upper-case credential-shaped string saved as a name matches ^[A-Z][A-Z0-9_]*$ and
+  // none of the scan's key patterns. A pattern-based filter (b8fb5d1, 431ae72, the first Q10 draft)
+  // prints it; the reviewed-name filter withholds it. Assembled at run time; synthetic.
+  const UPPER_ACCESS_KEY = ["AKIA", "Q7SYNTHETIC0TEST"].join("");
+  const UPPER_BASE32 = ["JBSWY3DPEHPK3PXP", "SYNTHETIC2TEST7Q"].join("");
+  it("withholds an upper-case credential-shaped name: not printed, counted as unreviewed, status=partial", () => {
+    for (const n of [UPPER_ACCESS_KEY, UPPER_BASE32]) {
+      expect(n).toMatch(/^[A-Z][A-Z0-9_]*$/);
+      expect(parse("scan", n).code).toBe(0); // the scan's patterns do not catch it
+    }
+    const r = parse("secret-names", cliJson([entry("SITE_URL"), entry(UPPER_ACCESS_KEY, true), entry(UPPER_BASE32)]));
+    expect(r).toEqual({ code: 0, lines: [STATUS("partial", 1, 2, 3), WITHHELD("unreviewed:2"), "SITE_URL", NAMES_ONLY] });
+    expectNoneOf(r, [UPPER_ACCESS_KEY, UPPER_BASE32, "AKIA", digest]);
   });
 
-  // Q10: a contract-valid name outside ^[A-Z][A-Z0-9_]{0,255}$ is withheld and counted by character
-  // class; the conforming names are printed and the listing is labelled partial on its first line.
-  // Synthetic names only. Each withheld name is checked never to appear in the output.
-  const PARTIAL = (printed, withheld, entries) =>
-    `listing: partial printed=${printed} withheld=${withheld} entries=${entries} pattern=^[A-Z][A-Z0-9_]{0,255}$`;
-  const WITHHELD = (counts) =>
-    `withheld: categories=${counts} (counted by character class only; no withheld name, value, digest or position is printed)`;
-  const expectNoneOf = (r, strings) => { for (const s of strings) expect(r.lines.join("\n")).not.toContain(s); };
+  it("withholds conforming names outside the reviewed list, including names other code reads", () => {
+    // Platform-provided and code-read names not in the reviewed 14 (S1 record §3 R5, Q10 finding).
+    const others = ["SUPABASE_DB_URL", "STRIPE_WEBHOOK_SECRET", "MERCURIUS_INVITATION_MODE"];
+    const r = parse("secret-names", cliJson([entry("SUPABASE_URL"), ...others.map((n) => entry(n))]));
+    expect(r).toEqual({ code: 0, lines: [STATUS("partial", 1, 3, 4), WITHHELD("unreviewed:3"), "SUPABASE_URL", NAMES_ONLY] });
+    expectNoneOf(r, others);
+  });
+
+  it.each([
+    ["lower-case", "site_url", "lowercase"],
+    ["trailing space", "SITE_URL ", "whitespace"],
+    ["trailing newline", "SITE_URL\n", "control"],
+    ["zero-width space", "SITE\u200bURL", "non_ascii"],
+    ["Cyrillic DZE in place of S", "SITE_URL".replace("S", "\u0405"), "non_ascii"],
+    ["prefix", "XSITE_URL", "unreviewed"],
+    ["suffix", "SITE_URL_2", "unreviewed"],
+  ])("matching is exact: a %s variant of a reviewed name is withheld", (_, variant, cat) => {
+    const r = parse("secret-names", cliJson([entry("BETA_ACCESS_CODE"), entry(variant)]));
+    expect(r).toEqual({ code: 0, lines: [STATUS("partial", 1, 1, 2), WITHHELD(`${cat}:1`), "BETA_ACCESS_CODE", NAMES_ONLY] });
+    expect(r.lines).not.toContain("SITE_URL");
+  });
 
   it.each([
     ["", ["empty"]],
     ["1PASSWORD_KEY", ["leading_digit"]],
     ["_PRIVATE", ["leading_underscore"]],
-    ["site_url", ["lowercase"]],
     ["Site_Url", ["lowercase"]],
     ["SITE URL", ["whitespace"]],
     ["SITE-URL", ["hyphen"]],
@@ -255,47 +300,40 @@ describe("secret-names", () => {
     ["SITE|URL", ["other_punctuation"]],
     ["SITE$URL", ["other_punctuation"]],
     ["SITE\tURL", ["control"]],
-    ["SITE\nURL", ["control"]],
     ["SITÉ_URL", ["non_ascii"]],
     ["9a-b.c d", ["leading_digit", "lowercase", "whitespace", "hyphen", "dot"]],
-  ])("withholds %j, counts it as %j, prints the conforming names and labels the listing partial", (name, cats) => {
+  ])("withholds %j and counts it by character class %j", (name, cats) => {
     const r = parse("secret-names", cliJson([entry("SITE_URL"), entry(name, true), entry("BETA_ACCESS_CODE")]));
     expect(r).toEqual({
       code: 0,
-      lines: [PARTIAL(2, 1, 3), WITHHELD(cats.map((c) => `${c}:1`).join(",")), "BETA_ACCESS_CODE", "SITE_URL", NAMES_ONLY],
+      lines: [STATUS("partial", 2, 1, 3), WITHHELD(cats.map((c) => `${c}:1`).join(",")), "BETA_ACCESS_CODE", "SITE_URL", NAMES_ONLY],
     });
     if (name.length > 1) expectNoneOf(r, [name]);
     expectNoneOf(r, [digest]);
   });
 
-  it("counts every withheld name, in a fixed category order, whatever the input order, with no position", () => {
-    const names = ["lower_one", "lower_two", "DASH-NAME", "SITE_URL", "BETA_TOKEN_SECRET"];
+  it("counts every withheld entry, in a fixed order, whatever the input order, with no position", () => {
+    const names = ["lower_one", "lower_two", "DASH-NAME", "UNREVIEWED_NAME", "SITE_URL", "BETA_TOKEN_SECRET"];
     const a = parse("secret-names", cliJson(names.map((n) => entry(n))));
     const b = parse("secret-names", json([...names].reverse().map((n) => entry(n))));
-    const lines = [PARTIAL(2, 3, 5), WITHHELD("lowercase:2,hyphen:1"), "BETA_TOKEN_SECRET", "SITE_URL", NAMES_ONLY];
+    const lines = [STATUS("partial", 2, 4, 6), WITHHELD("unreviewed:1,lowercase:2,hyphen:1"), "BETA_TOKEN_SECRET", "SITE_URL", NAMES_ONLY];
     expect(a).toEqual({ code: 0, lines });
     expect(b).toEqual({ code: 0, lines });
-    expectNoneOf(a, ["lower_one", "lower_two", "DASH-NAME", "secret 1", "secret 3", digest]);
+    expectNoneOf(a, ["lower_one", "lower_two", "DASH-NAME", "UNREVIEWED_NAME", "secret 1", digest]);
   });
 
-  it("labels a listing partial even when every name is withheld, and prints no name", () => {
-    const r = parse("secret-names", cliJson([entry("alpha"), entry("beta-2")]));
-    expect(r).toEqual({ code: 0, lines: [PARTIAL(0, 2, 2), WITHHELD("lowercase:2,hyphen:1"), NAMES_ONLY] });
+  it("is status=partial even when every entry is withheld, and prints no name", () => {
+    const r = parse("secret-names", cliJson([entry("alpha"), entry("OTHER_NAME")]));
+    expect(r).toEqual({ code: 0, lines: [STATUS("partial", 0, 2, 2), WITHHELD("unreviewed:1,lowercase:1"), NAMES_ONLY] });
   });
 
-  it("a fully conforming listing is not labelled partial and its output is unchanged", () => {
-    const r = parse("secret-names", cliJson([entry("SITE_URL"), entry("SUPABASE_URL", true)]));
-    expect(r).toEqual({ code: 0, lines: ["SITE_URL", "SUPABASE_URL", NAMES_ONLY] });
-    expect(r.lines.join("\n")).not.toMatch(/partial|withheld/);
+  it("the status line comes before every printed name", () => {
+    const r = parse("secret-names", cliJson([entry("SITE_URL"), entry("aaa")]));
+    expect(r.lines[0]).toMatch(/^listing: status=partial /);
+    expect(r.lines.indexOf("SITE_URL")).toBeGreaterThan(1);
   });
 
-  it("the partial label comes before every printed name", () => {
-    const r = parse("secret-names", cliJson([entry("AAA"), entry("aaa")]));
-    expect(r.lines[0]).toMatch(/^listing: partial /);
-    expect(r.lines.indexOf("AAA")).toBeGreaterThan(1);
-  });
-
-  // Whole-listing refusals are kept for structure, the contract, and identity or secret patterns.
+  // Whole-listing refusals are kept for the contract, duplicates and identity or key patterns.
   it.each([
     ["an upper-case name", "X".repeat(257)],
     ["a lower-case name", "x".repeat(257)],
@@ -309,14 +347,15 @@ describe("secret-names", () => {
   });
 
   it("counts length in characters (code points), as the contract's maxLength does", () => {
-    expect(parse("secret-names", cliJson([entry("X".repeat(256))]))).toEqual({ code: 0, lines: ["X".repeat(256), NAMES_ONLY] });
+    expect(parse("secret-names", cliJson([entry("SITE_URL"), entry("X".repeat(256))])))
+      .toEqual({ code: 0, lines: [STATUS("partial", 1, 1, 2), WITHHELD("unreviewed:1"), "SITE_URL", NAMES_ONLY] });
     const astral = "\u{1F511}".repeat(256); // 256 characters, 512 UTF-16 code units: inside the contract
     expect(parse("secret-names", cliJson([entry("SITE_URL"), entry(astral)])))
-      .toEqual({ code: 0, lines: [PARTIAL(1, 1, 2), WITHHELD("non_ascii:1"), "SITE_URL", NAMES_ONLY] });
+      .toEqual({ code: 0, lines: [STATUS("partial", 1, 1, 2), WITHHELD("non_ascii:1"), "SITE_URL", NAMES_ONLY] });
   });
 
   it.each([
-    ["a repeated conforming name", ["SITE_URL", "SITE_URL", "BETA_ACCESS_CODE"], 1],
+    ["a repeated reviewed name", ["SITE_URL", "SITE_URL", "BETA_ACCESS_CODE"], 1],
     ["a repeated withheld name", ["site_url", "site_url", "SITE_URL"], 1],
     ["a name repeated three times", ["X_1", "X_1", "X_1"], 2],
   ])("refuses the whole listing for %s (names are not unique)", (_, names, repeats) => {
@@ -349,11 +388,11 @@ describe("secret-names", () => {
     expect(r.lines).toEqual(["name_scan: entries_hit=1 entries=2 kinds=key:1"]);
   });
 
-  it("through execute(): a partial listing exits 0 with the label, the conforming names only, and no withheld name", () => {
-    const r = run("secret-names", { projectRef: REF }, { status: 0, stdout: cliJson([entry("SITE_URL"), entry("lower_case")]), stderr: "" });
+  it("through execute(): a partial listing exits 0 with its status, the reviewed names only, and no withheld name", () => {
+    const r = run("secret-names", { projectRef: REF }, { status: 0, stdout: cliJson([entry("SITE_URL"), entry(UPPER_ACCESS_KEY)]), stderr: "" });
     expect(r.code).toBe(0);
-    expect(r.lines).toEqual([PARTIAL(1, 1, 2), WITHHELD("lowercase:1"), "SITE_URL", NAMES_ONLY]);
-    expect(r.lines.join("\n")).not.toContain("lower_case");
+    expect(r.lines).toEqual([STATUS("partial", 1, 1, 2), WITHHELD("unreviewed:1"), "SITE_URL", NAMES_ONLY]);
+    expect(r.lines.join("\n")).not.toContain(UPPER_ACCESS_KEY);
   });
 
   it("through execute(): a contract refusal exits 2 with its metadata line only", () => {

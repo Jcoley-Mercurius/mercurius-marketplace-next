@@ -23,9 +23,9 @@
 //
 // Exit status: 0 printed; 2 refused; 3 identity or secret pattern found (line numbers only, or for
 // secret names, counts and pattern kinds only); 4 the version check or the listing command failed.
-// Secret names (Q10): a listing with names outside ^[A-Z][A-Z0-9_]{0,255}$ exits 0 but is labelled
-// partial on its first line, prints the conforming names only, and counts the withheld ones by
-// character class. A secret-name contract refusal (exit 2) prints one metadata line of counts.
+// Secret names (Q10): only the exact reviewed R5 names are printed. The first line states
+// status=complete or status=partial; a partial listing exits 0, and every other entry is withheld and
+// counted by class. A secret-name contract refusal (exit 2) prints one metadata line of counts.
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -86,11 +86,19 @@ export function scanHits(text) {
 const scanKinds = (text) => Object.entries(PATTERNS).filter(([, re]) => re.test(text)).map(([kind]) => kind);
 
 // Secret names: the Management API's create-time maximum is 256 characters (JSON Schema maxLength,
-// which counts code points). Only names matching NAME within that length are printed (Q10).
+// which counts code points).
 const NAME_MAX = 256;
-const NAME_PRINTED = "^[A-Z][A-Z0-9_]{0,255}$";
 const chars = (s) => [...s].length;
 const conforms = (name) => NAME.test(name) && chars(name) <= NAME_MAX;
+// Q10: the only Supabase Edge secret names this filter prints, exactly as reviewed in the S1 record
+// (§3 R5, "Read by function code"). Any other entry, even one matching NAME, is withheld and counted.
+// Changing this list changes what the filter may print, so it needs its own review.
+export const REVIEWED_SECRET_NAMES = Object.freeze([
+  "BETA_ACCESS_CODE", "BETA_TOKEN_SECRET", "JOB_LIFECYCLE_ENABLED", "JOB_WORKER_SECRET", "LOVABLE_API_KEY",
+  "MERCURIUS_MONEY_MODE", "RESEND_API_KEY", "SITE_URL", "STRIPE_SECRET_KEY", "SUPABASE_ANON_KEY",
+  "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_URL", "TEAM_NOTIFICATION_EMAIL", "TEAM_NOTIFICATION_FROM",
+]);
+const REVIEWED = new Set(REVIEWED_SECRET_NAMES);
 
 // Why a name fails NAME, as character classes only. A name can fall in several categories.
 // Nothing derived from the name other than these labels is returned.
@@ -117,7 +125,7 @@ export function nameCategories(name) {
 }
 // "a:2,b:1" in a fixed order, so the line does not depend on the input's order.
 const tally = (labels) => {
-  const order = [...NAME_CATEGORIES, ...Object.keys(PATTERNS)];
+  const order = ["unreviewed", ...NAME_CATEGORIES, ...Object.keys(PATTERNS)];
   const counts = new Map();
   for (const l of labels) counts.set(l, (counts.get(l) ?? 0) + 1);
   return [...counts].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)).map(([l, n]) => `${l}:${n}`).join(",");
@@ -332,8 +340,9 @@ export const parsers = {
     //   2. every name is scanned for identity and key patterns: a hit stops the read (exit 3);
     //   3. every name must be inside the contract (at most 256 characters) and unique, or the whole
     //      listing is refused (exit 2);
-    //   4. names matching ^[A-Z][A-Z0-9_]{0,255}$ are printed; any other name is withheld and only
-    //      counted by character class, and the listing is labelled partial (exit 0).
+    //   4. only names in REVIEWED_SECRET_NAMES are printed. Every other entry is withheld: counted as
+    //      `unreviewed` if it matches NAME, otherwise by its character classes. The first line states
+    //      status=complete or status=partial (some entry withheld); both exit 0.
     // No withheld name, no value or digest, and no position in the sorted list is ever printed.
     const list = parseJson(stdout);
     if (!Array.isArray(list)) refuse("expected a JSON array of secrets");
@@ -359,13 +368,14 @@ export const parsers = {
         `name_contract: repeated_entries=${repeats} entries=${names.length}`,
       ]);
     }
-    const printed = names.filter(conforms).sort();
-    const withheld = names.filter((n) => !conforms(n)).map(nameCategories);
-    if (!names.length) return ["secrets=0 (empty listing)", NAMES_ONLY];
-    if (!withheld.length) return [...printed, NAMES_ONLY];
+    const printed = names.filter((n) => REVIEWED.has(n)).sort();
+    const withheld = names.filter((n) => !REVIEWED.has(n)).map((n) => (conforms(n) ? ["unreviewed"] : nameCategories(n)));
+    const status = withheld.length ? "partial" : "complete";
     return [
-      `listing: partial printed=${printed.length} withheld=${withheld.length} entries=${names.length} pattern=${NAME_PRINTED}`,
-      `withheld: categories=${tally(withheld.flat())} (counted by character class only; no withheld name, value, digest or position is printed)`,
+      `listing: status=${status} printed=${printed.length} withheld=${withheld.length} entries=${names.length} reviewed_names=${REVIEWED.size}${names.length ? "" : " (empty listing)"}`,
+      ...(withheld.length
+        ? [`withheld: categories=${tally(withheld.flat())} (counted only; no withheld name, value, digest or position is printed)`]
+        : []),
       ...printed,
       NAMES_ONLY,
     ];
