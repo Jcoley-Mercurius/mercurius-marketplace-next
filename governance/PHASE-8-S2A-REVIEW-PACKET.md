@@ -404,6 +404,34 @@ No owner reading of the integration settings is recorded. The repository and Git
 
 They do not decide whether `vendor-application-notify` is still deployed: an unchanged listing is consistent with both settings. That needs the listing in §10.3.
 
+### 10.2a OV-1 answered in part by the owner (2026-12-15 ET)
+
+**The owner, verbatim:** "OV-1: Deploy to production is on, production branch main". These are fields (c) and (d) of §10.2.
+
+**Not given:**
+- (a) the repository name, (b) the working directory, (e) automatic branching, (f) Supabase changes only, and (g) the branch limit;
+- the run history (item 2).
+
+The repository connection itself is shown by the PR bot comments and the `main` check runs (§10.2).
+
+**What this establishes, by configuration plus Supabase's documentation of that setting:**
+- **A push or merge to `main` runs the production-branch workflow.** It applies every migration file without a history entry on production, and deploys the Edge functions declared in `supabase/config.toml` whose bundle or JWT setting changed.
+- **The config and seed steps do not apply to production**, because `supabase/config.toml` has no `remotes` entry.
+- **Phase 7:** the #228, #272 and #275 migrations found applied after merge without a recorded push are consistent with this mechanism. The run history would confirm each case; it was not read.
+- **#179 (2026-11-19):** its merged migration did not reach production. That is not explained by this answer; the setting may have been off then, or that run failed.
+- **S1-3:** the shared update time of all 11 functions, 2026-11-27T16:01:46.589Z, 43.6 s after #212 merged, fits a production-branch run that re-uploaded every declared function. It is consistent with this mechanism, but not confirmed without that run's history.
+- **G3-R1 (§10.3a):** nothing changed after the #307 merge. This matches the documented behaviour: no declared function changed, and an undeclared function is not touched.
+
+**Consequences, for Codex and the owner:**
+1. **G3-09 order (Q-S2a-3, Q-S2-5): settled for practical purposes.**
+   - `vendor-application-notify` is no longer declared, so no later merge redeploys it, per the documentation. A G3-09 delete therefore stays deleted.
+   - Nothing in the integration removes it either, so G3-09 is the only route to retirement.
+2. **Migrations (DEC-2026-037; AGENTS.md "Release and deployment").** The rule "push before merge" still holds and still works: after a push, the merge finds nothing new to apply. But a migration PR merged **before** its push is now known to apply on merge, without the dry run or a separate push authorization. **Decision for the owner and Codex:** either keep the setting and treat "never merge a migration PR before its authorized dry run and push" as a hard rule, or turn the setting off so pushes are the only path. Recorded, not decided.
+3. **Edge functions (new).** Merging a change to any declared function's source, `_shared/` code it bundles, or its `verify_jwt` setting deploys it to production at merge, with no separate deploy step. Function changes are therefore released by merge, like the app under DEC-2026-037. Function-changing PRs should say so in their release notes. No current PR changes function source.
+4. **S2b:** see the [S2b characterization](PHASE-8-S2B-CHARACTERIZATION.md) §4 "Release".
+
+**The owner may still record** fields (a), (b) and (e)–(g), and the run-history statuses (§10.2 item 2), to confirm S1-3 and the Phase 7 cases. They are optional for G3-09.
+
 ### 10.3 Draft authorization: read-only Edge function listing (G3-R1)
 
 **Not given.** For the owner to give, change or decline. It reuses R4's procedure (S1 record §3 R4) and the reviewed filter. The `functions` mode is byte-identical between `b8fb5d1` (R4) and the Q10-cleared `9509a95`, which is the blob on `main` (`2800443231acab7785c611f86f3798b3f2ce652a`).
@@ -470,7 +498,7 @@ vendor-invite ACTIVE v102 verify_jwt=true updated=2026-11-27T16:01:46.589Z
 
 **Next:** per the §10.3 table, G3-09 (§10.4) as a separate approval. Its prerequisites:
 - the owner's OV-3 and OV-4 statements;
-- OV-1 read, or Codex accepting the undeploy without it.
+- OV-1: answered on 2026-12-15 ET for the fields that bear on G3-09 (§10.2a). **Met in part on 2026-12-15 ET (§10.2a): Deploy to production on, production branch `main`.**
 
 ### 10.4 Draft authorization: G3-09 undeploy and readback (only if §10.3 shows the function present)
 

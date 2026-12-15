@@ -137,10 +137,14 @@ One additive migration, `supabase/migrations/20261218001000_phase8_s2b_notificat
 - the bell and notification browser specs green;
 - CI green.
 
-**Release (DEC-2026-037):** a dry run, then `db push` before merge, each separately authorized by the owner. The migration is safe on the live site before the deploy: the deployed app writes only `read_at` (§2.4). The OV-1 finding in the [S2a packet](PHASE-8-S2A-REVIEW-PACKET.md) §10 matters here too:
-- if the Supabase GitHub integration's "Deploy to production" is on, merging applies any unapplied migration;
+**Release (DEC-2026-037):** a dry run, then `db push` before merge, each separately authorized by the owner. The migration is safe on the live site before the deploy: the deployed app writes only `read_at` (§2.4).
+
+**OV-1, answered 2026-12-15 ET:** Deploy to production is on, production branch `main` ([S2a packet](PHASE-8-S2A-REVIEW-PACKET.md) §10.2a). So:
+- merging this PR applies `20261218001000` on production if it has not been pushed;
 - a push before merge leaves nothing for the merge to apply;
-- a merge before the push would apply it without the dry run.
+- **a merge before the authorized dry run and push would apply it untested against production.**
+
+The PR therefore carries "do not merge before the authorized push" in its description, until the owner and Codex decide the general rule (§10.2a, item 2).
 
 ## 5. Questions for Codex
 

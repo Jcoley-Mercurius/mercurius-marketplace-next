@@ -11,7 +11,8 @@
   - the direct admin INSERT has no repository use and no audited equivalent;
   - proposed migration `20261218001000` and suite `146`, pin first; tests 119 and 135 change expectations.
 - **G3-R1 run (owner authorization, 2026-12-15 ET, §10.3a):** once, 13:10:55Z, exit 0, after the R0 checks: `main` CI success, filter blob, linked ref, one session. 11 functions identical to R4; **`vendor-application-notify` still deployed (ACTIVE v101)**; nothing changed since the #307 merge, so OV-1 is still open.
-- **Next:** Codex reviews §10 and Q-S2b-1..5. The owner reads OV-1 and gives OV-3 and OV-4, then decides G3-09 (§10.4, a dated authorization).
+- **OV-1 (owner, 2026-12-15 ET, §10.2a):** "Deploy to production is on, production branch main". A merge to `main` applies unapplied migrations and deploys changed declared functions (Supabase docs). This is consistent with the Phase 7 post-merge applies and S1-3 (run history not read). A G3-09 delete sticks. New owner and Codex decision: keep the setting and enforce push-before-merge for migration PRs, or turn it off.
+- **Next:** Codex reviews §10 and Q-S2b-1..5. The owner gives OV-3 and OV-4, then decides G3-09 (§10.4, a dated authorization).
 - **Unchanged:** no other hosted read; no undeploy, invocation, log read, migration, dry run, push, deployment or activation. No local stack started or reset. R5 Vercel pending. R3-2, AG-1, K-10, K-12 open. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
 
 # Phase 8 S2a implementation: legacy `vendor-application-notify` removed from source (TRACE-170) — 2026-12-14 ET
