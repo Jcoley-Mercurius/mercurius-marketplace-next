@@ -1,3 +1,32 @@
+# Phase 8 G3-09: legacy `vendor-application-notify` undeployed from production (TRACE-170) — 2026-12-15 ET
+
+- **Base:** `main` `a24b178`. Recorded on branch `claude/phase8-s2a-closeout-s2b-characterize` (PR #308). The run used a temporary clean worktree, since removed. The main checkout's two uncommitted edits were not touched.
+- **Authority:** the owner's G3-09 authorization of 2026-12-15 ET, which included the OV-3 and OV-4 statements ([S2a packet](../../governance/PHASE-8-S2A-REVIEW-PACKET.md) §10.4a).
+- **Done, once each:** the preflight (CI success on `main` `a24b178`, filter blob `2800443…`, linked ref verified, one session); `supabase@2.116.0 functions delete vendor-application-notify`, 16:05:41–16:05:49Z, exit 0; filter readback, 16:05:53Z, exit 0. The function is absent and the other 10 are identical to G3-R1. No discrepancy and no retry.
+- **Next (repository only, each separate):** Codex reviews PR #308, covering §10 and Q-S2b-1..5. Then:
+  - ~~mark A-4 retired in the inventory~~ done (inventory A-4: Present, retired);
+  - ~~retire the S1 probes (Q-S2a-4)~~ done: the R2 webhook and cron booleans now test `/functions/v1/`, blob `a7a9a4f…` (S1 record §9), checked offline;
+  - ~~add the delete time to `EDGE-FUNCTION-RECOVERY.md`~~ done;
+  - the owner decides OV-5 (past logs), and keeping Deploy to production versus push-before-merge.
+- **Unchanged:** no invocation, log read, other delete or deploy, secret change, migration, dry run, push or activation. R5 Vercel is pending. R3-2, AG-1, K-10 and K-12 are open.
+
+# Phase 8 S2a merged and recorded; S2b characterized offline (TRACE-170) — 2026-12-15 ET
+
+- **Base:** `main` `a24b178` (#307 merge). Branch `claude/phase8-s2a-closeout-s2b-characterize`, worktree `../mm-phase8-s2b`. The main checkout's two uncommitted edits were not touched.
+- **S2a ([packet](../../governance/PHASE-8-S2A-REVIEW-PACKET.md) §10):** source removal complete at `a24b178`; `main` CI run 49540222067 success, attempt 1, six jobs (completed 12:55:41 UTC). No Codex review of #307 recorded. Hosted state unverified (last read: ACTIVE v101, R4, 2026-12-12).
+- **OV-1:** no owner answer recorded. GitHub shows that the Supabase integration is connected, and that a "Supabase Preview" check against the production project runs on each `main` push (on `a24b178`: 12:30:06–12:30:15 UTC). Per Supabase docs, with "Deploy to production" on, a merge applies new migrations and deploys declared functions, with no documented deletion. §10.2 lists the dashboard fields for the owner to read.
+- **Drafted:** G3-R1, one read-only Edge function listing through the reviewed filter (§10.3; since given and run, below); G3-09 (not given) undeploy and readback, only if G3-R1 shows the function present (§10.4).
+- **S2b ([characterization](../../governance/PHASE-8-S2B-CHARACTERIZATION.md)), offline only:**
+  - `authenticated` holds INSERT (Phase 2 grant);
+  - the app writes only `read_at`;
+  - all 32 producers are `SECURITY DEFINER`;
+  - the direct admin INSERT has no repository use and no audited equivalent;
+  - proposed migration `20261218001000` and suite `146`, pin first; tests 119 and 135 change expectations.
+- **G3-R1 run (owner authorization, 2026-12-15 ET, §10.3a):** once, 13:10:55Z, exit 0, after the R0 checks: `main` CI success, filter blob, linked ref, one session. 11 functions identical to R4; **`vendor-application-notify` still deployed (ACTIVE v101)**; nothing changed since the #307 merge, so OV-1 is still open.
+- **OV-1 (owner, 2026-12-15 ET, §10.2a):** "Deploy to production is on, production branch main". A merge to `main` applies unapplied migrations and deploys changed declared functions (Supabase docs). This is consistent with the Phase 7 post-merge applies and S1-3 (run history not read). A G3-09 delete sticks. New owner and Codex decision: keep the setting and enforce push-before-merge for migration PRs, or turn it off.
+- **Next:** Codex reviews §10 and Q-S2b-1..5. The owner gives OV-3 and OV-4, then decides G3-09 (§10.4, a dated authorization).
+- **Unchanged:** no other hosted read; no undeploy, invocation, log read, migration, dry run, push, deployment or activation. No local stack started or reset. R5 Vercel pending. R3-2, AG-1, K-10, K-12 open. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
+
 # Phase 8 S2a implementation: legacy `vendor-application-notify` removed from source (TRACE-170) — 2026-12-14 ET
 
 - **Base:** `main` `afd96d4` (#306). Branch `claude/phase8-s2a-impl`, worktree `../mm-phase8-s2a-impl`. The main checkout's two uncommitted edits were not touched.
