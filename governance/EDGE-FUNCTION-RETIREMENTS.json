@@ -1,0 +1,10 @@
+{
+  "authority": "TRACE-170 S2a (P8-2, inventory A-4)",
+  "note": "Functions removed from source. EDGE-FUNCTION-INVENTORY.json stays the dated 2026-09-03 record; this list excludes these slugs from the live source contract. Hosted undeploy is a separate owner action (G3-09), recorded in governance, not here.",
+  "retired": [
+    {
+      "slug": "vendor-application-notify",
+      "reason": "Legacy team-inbox mailer, superseded by TRACE-104 (notification contract N-APP-06); no caller in src/, migrations or other functions"
+    }
+  ]
+}

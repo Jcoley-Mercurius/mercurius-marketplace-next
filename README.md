@@ -168,8 +168,10 @@ and stop only development stacks you are not using; do not delete Docker volumes
 or run cleanup/prune commands to address RAM pressure.
 
 With the isolated local Supabase gateway running on port 55421,
-`node scripts/test-edge-gateway.mjs` verifies missing-JWT rejection on all 10
-protected functions. It uses no credentials and never targets production.
+`node scripts/test-edge-gateway.mjs` verifies missing-JWT rejection on all 9
+protected functions; it skips the retired slugs listed in
+`governance/EDGE-FUNCTION-RETIREMENTS.json`. It uses no credentials and never
+targets production.
 
 ## MDS catalog checks
 
