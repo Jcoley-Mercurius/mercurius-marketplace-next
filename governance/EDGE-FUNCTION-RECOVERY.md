@@ -57,6 +57,10 @@ or lifecycle endpoint was invoked during this export.
 - **Communications/security:** `vendor-application-notify` retains its Lovable
   connector dependency, broad gateway-level access, logging fallback, and 200
   responses for email failures. It is not invoked by the current Next.js source.
+  **Removed from source by TRACE-170 S2a** (listed in
+  `EDGE-FUNCTION-RETIREMENTS.json`; this inventory's 2026-09-03 entry is kept as
+  recorded). Removal from source does not undeploy it: the hosted undeploy is G3-09,
+  a separate owner instruction with its own readback.
 - **Optional legacy services:** `beta-access` and `loyalty-recommend` have no
   current app invocation. Their source/settings are retained for inventory, not
   activated or replaced. Loyalty recommendations require `LOVABLE_API_KEY`.

@@ -72,8 +72,5 @@ verify_jwt = true
 [functions.loyalty-recommend]
 verify_jwt = true
 
-[functions.vendor-application-notify]
-verify_jwt = true
-
 [functions.vendor-invite]
 verify_jwt = true

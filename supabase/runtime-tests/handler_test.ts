@@ -53,20 +53,17 @@ Deno.test(`${name}: locked module boots and handles preflight or rejects webhook
   await response.body?.cancel();
 });
 
-Deno.test(`${name}: rejects unauthenticated operations or characterizes legacy fallback`, async () => {
+Deno.test(`${name}: rejects unauthenticated operations`, async () => {
   calls = []; unexpected = []; route = undefined;
   const response = await request(name === "beta-access" ? { action: "redeem", code: "incorrect" } : {});
   const expected: Record<string, number> = {
     "beta-access": 401, "checkout-request": 401, "create-checkout": 401,
     "customer-portal": 400, "job-lifecycle-worker": 401, "list-payment-methods": 400,
     "loyalty-recommend": 401, "refund-invoice": 401, "stripe-webhook": 400,
-    // Characterization, NOT security approval: source has no handler-level auth.
-    // With no transport credentials it explicitly returns an unemailed fallback.
-    "vendor-application-notify": 200, "vendor-invite": 401,
+    "vendor-invite": 401,
   };
   equal(response.status, expected[name]);
-  if (name === "vendor-application-notify") equal((await response.json()).emailed, false);
-  else await response.body?.cancel();
+  await response.body?.cancel();
   equal(calls, []);
 });
 

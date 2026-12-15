@@ -1,3 +1,16 @@
+# Phase 8 S2a implementation: legacy `vendor-application-notify` removed from source (TRACE-170) — 2026-12-14 ET
+
+- **Base:** `main` `afd96d4` (#306). Branch `claude/phase8-s2a-impl`, worktree `../mm-phase8-s2a-impl`. The main checkout's two uncommitted edits were not touched.
+- **Done:** the [S2a packet](../../governance/PHASE-8-S2A-REVIEW-PACKET.md) §5 diff, applied as proposed (12 paths, +41/−192; deleted blob ids match §5):
+  - function source (`deno.json`, `deno.lock`, `index.ts`) and its `supabase/config.toml` block removed;
+  - `check-edge.sh`, `test-edge.sh`, `handler_test.ts` and `test-edge-gateway.mjs` no longer name it; README count 10 → 9;
+  - `governance/EDGE-FUNCTION-RETIREMENTS.json` added and read by the contract test and the gateway script; `EDGE-FUNCTION-INVENTORY.json` byte-identical;
+  - `EDGE-FUNCTION-RECOVERY.md` notes the source removal and that the hosted undeploy is G3-09.
+- **Kept:** the S1 probes in `scripts/phase8-s1-security-readback.sql` (AC-1: the only non-governance references left). S2b untouched; no `src/`, migration or `_shared/` change.
+- **Evidence (local, Deno 2.9.6, this branch's `npm ci`):** contract test 36/36; `check-edge.sh` exit 0 over 10; `test-edge.sh` 10 runs, 63 passed, 0 failed; `scan:secrets` exit 0; eslint on the two `.mjs` files exit 0; `npm run test:unit` 111/111 files, 1,995/1,995 tests. CI on the PR is authoritative.
+- **Next:** Codex reviews the PR (Q-S2a-1..5). **Merge held** for that review and for OV-1 (Supabase GitHub integration settings, read by the owner). G3-09 undeploy and its readback need a separate dated instruction; until then A-4 reads "removed from source; still deployed".
+- **Unchanged:** no hosted read, write, undeploy, migration, merge, deployment or activation. R5 Vercel pending. R3-2 open; AG-1, K-10, K-12 open. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
+
 # Phase 8 S2a review packet: legacy `vendor-application-notify` source removal (TRACE-170) — 2026-12-14 ET
 
 - **Base:** `main` `c0f0657` (#305). Branch `claude/phase8-s2a-review-packet`, worktree `../mm-phase8-s2a`. The main checkout's two uncommitted edits were not touched.
