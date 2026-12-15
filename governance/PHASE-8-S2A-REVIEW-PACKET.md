@@ -1,6 +1,6 @@
 # Phase 8 S2a review packet: legacy `vendor-application-notify` removed from source (TRACE-170)
 
-**Status (2026-12-15 ET):** implemented in PR #307 and merged as `main` `a24b178`. Source removal complete; hosted state unverified (§10).
+**Status (2026-12-15 ET):** implemented in PR #307 and merged as `main` `a24b178`. Source removal complete. G3-R1 (2026-12-15 ET): still deployed, ACTIVE v101 (§10.3a).
 **Original status:** for Codex review. Repository-only preparation. The source change in §5 is **proposed, not applied**: this branch changes governance records only. S0, the S2a/S2b split and every owner decision remain not approved.
 **Authority:** the owner's instruction of 2026-12-14 ET, in part: "Continue Phase 8 under TRACE-170 from current main. Use merged PR #305 and the S0/S1 handoff to prepare a repository-only S2a review packet. … Keep S2b separate. Keep Vercel R5 pending the scratch link and dated authorization. Reuse the recorded Supabase and GitHub Actions results. … This authorizes preparation only, with no hosted read, undeploy, migration, merge, or activation."
 **Base:** `main` `c0f0657` (#305). **Prepared by:** Claude, 2026-12-14 ET. **Inputs:** the [S0/S1 handoff](PHASE-8-S0-S1-CODEX-HANDOFF.md), the [S1 record](PHASE-8-S1-READ-ONLY-READBACK.md) §8 (hosted results reused as recorded) and repository source at `c0f0657`. **No hosted read was made for this packet.**
@@ -358,7 +358,7 @@ No hosted read or write, undeploy, migration, dry run, push, merge, deployment, 
 | `main` CI on the merge commit | Run 49540222067, push, on `a24b178`: **success**, attempt 1, six jobs (backend, lifecycle, application, browser 1–3), 12:29:41–12:55:41 UTC. Not rerun |
 | Source state at `a24b178` | `supabase/functions/vendor-application-notify/` absent; no `[functions.vendor-application-notify]` block in `supabase/config.toml` (10 function blocks); `governance/EDGE-FUNCTION-RETIREMENTS.json` lists it; `EDGE-FUNCTION-INVENTORY.json` unchanged. The S1 probes in `scripts/phase8-s1-security-readback.sql` stay (Q-S2a-4) |
 | Codex review | No Codex review of #307 is recorded in the repository. The owner merged it; this record does not treat the merge as Codex's review |
-| Hosted | **Unverified.** The function was ACTIVE v101 at R4 (2026-12-12 ET). No listing has been read since. A-4 reads "removed from source; hosted state unverified" until a readback is recorded |
+| Hosted | At the time of writing, unverified since R4. **G3-R1, 2026-12-15 13:10:55Z: still deployed, ACTIVE v101 (§10.3a).** A-4 reads "removed from source; still deployed" |
 
 ### 10.2 OV-1, Supabase GitHub integration: repository evidence, not an answer
 
@@ -425,6 +425,52 @@ They do not decide whether `vendor-application-notify` is still deployed: an unc
 | It is absent, and the other 10 are as at R4 | "Removed from source and absent on hosted at <time>". The listing cannot say what removed it; recorded as unexplained unless OV-1's run history shows it | No G3-09. Q-S2a-4 (retire S1 probes) becomes due |
 | Any of the other 10 changed version or update time since R4 | Recorded per function with the new UTC time; compared with the 12:30 UTC "Supabase Preview" run | Input to OV-1 and S1-3; no action |
 | A slug not in source or retirements, or any refusal | Stop; report | Codex |
+
+### 10.3a G3-R1 result (2026-12-15 ET)
+
+**Authorization** (the owner, 2026-12-15 ET, verbatim):
+> I authorize one G3-R1 read-only listing on December 15, 2026 ET against the verified production Supabase project mercurius-marketplace. Use one session and follow §10.3 of the S2a review packet, including the main CI and reviewed-filter preflight. Record the permitted Edge function metadata and whether vendor-application-notify is present. Stop after the single listing. This authorization covers no invocation, logs, deploy, delete, or other hosted action.
+
+**R0** (2026-12-15, 13:10 UTC / 08:10 EST, before the read):
+
+| Check | Observation |
+|---|---|
+| `main` CI | `origin/main` is `a24b178`, unchanged since the merge. Run 49540222067, push, on `a24b178`: success, attempt 1, six jobs, completed 12:55:41Z. No `supabase/functions/` or `supabase/migrations/` change after `a24b178` (none possible: `main` has not moved) |
+| Worktree | A clean detached worktree at `a24b178` (`../mm-phase8-g3r1`). `git status --porcelain` is empty, including `scripts/` |
+| Filter | `scripts/phase8-s1-filter.mjs` blob `2800443231acab7785c611f86f3798b3f2ce652a`, as authorized. Its `functions` parser and command builder are textually identical to `b8fb5d1` (R4) |
+| Linked project | The main checkout's `supabase/.temp/project-ref` equals `linked-project.json`'s ref (name `mercurius-marketplace`), `project_id` in `supabase/config.toml` and the host of the Supabase URL in `.env.local`. That is the same source as R4's ref. The ref was passed to the filter and is not printed or recorded |
+| Overrides | No `SUPABASE_*` project override variable set |
+| One session | The three other agent sessions on this machine were listed at 13:10 UTC: all idle. Only this session ran the listing |
+| Command | From the clean worktree: `node scripts/phase8-s1-filter.mjs functions --project-ref <ref>` (the filter checks and runs `supabase@2.116.0 functions list -o json --agent no`). No other hosted command ran |
+
+**Read** 2026-12-15, started 13:10:55Z, ended 13:11:07Z, exit 0, once. Filter output, verbatim:
+
+```
+beta-access ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+checkout-request ACTIVE v107 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+create-checkout ACTIVE v102 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+customer-portal ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+job-lifecycle-worker ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+list-payment-methods ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+loyalty-recommend ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+refund-invoice ACTIVE v91 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+stripe-webhook ACTIVE v103 verify_jwt=false updated=2026-11-27T16:01:46.589Z
+vendor-application-notify ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+vendor-invite ACTIVE v102 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+```
+
+| Comparison | Observation |
+|---|---|
+| `vendor-application-notify` | **Present: ACTIVE, v101, `verify_jwt=true`**, unchanged since R4. A-4 reads "removed from source; **still deployed**" |
+| The other 10 | The 10 slugs in `supabase/functions/`. Status, version, `verify_jwt` and update time are each identical to R4 (2026-12-12) |
+| Since the #307 merge | No function's version or update time changed. The 12:30 UTC "Supabase Preview" run deployed nothing visible here. That fits both settings of "Deploy to production": with it on, no declared function changed, so none would be re-uploaded (§10.2); with it off, nothing runs. **OV-1 is still open** |
+| Unexpected slugs or refusals | None |
+
+**Not done:** no function was invoked, downloaded, deployed or deleted. No function URL was requested and no log was read. No second listing was made. The detached worktree was removed afterwards.
+
+**Next:** per the §10.3 table, G3-09 (§10.4) as a separate approval. Its prerequisites:
+- the owner's OV-3 and OV-4 statements;
+- OV-1 read, or Codex accepting the undeploy without it.
 
 ### 10.4 Draft authorization: G3-09 undeploy and readback (only if §10.3 shows the function present)
 
