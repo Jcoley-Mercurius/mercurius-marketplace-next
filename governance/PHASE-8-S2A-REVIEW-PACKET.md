@@ -498,7 +498,7 @@ vendor-invite ACTIVE v102 verify_jwt=true updated=2026-11-27T16:01:46.589Z
 
 **Next:** per the §10.3 table, G3-09 (§10.4) as a separate approval. Its prerequisites:
 - the owner's OV-3 and OV-4 statements;
-- OV-1: answered on 2026-12-15 ET for the fields that bear on G3-09 (§10.2a). **Met in part on 2026-12-15 ET (§10.2a): Deploy to production on, production branch `main`.**
+- OV-1: answered on 2026-12-15 ET for the fields that bear on G3-09: Deploy to production on, production branch `main` (§10.2a).
 
 ### 10.4 Draft authorization: G3-09 undeploy and readback (only if §10.3 shows the function present)
 
@@ -507,7 +507,7 @@ vendor-invite ACTIVE v102 verify_jwt=true updated=2026-11-27T16:01:46.589Z
 **Prerequisites:**
 - §10.3 recorded with `vendor-application-notify` present;
 - the owner's statements OV-3 (no known outside caller) and OV-4 (nobody relies on its team email);
-- OV-1 read, or Codex accepting the undeploy without it. Per the documentation, a later merge deploys only declared functions, so it would not bring back a function that source no longer declares; the order should not change the result.
+- OV-1 read, or Codex accepting the undeploy without it. **Met for G3-09 on 2026-12-15 ET (§10.2a).** Per the documentation, a later merge deploys only declared functions, so it would not bring back a function that source no longer declares; the order should not change the result.
 
 > I authorize G3-09: undeploy the legacy Edge function `vendor-application-notify` from the verified production Supabase project, once, on <date> ET only, followed by one read-only listing through the reviewed filter. Proceed only if the G3-R1 listing recorded in the S2a packet §10.3 shows it present and the latest `main` CI has passed. Run `npx -y supabase@2.116.0 functions delete vendor-application-notify --project-ref <ref>` once, then `node scripts/phase8-s1-filter.mjs functions --project-ref <ref>` once. Record the delete command's exit status and the filter's permitted output in §10. Do not invoke the function or request its URL, delete or redeploy any other function, change secrets, or read logs. If the delete fails, or the readback shows anything other than the same 10 functions as before with `vendor-application-notify` gone, stop and report back without retrying. This authorization covers that delete and that readback only.
 
