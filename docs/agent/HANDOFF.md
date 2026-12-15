@@ -1,3 +1,16 @@
+# Phase 8 S2a review packet: legacy `vendor-application-notify` source removal (TRACE-170) — 2026-12-14 ET
+
+- **Base:** `main` `c0f0657` (#305). Branch `claude/phase8-s2a-review-packet`, worktree `../mm-phase8-s2a`. The main checkout's two uncommitted edits were not touched.
+- **Done (records only):** [S2a review packet](../../governance/PHASE-8-S2A-REVIEW-PACKET.md):
+  - remaining S0/S1 findings mapped to their next decision or slice;
+  - repository facts: no caller; the tests, checks and config entries that name it; no repository automation that deploys or deletes Edge functions;
+  - R4's shared update time is 43.6 s after #212 merged, and #212 changed no `supabase/` path; the mechanism is not established;
+  - a proposed source-removal diff with acceptance checks and owner checks OV-1..OV-5.
+- **Correction to the handoff's S2a:** leaving `EDGE-FUNCTION-INVENTORY.json` as the live contract fails 4 contract tests. The proposed diff adds `governance/EDGE-FUNCTION-RETIREMENTS.json` instead and keeps the dated JSON byte-identical.
+- **Evidence (scratch worktree only, then removed):** contract test 36/36; `check-edge.sh` exit 0; `test-edge.sh` 10 runs, 63 passed (main 11 runs, 65); secret scan and eslint pass; unit suite 1,925/1,925 tests, with 5 Sentry files not loading from the borrowed `node_modules` (environment).
+- **Next:** Codex reviews Q-S2a-1..5 (and the handoff's open questions). The owner answers OV-1 (Supabase GitHub integration settings) before any S2a merge; G3-09 undeploy stays a separate dated instruction. R5 Vercel pending the scratch link and a new dated block 5.
+- **Unchanged:** no hosted read, write, undeploy, migration, merge, deployment or activation. S2b untouched. R3-2 open; AG-1, K-10, K-12 open. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
+
 # Phase 8 S1: R5 Vercel not run; S0/S1 handoff and S2 proposal for Codex (TRACE-170) — 2026-12-14 ET
 
 - **Base:** `main` `777cbbc` (#304). Branch `claude/phase8-s1-r5-vercel-handoff`, worktree `../mm-phase8-s1-vercel`. Filter worktree `../mm-phase8-s1b` at `b8fb5d1`. The main checkout's two uncommitted edits were not touched.
