@@ -1,6 +1,7 @@
 # Phase 8 S2a review packet: legacy `vendor-application-notify` removed from source (TRACE-170)
 
-**Status:** for Codex review. Repository-only preparation. The source change in §5 is **proposed, not applied**: this branch changes governance records only. S0, the S2a/S2b split and every owner decision remain not approved.
+**Status (2026-12-15 ET):** implemented in PR #307 and merged as `main` `a24b178`. Source removal complete; hosted state unverified (§10).
+**Original status:** for Codex review. Repository-only preparation. The source change in §5 is **proposed, not applied**: this branch changes governance records only. S0, the S2a/S2b split and every owner decision remain not approved.
 **Authority:** the owner's instruction of 2026-12-14 ET, in part: "Continue Phase 8 under TRACE-170 from current main. Use merged PR #305 and the S0/S1 handoff to prepare a repository-only S2a review packet. … Keep S2b separate. Keep Vercel R5 pending the scratch link and dated authorization. Reuse the recorded Supabase and GitHub Actions results. … This authorizes preparation only, with no hosted read, undeploy, migration, merge, or activation."
 **Base:** `main` `c0f0657` (#305). **Prepared by:** Claude, 2026-12-14 ET. **Inputs:** the [S0/S1 handoff](PHASE-8-S0-S1-CODEX-HANDOFF.md), the [S1 record](PHASE-8-S1-READ-ONLY-READBACK.md) §8 (hosted results reused as recorded) and repository source at `c0f0657`. **No hosted read was made for this packet.**
 
@@ -343,3 +344,117 @@ After merge, and only under G3-09's own dated instruction: hosted undeploy, then
 ## 9. Not done
 
 No hosted read or write, undeploy, migration, dry run, push, merge, deployment, invocation or activation. No local stack started or reset. The proposed diff was applied only in a detached scratch worktree outside the repository, since removed. R5 Vercel stays pending the scratch link and a new dated authorization. S2b is untouched. Booking, payment, scheduler and email stay closed. Sentry stays dormant; O3b stays postponed. AG-1, K-10 and K-12 stay open.
+
+## 10. After the merge (2026-12-15 ET)
+
+**Authority:** the owner's instruction of 2026-12-15 ET, in part: "PR #307 has merged at a24b178. Verify the merge-commit CI and record S2a source removal as complete. Keep hosted retirement unverified until a readback is recorded. … Prepare a dated authorization draft for a read-only Edge function listing … If the listing later shows it is present, prepare G3-09 undeploy and verification as a separate approval. … This prompt authorizes repository work only." **No hosted read was made for this section.**
+
+### 10.1 S2a source removal: complete
+
+| Item | Observation |
+|---|---|
+| Merge | PR #307 (head `02e392c`) merged by the owner as `main` `a24b178`, 2026-12-15 12:29:37 UTC. `a24b178`'s second parent is `02e392c`, and its first is `afd96d4` (#306). The tree changes match the packet's §5 diff as implemented (14 paths, +55/−193, with `HANDOFF.md` and `TRACEABILITY.md`) |
+| PR CI on the exact head | `pull_request` run 49453426089 on `02e392c`: success, attempt 1 (03:14:54–03:42:02 UTC) |
+| `main` CI on the merge commit | Run 49540222067, push, on `a24b178`: **success**, attempt 1, six jobs (backend, lifecycle, application, browser 1–3), 12:29:41–12:55:41 UTC. Not rerun |
+| Source state at `a24b178` | `supabase/functions/vendor-application-notify/` absent; no `[functions.vendor-application-notify]` block in `supabase/config.toml` (10 function blocks); `governance/EDGE-FUNCTION-RETIREMENTS.json` lists it; `EDGE-FUNCTION-INVENTORY.json` unchanged. The S1 probes in `scripts/phase8-s1-security-readback.sql` stay (Q-S2a-4) |
+| Codex review | No Codex review of #307 is recorded in the repository. The owner merged it; this record does not treat the merge as Codex's review |
+| Hosted | **Unverified.** The function was ACTIVE v101 at R4 (2026-12-12 ET). No listing has been read since. A-4 reads "removed from source; hosted state unverified" until a readback is recorded |
+
+### 10.2 OV-1, Supabase GitHub integration: repository evidence, not an answer
+
+No owner reading of the integration settings is recorded. The repository and GitHub do show the following (read with `gh`, no Supabase access):
+
+- **The integration is connected to this repository.**
+  - Every PR gets a Supabase bot comment for a preview branch. For #307, a separate preview-branch project reported Configurations, Migrations, Seeding and **Edge Functions** tasks ✅ at 03:15:56–03:16:14 UTC.
+  - That is a preview branch, not production.
+- **A "Supabase Preview" check runs on pushes to `main`, and links to the production project's dashboard** (the ref equals `project_id` in `supabase/config.toml`; not repeated here, as in the S1 record):
+  - on `a24b178` (the #307 merge): success, 12:30:06–12:30:15 UTC, 29 s after the merge;
+  - on `afd96d4` (#306, records only): success, 02:53:39–02:53:48 UTC.
+
+  This matches the Phase 7 record of the same check on the merge commits of #228, #272 and #275, whose migrations were later found applied without a recorded push.
+- **What the integration does on the production branch (Supabase documentation, read 2026-12-15):**
+  - with **Deploy to production** on, a push or merge to the production branch applies new migrations and deploys "Edge Functions declared in your config file";
+  - a function is uploaded again only when its bundle checksum or JWT setting changed;
+  - the documentation describes no deletion of a function that is no longer declared;
+  - the config step applies to production only when a `remotes` entry names it, and `supabase/config.toml` has none.
+- **Inference, not established:** if Deploy to production is on, the #307 merge most likely left `vendor-application-notify` deployed (it is no longer declared, so it was not touched) and re-uploaded no other function (none changed). That would also be consistent with the 2026-11-27 shared update time, 43.6 s after #212 merged (§3.5). Only the owner's reading of the settings, and the run history, can establish it.
+
+**Exact dashboard settings for the owner to read** (names, toggles and statuses only; no keys, logs or payloads):
+
+1. Supabase Dashboard → project `mercurius-marketplace` → **Project Settings → Integrations → GitHub Integration**. Record:
+   - (a) the connected repository, expected `Jcoley-Mercurius/mercurius-marketplace-next`, or "not connected";
+   - (b) **Working directory**, expected `.`;
+   - (c) **Production branch** name, expected `main`;
+   - (d) **Deploy to production**: on or off;
+   - (e) **Automatic branching**: on or off;
+   - (f) **Supabase changes only**: on or off;
+   - (g) the branch limit, if shown.
+2. Optional, same project → **Branches** (Manage Branches) → the production branch → workflow runs ("View logs"). Record only the run start time and each step's status (`EXITED`, `PAUSED`, `DEAD`) for any run at about:
+   - 2026-12-15 12:30 UTC (#307);
+   - 2026-11-27 16:01 UTC (#212);
+   - 2026-11-30 (#228).
+
+   Do not copy log text.
+
+**What the answers decide:**
+- Whether merging S2b's migration would apply it (§4 of the [S2b characterization](PHASE-8-S2B-CHARACTERIZATION.md)).
+- Whether S1-3's provenance is explained.
+- The memory of #228, #272 and #275.
+- Whether merging a function-source change redeploys hosted functions.
+
+They do not decide whether `vendor-application-notify` is still deployed: an unchanged listing is consistent with both settings. That needs the listing in §10.3.
+
+### 10.3 Draft authorization: read-only Edge function listing (G3-R1)
+
+**Not given.** For the owner to give, change or decline. It reuses R4's procedure (S1 record §3 R4) and the reviewed filter. The `functions` mode is byte-identical between `b8fb5d1` (R4) and the Q10-cleared `9509a95`, which is the blob on `main` (`2800443231acab7785c611f86f3798b3f2ce652a`).
+
+> I authorize one read-only listing of deployed Edge function metadata (G3-R1) against the verified production Supabase project, once, on December 15, 2026 ET only. Proceed only after `main` CI run 49540222067 passes on `a24b178`, or, if `main` has moved, after the latest `main` CI passes on the current `main` and no `supabase/functions/` or `supabase/migrations/` change has landed after `a24b178`. Run `node scripts/phase8-s1-filter.mjs functions --project-ref <ref>` from a clean worktree at `main`, with the filter blob `2800443231acab7785c611f86f3798b3f2ce652a`, and record only its permitted output (slug, status, version, `verify_jwt`, UTC update time) in the S2a packet §10. Do not invoke, download, deploy or delete any function, request any function URL, or read logs. If CI fails, the filter refuses, or the date passes before the read starts, stop and report back. This authorization covers that one listing only.
+
+**R0 before the read:**
+- the CI condition;
+- the filter blob;
+- `git status --porcelain scripts/` empty;
+- the linked ref equals the production ref used for R4 (checked, not printed);
+- one session only.
+
+**How the result is read**, against R4 (2026-12-12 ET):
+
+| Listing shows | Recorded as | Next |
+|---|---|---|
+| `vendor-application-notify` present (any status) | "Removed from source; **still deployed**" (A-4), with version and update time | G3-09 (§10.4) as a separate approval |
+| It is absent, and the other 10 are as at R4 | "Removed from source and absent on hosted at <time>". The listing cannot say what removed it; recorded as unexplained unless OV-1's run history shows it | No G3-09. Q-S2a-4 (retire S1 probes) becomes due |
+| Any of the other 10 changed version or update time since R4 | Recorded per function with the new UTC time; compared with the 12:30 UTC "Supabase Preview" run | Input to OV-1 and S1-3; no action |
+| A slug not in source or retirements, or any refusal | Stop; report | Codex |
+
+### 10.4 Draft authorization: G3-09 undeploy and readback (only if §10.3 shows the function present)
+
+**Not given, and not to be given before §10.3's result is recorded.** It is a separate approval from §10.3.
+
+**Prerequisites:**
+- §10.3 recorded with `vendor-application-notify` present;
+- the owner's statements OV-3 (no known outside caller) and OV-4 (nobody relies on its team email);
+- OV-1 read, or Codex accepting the undeploy without it. Per the documentation, a later merge deploys only declared functions, so it would not bring back a function that source no longer declares; the order should not change the result.
+
+> I authorize G3-09: undeploy the legacy Edge function `vendor-application-notify` from the verified production Supabase project, once, on <date> ET only, followed by one read-only listing through the reviewed filter. Proceed only if the G3-R1 listing recorded in the S2a packet §10.3 shows it present and the latest `main` CI has passed. Run `npx -y supabase@2.116.0 functions delete vendor-application-notify --project-ref <ref>` once, then `node scripts/phase8-s1-filter.mjs functions --project-ref <ref>` once. Record the delete command's exit status and the filter's permitted output in §10. Do not invoke the function or request its URL, delete or redeploy any other function, change secrets, or read logs. If the delete fails, or the readback shows anything other than the same 10 functions as before with `vendor-application-notify` gone, stop and report back without retrying. This authorization covers that delete and that readback only.
+
+**Expected readback:**
+- the 10 slugs in `supabase/functions/`, each with the same version, `verify_jwt` and update time as G3-R1;
+- `vendor-application-notify` absent.
+
+If the Management API reports it as `REMOVED` rather than absent, that is recorded as removed.
+
+**Afterwards (separate, repository only):**
+- A-4 "retired";
+- retire the S1 `vendor-application-notify` probes (Q-S2a-4);
+- update `EDGE-FUNCTION-RECOVERY.md` with the delete time;
+- the owner decides OV-5 (past logs).
+
+**Recovery:** the source is in git at `afd96d4` (`supabase/functions/vendor-application-notify/`, see `EDGE-FUNCTION-RECOVERY.md`). Redeploying it would need its own authorization and is not proposed.
+
+**Alternative:** the owner deletes it in the dashboard (Edge Functions → `vendor-application-notify` → settings → delete), and the agent runs only the readback, under the same authorization with the delete line removed.
+
+### 10.5 Not done
+
+- No hosted read, listing, undeploy, migration, dry run, push, deployment or activation.
+- No Supabase dashboard or Management API access; the OV-1 evidence above is GitHub metadata and public documentation only.
+- CI not rerun.

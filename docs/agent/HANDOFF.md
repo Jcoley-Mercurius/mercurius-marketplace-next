@@ -1,3 +1,18 @@
+# Phase 8 S2a merged and recorded; S2b characterized offline (TRACE-170) — 2026-12-15 ET
+
+- **Base:** `main` `a24b178` (#307 merge). Branch `claude/phase8-s2a-closeout-s2b-characterize`, worktree `../mm-phase8-s2b`. The main checkout's two uncommitted edits were not touched.
+- **S2a ([packet](../../governance/PHASE-8-S2A-REVIEW-PACKET.md) §10):** source removal complete at `a24b178`; `main` CI run 49540222067 success, attempt 1, six jobs (completed 12:55:41 UTC). No Codex review of #307 recorded. Hosted state unverified (last read: ACTIVE v101, R4, 2026-12-12).
+- **OV-1:** no owner answer recorded. GitHub shows that the Supabase integration is connected, and that a "Supabase Preview" check against the production project runs on each `main` push (on `a24b178`: 12:30:06–12:30:15 UTC). Per Supabase docs, with "Deploy to production" on, a merge applies new migrations and deploys declared functions, with no documented deletion. §10.2 lists the dashboard fields for the owner to read.
+- **Drafted, not given:** G3-R1, one read-only Edge function listing through the reviewed filter (§10.3); G3-09 undeploy and readback, only if G3-R1 shows the function present (§10.4).
+- **S2b ([characterization](../../governance/PHASE-8-S2B-CHARACTERIZATION.md)), offline only:**
+  - `authenticated` holds INSERT (Phase 2 grant);
+  - the app writes only `read_at`;
+  - all 32 producers are `SECURITY DEFINER`;
+  - the direct admin INSERT has no repository use and no audited equivalent;
+  - proposed migration `20261218001000` and suite `146`, pin first; tests 119 and 135 change expectations.
+- **Next:** Codex reviews §10 and Q-S2b-1..5. The owner reads OV-1 and decides G3-R1 (a dated authorization).
+- **Unchanged:** no hosted read, undeploy, migration, dry run, push, deployment or activation. No local stack started or reset. R5 Vercel pending. R3-2, AG-1, K-10, K-12 open. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
+
 # Phase 8 S2a implementation: legacy `vendor-application-notify` removed from source (TRACE-170) — 2026-12-14 ET
 
 - **Base:** `main` `afd96d4` (#306). Branch `claude/phase8-s2a-impl`, worktree `../mm-phase8-s2a-impl`. The main checkout's two uncommitted edits were not touched.
