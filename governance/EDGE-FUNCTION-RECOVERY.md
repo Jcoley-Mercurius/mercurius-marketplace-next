@@ -61,6 +61,13 @@ or lifecycle endpoint was invoked during this export.
   `EDGE-FUNCTION-RETIREMENTS.json`; this inventory's 2026-09-03 entry is kept as
   recorded). Removal from source does not undeploy it: the hosted undeploy is G3-09,
   a separate owner instruction with its own readback.
+  **Undeployed from production on 2026-12-15 ET (G3-09):**
+  `supabase@2.116.0 functions delete vendor-application-notify` ran once,
+  16:05:41-16:05:49Z, exit 0. One filter readback at 16:05:53Z shows the function
+  absent and the other 10 unchanged from G3-R1
+  (`PHASE-8-S2A-REVIEW-PACKET.md` §10.4a). The last deployed version was v101,
+  ACTIVE, `verify_jwt=true`. Recovery source: `supabase/functions/vendor-application-notify/`
+  at `afd96d4`. Redeploying it would need its own owner authorization.
 - **Optional legacy services:** `beta-access` and `loyalty-recommend` have no
   current app invocation. Their source/settings are retained for inventory, not
   activated or replaced. Loyalty recommendations require `LOVABLE_API_KEY`.

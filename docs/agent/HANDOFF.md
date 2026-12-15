@@ -4,9 +4,9 @@
 - **Authority:** the owner's G3-09 authorization of 2026-12-15 ET, which included the OV-3 and OV-4 statements ([S2a packet](../../governance/PHASE-8-S2A-REVIEW-PACKET.md) §10.4a).
 - **Done, once each:** the preflight (CI success on `main` `a24b178`, filter blob `2800443…`, linked ref verified, one session); `supabase@2.116.0 functions delete vendor-application-notify`, 16:05:41–16:05:49Z, exit 0; filter readback, 16:05:53Z, exit 0. The function is absent and the other 10 are identical to G3-R1. No discrepancy and no retry.
 - **Next (repository only, each separate):** Codex reviews PR #308, covering §10 and Q-S2b-1..5. Then:
-  - mark A-4 retired in the inventory;
+  - ~~mark A-4 retired in the inventory~~ done (inventory A-4: Present, retired);
   - retire the S1 probes (Q-S2a-4);
-  - add the delete time to `EDGE-FUNCTION-RECOVERY.md`;
+  - ~~add the delete time to `EDGE-FUNCTION-RECOVERY.md`~~ done;
   - the owner decides OV-5 (past logs), and keeping Deploy to production versus push-before-merge.
 - **Unchanged:** no invocation, log read, other delete or deploy, secret change, migration, dry run, push or activation. R5 Vercel is pending. R3-2, AG-1, K-10 and K-12 are open.
 

@@ -586,9 +586,9 @@ vendor-invite ACTIVE v102 verify_jwt=true updated=2026-11-27T16:01:46.589Z
 - The raw outputs, which contain the ref, were kept only in the session's scratch directory.
 
 **Still to do** (repository only, separate; none done on this branch):
-- mark A-4 "retired" in the inventory;
+- ~~mark A-4 "retired" in the inventory~~ **done 2026-12-15 ET** (inventory A-4: Present, retired);
 - retire the S1 `vendor-application-notify` probes (Q-S2a-4, now due);
-- record the delete time in `EDGE-FUNCTION-RECOVERY.md`;
+- ~~record the delete time in `EDGE-FUNCTION-RECOVERY.md`~~ **done 2026-12-15 ET**;
 - the owner decides OV-5 (past logs).
 
 ### 10.5 Not done
