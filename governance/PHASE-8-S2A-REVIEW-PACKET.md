@@ -1,6 +1,6 @@
 # Phase 8 S2a review packet: legacy `vendor-application-notify` removed from source (TRACE-170)
 
-**Status (2026-12-15 ET):** implemented in PR #307 and merged as `main` `a24b178`. Source removal complete. G3-R1 (2026-12-15 ET): still deployed, ACTIVE v101 (§10.3a).
+**Status (2026-12-15 ET):** implemented in PR #307 and merged as `main` `a24b178`. Source removal complete. G3-R1 (2026-12-15 ET): still deployed, ACTIVE v101 (§10.3a). **G3-09 (2026-12-15 ET): undeployed at 16:05 UTC; readback shows it gone and the other 10 unchanged (§10.4a).**
 **Original status:** for Codex review. Repository-only preparation. The source change in §5 is **proposed, not applied**: this branch changes governance records only. S0, the S2a/S2b split and every owner decision remain not approved.
 **Authority:** the owner's instruction of 2026-12-14 ET, in part: "Continue Phase 8 under TRACE-170 from current main. Use merged PR #305 and the S0/S1 handoff to prepare a repository-only S2a review packet. … Keep S2b separate. Keep Vercel R5 pending the scratch link and dated authorization. Reuse the recorded Supabase and GitHub Actions results. … This authorizes preparation only, with no hosted read, undeploy, migration, merge, or activation."
 **Base:** `main` `c0f0657` (#305). **Prepared by:** Claude, 2026-12-14 ET. **Inputs:** the [S0/S1 handoff](PHASE-8-S0-S1-CODEX-HANDOFF.md), the [S1 record](PHASE-8-S1-READ-ONLY-READBACK.md) §8 (hosted results reused as recorded) and repository source at `c0f0657`. **No hosted read was made for this packet.**
@@ -327,8 +327,8 @@ After merge, and only under G3-09's own dated instruction: hosted undeploy, then
 |---|---|---|---|
 | OV-1 | Is the Supabase GitHub integration connected to this repository? If so: its production branch; whether it deploys Edge functions on merge; whether it deletes functions removed from source | Decides what merging S2a does on hosted (§3.5), and the G3-09 order (Q-S2-5) | The owner reads the integration settings in the Supabase dashboard; names and toggles only |
 | OV-2 | The date of the G3-09 undeploy, and whether it comes before or after the S2a merge | The function stays callable until undeployed | A dated owner instruction; then a readback |
-| OV-3 | Whether anything outside the repository calls the function (an old Lovable front end, a form service, a bookmark script) | The repository and R2 cover only in-repo and in-database callers | Optional: an authorized read of the function's invocation counts or recent request metadata, never payloads. Not proposed here |
-| OV-4 | That nobody relies on this function's team email | N-APP-01 (TRACE-104) is the current path; this confirms the product owner agrees | The owner's statement |
+| OV-3 | Whether anything outside the repository calls the function (an old Lovable front end, a form service, a bookmark script) | The repository and R2 cover only in-repo and in-database callers | Optional: an authorized read of the function's invocation counts or recent request metadata, never payloads. Not proposed here. **The owner stated on 2026-12-15 ET that they know of no outside caller (§10.4a)** |
+| OV-4 | That nobody relies on this function's team email | N-APP-01 (TRACE-104) is the current path; this confirms the product owner agrees | The owner's statement. **Given 2026-12-15 ET (§10.4a)** |
 | OV-5 | Past function logs may contain applicant business names and emails (§3.6) | Data handling; retention is the platform's | The owner decides whether anything is wanted. Reading or purging logs is not proposed |
 
 ## 8. Questions for Codex
@@ -502,11 +502,11 @@ vendor-invite ACTIVE v102 verify_jwt=true updated=2026-11-27T16:01:46.589Z
 
 ### 10.4 Draft authorization: G3-09 undeploy and readback (only if §10.3 shows the function present)
 
-**Not given, and not to be given before §10.3's result is recorded.** It is a separate approval from §10.3.
+**Given by the owner on 2026-12-15 ET and run once; result in §10.4a.** It was a separate approval from §10.3, given after §10.3's result was recorded.
 
 **Prerequisites:**
 - §10.3 recorded with `vendor-application-notify` present;
-- the owner's statements OV-3 (no known outside caller) and OV-4 (nobody relies on its team email);
+- the owner's statements OV-3 (no known outside caller) and OV-4 (nobody relies on its team email). **Given on 2026-12-15 ET (§10.4a);**
 - OV-1 read, or Codex accepting the undeploy without it. **Met for G3-09 on 2026-12-15 ET (§10.2a).** Per the documentation, a later merge deploys only declared functions, so it would not bring back a function that source no longer declares; the order should not change the result.
 
 > I authorize G3-09: undeploy the legacy Edge function `vendor-application-notify` from the verified production Supabase project, once, on <date> ET only, followed by one read-only listing through the reviewed filter. Proceed only if the G3-R1 listing recorded in the S2a packet §10.3 shows it present and the latest `main` CI has passed. Run `npx -y supabase@2.116.0 functions delete vendor-application-notify --project-ref <ref>` once, then `node scripts/phase8-s1-filter.mjs functions --project-ref <ref>` once. Record the delete command's exit status and the filter's permitted output in §10. Do not invoke the function or request its URL, delete or redeploy any other function, change secrets, or read logs. If the delete fails, or the readback shows anything other than the same 10 functions as before with `vendor-application-notify` gone, stop and report back without retrying. This authorization covers that delete and that readback only.
@@ -527,8 +527,72 @@ If the Management API reports it as `REMOVED` rather than absent, that is record
 
 **Alternative:** the owner deletes it in the dashboard (Edge Functions → `vendor-application-notify` → settings → delete), and the agent runs only the readback, under the same authorization with the delete line removed.
 
+### 10.4a G3-09 result (2026-12-15 ET)
+
+**Authorization** (the owner, 2026-12-15 ET, verbatim):
+> I confirm I know of no external caller of vendor-application-notify and nobody relies on its team email. I authorize G3-09 on December 15, 2026 ET only. From one session, follow the preflight in §10.4 of the S2a packet, undeploy only that function from the verified production mercurius-marketplace project, and run one reviewed metadata readback. Confirm the retired function is gone or marked REMOVED and the other ten are unchanged from G3-R1. Stop and report any discrepancy without retrying. This authorization covers that undeploy and readback only.
+
+The first sentence is the owner's **OV-3** (no known outside caller) and **OV-4** (nobody relies on its team email) statement.
+
+**Preflight** (2026-12-15, 16:05 UTC / 11:05 EST):
+
+| Check | Observation |
+|---|---|
+| G3-R1 | Recorded in §10.3a with `vendor-application-notify` present (ACTIVE v101) |
+| `main` CI | `origin/main` is still `a24b178`. Latest `main` run 49540222067, push, on `a24b178`: success, attempt 1. No `supabase/` change after `a24b178` |
+| Worktree | A clean detached worktree at `a24b178` (`../mm-phase8-g309`), `git status --porcelain` empty. `supabase/functions/` holds the 10 declared slugs and no `vendor-application-notify` |
+| Filter | `scripts/phase8-s1-filter.mjs` blob `2800443231acab7785c611f86f3798b3f2ce652a` (committed and working copy), as for G3-R1 |
+| Delete command | `supabase@2.116.0 functions delete --help` read locally first, with no hosted call: it takes the function name and `--project-ref`, and shows no confirmation prompt |
+| Linked project | The main checkout's `supabase/.temp/project-ref` equals `linked-project.json`'s ref (name `mercurius-marketplace`), `project_id` in `supabase/config.toml` and the host of the Supabase URL in `.env.local`. This is the same source as R4 and G3-R1. Checked, not printed |
+| Overrides | No `SUPABASE_*` variable set |
+| One session | The three other agent sessions on this machine were idle at 16:05 UTC. Only this session ran the delete and the readback |
+
+**Delete**, once, from the clean worktree. `npx -y supabase@2.116.0 functions delete vendor-application-notify --project-ref <ref>` (stdin closed): started 16:05:41Z, ended 16:05:49Z, **exit 0**. Output, with the ref replaced:
+
+```
+{"function_slug":"vendor-application-notify","project_ref":"<ref>","message":"Deleted Edge Function."}
+```
+
+**Readback**, once, from the same worktree. `node scripts/phase8-s1-filter.mjs functions --project-ref <ref>`: started 16:05:53Z, ended 16:05:59Z, **exit 0**. Filter output, verbatim:
+
+```
+beta-access ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+checkout-request ACTIVE v107 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+create-checkout ACTIVE v102 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+customer-portal ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+job-lifecycle-worker ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+list-payment-methods ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+loyalty-recommend ACTIVE v101 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+refund-invoice ACTIVE v91 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+stripe-webhook ACTIVE v103 verify_jwt=false updated=2026-11-27T16:01:46.589Z
+vendor-invite ACTIVE v102 verify_jwt=true updated=2026-11-27T16:01:46.589Z
+```
+
+| Comparison | Observation |
+|---|---|
+| `vendor-application-notify` | **Absent** from the listing. It is not listed as `REMOVED` either |
+| The other 10 | `diff` against the §10.3a output with the `vendor-application-notify` line removed: **identical**. The status, version, `verify_jwt` and update time of each are unchanged from G3-R1 and R4 |
+| Unexpected slugs or refusals | None |
+| Discrepancy | None, so no retry was needed and none was made |
+
+**A-4:** retired on hosted, 2026-12-15 16:05:49Z (end of the delete).
+
+**Not done:**
+- No function was invoked or downloaded, and no function URL was requested.
+- No other function was deleted or deployed.
+- No secret was changed and no log was read.
+- No second delete or listing was made.
+- The temporary worktree was removed afterwards.
+- The raw outputs, which contain the ref, were kept only in the session's scratch directory.
+
+**Still to do** (repository only, separate; none done on this branch):
+- mark A-4 "retired" in the inventory;
+- retire the S1 `vendor-application-notify` probes (Q-S2a-4, now due);
+- record the delete time in `EDGE-FUNCTION-RECOVERY.md`;
+- the owner decides OV-5 (past logs).
+
 ### 10.5 Not done
 
-- No hosted read, listing, undeploy, migration, dry run, push, deployment or activation.
+- Apart from G3-R1 (§10.3a) and G3-09 (§10.4a), each run once under its own owner authorization: no hosted read, listing, undeploy, migration, dry run, push, deployment or activation.
 - No Supabase dashboard or Management API access; the OV-1 evidence above is GitHub metadata and public documentation only.
 - CI not rerun.
