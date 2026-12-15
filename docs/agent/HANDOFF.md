@@ -1,3 +1,15 @@
+# Phase 8 S2b: notification table hardening implemented for review (TRACE-170) — 2026-12-15 ET
+
+- **Base:** `main` `91c6905` (#308 merge). Branch `claude/phase8-s2b-notification-hardening`, worktree `../mm-phase8-s2b-impl`. The main checkout's uncommitted edits were not touched.
+- **Authority:** owner instruction, 2026-12-15 ET: local implementation on a disposable stack and a review PR only. It settles Q-S2b-1..5 ([S2b record](../../governance/PHASE-8-S2B-CHARACTERIZATION.md) §7).
+- **Done:**
+  - suite `146` pins first: 64/64 on the unchanged replay;
+  - migration `20261218001000`: `authenticated` loses table INSERT and UPDATE, keeps UPDATE (`read_at`); the admin INSERT policy is dropped; no dedupe key;
+  - expectation edits in 119 ×2 and 135 ×1, plus deviation D-1: 130 ×1 and 138 ×2;
+  - evidence in §7.4.
+- **Next:** Codex reviews the PR. **Before merge**, each separately authorized by the owner: dry run, `db push --linked`, migration-history readback (§7.5). Deploy to production is on, so a merge applies the migration.
+- **Unchanged:** no hosted read, dry run, push or merge. No `src/` or producer change. R5 Vercel pending. R3-2, AG-1, K-10 and K-12 open.
+
 # Phase 8 G3-09: legacy `vendor-application-notify` undeployed from production (TRACE-170) — 2026-12-15 ET
 
 - **Base:** `main` `a24b178`. Recorded on branch `claude/phase8-s2a-closeout-s2b-characterize` (PR #308). The run used a temporary clean worktree, since removed. The main checkout's two uncommitted edits were not touched.

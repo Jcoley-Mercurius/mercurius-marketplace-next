@@ -1,6 +1,6 @@
 # Phase 8 S2b: notification table hardening, offline characterization and proposed migration scope (TRACE-170)
 
-**Status:** for Codex review. Records only. No migration, test or `src/` change is made here, and none is authorized.
+**Status:** for Codex review. §1–§6 are the offline characterization (records only). §7 records the implementation the owner authorized on 2026-12-15 ET (local implementation and a review PR only).
 **Base:** `main` `a24b178` (#307 merge). **Prepared by:** Claude, 2026-12-15 ET, on branch `claude/phase8-s2a-closeout-s2b-characterize`.
 **Governs:** roadmap Phase 8; inventory A-3 ([Phase 8 inventory](PHASE-8-SECURITY-RECOVERY-INVENTORY.md)); scope-freeze §3.6 P8-1; PD-10; MPS §10 ("auditable"); M1 F-2 ([M1 repair plan](PHASE-7-AUDIT-COMPLETENESS-M1-REPAIR-PLAN.md) §1.3). Builds on the [S0/S1 handoff](PHASE-8-S0-S1-CODEX-HANDOFF.md) §4 "S2b", which it updates.
 
@@ -164,3 +164,102 @@ The PR therefore carries "do not merge before the authorized push" in its descri
 - Recipient DELETE stays out of scope (Q-S2-4).
 - Booking, payment, scheduler and email stay closed.
 - AG-1, K-10 and K-12 stay open.
+
+## 7. Implementation for review (2026-12-15 ET)
+
+**Authority:** the owner's instruction of 2026-12-15 ET: implement S2b under TRACE-170 from `main` `91c6905` (#308 merge), on a disposable local stack, and open a PR for Codex review. It settles Q-S2b-1 (remove the direct admin path), Q-S2b-2 (defer the dedupe key), Q-S2b-3 (pin first, then migrate), Q-S2b-4 (column grant) and Q-S2b-5 (a disposable local stack is authorized). No hosted read, dry run, push or merge is authorized.
+
+**Branch:** `claude/phase8-s2b-notification-hardening`, worktree `../mm-phase8-s2b-impl`. The main checkout's uncommitted edits were not touched.
+
+### 7.1 Commits
+
+| Commit | Change |
+|---|---|
+| 1, pin | New suite `146_phase8_s2b_notification_hardening.sql`, test only, written against the unchanged schema: **64/64 on a clean replay of `91c6905`** (253 migrations, latest `20261217001000`) |
+| 2, migrate | Migration `20261218001000_phase8_s2b_notification_hardening.sql`; suite 146's expectations moved to the new state (66/66); 119 ×2 and 135 ×1 as §2.6 |
+| 3, deviation | Three more "unchanged" pins on `public.notifications`, which §2.6 missed and the full suite found (§7.4): 130 test 2 (policy count 5 → 4); 138 tests 93–94 (policy count 5 → 4; `relacl` `authenticated=arwd` → `authenticated=rd`) |
+
+The migration, under `lock_timeout = '2s'`:
+- `revoke update` from `authenticated` at table level, then `grant update (read_at)`. The table-level REVOKE also removes column grants, so it runs first.
+- `revoke insert` from `authenticated`.
+- `drop policy "Admins can insert notifications"`. Plain `DROP POLICY`, not `IF EXISTS`, so a hosted drift fails the push loudly instead of passing silently.
+
+There is no dedupe key and no change to `src/`, producers, `notify_user`, the M1-A objects or realtime.
+
+### 7.2 What suite 146 pins and exercises
+
+- **P (pins):**
+  - RLS on, not forced; replica identity FULL; in `supabase_realtime`.
+  - The eleven columns.
+  - Table and column privileges of `PUBLIC`, `anon`, `authenticated` and `service_role`.
+  - The policies by name, command, roles and expressions; the one trigger.
+  - Of the **34** functions in `public` and `private` that write the table, none is `SECURITY INVOKER`. Six insert directly (including `notify_user`) and 28 call `notify_user`; none updates or deletes. §2.5's text scan counted 32.
+  - `notify_user`: one overload, no EXECUTE for `PUBLIC`, `anon` or `authenticated`.
+- **B (behaviour as each role; every probe rolled back):**
+  - The recipient's `read_at` writes exactly as `ownNotificationsController` and `useNotifications` issue them; clearing `read_at`.
+  - Each other column on an own row.
+  - Cross-account writes, including the admin's.
+  - Direct INSERT by the admin, vendor, homeowner and anon.
+  - `notify_user` called by each client role.
+  - `notify_user` as its owner.
+  - `admin_suspend_package` as the admin: one vendor message, captured in `private.audit_communications` and bound to its correction row with `communication_count` 1.
+  - Recipient SELECT and DELETE; admin SELECT; anon refused.
+
+### 7.3 Before and after
+
+| Behaviour | Before (`91c6905`) | After (`20261218001000`) |
+|---|---|---|
+| `authenticated` table privileges | DELETE, INSERT, SELECT, UPDATE | DELETE, SELECT, plus UPDATE (`read_at`) |
+| Policies | 5 | 4 (admin INSERT dropped) |
+| Recipient sets or clears `read_at` on an own row | allowed | allowed (unchanged) |
+| Recipient changes `id`, `user_id`, `type`, `severity`, `title`, `body`, `link`, the related ids or `created_at` on an own row | allowed (1 row) | refused, `42501 permission denied for table notifications` |
+| Title update aimed at other accounts' rows | runs, 0 rows | refused, `42501` |
+| Admin direct INSERT, to anyone | allowed, **no audit copy** | refused, `42501` |
+| Vendor or homeowner direct INSERT | refused, `42501` RLS violation | refused, `42501` permission denied |
+| anon direct INSERT | refused, `42501` permission denied | unchanged |
+| `notify_user` called by admin, vendor, homeowner or anon | refused, `42501 permission denied for function notify_user` | unchanged |
+| `notify_user` as owner; `admin_suspend_package` writes and captures | yes | yes (unchanged) |
+| Recipient SELECT and DELETE of own rows; admin SELECT of all | yes | yes (unchanged) |
+
+### 7.4 Evidence (local, `phase5-isolated` stack, synthetic data only)
+
+The stack's project id is `mercurius-phase5-isolated`, on ports 5552x. It was started for this slice and reset only by it. The other running local stack belongs to another project and was not touched. CLI 2.116.0 (repository `node_modules`, linked into the ignored `.phase5-local/tools-linux`, as in S1 R1).
+
+| Step | Head | Result |
+|---|---|---|
+| Clean replay of `main` | `91c6905` | 253 migrations, latest `20261217001000`, equal to the files |
+| Suite 146 before the migration | commit 1 | **64/64** |
+| Suite 146 after applying `20261218001000` | commit 1's suite | 27 failures, every one an intended flip (P-3 ×4, P-4, B-2 ×14, B-3 ×8). B-1, B-4, B-5, P-6 and P-7 unchanged |
+| Suite 146 after the expectation edits | commit 2 | **66/66** |
+| Reset, then full SQL suite (`phase5-db.sh test`) | commit 2 | 139 files, 10,515 tests; **3 failures**: 130 test 2 and 138 tests 93–94, the pins in D-1. Nothing else |
+| All 47 CI concurrency scripts, in CI order | commit 2 + 138 edit | **46 exit 0**. `phase5-retention-hold-coordination` exit 1 at "The hold waits on the lock Storage's transaction holds": a 1.5 s lock-timing race under host load 8–16 that does not touch notifications. Rerun alone: exit 0 (below) |
+| Reset, then full SQL suite (CI's "verify clean replay") | commit 2 + 138 edit | 1 failure: 130 test 2 (fixed in commit 3) |
+| **Final:** prepare, clean reset, full SQL suite | `09eacd3` (commit 3) | 254 migrations, latest `20261218001000`; **139 files, 10,515 tests, PASS** |
+| `phase5-retention-hold-coordination` rerun | `09eacd3` | **exit 0** |
+| Notification unit tests (7 files) | commit 2 | **272/272** |
+| Full unit suite (`npm run test:unit`) | `09eacd3` | **111 files, 1,995 tests, pass** |
+| `npm run lint`; `npm run scan:secrets` | commit 2 | exit 0 (7 existing warnings in `prototypes/`); pass |
+
+**Not run locally:**
+- CI's lifecycle job (a second stack, which this 5.6 GB host cannot hold alongside the first). Suite 146 was run through plain `psql`, as that job runs it, and starts with `create extension if not exists pgtap`.
+- Typecheck, build and the browser shards: there is no `src/` change. The three notification browser specs stub `/rest/v1/notifications` with an in-memory store and never reach the database.
+
+CI on the PR head is the acceptance for those.
+
+### 7.5 Release prerequisites (before merge)
+
+Deploy to production is on, with production branch `main` (§4, OV-1). **Merging this PR applies `20261218001000` on production.** So before merge, each step separately authorized by the owner:
+
+1. **Dry run:** `supabase db push --linked --dry-run`. It should list exactly `20261218001000`.
+2. **Push:** `supabase db push --linked`.
+3. **Migration-history readback:** a read-only check that hosted `supabase_migrations.schema_migrations` holds `20261218001000`. Ideally also a SELECT-only read of the hosted policies and `relacl`/`attacl` on `public.notifications`, to compare with suite 146's pins.
+
+Only then merge, which then applies nothing new. If the readback disagrees, stop and record it. Rollback, if ever needed, is a forward fix that restores the grants. The deployed app writes only `read_at`, so the push is safe before the deploy.
+
+### 7.6 Open for Codex
+
+- **D-1:** the suite 130 and 138 edits (§7.1 commit 3) go beyond the three assertions named in §2.6 and the owner's instruction. They are the same kind of intended change: one literal each.
+- **D-2:** the writer count is 34, not 32 (§7.2).
+- **Q-S2b-6:** should the hosted readback after the push also compare the grants and policies, or only the migration history?
+- The M1 D-1 observation (§2.3, admin producers outside M1-A's capture set) is unchanged and out of scope.
+
