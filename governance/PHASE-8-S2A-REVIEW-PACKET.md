@@ -338,7 +338,7 @@ After merge, and only under G3-09's own dated instruction: hosted undeploy, then
 | Q-S2a-1 | Retirement list (§4.1 b) or edit the dated inventory JSON (a)? |
 | Q-S2a-2 | Accept the shortened handler test name, and dropping the characterization comment with its case? |
 | Q-S2a-3 | Merge order: require OV-1 before the S2a merge? If the integration deploys functions, should G3-09 come first, so the merge cannot leave a different hosted state than the one read back? |
-| Q-S2a-4 | Keep the S1 probes for `vendor-application-notify` until G3-09's readback, then retire them in a later slice? |
+| Q-S2a-4 | Keep the S1 probes for `vendor-application-notify` until G3-09's readback, then retire them in a later slice? **Retired on 2026-12-15 ET after G3-09's readback, on the owner's instruction.** The webhook and cron booleans now test for `/functions/v1/` (S1 record §9); Codex reviews the change |
 | Q-S2a-5 | Can S2a be implemented before S0's disposition, given it is repository-only and removes no reviewed behaviour? The inventory's order says after S0 |
 
 ## 9. Not done
@@ -587,7 +587,7 @@ vendor-invite ACTIVE v102 verify_jwt=true updated=2026-11-27T16:01:46.589Z
 
 **Still to do** (repository only, separate; none done on this branch):
 - ~~mark A-4 "retired" in the inventory~~ **done 2026-12-15 ET** (inventory A-4: Present, retired);
-- retire the S1 `vendor-application-notify` probes (Q-S2a-4, now due);
+- ~~retire the S1 `vendor-application-notify` probes (Q-S2a-4)~~ **done 2026-12-15 ET**: `scripts/phase8-s1-security-readback.sql` blob `a7a9a4f…`, proposed in S1 record §9;
 - ~~record the delete time in `EDGE-FUNCTION-RECOVERY.md`~~ **done 2026-12-15 ET**;
 - the owner decides OV-5 (past logs).
 

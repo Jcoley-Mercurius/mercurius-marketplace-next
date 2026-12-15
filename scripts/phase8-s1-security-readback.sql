@@ -48,7 +48,7 @@ admin_snapshot as (
     count(*) as n from admins a
 ),
 -- Database webhooks: triggers whose function is supabase_functions.http_request. Arguments hold the
--- URL and headers (possibly a key), so only the trigger, its table and slug booleans are returned.
+-- URL and headers (possibly a key), so only the trigger, its table and one boolean are returned.
 hook_triggers as (
   select t.tgrelid::regclass::text as tbl, t.tgname, encode(t.tgargs, 'escape') as args
   from pg_trigger t join pg_proc p on p.oid = t.tgfoid join pg_namespace n on n.oid = p.pronamespace
@@ -57,7 +57,6 @@ hook_triggers as (
 cron_jobs as (
   select (xpath('/row/v/text()', query_to_xml(
     'select coalesce(string_agg(jobname || '':'' || schedule || '':active='' || active::text'
-    || ' || '':vendor-application-notify='' || (position(''vendor-application-notify'' in command) > 0)::text'
     || ' || '':functions_v1='' || (position(''/functions/v1/'' in command) > 0)::text'
     || ' || '':literal_jwt='' || (command ~ ''eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+'')::text,'
     || ' '','' order by jobname collate "C"), ''none'') as v from cron.job', false, true, '')))[1]::text as v
@@ -113,8 +112,10 @@ union all select 'A2', 'realtime publication tables',
   coalesce((select string_agg(schemaname || '.' || tablename, ',' order by schemaname, tablename collate "C") from pg_publication_tables where pubname = 'supabase_realtime'), 'none'),
   'local baseline'
 -- A-4: database paths to Edge functions (deployed state itself is R4, a Management API read).
-union all select 'A4', 'database webhooks (table:trigger:calls vendor-application-notify)',
-  coalesce((select string_agg(tbl || ':' || tgname || ':' || (position('vendor-application-notify' in args) > 0)::text, ',' order by tbl, tgname collate "C") from hook_triggers), 'none'), 'none'
+-- The vendor-application-notify probes were retired after G3-09 undeployed it (2026-12-15 ET); the
+-- webhook and cron booleans now test for /functions/v1/, which covers any Edge function.
+union all select 'A4', 'database webhooks (table:trigger:calls /functions/v1/)',
+  coalesce((select string_agg(tbl || ':' || tgname || ':' || (position('/functions/v1/' in args) > 0)::text, ',' order by tbl, tgname collate "C") from hook_triggers), 'none'), 'none'
 union all select 'A4', 'functions (any schema) whose definition calls /functions/v1/ or net.http_',
   coalesce((select string_agg(n.nspname || '.' || p.proname, ',' order by n.nspname, p.proname collate "C") from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname not in ('pg_catalog', 'information_schema', 'net', 'supabase_functions', 'extensions', 'graphql', 'graphql_public', 'realtime', 'storage', 'auth', 'vault', 'cron', 'pgbouncer')

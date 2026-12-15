@@ -88,7 +88,7 @@ Josh opens the label row himself, in his own terminal and not through the agent,
 | A2 public tables without RLS | A-2 | `none` | Any name is a finding (no fix in S1) |
 | A2 anon table access; definer functions without `search_path`; anon-executable public functions; views without `security_invoker`; realtime tables | A-2, G2-06 | Equal to the R1 baseline. Indicative (older local stack): 11 public catalog/coverage tables anon can read; `none`; `9|e8af37f3…`; `none`; 4 tables | A difference is a drift finding. A SECURITY DEFINER function without a fixed `search_path` is a finding against the ruled requirement (Q7). Unexplained drift stays open |
 | A2 private schema usage; private relations open to clients | A-2 | `false|false`; `none` | A `true` or a name is a finding |
-| A4 database webhooks; functions calling `/functions/v1/` or `net.http_`; cron jobs (booleans, no command) | A-4, PD-1 | `none`; baseline (`none`); `cron not installed` or `none` | An active cron job, or a webhook to `vendor-application-notify`: record as a finding. **Do not disable it** |
+| A4 database webhooks; functions calling `/functions/v1/` or `net.http_`; cron jobs (booleans, no command) | A-4, PD-1 | `none`; baseline (`none`); `cron not installed` or `none` | An active cron job, or a webhook to `vendor-application-notify`: record as a finding. **Since 2026-12-15 ET** (probes retired after G3-09), the webhook and cron booleans test for `/functions/v1/` (any Edge function) instead of that slug; any webhook calling an Edge function, or an active cron job, is a finding. **Do not disable it** |
 | A5 `record_match_offer` exists, definer, md5 | A-5, P8-3, G2-06 | Equal to the R1 baseline (indicative `true|true|cb5f13ee…`) | Different md5: record |
 | A5 triggers executing it; `trg_record_match_offer` anywhere | A-5 | `none`; `0` | **Any attached trigger is a P8-3 finding.** Record and report the same day. No detach in S1 |
 | A5 execute grants | A-5 | Equal to baseline (indicative `false|false|false`) | Record |
@@ -1103,6 +1103,20 @@ PR #302 merged these two blobs as `main` `2f2568c` (checked 2026-12-13 ET).
 |---|---|
 | `scripts/phase8-s1-filter.mjs` | `2800443231acab7785c611f86f3798b3f2ce652a` (proposed) |
 | `scripts/phase8-s1-filter.test.mjs` | `8fffbdffc4d53b3ff4b8f4b40d9359da6d7514a5` (proposed) |
+
+**Proposed 2026-12-15 ET (TRACE-170: `vendor-application-notify` probes retired after G3-09; Codex review pending).** This blob supersedes the readback row above for any later R2. The other blobs are unchanged.
+- **What changed:**
+  - the webhook row's label and boolean, `calls vendor-application-notify` → `calls /functions/v1/` (expected still `none`);
+  - the cron row's `vendor-application-notify=` field is removed (`functions_v1=` and `literal_jwt=` remain);
+  - two comments.
+- **Unchanged:** the R2 baseline values, since neither row had a match on the R1 replay. The `scan` patterns, the mutation check (it reads only the A1 rows from this script) and the filter are also unchanged.
+- **Checked offline only**, in a throwaway `postgres:15` container with no published port, removed afterwards; no Mercurius stack or hosted read:
+  - both the old and the new script pass a PL/pgSQL syntax parse, and a broken-syntax control is rejected;
+  - the extracted A4 rows, on fixtures (one webhook trigger and one cron job calling `/functions/v1/vendor-application-notify`, plus one of each that does not), give the same `true`/`false` per trigger. The cron row is identical apart from the removed field.
+
+| Script | Blob |
+|---|---|
+| `scripts/phase8-s1-security-readback.sql` | `a7a9a4f49983866fd7f9984c0e110a152d32a0e0` (proposed; was `b245788e…`) |
 
 ## 10. Verification done in this follow-up (local only)
 
