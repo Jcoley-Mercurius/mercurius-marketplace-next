@@ -134,9 +134,9 @@ select is(pg_temp.call(7, format('with d as (delete from public.notifications wh
   'a vendor cannot delete other accounts'' rows');
 select is((select count(*) from public.notifications where id in (pg_temp.n(20), pg_temp.n(21)) and read_at is null), 2::bigint, 'those rows are unchanged');
 select is(pg_temp.err(format('select pg_temp.call(7, %L)', format($q$with i as (insert into public.notifications(user_id,type,severity,title) values (%L,'x','info','x') returning 1) select to_jsonb(count(*)) from i$q$, pg_temp.u(7)))),
-  '42501: new row violates row-level security policy for table "notifications"', 'a vendor cannot write a notice, even to itself');
+  '42501: permission denied for table notifications', 'a vendor cannot write a notice, even to itself (no INSERT grant, 20261218001000)');
 select is(pg_temp.err(format('select pg_temp.call(7, %L)', format($q$with i as (insert into public.notifications(user_id,type,severity,title) values (%L,'x','info','x') returning 1) select to_jsonb(count(*)) from i$q$, pg_temp.u(4)))),
-  '42501: new row violates row-level security policy for table "notifications"', 'or to another account');
+  '42501: permission denied for table notifications', 'or to another account');
 select is(pg_temp.mark(7, array[pg_temp.n(20), pg_temp.n(21)]), 0::bigint, 'marking with other accounts'' ids changes nothing');
 
 -- "Mark visible as read": only the ids loaded and shown (here the first page of 4: n1, n4, n3, n2).

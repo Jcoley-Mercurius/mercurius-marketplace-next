@@ -1,5 +1,10 @@
 -- Phase 8 S2b (TRACE-170; inventory A-3, scope-freeze §3.6 P8-1, PD-10, M1 F-2): notification table
--- hardening. Characterization: governance/PHASE-8-S2B-CHARACTERIZATION.md.
+-- hardening, migration 20261218001000. Characterization: governance/PHASE-8-S2B-CHARACTERIZATION.md.
+--
+-- History: the first commit of this suite pinned the state before the migration on a clean replay of
+-- main 91c6905 (authenticated held table INSERT and UPDATE; "Admins can insert notifications"; a
+-- recipient could rewrite any column of an own row; an admin's direct insert left no audit copy). The
+-- migration commit changes only the expectations that the migration is meant to change.
 --
 -- Parts: P pins the table's grants, column privileges, RLS, policies, trigger, columns, realtime
 -- membership, notify_user's EXECUTE and that every function writing the table is SECURITY DEFINER.
@@ -95,13 +100,11 @@ create function pg_temp.updatable(role text) returns text language sql stable as
     and has_column_privilege(role, 'public.notifications'::regclass, attname, 'UPDATE') $$;
 
 select is(pg_temp.table_privs(),
-  'authenticated=DELETE,INSERT,SELECT,UPDATE;service_role=DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE',
-  'P-3: table privileges; anon and PUBLIC hold none');
-select is(pg_temp.column_privs(), '', 'P-3: no column-level grants');
-select is(pg_temp.updatable('authenticated'),
-  'id,user_id,type,severity,title,body,link,related_request_id,related_contractor_id,read_at,created_at',
-  'P-3: authenticated may UPDATE every column');
-select is(has_any_column_privilege('authenticated', 'public.notifications', 'INSERT'), true, 'P-3: authenticated may INSERT');
+  'authenticated=DELETE,SELECT;service_role=DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE',
+  'P-3: table privileges: authenticated keeps SELECT and DELETE only; service_role unchanged; anon and PUBLIC hold none');
+select is(pg_temp.column_privs(), 'authenticated.read_at=UPDATE', 'P-3: one column grant, UPDATE (read_at) to authenticated');
+select is(pg_temp.updatable('authenticated'), 'read_at', 'P-3: authenticated may UPDATE read_at only');
+select is(has_any_column_privilege('authenticated', 'public.notifications', 'INSERT'), false, 'P-3: authenticated may not INSERT');
 select is(has_any_column_privilege('anon', 'public.notifications', 'SELECT')
   or has_any_column_privilege('anon', 'public.notifications', 'INSERT')
   or has_any_column_privilege('anon', 'public.notifications', 'UPDATE')
@@ -110,12 +113,11 @@ select is(has_any_column_privilege('anon', 'public.notifications', 'SELECT')
 select is((select string_agg(policyname || ' | ' || cmd || ' | ' || array_to_string(roles, ',') || ' | '
     || coalesce(qual, '-') || ' | ' || coalesce(with_check, '-'), E'\n' order by policyname)
   from pg_policies where schemaname = 'public' and tablename = 'notifications'),
-  'Admins can insert notifications | INSERT | public | - | has_role(auth.uid(), ''admin''::app_role)' || E'\n'
-  || 'Admins can view all notifications | SELECT | public | has_role(auth.uid(), ''admin''::app_role) | -' || E'\n'
+  'Admins can view all notifications | SELECT | public | has_role(auth.uid(), ''admin''::app_role) | -' || E'\n'
   || 'Users can delete own notifications | DELETE | public | (auth.uid() = user_id) | -' || E'\n'
   || 'Users can mark own notifications read | UPDATE | public | (auth.uid() = user_id) | (auth.uid() = user_id)' || E'\n'
   || 'Users can view own notifications | SELECT | public | (auth.uid() = user_id) | -',
-  'P-4: the policies by name, command, roles, USING and WITH CHECK');
+  'P-4: the four policies by name, command, roles, USING and WITH CHECK');
 
 select is((select string_agg(tgname || ' ' || tgfoid::regprocedure::text, ',' order by tgname)
   from pg_trigger where tgrelid = 'public.notifications'::regclass and not tgisinternal),
@@ -191,40 +193,45 @@ insert into other_columns values
   ('severity', 'severity = ''critical'''), ('title', 'title = ''Changed'''), ('body', 'body = ''Changed'''),
   ('link', 'link = ''/changed'''), ('related_request_id', 'related_request_id = null'),
   ('related_contractor_id', 'related_contractor_id = null'), ('created_at', 'created_at = now()');
-select is(pg_temp.probe(pg_temp.u(1), pg_temp.upd(assignment, array[pg_temp.n(1)])), '1',
-  'B-2: H changes ' || col || ' on an own row') from other_columns order by col;
-select is(pg_temp.probe(pg_temp.u(1), pg_temp.upd('title = ''Changed'', read_at = now()', array[pg_temp.n(1)])), '1',
-  'B-2: H changes title together with read_at');
-select is(pg_temp.probe(pg_temp.u(1), pg_temp.upd('title = ''Changed''', array[pg_temp.n(3), pg_temp.n(4)])), '0',
-  'B-2: H''s title update aimed at other accounts'' rows runs and changes none');
+select is(pg_temp.probe(pg_temp.u(1), pg_temp.upd(assignment, array[pg_temp.n(1)])), 'error 42501: permission denied for table notifications',
+  'B-2: H cannot change ' || col || ' on an own row') from other_columns order by col;
+select is(pg_temp.probe(pg_temp.u(1), pg_temp.upd('title = ''Changed'', read_at = now()', array[pg_temp.n(1)])), 'error 42501: permission denied for table notifications',
+  'B-2: nor title together with read_at');
+select is(pg_temp.probe(pg_temp.u(2), pg_temp.upd('body = ''Changed''', array[pg_temp.n(4)])), 'error 42501: permission denied for table notifications',
+  'B-2: V cannot change body on its own row');
+select is(pg_temp.probe(pg_temp.u(1), pg_temp.upd('title = ''Changed''', array[pg_temp.n(3), pg_temp.n(4)])), 'error 42501: permission denied for table notifications',
+  'B-2: H''s title update aimed at other accounts'' rows is refused');
 select is(pg_temp.probe(pg_temp.u(1), pg_temp.upd(format('user_id = %L', pg_temp.u(4)), array[pg_temp.n(1)])),
-  'error 42501: new row violates row-level security policy for table "notifications"', 'B-2: H cannot give an own row to O');
-select is(pg_temp.probe(pg_temp.adm(), pg_temp.upd('title = ''Changed''', array[pg_temp.n(3)])), '0',
-  'B-2: the admin cannot change another account''s row');
+  'error 42501: permission denied for table notifications', 'B-2: H cannot give an own row to O');
+select is(pg_temp.probe(pg_temp.adm(), pg_temp.upd('title = ''Changed''', array[pg_temp.n(3)])), 'error 42501: permission denied for table notifications',
+  'B-2: the admin cannot change another account''s title');
+select is(pg_temp.probe(pg_temp.adm(), pg_temp.upd('read_at = now()', array[pg_temp.n(3)])), '0',
+  'B-2: nor mark another account''s row read (own-row UPDATE policy)');
 select is((select count(*)::int from public.notifications where id in (pg_temp.n(1), pg_temp.n(2), pg_temp.n(3), pg_temp.n(4))
   and (title = 'Changed' or read_at is not null)), 0, 'B-2: every probe was rolled back');
 
 -- ===================================================================================================
 -- B-3  Direct INSERT and notify_user from client roles
 -- ===================================================================================================
-select is(pg_temp.probe(pg_temp.adm(), pg_temp.ins(pg_temp.u(4))), '1', 'B-3: the admin writes a message to O directly');
-select is(pg_temp.probe(pg_temp.adm(), pg_temp.ins(pg_temp.adm())), '1', 'B-3: the admin writes one to itself');
+select is(pg_temp.probe(pg_temp.adm(), pg_temp.ins(pg_temp.u(4))), 'error 42501: permission denied for table notifications', 'B-3: the admin cannot write a message to O directly');
+select is(pg_temp.probe(pg_temp.adm(), pg_temp.ins(pg_temp.adm())), 'error 42501: permission denied for table notifications', 'B-3: nor to itself');
 select is(pg_temp.probe(pg_temp.u(2), pg_temp.ins(pg_temp.u(2))),
-  'error 42501: new row violates row-level security policy for table "notifications"', 'B-3: V cannot write one to itself');
+  'error 42501: permission denied for table notifications', 'B-3: V cannot write one to itself');
 select is(pg_temp.probe(pg_temp.u(2), pg_temp.ins(pg_temp.u(1))),
-  'error 42501: new row violates row-level security policy for table "notifications"', 'B-3: or to H');
+  'error 42501: permission denied for table notifications', 'B-3: or to H');
 select is(pg_temp.probe(pg_temp.u(1), pg_temp.ins(pg_temp.u(1))),
-  'error 42501: new row violates row-level security policy for table "notifications"', 'B-3: H cannot write one to itself');
+  'error 42501: permission denied for table notifications', 'B-3: H cannot write one to itself');
 select is(pg_temp.probe(pg_temp.u(1), pg_temp.ins(pg_temp.u(4))),
-  'error 42501: new row violates row-level security policy for table "notifications"', 'B-3: or to O');
+  'error 42501: permission denied for table notifications', 'B-3: or to O');
 select is(pg_temp.probe(null, pg_temp.ins(pg_temp.u(1))),
   'error 42501: permission denied for table notifications', 'B-3: anon cannot write one');
 
--- The direct admin write opens no capture, so it leaves no audit copy (A-3's gap).
-select is(pg_temp.as_user(pg_temp.adm(), pg_temp.ins(pg_temp.u(4), pg_temp.n(10))), '1', 'B-3: the admin''s direct write, kept');
-select is((select count(*)::int from public.notifications where id = pg_temp.n(10)), 1, 'B-3: the message exists');
+-- Before 20261218001000 this direct admin write succeeded outside any capture and left no audit copy
+-- (A-3's gap). Now it is refused, so no unaudited admin message exists.
+select is(pg_temp.as_user(pg_temp.adm(), pg_temp.ins(pg_temp.u(4), pg_temp.n(10))), 'error 42501: permission denied for table notifications', 'B-3: the admin''s direct write, not kept');
+select is((select count(*)::int from public.notifications where id = pg_temp.n(10)), 0, 'B-3: no message exists');
 select is((select count(*)::int from private.audit_communications where notification_id = pg_temp.n(10)), 0,
-  'B-3: and has no audit copy');
+  'B-3: and no audit copy');
 
 create function pg_temp.notify(recipient uuid) returns text language sql immutable as $$
   select format('select public.notify_user(%L, ''synthetic'', ''info'', ''S2b via notify_user'', ''Synthetic'', ''/dashboard'')::text', recipient) $$;
