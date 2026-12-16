@@ -254,6 +254,17 @@ Deploy to production is on, with production branch `main` (§4, OV-1). **Merging
 2. **Push:** `supabase db push --linked`.
 3. **Migration-history readback:** a read-only check that hosted `supabase_migrations.schema_migrations` holds `20261218001000`. Ideally also a SELECT-only read of the hosted policies and `relacl`/`attacl` on `public.notifications`, to compare with suite 146's pins.
 
+**7.5a Dry run, run 2026-12-15 ET (owner authorization of the dry run only):**
+- **Pre-flight:**
+  - PR #309 open at `ed41912`; `main` `91c6905` unchanged;
+  - PR CI run 49638507994 success on `ed41912` (six jobs);
+  - the CLI is 2.116.0 from the repository;
+  - linked ref `vugqqyemuptlvcieihww` ("mercurius-marketplace") in both the worktree and the main checkout.
+- **Run:** `supabase db push --linked --dry-run`, once, 2026-12-16T01:31:11Z–01:31:13Z UTC, exit 0. The output was "Would push these migrations: • 20261218001000_phase8_s2b_notification_hardening.sql", with JSON `upToDate:false`, `migrations` = exactly that file, and no seeds or roles.
+- **What this shows:** hosted holds every migration through `20261217001000`, and nothing past it is unexpected.
+- **Not done:** no push, no readback, no other hosted read.
+- **Next:** the push (step 2) and the migration-history readback (step 3), each needing its own authorization.
+
 Only then merge, which then applies nothing new. If the readback disagrees, stop and record it. Rollback, if ever needed, is a forward fix that restores the grants. The deployed app writes only `read_at`, so the push is safe before the deploy.
 
 ### 7.6 Open for Codex

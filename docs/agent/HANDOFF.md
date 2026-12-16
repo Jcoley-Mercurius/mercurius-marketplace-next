@@ -7,6 +7,7 @@
   - migration `20261218001000`: `authenticated` loses table INSERT and UPDATE, keeps UPDATE (`read_at`); the admin INSERT policy is dropped; no dedupe key;
   - expectation edits in 119 ×2 and 135 ×1, plus deviation D-1: 130 ×1 and 138 ×2;
   - evidence in §7.4.
+- **Dry run done (owner authorization, 2026-12-15 ET, §7.5a):** run once at 01:31:11Z UTC on 12-16, exit 0. It would push exactly `20261218001000`.
 - **Next:** Codex reviews the PR. **Before merge**, each separately authorized by the owner: dry run, `db push --linked`, migration-history readback (§7.5). Deploy to production is on, so a merge applies the migration.
 - **Unchanged:** no hosted read, dry run, push or merge. No `src/` or producer change. R5 Vercel pending. R3-2, AG-1, K-10 and K-12 open.
 
