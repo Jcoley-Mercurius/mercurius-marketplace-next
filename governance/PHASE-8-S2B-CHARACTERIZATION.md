@@ -304,3 +304,13 @@ Only then merge, which then applies nothing new. If the readback disagrees, stop
 - **Q-S2b-6 (answered):** the owner authorized the hosted comparison; it ran after the push and matched all 18 pins (§7.5d).
 - The M1 D-1 observation (§2.3, admin producers outside M1-A's capture set) is unchanged and out of scope.
 
+
+### 7.7 Merge and post-merge record (2026-12-15 ET; recorded on branch `claude/phase8-s3-security-headers`)
+
+- **Merge:** the owner merged PR #309 at 2026-12-16T04:17:11Z UTC (23:17 ET on 12-15), head `1605082`, as `main` `bf8ec44`. `main` had not moved from `91c6905`, so `bf8ec44`'s tree equals `1605082`'s (`2905612…`). No GitHub review is recorded on #309; Codex review of the implementation (§7.6) is still outstanding.
+- **Production readback on the PR:** the readbacks that #309 carries were made **before** the merge, each under its own owner authorization: migration history (§7.5c, 03:39:28Z) and the hosted policy and grant comparison, 18 of 18 equal to suite 146 and suite 138 (§7.5d, 03:41:16Z). The migration was already applied (§7.5b), so the merge applied nothing new. **No hosted read was made after the merge**; that the hosted state is unchanged since 03:41Z is expected, not observed.
+- **GitHub checks on `bf8ec44` (read 04:28–04:47Z):**
+  - CI run 49716992458 (push, attempt 1): `backend` success 04:27:54Z, `lifecycle` success 04:31:02Z, `application` success 04:33:09Z, `browser (1)` success 04:41:50Z, `browser (3)` success 04:41:59Z, `browser (2)` success 04:45:57Z; run success, completed 04:45:58Z;
+  - "Supabase Preview" success, 04:18:18–04:18:28Z (no output read);
+  - Vercel commit status "Deployment has completed", 04:17:40Z. Production READY and the serving deployment were **not** verified (no Vercel read).
+- **Not done:** no post-merge hosted read, behavioural probe, Vercel read, rerun or deployment action.
