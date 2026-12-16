@@ -23,7 +23,8 @@ export type RequestReadback = {
 
 export type MatchingStart = "not_needed" | "started" | "failed";
 export type CheckoutState =
-  | { kind: "not_offered"; reason: "quote" | "multiple" }
+  // "plan": TRACE-172 (DEC-2026-088), one payment for the plan after every provider confirms.
+  | { kind: "not_offered"; reason: "quote" | "multiple" | "plan" }
   | { kind: "failed" }
   | { kind: "pending" };
 
@@ -181,6 +182,7 @@ function paymentLine(mode: ServiceConfirmation["mode"], amount: number | null, r
   if (mode === "deposit_quote") return "Quote required. Any deposit is set only when you accept a quote. Nothing has been charged.";
   if (mode === "custom_quote") return "Quote required. No amount is set yet and nothing has been charged.";
   if (checkout.kind === "failed") return `${price}. Payment didn’t start from this page. Check this request in your dashboard before paying.`;
+  if (checkout.kind === "not_offered" && checkout.reason === "plan") return `${price}. You pay once for the whole plan, after every provider has confirmed. Nothing has been charged.`;
   if (checkout.kind === "not_offered" && checkout.reason === "multiple") return `${price}. Online payment isn’t available for a plan with more than one service, so payment wasn’t requested.`;
   return `${price}. Payment isn’t complete until secure checkout confirms it.`;
 }

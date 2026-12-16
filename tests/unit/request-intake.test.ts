@@ -271,6 +271,9 @@ describe("honest confirmation", () => {
     expect(failed).toContain("Check this request in your dashboard before paying");
     expect(failed).not.toMatch(/no payment was collected/i);
     expect(confirm([request({}), request({ request_id: "r2", service_id: "house-cleaning", selection_index: 1 })], [row({}), row({ id: "r2" })], { checkout: { kind: "not_offered", reason: "multiple" } })[0].payment).toContain("payment wasn’t requested");
+    // TRACE-172 (DEC-2026-088): with plan checkout activated, the plan is paid once, later.
+    const plan = confirm([request({}), request({ request_id: "r2", service_id: "house-cleaning", selection_index: 1 })], [row({}), row({ id: "r2" })], { checkout: { kind: "not_offered", reason: "plan" } })[0].payment;
+    expect(plan).toContain("You pay once for the whole plan, after every provider has confirmed. Nothing has been charged.");
   });
 });
 

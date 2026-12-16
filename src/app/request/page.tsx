@@ -65,6 +65,7 @@ import { useTrialAccess } from "@/hooks/useTrialAccess";
 import { BookingClosedState } from "@/components/early-access/BookingClosedState";
 import { activeCells, bookingState, describeCells, earlyAccessServicesFromQuery } from "@/lib/earlyAccessExperience";
 import { paymentFunctionError, sameOriginReviewUrl } from "@/lib/payments";
+import { parsePlanPayment } from "@/lib/planPayment";
 import {
   centsLabel,
   choiceFromOption,
@@ -1055,6 +1056,14 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
       matching[request.request_id] = error ? "failed" : "started";
     }
     if (Object.keys(matching).length) rows = await readRequests(record);
+    // TRACE-172 (DEC-2026-088): when plan checkout is activated, a plan with more than one service
+    // is paid once, later. A failed read keeps the wording that promises nothing.
+    if (requests.length > 1) {
+      const { data, error } = await createClient().rpc("homeowner_plan_payment", { p_request: requests[0].request_id });
+      if (!error && parsePlanPayment(data)?.activated) {
+        setPostSave((current) => current && current.checkout.kind === "not_offered" ? { ...current, checkout: { kind: "not_offered", reason: "plan" } } : current);
+      }
+    }
     setPostSave((current) => current && { ...current, loading: false, readback: rows, readbackFailed: rows === null, matching: { ...current.matching, ...matching } });
 
     const payableRow = rows?.find((row) => row.id === payable?.request_id);

@@ -154,8 +154,8 @@ export function PlanningServiceCard({
                 {localStatus
                   ? <Badge variant="secondary" className="w-fit border-border-strong bg-muted text-foreground">{localStatus.label}</Badge>
                   : <PlanningAvailabilityBadge availability={availableNow ? "fixed" : service.availability} variant={variant} />}
-                {layout === "tile" && <PlanningCardPrice variant={variant} label={cardPrice} />}
-                {layout === "row" && <span className="sm:hidden"><PlanningCardPrice variant={variant} label={cardPrice} /></span>}
+                {layout === "tile" && <PlanningCardPrice variant={variant} label={cardPrice} local={Boolean(localStatus)} />}
+                {layout === "row" && <span className="sm:hidden"><PlanningCardPrice variant={variant} label={cardPrice} local={Boolean(localStatus)} /></span>}
               </div>
               {requestedProviderName && (
                 <p className={cn("mt-3 flex items-center gap-1 text-xs font-medium", dark ? "text-accent" : "text-sage-dark")}>
@@ -166,7 +166,7 @@ export function PlanningServiceCard({
           </div>
           {layout === "row" && (
             <>
-              <div className="hidden shrink-0 text-right sm:block"><PlanningCardPrice variant={variant} label={cardPrice} /></div>
+              <div className="hidden shrink-0 text-right sm:block"><PlanningCardPrice variant={variant} label={cardPrice} local={Boolean(localStatus)} /></div>
               <SelectionMark selected={selected} variant={variant} showPlus />
             </>
           )}
@@ -368,7 +368,10 @@ function PlanningAction({ label, href, onAction, onBeforeNavigate, disabled, cla
   return <Button type="button" size={compact ? "default" : "lg"} disabled={disabled} onClick={onAction} className={styles}>{label}<ArrowRight className="h-4 w-4" /></Button>;
 }
 
-function PlanningCardPrice({ variant, label }: { variant: PlanningVariant; label: string | null }) {
+function PlanningCardPrice({ variant, label, local = false }: { variant: PlanningVariant; label: string | null; local?: boolean }) {
+  // With an address-specific status and no price for that address, the status badge is the whole
+  // answer: "Price confirmed before booking" would be wrong for a service that is not available.
+  if (!label && local) return null;
   if (label) return <span className={cn("text-sm font-semibold", variant === "dark" ? "text-white" : "text-foreground")}>{label}</span>;
   return <span className={cn("text-xs", variant === "dark" ? "text-white/45" : "text-muted-foreground")}>Price confirmed before booking</span>;
 }

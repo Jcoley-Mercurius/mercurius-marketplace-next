@@ -360,6 +360,10 @@ test.describe("local price on the services step (TRACE-171)", () => {
     await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("Available.");
     await expect(localPlan(page).locator("#availability-house-cleaning")).toContainText("Quote required.");
     await expect(localPlan(page).locator("#availability-pool-service")).toContainText("Not available yet in your area.");
+    // A service that is not available here makes no promise about a price.
+    const unavailableCard = page.locator("button", { hasText: "Not available yet in your area" }).first();
+    await expect(unavailableCard).toBeVisible();
+    await expect(unavailableCard).not.toContainText("Price confirmed before booking");
     // The plan summary carries the checked amounts, not the published rates.
     await expect(aside).toContainText("Fixed prices in 33904");
     await expect(aside).toContainText("$100.00");
