@@ -10,8 +10,9 @@
 - **Dry run done (owner authorization, 2026-12-15 ET, §7.5a):** run once at 01:31:11Z UTC on 12-16, exit 0. It would push exactly `20261218001000`.
 - **Push done (owner authorization, 2026-12-15 ET, §7.5b):** a fresh dry run again listed exactly `20261218001000`; `db push --linked` ran once at 03:32:33Z UTC on 12-16, exit 0, and applied exactly that migration.
 - **Readback done (owner authorization, 2026-12-15 ET, §7.5c):** one SELECT at 03:39:28Z UTC on 12-16, exit 0. `20261218001000` is recorded once with 6 statements; 254 recorded equals 254 files; none later. The release prerequisites are complete.
-- **Next:** Codex review, then the owner's merge, which applies nothing new. Q-S2b-6 (a hosted policy/grant comparison) is still open.
-- **Unchanged:** no other hosted read and no merge. No `src/` or producer change. R5 Vercel pending. R3-2, AG-1, K-10 and K-12 open.
+- **Hosted policy/grant comparison done (owner authorization, 2026-12-15 ET, §7.5d; Q-S2b-6):** one catalog SELECT at 03:41:16Z UTC on 12-16, exit 0. 18 of 18 match suite 146's pins and suite 138's `relacl`.
+- **Next:** Codex review, then the owner's merge, which applies nothing new.
+- **Unchanged:** no hosted behavioural probe, data read or merge. No `src/` or producer change. R5 Vercel pending. R3-2, AG-1, K-10 and K-12 open.
 
 # Phase 8 G3-09: legacy `vendor-application-notify` undeployed from production (TRACE-170) — 2026-12-15 ET
 

@@ -283,12 +283,24 @@ Deploy to production is on, with production branch `main` (§4, OV-1). **Merging
 - **Not done:** no policy or grant comparison on hosted (Q-S2b-6 still open), no other hosted read, no merge.
 - **Next:** Codex review, then the owner's merge. A merge applies nothing new.
 
+**7.5d Hosted policy and grant comparison, run 2026-12-15 ET (owner authorization of this read only; answers Q-S2b-6):**
+- **Run:** one SELECT via `supabase db query --linked -f`, 2026-12-16T03:41:16Z–03:41:20Z UTC, exit 0. It inlines suite 146's pins P-1..P-7 as catalog reads (no temp objects, no data rows read) and adds suite 138's `relacl` literal. The log has no secret-pattern lines.
+- **Result: 18 of 18 match the suite's expected values:**
+  - P-1: RLS on, not forced, replica identity FULL; in `supabase_realtime`;
+  - P-2: the eleven columns, no dedupe key;
+  - P-3: `authenticated=DELETE,SELECT`; `service_role` unchanged; one column grant, `authenticated.read_at=UPDATE`; `authenticated` may UPDATE only `read_at` and may not INSERT; `anon` holds nothing; `relacl` equals suite 138's literal;
+  - P-4: the four policies, identical by name, command, roles, USING and WITH CHECK; "Admins can insert notifications" absent;
+  - P-5: one trigger, `audit_capture_communication`;
+  - P-6: 34 writers (as §7.2), none SECURITY INVOKER;
+  - P-7: one `notify_user`; no EXECUTE for `anon`, `authenticated` or PUBLIC.
+- **Not done:** no behavioural probe on hosted (B-1..B-5 run only locally), no data read, no merge.
+
 Only then merge, which then applies nothing new. If the readback disagrees, stop and record it. Rollback, if ever needed, is a forward fix that restores the grants. The deployed app writes only `read_at`, so the push is safe before the deploy.
 
 ### 7.6 Open for Codex
 
 - **D-1:** the suite 130 and 138 edits (§7.1 commit 3) go beyond the three assertions named in §2.6 and the owner's instruction. They are the same kind of intended change: one literal each.
 - **D-2:** the writer count is 34, not 32 (§7.2).
-- **Q-S2b-6:** should the hosted readback after the push also compare the grants and policies, or only the migration history?
+- **Q-S2b-6 (answered):** the owner authorized the hosted comparison; it ran after the push and matched all 18 pins (§7.5d).
 - The M1 D-1 observation (§2.3, admin producers outside M1-A's capture set) is unchanged and out of scope.
 
