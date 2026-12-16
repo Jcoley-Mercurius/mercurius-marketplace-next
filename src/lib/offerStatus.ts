@@ -40,6 +40,10 @@ export type ProviderStatusKind =
   | "accepted"
   | "closed";
 
+/** DEC-2026-088 item 3 (CFG matching: one exclusive four-hour offer at a time). */
+export const OFFER_WINDOW_COPY = "Each provider has up to four hours to answer; if they pass, we offer it to the next one.";
+const OFFER_PASSES_ON = "If they pass, we offer it to the next eligible provider.";
+
 export type ProviderStatus = {
   kind: ProviderStatusKind;
   /** Short list line; never names an offered provider as assigned. */
@@ -131,7 +135,9 @@ export function providerStatus(input: ProviderStatusInput): ProviderStatus {
       return {
         kind: "offer_pending",
         line: "Waiting for a provider to respond",
-        explanation: `Offered to ${who}${quote ? " for a quote" : ""}. No provider has accepted yet${deadline ? `; they have until ${deadline} to respond` : ""}.`,
+        // DEC-2026-088 item 3: the offer window describes the process, never when a yes arrives.
+        // A preferred provider's pass needs the homeowner's consent first, so no "next" is promised.
+        explanation: `Offered to ${who}${quote ? " for a quote" : ""}. No provider has accepted yet${deadline ? `; they have until ${deadline} to respond` : ""}.${who === "an eligible provider" ? ` ${OFFER_PASSES_ON}` : ""}`,
         nextAction: null,
         assigned: false,
       };

@@ -7,6 +7,7 @@ import type { SubmittedRequest } from "@/lib/requestSubmission";
 import type { requestStatusPresentation } from "@/components/ui/status";
 import { canonicalRequestState, type RequestState } from "./lifecycle";
 import { serviceRequestStatuses } from "./serviceRequestStatus";
+import { OFFER_WINDOW_COPY } from "./offerStatus";
 
 export type RequestReadback = {
   id: string;
@@ -145,8 +146,8 @@ export function describeConfirmation(input: ConfirmationInput): ServiceConfirmat
     }
     if (row.matching_status === "offered") {
       return { ...base, status: "matching", summary: mode === "fixed"
-        ? "Offered to an eligible provider. No provider has accepted yet."
-        : "Offered to an eligible provider for a quote. No provider has accepted yet.", provider, payment };
+        ? `Offered to an eligible provider. No provider has accepted yet.${preferred ? "" : ` ${OFFER_WINDOW_COPY}`}`
+        : `Offered to an eligible provider for a quote. No provider has accepted yet.${preferred ? "" : ` ${OFFER_WINDOW_COPY}`}`, provider, payment };
     }
     if (row.matching_status === "quote_pending") {
       return { ...base, status: "quote_required", summary: "Waiting for a quote. Nothing is scheduled until you accept one.", provider, payment };

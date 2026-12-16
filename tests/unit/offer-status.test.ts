@@ -19,6 +19,10 @@ describe("TRACE-099 homeowner provider status", () => {
     expect(status.line).not.toMatch(/assigned|accepted/i);
     expect(status.explanation).toContain("No provider has accepted yet");
     expect(status.explanation).toContain("Sep 27, 2026, 4:15 PM ET");
+    // DEC-2026-088: the process is described; no time for a yes is promised.
+    expect(status.explanation).toContain("If they pass, we offer it to the next eligible provider.");
+    const preferredOffer = providerStatus({ status: "matched", matching_status: "offered", contractor_id: vendor, preferred_contractor_id: vendor, match_expires_at: deadline, pricing_mode: "fixed" });
+    expect(preferredOffer.explanation).not.toContain("next eligible provider");
   });
 
   it("names a preferred provider's offer and quote work without claiming acceptance", () => {

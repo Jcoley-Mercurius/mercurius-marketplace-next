@@ -271,6 +271,29 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-088 — Booking redesign slice 2: one plan payment after every provider confirms; revised-quote review; offer-window wording
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-15 (America/New_York). **Date:** 2026-12-15.
+
+**Source of approval.** The owner's instruction of 2026-12-15 ET, recorded verbatim with the options he was shown in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Booking redesign slice 2 decisions — 2026-12-15").
+
+**Decision.**
+1. A plan with more than one service is paid once, for the whole plan, after every provider in it has confirmed. Not per service.
+2. A revised quote is shown to the homeowner as "Review revised quote", with what changed and the old and new totals. Nothing is charged until the homeowner accepts the new quote.
+3. Homeowner wording for the offer window: "Each provider has up to four hours to answer; if they pass, we offer it to the next one." It describes the process (CFG matching: one exclusive four-hour offer at a time) and promises no time for an acceptance.
+
+**Context.** Today a single fixed, non-quote request can be paid at intake; a plan with several services is saved without payment ("Online payment isn't available for a plan with more than one service"). `quote_revision` exists, but a homeowner has no read of an earlier quote's amount. Offer copy named the deadline but not what happens after it.
+
+**Not settled by this decision (owner, before item 1 is built).**
+- A provider declines, or none is found, for one service: does the plan wait, or can the homeowner pay for the rest?
+- A service in the plan needs a quote: does the plan payment wait for the quote to be accepted?
+- A single-service fixed request is paid at intake today, before a provider confirms. Does that stay?
+- One charge covering several requests: refunds, cancellation (CFG-006) and the fee snapshot stay per request; the allocation needs finance review.
+
+**What it is not.** Not a price, fee, payout, cancellation or matching change. Item 3 does not change the offer window or promise a response time. No migration, payment path or hosted change is authorized.
+
+**Implementation:** TRACE-172. Item 3 implemented. Items 1 and 2 not started: each needs a new server capability (a plan checkout; a homeowner read of the superseded quote) and a Codex-defined slice with money review.
+
 ### DEC-2026-087 — Booking redesign slice 1: local price on the first request step; invited homeowners reach the request from Services; suggestion rules
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-15 (America/New_York). **Date:** 2026-12-15.

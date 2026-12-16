@@ -1,3 +1,10 @@
+# Booking redesign slice 2: decisions recorded, offer-window wording (TRACE-172, DEC-2026-088) — 2026-12-15 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of TRACE-171 (`87ddcb9`). Not merged; no PR opened.
+- **Owner decisions:** one plan payment after every provider confirms; "Review revised quote" with old and new totals; the offer-window sentence.
+- **Done:** the offer-window wording, copy only (`offerStatus.ts`, `requestConfirmation.ts`). `npm run typecheck` passes; the two unit files, 81 tests, pass.
+- **Not started:** the plan payment and the revised-quote view. Both need a migration and a Codex-defined slice; the plan payment also needs the four owner answers listed in DEC-2026-088 and finance review.
+
 # Booking redesign slice 1: local price on the first request step (TRACE-171, DEC-2026-087) — 2026-12-15 ET
 
 - **Base:** `main` `91c6905`. Branch `claude/intelligent-turing-67q7tb`. Not merged; no PR opened.

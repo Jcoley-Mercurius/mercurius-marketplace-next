@@ -13,6 +13,20 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Booking redesign slice 2 decisions — 2026-12-15
+
+Josh answered decisions 3, 4 and 5 of the booking redesign list, as presented to him after slice 1 (TRACE-171), on 2026-12-15 (America/New_York). Recorded as [DEC-2026-088](DECISION-LOG.md). The instruction, verbatim:
+
+> On number 3, I want to go with the alternative, but on 4 and 5, I agree with your recommendations.
+
+The options as presented to him, verbatim:
+
+- **3. When does a multi-service plan get paid?** Recommended: "open payment per service once its provider confirms, so one slow service doesn't hold up the others." Alternative: "one payment for the whole plan after every provider confirms. That is simpler to explain, but the slowest provider delays everything." **He chose the alternative.**
+- **4. What does a homeowner see when a quote is revised?** Recommended: "a "Review revised quote" state showing what changed with the old and new totals, and nothing is charged until they accept the new one." **Approved.**
+- **5. Offer-window wording.** Recommended: "say "Each provider has up to four hours to answer; if they pass, we offer it to the next one." This describes the process without promising when the homeowner gets a yes." **Approved.**
+
+It did not authorize a migration, a payment-path change, a hosted change, a merge or activation, and it did not settle how a plan payment behaves when a provider declines, when a service needs a quote, or how one charge is refunded per service.
+
 ## Booking redesign slice 1 and suggestion rules — 2026-12-15
 
 Josh answered the open decisions listed for the booking redesign prototype ([handoff](../prototypes/booking-redesign/README.md), merged in PR #300) on 2026-12-15 (America/New_York). Recorded as [DEC-2026-087](DECISION-LOG.md). The numbers are those of the list given to him in the session that day. The instruction, verbatim:
