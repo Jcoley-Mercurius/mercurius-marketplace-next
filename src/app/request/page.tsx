@@ -284,6 +284,8 @@ function RequestExperience({ invitedScope, invitedCells }: { invitedScope: strin
   const [suggestionDeclines, setSuggestionDeclines] = useState<SuggestionDecline[] | null>(null);
   const [suggestionPreview, setSuggestionPreview] = useState<{ signature: string; outcomes: PreviewOutcome[] } | null>(null);
   const [suggestionNotice, setSuggestionNotice] = useState<string | null>(null);
+  // TRACE-174: prices shown when a submission was refused as changed, for the terms then on screen.
+  const [priceChanges, setPriceChanges] = useState<{ signature: string; was: Record<string, number | null> } | null>(null);
   const [submissionUnknown, setSubmissionUnknown] = useState(false);
   const [keyConflict, setKeyConflict] = useState(false);
   const [postSave, setPostSave] = useState<PostSave | null>(null);
@@ -1056,6 +1058,15 @@ function RequestExperience({ invitedScope, invitedCells }: { invitedScope: strin
         const message = refusalMessage(outcome, service?.name ?? formatServiceName(outcome.service_id), formatMoney);
         if (message) nextErrors[`availability-${outcome.service_id}`] = `${message} Nothing was submitted.`;
       }
+      // TRACE-174: keep what the homeowner was shown, so the change is stated as was and now.
+      const changedPrices = result.outcomes.filter((outcome) => outcome.outcome === "price_changed");
+      setPriceChanges(changedPrices.length ? {
+        signature: finalSignature,
+        was: Object.fromEntries(changedPrices.map((outcome) => {
+          const shown = availabilityFor("final", outcome.service_id);
+          return [outcome.service_id, shown && shown !== "error" && shown.kind === "fixed" && shown.exact ? shown.total : null];
+        })),
+      } : null);
       // TRACE-116: an offer that changed is cleared, never re-applied at another saving.
       const changedOffers = result.outcomes.filter((outcome) => outcome.outcome === "promotion_changed").map((outcome) => outcome.service_id);
       if (changedOffers.length) {
@@ -1356,7 +1367,13 @@ function RequestExperience({ invitedScope, invitedCells }: { invitedScope: strin
     explicitOffering: explicitSelection(service.id)?.packageName,
     interestSent: interestSentFor.includes(service.id),
     isSomethingElse: service.id === otherServiceId,
+    frequency: frequencies[service.id] ?? service.defaultFrequency,
+    frequencyOptions: service.frequencies.map((frequency) => ({ value: frequency, label: planningFrequencyLabel(frequency) })),
+    ...(step === "contact" && priceChanges?.signature === finalSignature && service.id in priceChanges.was ? { priceWas: priceChanges.was[service.id] } : {}),
   }));
+  const changeFrequencyInPlace = (serviceId: string, frequency: string) => {
+    if (isPricingFrequency(frequency)) changeServiceFrequency(serviceId, frequency);
+  };
   const interestOnly = step === "contact" && selectedServices.length > 0 && reviewItems.every((item) => item.interestSent);
 
   const pageShell = (content: ReactNode) => (
@@ -1472,8 +1489,8 @@ function RequestExperience({ invitedScope, invitedCells }: { invitedScope: strin
               suggestions={suggestions} suggestionNotice={suggestionNotice} onAddSuggestion={addSuggestion} onDeclineSuggestion={declineSuggestion}
               zipCode={zipCode} onZipCode={(value) => update({ zipCode: value })} coverageStatus={coverageStatus} coverageResult={coverageResult} availabilityItems={reviewItems}
               onRetryCoverage={() => void verifyCoverage()} onRetryAvailability={() => void runPreview("availability")} onRemoveService={removeService} onUseAnyProvider={allowAnyProvider} />}
-            {step === "details" && <DetailsStep streetAddress={streetAddress} city={city} stateCode={stateCode} zipCode={zipCode} coverageStatus={coverageStatus} coverageResult={coverageResult} preferredDate={preferredDate} preferredEndDate={preferredEndDate} timeOfDay={timeOfDay} description={description} accessMethod={accessMethod} petStatus={petStatus} entryInstructions={entryInstructions} parkingNotes={parkingNotes} photos={photos} photoMessages={photoMessages} selectedServices={selectedServices} availabilityItems={reviewItems} questionsFor={questionsFor} scopeFor={(serviceId) => scopeFor(explicitSelection(serviceId), availabilityFor("availability", serviceId))} questionAnswers={questionAnswers} addonsFor={addonsFor} onAddonQuantity={setAddonQuantity} isSignedIn={!!user} onQuestionAnswer={(serviceId, questionKey, answer) => update((current) => ({ questionAnswers: { ...current.questionAnswers, [serviceId]: { ...(current.questionAnswers[serviceId] ?? {}), [questionKey]: answer } } }))} onStreetAddress={(value) => update({ streetAddress: value })} onCity={(value) => update({ city: value })} onStateCode={(value) => update({ stateCode: value })} onZipCode={(value) => update({ zipCode: value })} onPreferredDate={(value) => update((current) => ({ preferredDate: value, preferredEndDate: current.preferredEndDate && current.preferredEndDate < value ? value : current.preferredEndDate }))} onPreferredEndDate={(value) => update({ preferredEndDate: value })} onTimeOfDay={(value) => update({ timeOfDay: value })} onDescription={(value) => update({ description: value })} onAccessMethod={(value) => update({ accessMethod: value })} onPetStatus={(value) => update({ petStatus: value })} onEntryInstructions={(value) => update({ entryInstructions: value })} onParkingNotes={(value) => update({ parkingNotes: value })} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} onPhotoDrop={handlePhotoDrop} onRetryCoverage={() => void verifyCoverage()} onRetryAvailability={() => void runPreview("availability")} onRemoveService={removeService} onUseAnyProvider={allowAnyProvider} onBack={() => changeStep("services")} />}
-            {step === "contact" && <ContactStep selectedServices={selectedServices} frequencies={frequencies} availabilityItems={reviewItems} coverageStatus={coverageStatus} coverageResult={coverageResult} preferredDate={preferredDate} preferredEndDate={preferredEndDate} timeOfDay={timeOfDay} accessMethod={accessMethod} petStatus={petStatus} entryInstructions={entryInstructions} parkingNotes={parkingNotes} photos={photos} photoUploadProgress={photoUploadProgress} firstName={firstName} lastName={lastName} email={email} phone={phone} smsUpdates={smsUpdates} isSubmitting={isSubmitting} isSignedIn={!!user} submissionUnknown={submissionUnknown} keyConflict={keyConflict} interestOnly={interestOnly} onFinishWithInterest={finishWithInterest} onSubmitAsNew={() => void submitAsNew()} onRemoveService={removeService} onUseAnyProvider={allowAnyProvider} onRegisterInterest={(serviceId) => void registerServiceInterest(serviceId)} onRetryAvailability={() => void runPreview("final")} onFirstName={(value) => update({ firstName: value })} onLastName={(value) => update({ lastName: value })} onEmail={(value) => update({ email: value })} onPhone={(value) => update({ phone: value })} onSmsUpdates={(value) => update({ smsUpdates: value })} onRetryCoverage={() => void verifyCoverage()} onBack={() => changeStep("details")}
+            {step === "details" && <DetailsStep streetAddress={streetAddress} city={city} stateCode={stateCode} zipCode={zipCode} coverageStatus={coverageStatus} coverageResult={coverageResult} preferredDate={preferredDate} preferredEndDate={preferredEndDate} timeOfDay={timeOfDay} description={description} accessMethod={accessMethod} petStatus={petStatus} entryInstructions={entryInstructions} parkingNotes={parkingNotes} photos={photos} photoMessages={photoMessages} selectedServices={selectedServices} availabilityItems={reviewItems} questionsFor={questionsFor} scopeFor={(serviceId) => scopeFor(explicitSelection(serviceId), availabilityFor("availability", serviceId))} questionAnswers={questionAnswers} addonsFor={addonsFor} onAddonQuantity={setAddonQuantity} isSignedIn={!!user} onQuestionAnswer={(serviceId, questionKey, answer) => update((current) => ({ questionAnswers: { ...current.questionAnswers, [serviceId]: { ...(current.questionAnswers[serviceId] ?? {}), [questionKey]: answer } } }))} onStreetAddress={(value) => update({ streetAddress: value })} onCity={(value) => update({ city: value })} onStateCode={(value) => update({ stateCode: value })} onZipCode={(value) => update({ zipCode: value })} onPreferredDate={(value) => update((current) => ({ preferredDate: value, preferredEndDate: current.preferredEndDate && current.preferredEndDate < value ? value : current.preferredEndDate }))} onPreferredEndDate={(value) => update({ preferredEndDate: value })} onTimeOfDay={(value) => update({ timeOfDay: value })} onDescription={(value) => update({ description: value })} onAccessMethod={(value) => update({ accessMethod: value })} onPetStatus={(value) => update({ petStatus: value })} onEntryInstructions={(value) => update({ entryInstructions: value })} onParkingNotes={(value) => update({ parkingNotes: value })} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} onPhotoDrop={handlePhotoDrop} onRetryCoverage={() => void verifyCoverage()} onRetryAvailability={() => void runPreview("availability")} onRemoveService={removeService} onUseAnyProvider={allowAnyProvider} onFrequencyChange={changeFrequencyInPlace} onBack={() => changeStep("services")} />}
+            {step === "contact" && <ContactStep selectedServices={selectedServices} frequencies={frequencies} availabilityItems={reviewItems} coverageStatus={coverageStatus} coverageResult={coverageResult} preferredDate={preferredDate} preferredEndDate={preferredEndDate} timeOfDay={timeOfDay} accessMethod={accessMethod} petStatus={petStatus} entryInstructions={entryInstructions} parkingNotes={parkingNotes} photos={photos} photoUploadProgress={photoUploadProgress} firstName={firstName} lastName={lastName} email={email} phone={phone} smsUpdates={smsUpdates} isSubmitting={isSubmitting} isSignedIn={!!user} submissionUnknown={submissionUnknown} keyConflict={keyConflict} interestOnly={interestOnly} onFinishWithInterest={finishWithInterest} onSubmitAsNew={() => void submitAsNew()} onRemoveService={removeService} onUseAnyProvider={allowAnyProvider} onRegisterInterest={(serviceId) => void registerServiceInterest(serviceId)} onRetryAvailability={() => void runPreview("final")} onFrequencyChange={changeFrequencyInPlace} onFirstName={(value) => update({ firstName: value })} onLastName={(value) => update({ lastName: value })} onEmail={(value) => update({ email: value })} onPhone={(value) => update({ phone: value })} onSmsUpdates={(value) => update({ smsUpdates: value })} onRetryCoverage={() => void verifyCoverage()} onBack={() => changeStep("details")}
               offers={offerItems} offersChecking={offersChecking} offersError={offersError} onRetryOffers={() => setPromotionRefresh((value) => value + 1)}
               onChooseOffer={choosePromotion} onApplyCode={applyPromotionCode} />}
           </form>
@@ -1679,6 +1696,10 @@ function ServicesStep({
   const localAttention = localLines.filter((availability) => availability === "error"
     || (availability && availability.kind !== "fixed" && availability.kind !== "quote")).length;
   const localPending = localLines.filter((availability) => availability === undefined).length;
+  const firstAttentionId = local ? selected.find((service) => {
+    const availability = localItem(service.id)?.availability;
+    return availability === "error" || (availability && availability.kind !== "fixed" && availability.kind !== "quote");
+  })?.id : undefined;
   const totalRows = local
     ? [{
         key: "local",
@@ -1696,6 +1717,12 @@ function ServicesStep({
       ? `${localAttention} service${localAttention === 1 ? " needs" : "s need"} attention before you can submit. See the list under your ZIP code.`
       : null,
     mobileStatus: localPending > 0 ? `checking ${zip}` : localAttention > 0 ? `${localAttention} need${localAttention === 1 ? "s" : ""} attention` : `checked for ${zip}`,
+    // TRACE-174: one tap to the first service that needs attention; the list is far above the bar.
+    ...(firstAttentionId ? { attention: { label: localAttention === 1 ? "Review 1 service that needs attention" : `Review ${localAttention} services that need attention`, onReview: () => {
+      const row = document.getElementById(`availability-${firstAttentionId}`);
+      row?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+      row?.focus({ preventScroll: true });
+    } } } : {}),
   } : undefined;
   const availableCategories = categories.filter((category) =>
     catalogServices.some((service) => service.categoryId === category.id),
@@ -1950,6 +1977,7 @@ type DetailsStepProps = {
   onPhotoDrop: (event: DragEvent<HTMLLabelElement>) => void;
   onRetryCoverage: () => void;
   onRetryAvailability: () => void;
+  onFrequencyChange: (serviceId: string, frequency: string) => void;
   onRemoveService: (serviceId: string) => void;
   onUseAnyProvider: (serviceId: string) => void;
   onBack: () => void;
@@ -2002,7 +2030,7 @@ function DetailsStep(props: DetailsStepProps) {
           <CoverageStatusPanel status={props.coverageStatus} result={props.coverageResult} onRetry={props.onRetryCoverage} />
 
           {props.coverageStatus === "covered" && props.availabilityItems.length > 0 && (
-            <ServiceAvailabilityList headingId="details-availability" items={props.availabilityItems} formatMoney={formatMoney} onRemove={props.onRemoveService} onUseAnyProvider={props.onUseAnyProvider} onRetry={props.onRetryAvailability} />
+            <ServiceAvailabilityList headingId="details-availability" items={props.availabilityItems} formatMoney={formatMoney} onRemove={props.onRemoveService} onUseAnyProvider={props.onUseAnyProvider} onRetry={props.onRetryAvailability} onFrequencyChange={props.onFrequencyChange} />
           )}
         </CardContent>
       </Card>
@@ -2355,6 +2383,7 @@ type ContactStepProps = {
   onUseAnyProvider: (serviceId: string) => void;
   onRegisterInterest: (serviceId: string) => void;
   onRetryAvailability: () => void;
+  onFrequencyChange: (serviceId: string, frequency: string) => void;
   onFirstName: (value: string) => void;
   onLastName: (value: string) => void;
   onEmail: (value: string) => void;
@@ -2386,7 +2415,9 @@ function ContactStep(props: ContactStepProps) {
   const submitLabel = props.submissionUnknown ? "Check and finish submitting"
     : !covered
     ? props.coverageStatus === "waitlist" ? "Join the service-area list" : props.coverageStatus === "error" ? "Check coverage again" : "Notify me when coverage expands"
-    : props.isSignedIn ? "Request service" : "Sign in to request service";
+    : !props.isSignedIn ? "Sign in to request service"
+    : props.availabilityItems.some((item) => item.priceWas !== undefined && item.availability && item.availability !== "error" && item.availability.kind === "fixed" && item.availability.exact && item.availability.total !== item.priceWas)
+    ? "Accept new price and request service" : "Request service";
 
   return (
     <div>
@@ -2418,7 +2449,7 @@ function ContactStep(props: ContactStepProps) {
           )}
 
           {covered && props.availabilityItems.length > 0 && (
-            <ServiceAvailabilityList headingId="review-availability" items={props.availabilityItems} formatMoney={formatMoney} onRemove={props.onRemoveService} onUseAnyProvider={props.onUseAnyProvider} onRegisterInterest={props.onRegisterInterest} onRetry={props.onRetryAvailability} />
+            <ServiceAvailabilityList headingId="review-availability" items={props.availabilityItems} formatMoney={formatMoney} onRemove={props.onRemoveService} onUseAnyProvider={props.onUseAnyProvider} onRegisterInterest={props.onRegisterInterest} onRetry={props.onRetryAvailability} onFrequencyChange={props.onFrequencyChange} />
           )}
 
           {covered && (props.offers.length > 0 || props.offersError) && (

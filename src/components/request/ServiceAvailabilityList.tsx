@@ -17,13 +17,18 @@ export type AvailabilityItem = {
   explicitOffering?: string;
   interestSent: boolean;
   isSomethingElse: boolean;
+  /** TRACE-174: how often, changeable in place where the list is given onFrequencyChange. */
+  frequency?: string;
+  frequencyOptions?: { value: string; label: string }[];
+  /** TRACE-174: the price shown before submission refused it as changed; null when it was not a fixed price. */
+  priceWas?: number | null;
 };
 
 /**
  * Address-specific outcome for every selected service (TRACE-098). Known unavailable services
  * never look bookable, and every blocking state offers an explicit correction.
  */
-export function ServiceAvailabilityList({ items, formatMoney, onRemove, onUseAnyProvider, onRegisterInterest, onRetry, headingId, heading = "Availability at this address" }: {
+export function ServiceAvailabilityList({ items, formatMoney, onRemove, onUseAnyProvider, onRegisterInterest, onRetry, onFrequencyChange, headingId, heading = "Availability at this address" }: {
   items: AvailabilityItem[];
   formatMoney: (value: number) => string;
   onRemove: (serviceId: string) => void;
@@ -31,6 +36,8 @@ export function ServiceAvailabilityList({ items, formatMoney, onRemove, onUseAny
   /** Omitted where contact details are not collected yet. */
   onRegisterInterest?: (serviceId: string) => void;
   onRetry: () => void;
+  /** TRACE-174: lets a service's frequency be changed here; its price is then checked again. */
+  onFrequencyChange?: (serviceId: string, frequency: string) => void;
   headingId: string;
   /** TRACE-171: the services step knows only the ZIP code, so it names that instead. */
   heading?: string;
@@ -42,21 +49,25 @@ export function ServiceAvailabilityList({ items, formatMoney, onRemove, onUseAny
         Checked against providers who serve your ZIP code. Your whole plan is submitted together, so every service must be available before you submit.
       </p>
       <ul className="mt-4 space-y-3">
-        {items.map((item) => <AvailabilityRow key={item.serviceId} item={item} formatMoney={formatMoney} onRemove={onRemove} onUseAnyProvider={onUseAnyProvider} onRegisterInterest={onRegisterInterest} onRetry={onRetry} />)}
+        {items.map((item) => <AvailabilityRow key={item.serviceId} item={item} formatMoney={formatMoney} onRemove={onRemove} onUseAnyProvider={onUseAnyProvider} onRegisterInterest={onRegisterInterest} onRetry={onRetry} onFrequencyChange={onFrequencyChange} />)}
       </ul>
     </section>
   );
 }
 
-function AvailabilityRow({ item, formatMoney, onRemove, onUseAnyProvider, onRegisterInterest, onRetry }: {
+function AvailabilityRow({ item, formatMoney, onRemove, onUseAnyProvider, onRegisterInterest, onRetry, onFrequencyChange }: {
   item: AvailabilityItem;
   formatMoney: (value: number) => string;
   onRemove: (serviceId: string) => void;
   onUseAnyProvider: (serviceId: string) => void;
   onRegisterInterest?: (serviceId: string) => void;
   onRetry: () => void;
+  onFrequencyChange?: (serviceId: string, frequency: string) => void;
 }) {
   const state = describeAvailability(item, formatMoney);
+  const editable = Boolean(onFrequencyChange && item.frequency && item.frequencyOptions && item.frequencyOptions.length > 1);
+  const priceNow = item.availability && item.availability !== "error" && item.availability.kind === "fixed" && item.availability.exact ? item.availability.total : null;
+  const priceChanged = item.priceWas !== undefined && priceNow !== null && item.priceWas !== priceNow;
   const Icon = state.icon;
   const outcome = item.availability && item.availability !== "error" ? item.availability.outcome.outcome : null;
   const needsConsent = outcome === "preferred_provider_unavailable" || outcome === "package_unavailable" || outcome === "invalid_package" || outcome === "invalid_provider";
@@ -70,8 +81,21 @@ function AvailabilityRow({ item, formatMoney, onRemove, onUseAnyProvider, onRegi
             <p className="font-medium">{item.name}</p>
             <p className="text-sm font-semibold tabular-nums">{state.amount}</p>
           </div>
-          <p className="text-xs text-muted-foreground">{item.cadence}</p>
+          {editable ? (
+            <label className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span>How often<span className="sr-only">: {item.name}</span></span>
+              <select className="h-11 rounded-md border border-border-strong bg-background px-2 text-sm text-foreground" value={item.frequency}
+                onChange={(event) => onFrequencyChange!(item.serviceId, event.target.value)}>
+                {item.frequencyOptions!.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+          ) : <p className="text-xs text-muted-foreground">{item.cadence}</p>}
           <p className="mt-2 text-sm"><span className="font-medium">{state.label}.</span> {state.detail}</p>
+          {priceChanged && (
+            <p className="mt-2 rounded-lg border border-status-warning bg-status-warning-bg p-3 text-sm text-foreground">
+              <span className="font-medium">The price changed.</span> {item.priceWas != null ? `It was ${formatMoney(item.priceWas)}; it is now ${formatMoney(priceNow!)}.` : `It is now ${formatMoney(priceNow!)}.`} Nothing was submitted. Submitting again accepts the new price.
+            </p>
+          )}
           {item.availability && item.availability !== "error" && addonLines(item.availability.outcome).length > 0 && (
             <ul className="mt-1 text-xs text-muted-foreground">{addonLines(item.availability.outcome).map((line, index) => <li key={index}>
               {line.required ? "Includes " : "Plus "}{line.name}{line.quantity > 1 || line.unit_label ? ` × ${line.quantity}${line.unit_label ? ` ${line.unit_label}` : ""}` : ""}: {line.amount_max_cents != null && line.amount_max_cents !== line.amount_cents

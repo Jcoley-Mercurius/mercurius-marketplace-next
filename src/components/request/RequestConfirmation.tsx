@@ -79,6 +79,11 @@ export function RequestConfirmation({ services, loading, readbackFailed, photos,
             {service.canRetryMatching && (
               <Button type="button" variant="outline" size="sm" className="mt-4" onClick={() => onRetryMatching(service.requestId)}><RefreshCw className="size-4" /> Try finding a provider again</Button>
             )}
+            <p className="mt-4">
+              <Link href={`/dashboard?job=${encodeURIComponent(service.requestId)}`} className={buttonVariants({ variant: "outline", size: "sm", className: "min-h-11" })}>
+                Open this request<span className="sr-only">: {service.serviceName}</span>
+              </Link>
+            </p>
           </li>
         ))}
       </ol>

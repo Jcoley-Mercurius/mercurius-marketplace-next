@@ -58,6 +58,8 @@ export type PlanningSummaryLabels = {
   /** Replaces the "still need provider matching or a quote" notice; null hides it. */
   otherNotice?: string | null;
   mobileStatus?: string;
+  /** TRACE-174: jumps to the first line that needs the homeowner's attention. */
+  attention?: { label: string; onReview: () => void };
 };
 
 export type PlanningTotalRow = {
@@ -337,6 +339,9 @@ export function PlanningPlanSummary({
                 <p>{labels?.otherNotice ?? `${matchingItems.length} service${matchingItems.length === 1 ? "" : "s"} still need provider matching or a quote. No price is included for those items.`}</p>
               </div>
             )}
+            {labels?.attention && (
+              <Button type="button" variant="outline" className="min-h-11 w-full" onClick={labels.attention.onReview}>{labels.attention.label}</Button>
+            )}
             <PlanningAction label={actionLabel} href={actionHref} onAction={onAction} onBeforeNavigate={onActionBeforeNavigate} disabled={items.length === 0} className={actionClassName} variant={variant} />
             {footer}
           </div>
@@ -352,6 +357,11 @@ export function PlanningPlanSummary({
       </aside>
       {showMobileBar && items.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border-strong bg-background/95 px-4 py-3 shadow-[0_-12px_35px_-20px_hsl(215_25%_20%_/_0.35)] backdrop-blur lg:hidden [padding-bottom:calc(0.75rem+env(safe-area-inset-bottom))]">
+          {labels?.attention && (
+            <div className="mx-auto mb-2 max-w-2xl">
+              <Button type="button" variant="outline" className="min-h-11 w-full bg-background" onClick={labels.attention.onReview}>{labels.attention.label}</Button>
+            </div>
+          )}
           <div className="mx-auto flex max-w-2xl items-center gap-3">
             <div className="min-w-0 flex-1"><p className="truncate text-xs text-muted-foreground">{items.length} selected{labels?.mobileStatus ? ` · ${labels.mobileStatus}` : matchingItems.length > 0 ? ` · ${matchingItems.length} need matching` : " · live-priced"}</p><p className="font-semibold tabular-nums">{primaryTotal ? `${primaryTotal.label}: ${formatPlanningMoney(primaryTotal.amount)}` : "Pricing confirmed after matching"}</p></div>
             <PlanningAction label="Continue" onAction={onAction} disabled={false} variant="light" compact />

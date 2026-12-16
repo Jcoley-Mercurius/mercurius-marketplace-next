@@ -1,3 +1,13 @@
+# Booking redesign slice 1 polish (TRACE-174) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of the TRACE-173 commit. Not merged; no PR opened; nothing pushed to hosted.
+- **Done:** jump to the first service needing attention (summary and phone bar); "How often" changeable in the availability row on the Your Home and Review steps; a was/now statement and an "Accept new price and request service" button after a `price_changed` refusal; "Open this request" on each confirmation card. Presentation only, no migration.
+- **Already present, unchanged:** a confirmation card per saved request; the explicit second submission after a price change.
+- **Evidence (production build, synthetic test backend):** Playwright `request`, `plan-builder`, `services-page`, `plan-payment` without `@visual`: 153 pass; `npm run typecheck` passes; `npm run lint` 0 errors; `npm run test:unit` 113 files, 2,026 tests pass; secret scan passes.
+- **Not run:** the rest of the Playwright suite; `@visual` baselines; real phone, on-screen keyboard, screen reader.
+- **Limits:** package, answers and add-ons are still edited on their own steps; only frequency changes in place. Changing frequency clears a package chosen for the old frequency (existing rule), which can ask for answers again.
+- **Next:** review remaining gaps with the owner; the owner returns with the tax rule by category, the chargeback rule for a plan charge, finance and Codex money review, and live-payments authorization.
+
 # Booking redesign slice 3: service suggestions (TRACE-173, DEC-2026-087 item 4) — 2026-12-16 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of the TRACE-172 gap-fix commit. Not merged; no PR opened; nothing pushed to hosted.

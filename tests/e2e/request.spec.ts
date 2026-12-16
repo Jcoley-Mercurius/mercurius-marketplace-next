@@ -211,7 +211,7 @@ async function intake(page: Page, scenario: Scenario = {}) {
 }
 
 const summary = (page: Page) => page.getByRole("region", { name: "Please check your answers" });
-const submitButton = (page: Page) => page.getByRole("button", { name: /^(Request service|Sign in to request service|Check and finish submitting)$/ });
+const submitButton = (page: Page) => page.getByRole("button", { name: /^(Request service|Accept new price and request service|Sign in to request service|Check and finish submitting)$/ });
 const storedDraft = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("nextRequestFlowState") ?? "{}"));
 
 async function expectAccessible(page: Page) {
@@ -509,6 +509,44 @@ test.describe("suggestions on the services step (TRACE-173)", () => {
   }
 });
 
+test.describe("slice-1 polish (TRACE-174)", () => {
+  test("the phone bar jumps to the first service that needs attention", async ({ page }) => {
+    await intake(page, {
+      draft: { step: "services", zipCode: "33904", selectedIds: ["lawn-mowing", "pool-service"], frequencies: { "lawn-mowing": "one-time", "pool-service": "weekly" } },
+      outcomes: (selection) => selection.service_id === "pool-service" ? unavailable("pool-service") : fixed(selection.service_id, 100),
+    });
+    const shortcut = page.getByRole("button", { name: "Review 1 service that needs attention" }).filter({ visible: true });
+    await expect(shortcut).toHaveCount(1);
+    await expectAccessible(page);
+    await shortcut.click();
+    await expect(page.locator("#availability-pool-service")).toBeFocused();
+    await expect(page.locator("#availability-pool-service")).toBeInViewport();
+    await page.locator("#availability-pool-service").getByRole("button", { name: "Remove Pool Service" }).click();
+    await expect(page.getByRole("button", { name: /that needs? attention/ })).toHaveCount(0);
+  });
+
+  test("how often can be changed on the review step, and the price is checked again", async ({ page }) => {
+    const record = await intake(page, {
+      // The synthetic catalog is empty, so the plan entry carries the frequencies the service offers.
+      draft: { selectedIds: ["lawn-mowing"], frequencies: { "lawn-mowing": "weekly" }, serviceOverrides: { "lawn-mowing": { name: "Lawn Care", description: "Mowing, edging & yard upkeep", defaultFrequency: "weekly", frequencies: ["weekly", "monthly"] } } },
+      outcomes: (selection) => fixed(selection.service_id, selection.frequency === "weekly" ? 45 : 60),
+    });
+    const row = page.locator("#availability-lawn-mowing");
+    await expect(row).toContainText("$45.00");
+    await expectAccessible(page);
+    await row.getByLabel(/How often/).selectOption("monthly");
+    await expect(row).toContainText("$60.00");
+    await expect(page.getByRole("heading", { name: "Review and confirm" })).toBeVisible();
+    expect(record.previews.at(-1)).toMatchObject({ stage: "final", selections: [{ service_id: "lawn-mowing", frequency: "monthly" }] });
+    expect((await storedDraft(page)).frequencies["lawn-mowing"]).toBe("monthly");
+    await submitButton(page).click();
+    await expect(page.getByRole("heading", { name: "Your request is saved" })).toBeVisible();
+    expect(record.submits[0].payload.selections[0]).toMatchObject({ frequency: "monthly", expected: { pricing_mode: "fixed", total: 60 } });
+    // Each saved request links to its own entry in the dashboard.
+    await expect(page.getByRole("link", { name: /^Open this request/ })).toHaveAttribute("href", `/dashboard?job=${requestIdFor(0)}`);
+  });
+});
+
 test.describe("provider consent, answers and current terms (I2, I6)", () => {
   test("an ineligible preferred provider falls back only after explicit consent", async ({ page }) => {
     const provider = "00000000-0000-4000-8000-000000000002";
@@ -562,6 +600,9 @@ test.describe("provider consent, answers and current terms (I2, I6)", () => {
     await submitButton(page).click();
     await expect(summary(page)).toContainText("the current price for this address is $130.00. Review it, then submit again. Nothing was submitted.");
     await expect(page.locator("#availability-lawn-mowing")).toContainText("$130.00");
+    // TRACE-174: the change is stated as was and now, and the button names what submitting accepts.
+    await expect(page.locator("#availability-lawn-mowing")).toContainText("The price changed. It was $100.00; it is now $130.00. Nothing was submitted. Submitting again accepts the new price.");
+    await expect(submitButton(page)).toHaveText(/Accept new price and request service/);
     expect(record.submits).toHaveLength(1);
     await submitButton(page).click();
     await expect(page.getByRole("heading", { name: "Your request is saved" })).toBeVisible();
