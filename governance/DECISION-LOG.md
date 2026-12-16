@@ -271,6 +271,22 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-089 — Plan payment: remove a stuck service and pay the rest; wait for accepted quotes; single fixed requests unchanged; refunds per service
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-16 (America/New_York). **Date:** 2026-12-16.
+
+**Source of approval.** The owner's instruction of 2026-12-16 ET, recorded verbatim with the four recommendations in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Booking redesign plan-payment rules — 2026-12-16"). It settles the points DEC-2026-088 left open.
+
+**Decision.**
+1. When a provider declines, or none is found, for one service in a plan, the homeowner may remove that service and pay for the rest. The plan does not wait indefinitely.
+2. A plan payment waits until every quote in the plan is accepted, so the one payment covers a known total.
+3. A single-service fixed-price request is still paid at intake, as today.
+4. Cancellation and refund rules (CFG-006) keep applying per service. The one charge is allocated to the plan's requests. **Finance confirms the allocation before activation.**
+
+**What it is not.** Not a fee, payout, cancellation or matching change; each request keeps its own money snapshot (DEC-2026-067). No migration push, hosted change, merge or activation is authorized.
+
+**Implementation:** TRACE-172 (b).
+
 ### DEC-2026-088 — Booking redesign slice 2: one plan payment after every provider confirms; revised-quote review; offer-window wording
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-15 (America/New_York). **Date:** 2026-12-15.

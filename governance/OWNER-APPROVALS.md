@@ -13,6 +13,21 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Booking redesign plan-payment rules — 2026-12-16
+
+Josh answered the four points DEC-2026-088 left open, as presented to him with a recommendation for each, on 2026-12-16 (America/New_York). Recorded as [DEC-2026-089](DECISION-LOG.md). The instruction, verbatim:
+
+> I agree with all four of your recommendations
+
+The four recommendations as presented to him, verbatim:
+
+1. "**A provider declines, or none is found, for one service.** Does the whole plan wait, or can the homeowner pay for the services that are confirmed? I recommend letting them remove the stuck service and pay for the rest; otherwise one unavailable service blocks the whole plan indefinitely."
+2. "**A service in the plan needs a quote.** Does the plan payment wait until that quote is accepted? I recommend yes, so the single payment covers a known total."
+3. "**Single-service fixed-price requests.** These are paid at intake today, before a provider confirms. Keep that, or move them to pay-after-confirmation to match plans? I recommend keeping it for now, since changing it alters a working payment path."
+4. "**Refunds on a combined charge.** I recommend that cancellation and refund rules keep applying per service, with the one charge split behind the scenes. Finance should confirm the split."
+
+It did not authorize a migration push, a hosted change, a merge or activation. Item 4 keeps the finance confirmation of the split open.
+
 ## Booking redesign slice 2 decisions — 2026-12-15
 
 Josh answered decisions 3, 4 and 5 of the booking redesign list, as presented to him after slice 1 (TRACE-171), on 2026-12-15 (America/New_York). Recorded as [DEC-2026-088](DECISION-LOG.md). The instruction, verbatim:
