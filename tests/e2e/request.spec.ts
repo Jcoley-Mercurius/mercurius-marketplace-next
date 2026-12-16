@@ -61,6 +61,10 @@ type Scenario = {
   readbackFails?: () => boolean;
   /** TRACE-116: homeowner_promotion_options; without it promotions are closed, as on production. "fail" is an outage. */
   offers?: (payload: { selections: Selection[]; codes: Record<string, string> }, count: number) => unknown;
+  /** TRACE-173: homeowner_declined_suggestions rows. Without it the read fails, so nothing is suggested. */
+  declines?: { service_id: string; suggested_service_id: string }[];
+  /** Services the invitation covers in 33904; defaults to lawn mowing only. */
+  invitedServices?: string[];
 };
 
 class Recorder {
@@ -75,6 +79,7 @@ class Recorder {
   checkouts = 0;
   trialReads = 0;
   offers: { selections: Selection[]; codes: Record<string, string> }[] = [];
+  declined: { p_service: string; p_suggested: string }[] = [];
 }
 
 function submittedFor(selections: Selection[], reused = false) {
@@ -119,7 +124,17 @@ async function intake(page: Page, scenario: Scenario = {}) {
     if (path === "/rest/v1/rpc/r0_my_trial_access") {
       record.trialReads += 1;
       const trial = scenario.trial ?? "invited";
+      if (trial === "invited" && scenario.invitedServices) {
+        return route.fulfill({ json: { homeowner: true, cells: scenario.invitedServices.map((service_id) => ({ ...trialCell("active"), service_id, service_name: service_id })) } });
+      }
       return trial === "error" ? route.fulfill({ status: 500, json: { message: "Synthetic outage" } }) : route.fulfill({ json: trialAccess[trial] });
+    }
+    if (path === "/rest/v1/rpc/homeowner_declined_suggestions" && scenario.declines) {
+      return route.fulfill({ json: [...scenario.declines, ...record.declined.map((call) => ({ service_id: call.p_service, suggested_service_id: call.p_suggested }))] });
+    }
+    if (path === "/rest/v1/rpc/homeowner_decline_suggestion" && scenario.declines) {
+      record.declined.push(request.postDataJSON());
+      return route.fulfill({ status: 204, body: "" });
     }
     if (path === "/rest/v1/rpc/preview_service_request_selections") {
       const payload = request.postDataJSON().p_payload as { stage: string; selections: Selection[] };
@@ -413,6 +428,85 @@ test.describe("local price on the services step (TRACE-171)", () => {
     await localPlan(page).getByRole("button", { name: "Check again" }).click();
     await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
   });
+});
+
+test.describe("suggestions on the services step (TRACE-173)", () => {
+  const invitedServices = ["lawn-mowing", "pest-control", "pool-service", "pressure-washing"];
+  const draft = { step: "services", zipCode: "33904", selectedIds: ["lawn-mowing"], frequencies: { "lawn-mowing": "one-time" } };
+  const panel = (page: Page) => page.getByRole("region", { name: "Worth considering" });
+  const localPlan = (page: Page) => page.getByRole("region", { name: "Your plan in 33904" });
+  const priced = (selection: Selection) => selection.service_id === "pest-control" ? fixed("pest-control", 89)
+    : selection.service_id === "pool-service" ? fixed("pool-service", 120) : fixed(selection.service_id, 100);
+
+  test("a paired service is suggested with its real local price, never pre-selected, and one tap adds it", async ({ page }) => {
+    const record = await intake(page, { draft, declines: [], invitedServices, outcomes: priced, width: 1280 });
+    await expect(panel(page).locator("#suggestion-pest-control")).toContainText("$89.00");
+    await expect(panel(page).locator("#suggestion-pest-control")).toContainText("Goes with Lawn Care");
+    await expect(panel(page).locator("#suggestion-pool-service")).toContainText("$120.00");
+    expect((await storedDraft(page)).selectedIds).toEqual(["lawn-mowing"]);
+    await expect(localPlan(page).locator("#availability-pest-control")).toHaveCount(0);
+    // Priced by the availability preview for the entered ZIP code, never from published rates.
+    const suggestionPreview = record.previews.find((preview) => preview.selections.some((selection) => selection.service_id === "pest-control"))!;
+    expect(suggestionPreview.stage).toBe("availability");
+    expect(suggestionPreview.selections.map((selection) => selection.service_id)).toEqual(["pest-control", "pool-service"]);
+
+    await panel(page).getByRole("button", { name: "Add Pest Control" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Pest Control added to your plan." })).toBeFocused();
+    await expect(localPlan(page).locator("#availability-pest-control")).toContainText("$89.00");
+    await expect(panel(page).locator("#suggestion-pest-control")).toHaveCount(0);
+    expect((await storedDraft(page)).selectedIds).toEqual(["lawn-mowing", "pest-control"]);
+    expect(record.declined).toHaveLength(0);
+    expect(record.submits).toHaveLength(0);
+  });
+
+  test("No thanks is saved for the account and the suggestion does not come back", async ({ page }) => {
+    const record = await intake(page, { draft, declines: [], invitedServices, outcomes: priced });
+    await panel(page).getByRole("button", { name: /^No thanks.*Pest Control$/ }).click();
+    await expect(page.getByRole("status").filter({ hasText: "We won’t suggest Pest Control with Lawn Care again." })).toBeFocused();
+    await expect(panel(page).locator("#suggestion-pest-control")).toHaveCount(0);
+    await expect(panel(page).locator("#suggestion-pool-service")).toBeVisible();
+    expect(record.declined).toEqual([{ p_service: "lawn-mowing", p_suggested: "pest-control" }]);
+    expect((await storedDraft(page)).selectedIds).toEqual(["lawn-mowing"]);
+
+    await page.reload();
+    await expect(panel(page).locator("#suggestion-pool-service")).toBeVisible();
+    await expect(panel(page).locator("#suggestion-pest-control")).toHaveCount(0);
+  });
+
+  test("a suggestion without a real fixed price here, outside the invitation, or already declined is not shown", async ({ page }) => {
+    // Pest control is quote-only here, pool service is declined, pressure washing is not paired with lawn mowing.
+    const record = await intake(page, {
+      draft, invitedServices, declines: [{ service_id: "lawn-mowing", suggested_service_id: "pool-service" }],
+      outcomes: (selection) => selection.service_id === "pest-control" ? quote("pest-control") : fixed(selection.service_id, 100),
+    });
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
+    await expect.poll(() => record.previews.some((preview) => preview.selections.some((selection) => selection.service_id === "pest-control"))).toBe(true);
+    await expect(panel(page)).toHaveCount(0);
+    expect(record.previews.some((preview) => preview.selections.some((selection) => selection.service_id === "pool-service"))).toBe(false);
+  });
+
+  test("nothing is suggested outside the invitation, before a ZIP code, or when declines can’t be read", async ({ page }) => {
+    // Default invitation: lawn mowing only.
+    let record = await intake(page, { draft, declines: [], outcomes: priced });
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
+    await expect(panel(page)).toHaveCount(0);
+    expect(record.previews.every((preview) => preview.selections.every((selection) => selection.service_id === "lawn-mowing"))).toBe(true);
+
+    // The declines read fails (no fixture): suggestions stay off rather than risk repeating one.
+    await page.evaluate(() => sessionStorage.clear());
+    record = await intake(page, { draft, invitedServices, outcomes: priced });
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
+    await expect(panel(page)).toHaveCount(0);
+    expect(record.previews.every((preview) => preview.selections.every((selection) => selection.service_id === "lawn-mowing"))).toBe(true);
+  });
+
+  for (const width of [320, 1440]) {
+    test(`suggestions ${width}px: axe and reflow`, async ({ page }) => {
+      await intake(page, { draft, declines: [], invitedServices, outcomes: priced, width });
+      await expect(panel(page).locator("#suggestion-pest-control")).toBeVisible();
+      await expectAccessible(page);
+    });
+  }
 });
 
 test.describe("provider consent, answers and current terms (I2, I6)", () => {

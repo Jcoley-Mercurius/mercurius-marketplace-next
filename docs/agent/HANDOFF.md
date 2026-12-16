@@ -1,3 +1,13 @@
+# Booking redesign slice 3: service suggestions (TRACE-173, DEC-2026-087 item 4) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of the TRACE-172 gap-fix commit. Not merged; no PR opened; nothing pushed to hosted.
+- **Done:** "Worth considering" on the services step: hand-written pairings, shown only with a real fixed price from the availability preview at the entered ZIP code and only inside the homeowner's invitation; "No thanks" is stored per account and service pair (migration `20261219001000_homeowner_suggestion_declines.sql`) and the suggestion is not offered again.
+- **Evidence (local stack rebuilt from migrations, synthetic data):** full database suite 140 files, 10,582 tests pass (includes SQL 147 and the SQL 001 security contract); `npm run typecheck` passes; `npm run lint` 0 errors; `npm run test:unit` 113 files, 2,026 tests pass; Playwright `request` and `plan-builder` 127 pass (no `@visual`); secret scan passes.
+- **Not run:** the rest of the Playwright suite; `@visual` baselines. `database.types.ts` not regenerated.
+- **Limits:** a decline whose save fails is hidden for that visit only. Suggestions appear on the services step only (not on the review step or the dashboard). The pairing list covers eight services.
+- **Open:** owner authorization to push the migration to hosted before any merge; Codex review.
+- **Next:** slice-1 polish (shortcut to what needs attention, editing a service in place, accepting a refreshed price, a confirmation card per request).
+
 # Booking redesign slice 2: plan payment built, not activated (TRACE-172 b, DEC-2026-088/089) — 2026-12-16 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of `c055e07`. Not merged; no PR opened; nothing pushed to hosted.

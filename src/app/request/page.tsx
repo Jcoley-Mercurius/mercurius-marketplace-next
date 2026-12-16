@@ -63,7 +63,8 @@ import { WorkflowStepper, type WorkflowStep } from "@/components/ui/workflow-ste
 import { useServiceCatalog } from "@/hooks/useServiceCatalog";
 import { useTrialAccess } from "@/hooks/useTrialAccess";
 import { BookingClosedState } from "@/components/early-access/BookingClosedState";
-import { activeCells, bookingState, describeCells, earlyAccessServicesFromQuery } from "@/lib/earlyAccessExperience";
+import { activeCells, bookingState, describeCells, earlyAccessServicesFromQuery, type TrialCell } from "@/lib/earlyAccessExperience";
+import { parseSuggestionDeclines, pricedSuggestions, suggestionCandidates, type SuggestionDecline } from "@/lib/serviceSuggestions";
 import { paymentFunctionError, sameOriginReviewUrl } from "@/lib/payments";
 import { parsePlanPayment } from "@/lib/planPayment";
 import {
@@ -125,6 +126,7 @@ import {
   previewSignature,
   serviceAvailability,
   type PreviewResult,
+  type PreviewOutcome,
   type PreviewSelection,
   type PreviewStage,
   type ServiceAvailability,
@@ -249,10 +251,13 @@ export default function RequestServicePage() {
   if (!trial.access.homeowner) return shell(<BookingClosedState reason="not_homeowner" serviceIds={serviceIds} />);
   const booking = bookingState(trial.access);
   if (booking !== "invited") return shell(<BookingClosedState reason={booking} serviceIds={serviceIds} />);
-  return <RequestExperience invitedScope={describeCells(activeCells(trial.access))} />;
+  return <RequestExperience invitedScope={describeCells(activeCells(trial.access))} invitedCells={activeCells(trial.access)} />;
 }
 
-function RequestExperience({ invitedScope }: { invitedScope: string }) {
+/** A suggestion as the services step shows it (TRACE-173). */
+type SuggestionItem = { id: string; base: string; name: string; baseName: string; reason: string; cadence: string; price: string };
+
+function RequestExperience({ invitedScope, invitedCells }: { invitedScope: string; invitedCells: TrialCell[] }) {
   const [errors, setErrors] = useState<FormErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
   const focusNextStep = useRef(false);
@@ -274,6 +279,11 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
   const [availabilityPreview, setAvailabilityPreview] = useState<PreviewState | null>(null);
   const [finalPreview, setFinalPreview] = useState<PreviewState | null>(null);
   const [interestSentFor, setInterestSentFor] = useState<string[]>([]);
+  // TRACE-173 (DEC-2026-087 item 4): suggestions. Declines are unknown until read, and
+  // nothing is suggested while they are unknown.
+  const [suggestionDeclines, setSuggestionDeclines] = useState<SuggestionDecline[] | null>(null);
+  const [suggestionPreview, setSuggestionPreview] = useState<{ signature: string; outcomes: PreviewOutcome[] } | null>(null);
+  const [suggestionNotice, setSuggestionNotice] = useState<string | null>(null);
   const [submissionUnknown, setSubmissionUnknown] = useState(false);
   const [keyConflict, setKeyConflict] = useState(false);
   const [postSave, setPostSave] = useState<PostSave | null>(null);
@@ -530,6 +540,76 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
   }, [normalizedZip, previewSelections]);
 
   const availabilitySignature = previewSignature("availability", normalizedZip, previewSelections("availability"));
+
+  /** The frequency a service enters the plan with: the requested one when priced, else the first priced one. */
+  const entryFrequency = useCallback((id: string): Frequency | undefined => {
+    const service = requestServiceOptions.find((item) => item.id === id);
+    const requested = frequencies[id] ?? service?.defaultFrequency;
+    const firstLive = service?.frequencies.find((item) => servicePrice(service, item) > 0);
+    return requested && service && servicePrice(service, requested) > 0 ? requested : firstLive ?? requested;
+  }, [frequencies, requestServiceOptions]);
+
+  // TRACE-173: what the homeowner has declined before, read once per account.
+  const userId = user?.id ?? null;
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    void (async () => {
+      try {
+        const { data, error } = await createClient().rpc("homeowner_declined_suggestions");
+        if (error) throw error;
+        const declines = parseSuggestionDeclines(data);
+        if (active) setSuggestionDeclines(declines);
+      } catch {
+        // Unknown declines: nothing is suggested, so a declined service is never offered again by mistake.
+      }
+    })();
+    return () => { active = false; };
+  }, [userId]);
+
+  const suggestionList = useMemo(() => {
+    if (!suggestionDeclines || coverageStatus !== "covered" || saved || step !== "services" || !/^\d{5}$/.test(normalizedZip)) return [];
+    return suggestionCandidates({
+      selectedIds,
+      catalogIds: new Set(requestServiceOptions.filter((service) => service.id !== otherServiceId).map((service) => service.id)),
+      invitedIds: new Set(invitedCells.filter((cell) => cell.zipCode === normalizedZip).map((cell) => cell.serviceId)),
+      declines: suggestionDeclines,
+    });
+  }, [coverageStatus, invitedCells, normalizedZip, requestServiceOptions, saved, selectedIds, step, suggestionDeclines]);
+  const suggestionSelections = useMemo(() => suggestionList.map((candidate): PreviewSelection => ({
+    service_id: candidate.id, frequency: entryFrequency(candidate.id) ?? "one-time",
+  })), [entryFrequency, suggestionList]);
+  const suggestionSignature = suggestionSelections.length ? previewSignature("availability", normalizedZip, suggestionSelections) : "";
+  // A suggestion is priced by the same preview the plan uses, so only a real offer is shown.
+  useEffect(() => {
+    if (!suggestionSignature || suggestionPreview?.signature === suggestionSignature) return;
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      let outcomes: PreviewOutcome[] = [];
+      try {
+        const { data, error } = await createClient().rpc("preview_service_request_selections", {
+          p_payload: { stage: "availability", location: { zip_code: normalizedZip }, selections: suggestionSelections },
+        });
+        if (error) throw error;
+        outcomes = parsePreviewResult(data, suggestionSelections.length).outcomes;
+      } catch {
+        // No verified price means no suggestion.
+      }
+      if (active) setSuggestionPreview({ signature: suggestionSignature, outcomes });
+    }, 400);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [normalizedZip, suggestionPreview?.signature, suggestionSelections, suggestionSignature]);
+  const suggestions: SuggestionItem[] = suggestionSignature && suggestionPreview?.signature === suggestionSignature
+    ? pricedSuggestions(suggestionList, suggestionPreview.outcomes).map((item) => ({
+        id: item.id,
+        base: item.base,
+        name: requestServiceOptions.find((service) => service.id === item.id)?.name ?? formatServiceName(item.id),
+        baseName: requestServiceOptions.find((service) => service.id === item.base)?.name ?? formatServiceName(item.base),
+        reason: item.reason,
+        cadence: planningFrequencyLabel(entryFrequency(item.id) ?? "one-time"),
+        price: item.exact ? formatMoney(item.total) : `From ${formatMoney(item.total)}`,
+      }))
+    : [];
   const finalSignature = previewSignature("final", normalizedZip, previewSelections("final"));
 
   // Once location and configuration are known, each selection's local outcome is checked early.
@@ -679,14 +759,30 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
       setErrors((current) => withoutKey(withoutKey(current, `availability-${id}`), `submission-${id}`));
       return;
     }
-    const service = requestServiceOptions.find((item) => item.id === id);
-    const requested = frequencies[id] ?? service?.defaultFrequency;
-    const firstLive = service?.frequencies.find((item) => servicePrice(service, item) > 0);
-    const frequency = requested && service && servicePrice(service, requested) > 0 ? requested : firstLive ?? requested;
+    const frequency = entryFrequency(id);
     update((current) => ({
       selectedIds: [...current.selectedIds, id],
       frequencies: frequency ? { ...current.frequencies, [id]: frequency } : current.frequencies,
     }));
+  }
+
+  function addSuggestion(item: SuggestionItem) {
+    if (selectedIds.includes(item.id)) return;
+    toggleService(item.id);
+    setSuggestionNotice(`${item.name} added to your plan.`);
+  }
+
+  // "No thanks" is remembered for the account: the suggestion is not offered beside this service again.
+  function declineSuggestion(item: SuggestionItem) {
+    setSuggestionDeclines((current) => [...(current ?? []), { serviceId: item.base, suggestedServiceId: item.id }]);
+    setSuggestionNotice(`Okay. We won’t suggest ${item.name} with ${item.baseName} again.`);
+    void (async () => {
+      try {
+        await createClient().rpc("homeowner_decline_suggestion", { p_service: item.base, p_suggested: item.id });
+      } catch {
+        // Hidden for this visit either way; nothing else depends on the save.
+      }
+    })();
   }
 
   function changeServiceFrequency(id: string, frequency: Frequency) {
@@ -1373,6 +1469,7 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
             <FormErrorSummary errors={errors} />
             <IntakeTrapField inputRef={trapRef} />
             {step === "services" && <ServicesStep services={requestServiceOptions} categories={catalogCategories} catalogLoading={catalogLoading} catalogError={catalogError} onRetryCatalog={retryCatalog} selectedIds={selectedIds} frequencies={frequencies} preferredProviderNames={preferredProviderNames} otherServiceDetails={otherServiceDetails} onOtherServiceDetails={(value) => update({ otherServiceDetails: value })} onToggle={toggleService} onFrequencyChange={changeServiceFrequency} localStatusFor={(service) => localStatus(service, catalogLoading || catalogError, availabilityFor("availability", service.id), selectedIds.includes(service.id))} onContinue={continueFromServices}
+              suggestions={suggestions} suggestionNotice={suggestionNotice} onAddSuggestion={addSuggestion} onDeclineSuggestion={declineSuggestion}
               zipCode={zipCode} onZipCode={(value) => update({ zipCode: value })} coverageStatus={coverageStatus} coverageResult={coverageResult} availabilityItems={reviewItems}
               onRetryCoverage={() => void verifyCoverage()} onRetryAvailability={() => void runPreview("availability")} onRemoveService={removeService} onUseAnyProvider={allowAnyProvider} />}
             {step === "details" && <DetailsStep streetAddress={streetAddress} city={city} stateCode={stateCode} zipCode={zipCode} coverageStatus={coverageStatus} coverageResult={coverageResult} preferredDate={preferredDate} preferredEndDate={preferredEndDate} timeOfDay={timeOfDay} description={description} accessMethod={accessMethod} petStatus={petStatus} entryInstructions={entryInstructions} parkingNotes={parkingNotes} photos={photos} photoMessages={photoMessages} selectedServices={selectedServices} availabilityItems={reviewItems} questionsFor={questionsFor} scopeFor={(serviceId) => scopeFor(explicitSelection(serviceId), availabilityFor("availability", serviceId))} questionAnswers={questionAnswers} addonsFor={addonsFor} onAddonQuantity={setAddonQuantity} isSignedIn={!!user} onQuestionAnswer={(serviceId, questionKey, answer) => update((current) => ({ questionAnswers: { ...current.questionAnswers, [serviceId]: { ...(current.questionAnswers[serviceId] ?? {}), [questionKey]: answer } } }))} onStreetAddress={(value) => update({ streetAddress: value })} onCity={(value) => update({ city: value })} onStateCode={(value) => update({ stateCode: value })} onZipCode={(value) => update({ zipCode: value })} onPreferredDate={(value) => update((current) => ({ preferredDate: value, preferredEndDate: current.preferredEndDate && current.preferredEndDate < value ? value : current.preferredEndDate }))} onPreferredEndDate={(value) => update({ preferredEndDate: value })} onTimeOfDay={(value) => update({ timeOfDay: value })} onDescription={(value) => update({ description: value })} onAccessMethod={(value) => update({ accessMethod: value })} onPetStatus={(value) => update({ petStatus: value })} onEntryInstructions={(value) => update({ entryInstructions: value })} onParkingNotes={(value) => update({ parkingNotes: value })} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} onPhotoDrop={handlePhotoDrop} onRetryCoverage={() => void verifyCoverage()} onRetryAvailability={() => void runPreview("availability")} onRemoveService={removeService} onUseAnyProvider={allowAnyProvider} onBack={() => changeStep("services")} />}
@@ -1519,7 +1616,15 @@ function ServicesStep({
   onRetryAvailability,
   onRemoveService,
   onUseAnyProvider,
+  suggestions,
+  suggestionNotice,
+  onAddSuggestion,
+  onDeclineSuggestion,
 }: {
+  suggestions: SuggestionItem[];
+  suggestionNotice: string | null;
+  onAddSuggestion: (item: SuggestionItem) => void;
+  onDeclineSuggestion: (item: SuggestionItem) => void;
   services: ServiceOption[];
   categories: RequestCategory[];
   catalogLoading: boolean;
@@ -1548,6 +1653,12 @@ function ServicesStep({
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [browseAll, setBrowseAll] = useState(false);
   const [search, setSearch] = useState("");
+  // After a suggestion is added or declined its buttons are gone, so focus moves to the result.
+  const suggestionNoticeRef = useRef<HTMLParagraphElement>(null);
+  const suggestionActed = useRef(false);
+  useEffect(() => {
+    if (suggestionActed.current && suggestionNotice) suggestionNoticeRef.current?.focus();
+  }, [suggestionNotice]);
   const catalogServices = services.filter((service) => service.id !== otherServiceId);
   const catchAll = services.find((service) => service.id === otherServiceId);
   const selected = services.filter((service) => selectedIds.includes(service.id));
@@ -1653,6 +1764,35 @@ function ServicesStep({
           <div className="mt-4">
             <ServiceAvailabilityList headingId="services-availability" heading={`Your plan in ${zip}`} items={availabilityItems} formatMoney={formatMoney} onRemove={onRemoveService} onUseAnyProvider={onUseAnyProvider} onRetry={onRetryAvailability} />
           </div>
+        )}
+        {local && availabilityItems.length > 0 && (suggestions.length > 0 || suggestionNotice) && (
+          <section aria-labelledby="service-suggestions-heading" className="mt-4 rounded-2xl border border-border-strong bg-card p-4 sm:p-5">
+            <h3 id="service-suggestions-heading" className="font-semibold">Worth considering</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Available in {zip} at the price shown. Nothing is added unless you choose it.
+            </p>
+            <p ref={suggestionNoticeRef} role="status" tabIndex={-1} className={cn("text-sm font-medium", suggestionNotice && "mt-3")}>{suggestionNotice}</p>
+            {suggestions.length > 0 && (
+              <ul className="mt-4 space-y-3">
+                {suggestions.map((item) => (
+                  <li key={item.id} id={`suggestion-${item.id}`} className="rounded-xl border border-border bg-background p-4">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <p className="font-medium">{item.name}</p>
+                      <p className="text-sm font-semibold tabular-nums">{item.price}</p>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{item.cadence} · Goes with {item.baseName}</p>
+                    <p className="mt-2 text-sm">{item.reason}</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button type="button" variant="outline" size="sm" onClick={() => { suggestionActed.current = true; onAddSuggestion(item); }}>Add {item.name}</Button>
+                      <Button type="button" variant="ghost" size="sm" onClick={() => { suggestionActed.current = true; onDeclineSuggestion(item); }}>
+                        No thanks<span className="sr-only">, don’t suggest {item.name}</span>
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         )}
       </section>
 
