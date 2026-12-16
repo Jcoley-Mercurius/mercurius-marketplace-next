@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import {
-  cents, emptyItem, maxQuoteItems, parseQuoteItems, quoteItemKindLabel, quoteItemKinds, taxPendingLabel,
+  cents, emptyItem, maxQuoteItems, parseQuoteItems, quoteItemKindLabel, quoteItemKinds, quoteRevisionChanges, taxPendingLabel,
   type QuoteItem, type QuoteItemDraft, type QuoteItemKind, type QuoteTerms,
 } from "@/lib/quoteProposals";
 import { cn } from "@/lib/utils";
@@ -89,6 +89,42 @@ export function QuoteBreakdown({ terms }: { terms: QuoteTerms }) {
       </dl>
       <p className="text-xs text-muted-foreground">Covers: {terms.scope}</p>
       <p className="text-xs text-muted-foreground">{terms.payment_terms} Policy {terms.policy_version}.</p>
+    </div>
+  );
+}
+
+const signedCents = (value: number) => (value < 0 ? `−${cents(-value)}` : cents(value));
+
+/** TRACE-172 / DEC-2026-088 (4): what a revised quote changes, against the quote it replaces. */
+export function QuoteRevisionSummary({ previous, current }: { previous: QuoteTerms; current: QuoteTerms }) {
+  const changes = quoteRevisionChanges(previous, current);
+  const noun = changes.basis === "total" ? "total" : "subtotal";
+  const difference = changes.after_cents - changes.before_cents;
+  return (
+    <div className="space-y-3 text-sm">
+      <p className="font-semibold">What changed</p>
+      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
+        <dt>Earlier {noun}</dt><dd className="text-right tabular-nums">{cents(changes.before_cents)}</dd>
+        <dt className="font-semibold">Revised {noun}</dt><dd className="text-right font-semibold tabular-nums">{cents(changes.after_cents)}</dd>
+        <dt>Difference</dt>
+        <dd className="text-right tabular-nums">{difference === 0 ? "No change" : difference > 0 ? `${cents(difference)} more` : `${cents(-difference)} less`}</dd>
+      </dl>
+      {changes.basis === "subtotal" && <p className="text-xs text-muted-foreground">Compared before tax.</p>}
+      {changes.lines.length > 0 ? (
+        <ul className="divide-y rounded-lg border">
+          {changes.lines.map((line, index) => (
+            <li key={index} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 p-2.5">
+              <span><span className="text-muted-foreground">{line.change === "added" ? "Added" : line.change === "removed" ? "Removed" : "Changed"}:</span> {line.description}</span>
+              <span className="tabular-nums">
+                {line.change === "added" ? signedCents(line.after_cents)
+                  : line.change === "removed" ? <>was {signedCents(line.before_cents)}</>
+                    : <>{signedCents(line.before_cents)} to {signedCents(line.after_cents)}</>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="text-muted-foreground">The priced lines are the same as before.</p>}
+      {changes.scopeChanged && <p className="text-muted-foreground">The description of the work also changed. Earlier: {previous.scope}</p>}
     </div>
   );
 }

@@ -1,3 +1,11 @@
+# Booking redesign slice 2: revised-quote view (TRACE-172 c, DEC-2026-088) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `df10bb8`. Not merged; no PR opened.
+- **Done:** a quote at revision 2 or later is "Review revised quote" in the homeowner dialog and dashboard banner, with "What changed" against the quote it replaces. Read-only over terms the homeowner's account can already read; no migration.
+- **Evidence:** typecheck and lint (0 errors) pass; `tests/unit/quote-proposals.test.ts` 16 pass; `tests/e2e/quote-proposals.spec.ts` and `tests/e2e/homeowner.spec.ts` 23 pass on the synthetic fixture.
+- **Found, not changed:** no command records `tax_status = 'confirmed'` on quote terms, so no quote can be approved yet. The plan payment (DEC-2026-089 b) waits on accepted quotes, so this must be closed first.
+- **Next:** the plan payment (TRACE-172 b).
+
 # Booking redesign slice 2: decisions recorded, offer-window wording (TRACE-172, DEC-2026-088) — 2026-12-15 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of TRACE-171 (`87ddcb9`). Not merged; no PR opened.

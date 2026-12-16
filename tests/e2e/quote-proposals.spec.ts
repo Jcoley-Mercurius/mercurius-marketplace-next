@@ -275,12 +275,16 @@ test("admin: the exception queue shows aged items and records a provider review"
   await expect(page.getByRole("dialog", { name: "Synthetic Quote Service" })).toBeVisible();
 });
 
-async function homeownerQuote(page: Page, job: Row, quoteTerms: Row | null) {
+async function homeownerQuote(page: Page, job: Row, quoteTerms: Row | null, history?: (route: Route) => Promise<void>) {
   await allowLocal(page);
   await syntheticSession(page.context(), "homeowner");
   await page.setViewportSize({ width: 320, height: 900 });
   await page.route("**/rest/v1/service_requests?**", (route) => route.fulfill({ json: [job] }));
   await page.route("**/rest/v1/request_quote_terms?**", (route) => route.fulfill({ json: quoteTerms }));
+  if (history) {
+    await page.route("**/rest/v1/request_quotes?**", history);
+    await page.route("**/rest/v1/request_quote_terms?**", history);
+  }
   await page.goto("/dashboard?tab=upcoming");
   await page.getByRole("button", { name: "Open Synthetic Quote Service details" }).click();
   return page.getByRole("dialog", { name: "Synthetic Quote Service" });
@@ -295,6 +299,63 @@ test("homeowner: an itemized quote with tax pending can be reviewed and declined
   await expect(dialog.getByRole("button", { name: "Approve quote" })).toHaveCount(0);
   await expect(dialog.getByRole("button", { name: "Decline", exact: true })).toBeEnabled();
   expect(await axe(page)).toEqual([]);
+});
+
+// TRACE-172 / DEC-2026-088 (4): a revised quote is reviewed against the quote it replaces.
+const earlierQuoteId = "00000000-0000-4000-8000-000000000098";
+async function revisedQuote(page: Page, earlier: Row | null | "fail") {
+  const revisedLines = [
+    { kind: "labor", description: "Stump removal", quantity: 3, unit_cents: 10000, amount_cents: 30000 },
+    { kind: "materials", description: "Fill dirt", quantity: 1, unit_cents: 4000, amount_cents: 4000 },
+  ];
+  const current = terms({ items: revisedLines, service_cents: 34000, addons_cents: 0, subtotal_cents: 34000, tax_status: "confirmed", tax_cents: 0, total_cents: 34000 });
+  const dialog = await homeownerQuote(page, quoteJob({ quote_status: "submitted", quote_revision: 2, quote_amount: 340, current_quote_id: quoteId, quote_expires_at: hours(20) }), current, async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith("/request_quotes")) return route.fulfill({ json: { supersedes_id: earlierQuoteId } });
+    if (url.searchParams.get("quote_id") !== `eq.${earlierQuoteId}`) return route.fallback();
+    return earlier === "fail" ? route.fulfill({ status: 500, json: { message: "synthetic failure" } }) : route.fulfill({ json: earlier });
+  });
+  return dialog;
+}
+
+test("homeowner: a revised quote shows what changed and the earlier and revised totals before approval", async ({ page }) => {
+  const dialog = await revisedQuote(page, terms({ quote_id: earlierQuoteId, tax_status: "confirmed", tax_cents: 0, total_cents: 25000 }));
+  await expect(dialog.getByText("Review revised quote", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Nothing is charged unless you approve it.", { exact: false })).toBeVisible();
+  const changes = dialog.getByText("What changed", { exact: true }).locator("..");
+  await expect(changes).toContainText("Earlier total$250.00");
+  await expect(changes).toContainText("Revised total$340.00");
+  await expect(changes).toContainText("$90.00 more");
+  await expect(changes.getByRole("listitem").filter({ hasText: "Changed: Stump removal" })).toContainText("$200.00 to $300.00");
+  await expect(changes.getByRole("listitem").filter({ hasText: "Added: Fill dirt" })).toContainText("$40.00");
+  await expect(changes.getByRole("listitem").filter({ hasText: "Removed: Haul-away" })).toContainText("was $50.00");
+  await expect(dialog.getByRole("button", { name: "Approve quote" })).toBeEnabled();
+  await expect(dialog.getByRole("button", { name: "Decline", exact: true })).toBeEnabled();
+  expect(await axe(page)).toEqual([]);
+});
+
+test("homeowner: a revised quote compares before tax while the earlier quote's tax was pending", async ({ page }) => {
+  const dialog = await revisedQuote(page, terms({ quote_id: earlierQuoteId }));
+  const changes = dialog.getByText("What changed", { exact: true }).locator("..");
+  await expect(changes).toContainText("Earlier subtotal$250.00");
+  await expect(changes).toContainText("Revised subtotal$340.00");
+  await expect(changes).toContainText("Compared before tax.");
+});
+
+test("homeowner: a revised quote is still shown in full when the earlier one cannot be read", async ({ page }) => {
+  const dialog = await revisedQuote(page, "fail");
+  await expect(dialog.getByText("Review revised quote", { exact: true })).toBeVisible();
+  await expect(dialog.getByRole("status").filter({ hasText: "The earlier quote isn’t available to compare." })).toBeVisible();
+  await expect(dialog.getByText("What changed", { exact: true })).toHaveCount(0);
+  await expect(dialog.getByText("Fill dirt")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Approve quote" })).toBeEnabled();
+});
+
+test("homeowner: a first quote is not presented as revised", async ({ page }) => {
+  const dialog = await homeownerQuote(page, quoteJob({ quote_status: "submitted", quote_revision: 1, quote_amount: 250, current_quote_id: quoteId, quote_expires_at: hours(20) }), terms());
+  await expect(dialog.getByText("Respond to this quote", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Review revised quote", { exact: true })).toHaveCount(0);
+  await expect(dialog.getByText("What changed", { exact: true })).toHaveCount(0);
 });
 
 test("homeowner: a quote past its 24-hour deadline can no longer be answered", async ({ page }) => {

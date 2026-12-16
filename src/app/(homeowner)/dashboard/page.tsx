@@ -152,7 +152,7 @@ export default function DashboardPage() {
       const [requestResult, invoiceResult] = await Promise.all([
         supabase
           .from("service_requests")
-          .select("id, service_type, status, preferred_date, preferred_time, address, city, state, contractor_id, description, photo_proof_urls, total_amount, created_at, quote_declined_at, quote_approved_at, matching_status, current_quote_id, quote_status, quote_expires_at, quote_amount, scheduled_start_at, vendor_completed_at, homeowner_confirmed_at, preferred_contractor_id, match_expires_at, pricing_mode, quote_only, frequency, recurrence_parent_id")
+          .select("id, service_type, status, preferred_date, preferred_time, address, city, state, contractor_id, description, photo_proof_urls, total_amount, created_at, quote_declined_at, quote_approved_at, matching_status, current_quote_id, quote_revision, quote_status, quote_expires_at, quote_amount, scheduled_start_at, vendor_completed_at, homeowner_confirmed_at, preferred_contractor_id, match_expires_at, pricing_mode, quote_only, frequency, recurrence_parent_id")
           .eq("customer_id", user.id)
           .order("created_at", { ascending: false }),
         supabase
@@ -368,7 +368,7 @@ export default function DashboardPage() {
             {dataMode !== "loading" && (quoted.length > 0 || awaitingConfirmation.length > 0 || awaitingReview.length > 0) && (
               <div className="mb-8 space-y-3">
                 {quoted.map((job) => (
-                  <ActionBanner key={job.id} icon={CreditCard} title={`A quote is ready for ${job.service_type}`} description="Review the price and service details before approving or declining." action="Review quote" onClick={() => setSelectedJob(job)} tone="violet" />
+                  <ActionBanner key={job.id} icon={CreditCard} title={(job.quote_revision ?? 0) > 1 ? `A revised quote is ready for ${job.service_type}` : `A quote is ready for ${job.service_type}`} description={(job.quote_revision ?? 0) > 1 ? "See what changed and the earlier and revised price before approving or declining. Nothing is charged unless you approve." : "Review the price and service details before approving or declining."} action={(job.quote_revision ?? 0) > 1 ? "Review revised quote" : "Review quote"} onClick={() => setSelectedJob(job)} tone="violet" />
                 ))}
                 {awaitingConfirmation.map((job) => (
                   <ActionBanner key={job.id} icon={CheckCircle2} title={`Is your ${job.service_type} all set?`} description="Your provider marked this service complete. Review the details and confirm the work." action="Review service" onClick={() => setSelectedJob(job)} tone="amber" />

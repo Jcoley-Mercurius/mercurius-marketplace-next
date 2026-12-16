@@ -31,7 +31,7 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import { toast } from "sonner";
-import { QuoteBreakdown } from "@/components/quotes/QuoteItems";
+import { QuoteBreakdown, QuoteRevisionSummary } from "@/components/quotes/QuoteItems";
 import { quoteApproval, quoteWindowOpen, termsColumns, type QuoteTerms } from "@/lib/quoteProposals";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -63,6 +63,7 @@ export type HomeownerDashboardJob = {
   homeowner_confirmed_at?: string | null;
   matching_status?: string | null;
   current_quote_id?: string | null;
+  quote_revision?: number | null;
   quote_status?: string | null;
   quote_expires_at?: string | null;
   quote_amount?: number | null;
@@ -146,6 +147,21 @@ export function HomeownerJobDetailDialog({
     });
     return () => { active = false; };
   }, [quoteId]);
+  // TRACE-172 / DEC-2026-088 (4): the terms of the quote this one replaces, to show what changed.
+  const revisedQuoteId = quoteId && (job?.quote_revision ?? 0) > 1 ? quoteId : null;
+  const [previousTerms, setPreviousTerms] = useState<{ id: string; terms: QuoteTerms | null } | null>(null);
+  useEffect(() => {
+    if (!revisedQuoteId) return;
+    let active = true;
+    void (async () => {
+      const supabase = createClient();
+      const quote = await supabase.from("request_quotes").select("supersedes_id").eq("id", revisedQuoteId).maybeSingle();
+      const replacedId = (quote.data as { supersedes_id?: string | null } | null)?.supersedes_id ?? null;
+      const replaced = replacedId ? await supabase.from("request_quote_terms").select(termsColumns).eq("quote_id", replacedId).maybeSingle() : null;
+      if (active) setPreviousTerms({ id: revisedQuoteId, terms: (replaced?.data ?? null) as unknown as QuoteTerms | null });
+    })();
+    return () => { active = false; };
+  }, [revisedQuoteId]);
   const errorRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (actionError && !document.querySelector('[role=alertdialog]')) errorRef.current?.focus(); }, [actionError]);
   const [provider, setProvider] = useState<ProviderSummary | null>(null);
@@ -257,6 +273,8 @@ export function HomeownerJobDetailDialog({
   const quoteOpen = isQuoted && quoteWindowOpen(job, now);
   const currentTerms = quoteTerms && quoteTerms.id === job.current_quote_id ? quoteTerms : null;
   const approval = quoteApproval(currentTerms?.terms ?? null);
+  const isRevised = (job.quote_revision ?? 0) > 1;
+  const replacedTerms = previousTerms && previousTerms.id === job.current_quote_id ? previousTerms : null;
   const isPending = job.status === "pending";
   const needsConfirmation = ["vendor_completed"].includes(
     job.status,
@@ -592,9 +610,10 @@ export function HomeownerJobDetailDialog({
           <div className="space-y-4 rounded-xl border border-status-info bg-status-info-bg p-4 bg-status-info-bg">
             <div>
               <p className="font-medium text-status-info text-status-info">
-                Respond to this quote
+                {isRevised ? "Review revised quote" : "Respond to this quote"}
               </p>
               <p className="mt-1 text-sm leading-5 text-status-info text-status-info">
+                {isRevised && "This quote replaces the earlier one. Nothing is charged unless you approve it. "}
                 Approving records your price approval. Declining asks Mercurius to review
                 the next step and does not cancel the request.
               </p>
@@ -605,6 +624,9 @@ export function HomeownerJobDetailDialog({
               <p role="alert" className="text-sm text-status-danger">The itemized quote couldn’t be loaded, so it can’t be approved right now. You can still decline, or try again later.</p>
             ) : (
               <>
+                {isRevised && currentTerms.terms && (replacedTerms?.terms
+                  ? <div className="rounded-lg border bg-card p-3 text-foreground"><QuoteRevisionSummary previous={replacedTerms.terms} current={currentTerms.terms} /></div>
+                  : replacedTerms && <p role="status" className="text-sm text-status-info">The earlier quote isn’t available to compare. The revised quote is shown in full below.</p>)}
                 {currentTerms.terms && <div className="rounded-lg border bg-card p-3 text-foreground"><QuoteBreakdown terms={currentTerms.terms} /></div>}
                 {!approval.approvable && <p role="status" className="text-sm text-status-info">{approval.reason}</p>}
               </>
