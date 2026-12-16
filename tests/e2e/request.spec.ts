@@ -341,6 +341,76 @@ test.describe("coverage and early availability (I1, I2)", () => {
   });
 });
 
+test.describe("local price on the services step (TRACE-171)", () => {
+  const plan = { step: "services", zipCode: "", selectedIds: ["lawn-mowing", "house-cleaning", "pool-service"], frequencies: { "lawn-mowing": "one-time", "house-cleaning": "monthly", "pool-service": "weekly" } };
+  const outcomes = (selection: Selection) => selection.service_id === "lawn-mowing" ? fixed("lawn-mowing", 100)
+    : selection.service_id === "house-cleaning" ? quote("house-cleaning") : unavailable("pool-service");
+  const localPlan = (page: Page) => page.getByRole("region", { name: "Your plan in 33904" });
+
+  test("a ZIP code on step 1 shows each service's local price, model and status; nothing is checked before it", async ({ page }) => {
+    const record = await intake(page, { draft: plan, outcomes, width: 1280 });
+    const aside = page.getByRole("complementary").filter({ hasText: "Your service plan" });
+    await expect(aside).toContainText("Published rates");
+    await expect(page.getByRole("region", { name: /^Your plan in/ })).toHaveCount(0);
+    expect(record.previews).toHaveLength(0);
+
+    await page.getByLabel("ZIP code").fill("33904");
+    await expect(page.getByText("This ZIP code is in our service area")).toBeVisible();
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("Available.");
+    await expect(localPlan(page).locator("#availability-house-cleaning")).toContainText("Quote required.");
+    await expect(localPlan(page).locator("#availability-pool-service")).toContainText("Not available yet in your area.");
+    // The plan summary carries the checked amounts, not the published rates.
+    await expect(aside).toContainText("Fixed prices in 33904");
+    await expect(aside).toContainText("$100.00");
+    await expect(aside).not.toContainText("Published rates");
+    await expect(aside).toContainText("1 service needs attention before you can submit.");
+    expect(record.previews.every((preview) => preview.stage === "availability")).toBe(true);
+    expect(record.previews.at(-1)!.selections.map((selection) => selection.service_id)).toEqual(["lawn-mowing", "house-cleaning", "pool-service"]);
+    expect(record.submits).toHaveLength(0);
+
+    // The blocked service is corrected in place, and the ZIP code carries to the address step.
+    await localPlan(page).getByRole("button", { name: "Remove Pool Service" }).click();
+    await expect(localPlan(page).locator("#availability-pool-service")).toHaveCount(0);
+    await expect(aside).not.toContainText("before you can submit");
+    await aside.getByRole("button", { name: "Continue to your home" }).click();
+    await expect(page.locator("#request-step")).toHaveText("Where and when do you need service?");
+    await expect(page.locator("#zip")).toHaveValue("33904");
+    await expect(page.getByRole("region", { name: "Availability at this address" }).locator("#availability-lawn-mowing")).toContainText("$100.00");
+  });
+
+  test("a ZIP code carried into the request prices the plan on arrival, and the phone bar names it", async ({ page }) => {
+    await intake(page, { draft: { ...plan, zipCode: "33904", selectedIds: ["lawn-mowing"] }, outcomes });
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
+    await expect(page.getByLabel("ZIP code")).toHaveValue("33904");
+    const bar = page.locator("div.fixed").filter({ hasText: "1 selected" });
+    await expect(bar).toContainText("checked for 33904");
+    await expect(bar).toContainText("Fixed prices in 33904: $100.00");
+    // The selected card shows the same checked price.
+    await expect(page.getByRole("button", { name: /Lawn Care/, pressed: true }).first()).toContainText("$100.00 in 33904");
+  });
+
+  for (const coverage of ["uncovered", "waitlist", "error"] as const) {
+    test(`${coverage} ZIP on step 1: coverage is stated and no local price is shown`, async ({ page }) => {
+      const record = await intake(page, { draft: { ...plan, zipCode: "33904" }, outcomes, coverage, width: 1280 });
+      await expect(page.getByText(coverage === "uncovered" ? "We don’t serve this ZIP code yet" : coverage === "waitlist" ? "This area is coming soon" : "We couldn’t check coverage")).toBeVisible();
+      await expect(page.getByRole("region", { name: /^Your plan in/ })).toHaveCount(0);
+      await expect(page.getByRole("complementary").filter({ hasText: "Your service plan" })).toContainText("Published rates");
+      expect(record.previews).toHaveLength(0);
+    });
+  }
+
+  test("a failed local check on step 1 says so and can be retried", async ({ page }) => {
+    let failing = true;
+    await intake(page, { draft: { ...plan, zipCode: "33904", selectedIds: ["lawn-mowing"] }, outcomes, previewFails: () => failing });
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("Couldn’t check availability");
+    await expect(page.locator("div.fixed").filter({ hasText: "1 selected" })).toContainText("1 needs attention");
+    failing = false;
+    await localPlan(page).getByRole("button", { name: "Check again" }).click();
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
+  });
+});
+
 test.describe("provider consent, answers and current terms (I2, I6)", () => {
   test("an ineligible preferred provider falls back only after explicit consent", async ({ page }) => {
     const provider = "00000000-0000-4000-8000-000000000002";
@@ -829,7 +899,7 @@ test.describe("accessibility matrix (I7)", () => {
         test(`${step} ${theme} ${width}px: axe and reflow`, async ({ page }) => {
           await intake(page, { draft: { step }, width, theme });
           await expect(page.locator("#request-step")).toBeVisible();
-          if (step !== "services") await expect(page.locator("#availability-lawn-mowing")).toContainText("$100.00");
+          await expect(page.locator("#availability-lawn-mowing")).toContainText("$100.00");
           await expectAccessible(page);
         });
       }

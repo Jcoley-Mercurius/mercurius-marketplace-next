@@ -23,7 +23,7 @@ export type AvailabilityItem = {
  * Address-specific outcome for every selected service (TRACE-098). Known unavailable services
  * never look bookable, and every blocking state offers an explicit correction.
  */
-export function ServiceAvailabilityList({ items, formatMoney, onRemove, onUseAnyProvider, onRegisterInterest, onRetry, headingId }: {
+export function ServiceAvailabilityList({ items, formatMoney, onRemove, onUseAnyProvider, onRegisterInterest, onRetry, headingId, heading = "Availability at this address" }: {
   items: AvailabilityItem[];
   formatMoney: (value: number) => string;
   onRemove: (serviceId: string) => void;
@@ -32,10 +32,12 @@ export function ServiceAvailabilityList({ items, formatMoney, onRemove, onUseAny
   onRegisterInterest?: (serviceId: string) => void;
   onRetry: () => void;
   headingId: string;
+  /** TRACE-171: the services step knows only the ZIP code, so it names that instead. */
+  heading?: string;
 }) {
   return (
     <section aria-labelledby={headingId} className="rounded-2xl border border-border-strong bg-card p-4 sm:p-5">
-      <h3 id={headingId} className="font-semibold">Availability at this address</h3>
+      <h3 id={headingId} className="font-semibold">{heading}</h3>
       <p className="mt-1 text-sm text-muted-foreground">
         Checked against providers who serve your ZIP code. Your whole plan is submitted together, so every service must be available before you submit.
       </p>
@@ -54,7 +56,7 @@ function AvailabilityRow({ item, formatMoney, onRemove, onUseAnyProvider, onRegi
   onRegisterInterest?: (serviceId: string) => void;
   onRetry: () => void;
 }) {
-  const state = describe(item, formatMoney);
+  const state = describeAvailability(item, formatMoney);
   const Icon = state.icon;
   const outcome = item.availability && item.availability !== "error" ? item.availability.outcome.outcome : null;
   const needsConsent = outcome === "preferred_provider_unavailable" || outcome === "package_unavailable" || outcome === "invalid_package" || outcome === "invalid_provider";
@@ -97,7 +99,8 @@ function AvailabilityRow({ item, formatMoney, onRemove, onUseAnyProvider, onRegi
   );
 }
 
-function describe(item: AvailabilityItem, formatMoney: (value: number) => string) {
+/** The one wording for a selection's local outcome, shared by every step that shows it. */
+export function describeAvailability(item: AvailabilityItem, formatMoney: (value: number) => string) {
   const ok = { icon: CheckCircle2, iconClass: "mt-0.5 size-5 shrink-0 text-status-success" };
   const quote = { icon: FileQuestion, iconClass: "mt-0.5 size-5 shrink-0 text-status-info" };
   const stop = { icon: CircleSlash, iconClass: "mt-0.5 size-5 shrink-0 text-muted-foreground" };

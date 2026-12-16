@@ -2,6 +2,7 @@ import { test, expect, type Page, type Route } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { syntheticSession } from "../fixtures/browser-session";
 
 // TRACE-161 synthetic browser evidence for the /services redesign. The page's server read gets the
 // synthetic catalog from tests/fixtures/portal-server.mjs; the browser catalog read (names,
@@ -29,15 +30,23 @@ const packages = [
 ];
 const tiers = [{ id: "00000000-0000-4000-8000-0000000000c1", package_id: packages[0].id, name: "Standard", price: 140, frequency: "weekly", includes: ["Skim and brush"] }];
 
-type Setup = { width: number; height?: number; path?: string; packagesFail?: (attempt: number) => boolean };
+type Setup = { width: number; height?: number; path?: string; packagesFail?: (attempt: number) => boolean;
+  /** TRACE-171: a signed-in homeowner whose invitation covers these services; "fail" is an outage of the admission read. */
+  invitedFor?: string[] | "fail" };
 
 async function open(page: Page, setup: Setup) {
   let packageReads = 0;
   await page.setViewportSize({ width: setup.width, height: setup.height ?? 900 });
+  if (setup.invitedFor) await syntheticSession(page.context(), "homeowner");
   await page.route("**/*", async (route: Route) => {
     const url = new URL(route.request().url());
     if (url.origin === app) return url.pathname.startsWith("/api/") ? route.abort() : route.continue();
     if (url.origin !== supabase) return route.abort();
+    if (url.pathname === "/rest/v1/rpc/r0_my_trial_access" && setup.invitedFor) {
+      return setup.invitedFor === "fail"
+        ? route.fulfill({ status: 500, json: { message: "Synthetic outage" } })
+        : route.fulfill({ json: { homeowner: true, cells: setup.invitedFor.map((service_id) => ({ zip_code: "33904", service_id, service_name: service_id, state: "active", changed_at: null })) } });
+    }
     if (url.pathname === "/rest/v1/service_categories") return route.fulfill({ json: fixture.categories });
     if (url.pathname === "/rest/v1/services_catalog") return route.fulfill({ json: services });
     if (url.pathname === "/rest/v1/vendor_packages") {
@@ -278,6 +287,25 @@ test("a shared link to a catalog row opens with that row in view and focused", a
   await expect(page).toHaveURL(/\/services#all-services$/);
   await page.goBack();
   await expectRevealed(page, "house-cleaning");
+});
+
+test("an invited homeowner goes straight to the request for the invited service only (TRACE-171)", async ({ page }) => {
+  await open(page, { width: 1440, invitedFor: ["pool-service"] });
+  const request = row(page, "pool-service").getByRole("link", { name: "Request service for Pool Service", exact: true });
+  await expect(request).toHaveAttribute("href", "/request?service=pool-service");
+  // A service outside the invitation keeps early access, as does every other row.
+  await expect(row(page, "handyman").getByRole("link", { name: "Join early access for Handyman", exact: true })).toHaveAttribute("href", "/early-access?service=handyman");
+  await expect(catalog(page).getByRole("link", { name: /^Request service for / })).toHaveCount(1);
+  await expectAccessible(page);
+  await request.click();
+  await expect(page).toHaveURL(/\/request\?service=pool-service$/, { timeout: 15_000 });
+});
+
+test("a failed admission read keeps every row on early access (TRACE-171)", async ({ page }) => {
+  await open(page, { width: 1440, invitedFor: "fail" });
+  await expect(row(page, "pool-service")).toContainText("Package pricing from $140");
+  await expect(catalog(page).getByRole("link", { name: /^Request service for / })).toHaveCount(0);
+  await expect(row(page, "pool-service").getByRole("link", { name: "Join early access for Pool Service", exact: true })).toBeVisible();
 });
 
 test("a failed pricing read keeps the catalog, says so, and recovers on retry", async ({ page }) => {

@@ -5,9 +5,9 @@ import Link from "next/link";
 import { ArrowRight, CircleAlert, Loader2, RefreshCw, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useServiceCatalog } from "@/hooks/useServiceCatalog";
-import { EARLY_ACCESS_CTA } from "@/lib/earlyAccessExperience";
+import { useTrialAccess } from "@/hooks/useTrialAccess";
 import type { Service } from "@/lib/serviceData";
-import { ALL_SERVICES_ANCHOR, livePriceFor, serviceDestination, type PublicCatalog } from "@/lib/servicesPage/catalog";
+import { ALL_SERVICES_ANCHOR, livePriceFor, serviceAction, type PublicCatalog, type ServiceAction } from "@/lib/servicesPage/catalog";
 import { REVEAL_SERVICE_ROW_EVENT, serviceIdFromHash, serviceRowAnchor } from "@/lib/servicesPage/rowAnchor";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +25,10 @@ export function ServicesCatalog({ initial, icons }: { initial: PublicCatalog | n
   const [category, setCategory] = useState("all");
   const { services, categories, loading, error, retry } = useServiceCatalog();
   const live = !loading && !error;
+  // TRACE-171: the server HTML always carries the early-access link; an invited account's rows
+  // switch to the request only after its own admission read succeeds.
+  const trial = useTrialAccess();
+  const access = trial.status === "ready" ? trial.access : null;
 
   const rows: Row[] = live ? services : initial?.services ?? (loading ? [] : services);
   const filters = live ? categories : initial?.categories ?? categories;
@@ -112,7 +116,7 @@ export function ServicesCatalog({ initial, icons }: { initial: PublicCatalog | n
             ) : (
               <ul className="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
                 {filtered.map((row) => (
-                  <ServiceRow key={row.id} row={row} icon={icons[row.id]} live={liveById.get(row.id) ?? null} />
+                  <ServiceRow key={row.id} row={row} icon={icons[row.id]} live={liveById.get(row.id) ?? null} action={serviceAction(row.id, access)} />
                 ))}
               </ul>
             )}
@@ -141,7 +145,7 @@ function FilterButton({ active, onClick, children }: { active: boolean; onClick:
   );
 }
 
-function ServiceRow({ row, icon, live }: { row: Row; icon: ReactNode; live: Service | null }) {
+function ServiceRow({ row, icon, live, action }: { row: Row; icon: ReactNode; live: Service | null; action: ServiceAction }) {
   return (
     <li
       id={serviceRowAnchor(row.id)}
@@ -160,11 +164,11 @@ function ServiceRow({ row, icon, live }: { row: Row; icon: ReactNode; live: Serv
           {live && <Availability service={live} />}
         </div>
         <Link
-          href={serviceDestination(row.id)}
-          aria-label={`${EARLY_ACCESS_CTA} for ${row.name}`}
+          href={action.href}
+          aria-label={`${action.label} for ${row.name}`}
           className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-lg font-semibold text-commitment underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-focus-ring sm:self-center sm:px-2"
         >
-          {EARLY_ACCESS_CTA}<ArrowRight aria-hidden="true" className="size-4" />
+          {action.label}<ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
     </li>

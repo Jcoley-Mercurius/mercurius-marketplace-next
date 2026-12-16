@@ -13,6 +13,22 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Booking redesign slice 1 and suggestion rules — 2026-12-15
+
+Josh answered the open decisions listed for the booking redesign prototype ([handoff](../prototypes/booking-redesign/README.md), merged in PR #300) on 2026-12-15 (America/New_York). Recorded as [DEC-2026-087](DECISION-LOG.md). The numbers are those of the list given to him in the session that day. The instruction, verbatim:
+
+> Yes, I agree to both 1 and 2 for slice 1, so let's go ahead and implement slice 1. Once that's implemented, present me with 3, 4, and 5 that are needed for slice 2, and then we can work in that direction. Number 11: you used a handwritten list. That's fine. Make sure that it's linked to real offers and that that data is pulled in. I agree with the "no thanks." We don't want to keep hounding people over and over.
+
+What the numbers referred to, as listed to him:
+
+- **1.** Keep early access for people who are not invited; link invited homeowners from the Services page straight to the request.
+- **2.** Prices may be shown before sign-in or invitation: the local price as soon as a ZIP code is entered.
+- **11.** Service suggestions use a hand-written pairing list.
+- **13 ("no thanks").** A declined suggestion stays declined across requests for that service.
+- **3, 4, 5.** Not decided. They are to be presented after slice 1: when a multi-service plan is paid, what a homeowner sees when a quote is revised, and the offer-window wording.
+
+It authorized implementing slice 1 in the application. It did not open public booking (`PUBLIC_BOOKING_OPEN` stays false), change any price, fee, payout, matching or cancellation rule, or authorize a migration, hosted change or merge.
+
 ## Phase 7 delivery milestone closed with exceptions; Phase 8 transition — 2026-12-11
 
 Josh approved the Phase 7 boundary amendment proposed in [PR #286](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/pull/286) §5 ([closeout handoff](PHASE-7-FINAL-CLOSEOUT-HANDOFF.md), head `5ad170a`) on 2026-12-11 (America/New_York). Recorded as [DEC-2026-086](DECISION-LOG.md). The approval, verbatim:

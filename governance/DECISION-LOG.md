@@ -271,6 +271,28 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-087 — Booking redesign slice 1: local price on the first request step; invited homeowners reach the request from Services; suggestion rules
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-15 (America/New_York). **Date:** 2026-12-15.
+
+**Source of approval.** The owner's instruction of 2026-12-15 ET, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Booking redesign slice 1 and suggestion rules — 2026-12-15").
+
+**Decision.**
+1. Booking stays by invitation. A person who is not invited keeps the early-access path. On `/services`, a row's action leads to `/request?service=<id>` only for a signed-in homeowner whose active invitation covers that service.
+2. Prices may be shown before sign-in or invitation, and the price for a ZIP code as soon as it is entered.
+3. Slice 1 of the booking redesign is implemented: the first step of `/request` asks for the ZIP code and shows each selected service's price, pricing model and status for it.
+4. For later slices (not implemented here): service suggestions use a hand-written pairing list, show only prices read from real provider offers, and a declined suggestion stays declined across requests for that service.
+
+**Context.** The prototype's handoff named these as open. Before this decision `/services` carried no `/request` link for anyone (TRACE-161; [record](SERVICES-PAGE-OPTION-C.md) §1), and `/request` showed lowest published rates on step 1 and the address check on step 2 (TRACE-098).
+
+**What it changes in earlier records.** TRACE-161's "no `/request` link on `/services`" now holds for the server HTML and for every visitor who is not invited for that service. The anonymous check in `early-access.spec.ts` is unchanged and still passes.
+
+**What it is not.** Not public booking: `PUBLIC_BOOKING_OPEN` stays false, the `/request` admission gate (TRACE-103) is unchanged, and the request command still enforces admission (TRACE-101). Not a price, fee, payout, matching, cancellation or promotion change: DEC-2026-015 still keeps promoted rates off intake. No migration, no new server read, no hosted change. Item 2 needs no new surface in slice 1: `/plan-builder` already checks a ZIP code for any visitor (TRACE-165) and `preview_service_request_selections` is granted to `anon` (TRACE-098).
+
+**Open, for the owner.** Decisions 3, 4 and 5 of the same list (payment timing for multi-service plans, revised-quote display, offer-window wording), needed before slice 2.
+
+**Implementation:** TRACE-171.
+
 ### DEC-2026-086 — Phase 7 delivery milestone closed with named exceptions; transition to Phase 8 (boundary amendment)
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-11 (America/New_York). **Date:** 2026-12-11.

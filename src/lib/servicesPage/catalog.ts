@@ -2,7 +2,7 @@
 // initial HTML. Pricing and availability are not part of this: they still come from the browser
 // catalog read (useServiceCatalog), which applies the provider-listing and package-eligibility
 // rules. Nothing here decides whether a service is bookable.
-import { earlyAccessHref } from "@/lib/earlyAccessExperience";
+import { EARLY_ACCESS_CTA, activeCells, earlyAccessHref, type TrialAccess } from "@/lib/earlyAccessExperience";
 import {
   serviceCategories as fallbackCategories,
   services as fallbackServices,
@@ -56,6 +56,21 @@ export const ALL_SERVICES_ANCHOR = "all-services";
 
 /** Where a catalog row's action leads. There is no service detail page, so this is early access with the service preselected. */
 export const serviceDestination = (serviceId: string) => earlyAccessHref([serviceId]);
+
+export type ServiceAction = { kind: "request" | "early_access"; href: string; label: string };
+
+/**
+ * TRACE-171 (DEC-2026-087): a row's action for this visitor. Only an account whose invitation
+ * covers the service goes straight to the request with it preselected; everyone else, and every
+ * other service, keeps early access. A missing or failed admission read is never read as access,
+ * and the request command still decides what can be submitted.
+ */
+export function serviceAction(serviceId: string, access: TrialAccess | null): ServiceAction {
+  const invited = access ? activeCells(access).some((cell) => cell.serviceId === serviceId) : false;
+  return invited
+    ? { kind: "request", href: `/request?service=${encodeURIComponent(serviceId)}`, label: "Request service" }
+    : { kind: "early_access", href: serviceDestination(serviceId), label: EARLY_ACCESS_CTA };
+}
 
 /** Featured cards, in display order. Each catalog id was checked against the hosted catalog on 2026-11-24. */
 export const FEATURED_SERVICE_IDS: readonly FeaturedPhotoKey[] = ["lawn-mowing", "house-cleaning", "pool-service", "handyman"];

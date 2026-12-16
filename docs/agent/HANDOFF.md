@@ -1,3 +1,23 @@
+# Booking redesign slice 1: local price on the first request step (TRACE-171, DEC-2026-087) — 2026-12-15 ET
+
+- **Base:** `main` `91c6905`. Branch `claude/intelligent-turing-67q7tb`. Not merged; no PR opened.
+- **Authority:** the owner's instruction of 2026-12-15 ET (OWNER-APPROVALS "Booking redesign slice 1 and suggestion rules"). No Codex slice definition preceded it; the owner instructed implementation directly. Codex review is still owed.
+- **Scope:**
+  - `/request` step 1 asks for the ZIP code. Once it is covered, each selected service shows its price, model and status from the existing availability preview, in the existing wording; the summary and phone bar total the checked fixed prices.
+  - `/services`: "Request service" for a homeowner whose active invitation covers that service; everyone else keeps "Join early access".
+  - Unchanged: draft, coverage check, address step, final recheck, submission, the `/request` admission gate, `PUBLIC_BOOKING_OPEN` (false). No migration, no new server read.
+- **Evidence (this container, production build with the synthetic test backend):**
+  - `npm run scan:secrets`, `npm run typecheck`: pass. `npm run lint`: 0 errors (warnings only in `prototypes/`).
+  - `npm run test:unit`: 111 files, 1997 tests pass.
+  - Playwright, `request`, `services-page`, `early-access`, `plan-builder`, `homeowner` specs without `@visual`: 181 pass. They include the new TRACE-171 tests and the services step of the axe and reflow matrix (320–1440 px, both themes) with a checked ZIP code.
+  - Run with the container's Chromium, not the pinned revision. The four `request` `@visual` baselines fail here on unchanged `main` as well, so they say nothing about this change; CI decides.
+  - Two axe contrast failures appeared once each and passed on rerun (`services-page` filter, `homeowner` dark 1440 px); neither screen's code path changed in the second case. Treated as timing, not verified further.
+  - The rest of the Playwright suite and the database suite were not run.
+- **Not done:** real phone, on-screen keyboard, screen reader, homeowner sessions. From the prototype's slice-1 list: the attention shortcut in the sticky bar, the inline edit sheet, refreshed-price acceptance and per-request confirmation cards are not in this change.
+- **Known gap:** a card with a local status still shows "Price confirmed before booking" beside "Not available yet in your area" (existing wording).
+- **Open for the owner:** decisions 3, 4 and 5 (multi-service payment timing, revised-quote display, offer-window wording) before slice 2. Suggestions (pairing list, real-offer prices, remembered "No thanks") are decided but not built.
+- **Next:** Codex review of the diff; the owner decides whether to open a PR. Merging to `main` deploys to production.
+
 # Phase 8 G3-09: legacy `vendor-application-notify` undeployed from production (TRACE-170) — 2026-12-15 ET
 
 - **Base:** `main` `a24b178`. Recorded on branch `claude/phase8-s2a-closeout-s2b-characterize` (PR #308). The run used a temporary clean worktree, since removed. The main checkout's two uncommitted edits were not touched.
