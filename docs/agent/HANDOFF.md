@@ -1,3 +1,19 @@
+# Phase 8 S2b: notification table hardening implemented for review (TRACE-170) — 2026-12-15 ET
+
+- **Base:** `main` `91c6905` (#308 merge). Branch `claude/phase8-s2b-notification-hardening`, worktree `../mm-phase8-s2b-impl`. The main checkout's uncommitted edits were not touched.
+- **Authority:** owner instruction, 2026-12-15 ET: local implementation on a disposable stack and a review PR only. It settles Q-S2b-1..5 ([S2b record](../../governance/PHASE-8-S2B-CHARACTERIZATION.md) §7).
+- **Done:**
+  - suite `146` pins first: 64/64 on the unchanged replay;
+  - migration `20261218001000`: `authenticated` loses table INSERT and UPDATE, keeps UPDATE (`read_at`); the admin INSERT policy is dropped; no dedupe key;
+  - expectation edits in 119 ×2 and 135 ×1, plus deviation D-1: 130 ×1 and 138 ×2;
+  - evidence in §7.4.
+- **Dry run done (owner authorization, 2026-12-15 ET, §7.5a):** run once at 01:31:11Z UTC on 12-16, exit 0. It would push exactly `20261218001000`.
+- **Push done (owner authorization, 2026-12-15 ET, §7.5b):** a fresh dry run again listed exactly `20261218001000`; `db push --linked` ran once at 03:32:33Z UTC on 12-16, exit 0, and applied exactly that migration.
+- **Readback done (owner authorization, 2026-12-15 ET, §7.5c):** one SELECT at 03:39:28Z UTC on 12-16, exit 0. `20261218001000` is recorded once with 6 statements; 254 recorded equals 254 files; none later. The release prerequisites are complete.
+- **Hosted policy/grant comparison done (owner authorization, 2026-12-15 ET, §7.5d; Q-S2b-6):** one catalog SELECT at 03:41:16Z UTC on 12-16, exit 0. 18 of 18 match suite 146's pins and suite 138's `relacl`.
+- **Next:** Codex review, then the owner's merge, which applies nothing new.
+- **Unchanged:** no hosted behavioural probe, data read or merge. No `src/` or producer change. R5 Vercel pending. R3-2, AG-1, K-10 and K-12 open.
+
 # Phase 8 G3-09: legacy `vendor-application-notify` undeployed from production (TRACE-170) — 2026-12-15 ET
 
 - **Base:** `main` `a24b178`. Recorded on branch `claude/phase8-s2a-closeout-s2b-characterize` (PR #308). The run used a temporary clean worktree, since removed. The main checkout's two uncommitted edits were not touched.
