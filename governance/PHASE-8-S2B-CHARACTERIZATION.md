@@ -275,6 +275,14 @@ Deploy to production is on, with production branch `main` (§4, OV-1). **Merging
 - **Not done:** no migration-history readback, no other hosted read, no merge.
 - **Next:** the migration-history readback (step 3), with its own authorization. Then Codex review and the owner's merge.
 
+**7.5c Migration-history readback, run 2026-12-15 ET (owner authorization of the readback only):**
+- **Run:** one SELECT on `supabase_migrations.schema_migrations` via `supabase db query --linked -f`, 2026-12-16T03:39:28Z–03:39:36Z UTC, exit 0. The log has no secret-pattern lines.
+- **Result:**
+  - `20261218001000` recorded once, named `phase8_s2b_notification_hardening`, with 6 statements: the migration's `set lock_timeout`, 3 grant changes, the policy drop and `reset lock_timeout`;
+  - 254 recorded migrations, equal to the 254 files in `supabase/migrations/`; latest `20261218001000`; none later. The last three are `20261216001000`, `20261217001000`, `20261218001000`.
+- **Not done:** no policy or grant comparison on hosted (Q-S2b-6 still open), no other hosted read, no merge.
+- **Next:** Codex review, then the owner's merge. A merge applies nothing new.
+
 Only then merge, which then applies nothing new. If the readback disagrees, stop and record it. Rollback, if ever needed, is a forward fix that restores the grants. The deployed app writes only `read_at`, so the push is safe before the deploy.
 
 ### 7.6 Open for Codex
