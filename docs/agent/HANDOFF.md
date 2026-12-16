@@ -8,8 +8,9 @@
   - expectation edits in 119 ×2 and 135 ×1, plus deviation D-1: 130 ×1 and 138 ×2;
   - evidence in §7.4.
 - **Dry run done (owner authorization, 2026-12-15 ET, §7.5a):** run once at 01:31:11Z UTC on 12-16, exit 0. It would push exactly `20261218001000`.
-- **Next:** Codex reviews the PR. **Before merge**, each separately authorized by the owner: dry run, `db push --linked`, migration-history readback (§7.5). Deploy to production is on, so a merge applies the migration.
-- **Unchanged:** no hosted read, dry run, push or merge. No `src/` or producer change. R5 Vercel pending. R3-2, AG-1, K-10 and K-12 open.
+- **Push done (owner authorization, 2026-12-15 ET, §7.5b):** a fresh dry run again listed exactly `20261218001000`; `db push --linked` ran once at 03:32:33Z UTC on 12-16, exit 0, and applied exactly that migration.
+- **Next:** the migration-history readback (§7.5 step 3), with its own owner authorization; Codex review; then the owner's merge.
+- **Unchanged:** no readback, other hosted read or merge. No `src/` or producer change. R5 Vercel pending. R3-2, AG-1, K-10 and K-12 open.
 
 # Phase 8 G3-09: legacy `vendor-application-notify` undeployed from production (TRACE-170) — 2026-12-15 ET
 

@@ -265,6 +265,16 @@ Deploy to production is on, with production branch `main` (§4, OV-1). **Merging
 - **Not done:** no push, no readback, no other hosted read.
 - **Next:** the push (step 2) and the migration-history readback (step 3), each needing its own authorization.
 
+**7.5b Push, run 2026-12-15 ET (owner authorization of the push only):**
+- **Pre-flight:**
+  - PR #309 open at `4083e16`; `main` `91c6905` unchanged;
+  - nothing under `supabase/` changed since `ed41912`; migration sha256 `b2b46347…e9e006`;
+  - CLI 2.116.0 from the repository; linked ref `vugqqyemuptlvcieihww`;
+  - a fresh dry run, 2026-12-16T03:32:21Z–03:32:26Z UTC, exit 0, again listed exactly `20261218001000_phase8_s2b_notification_hardening.sql`, with no seeds or roles.
+- **Run:** `supabase db push --linked --yes`, once, 2026-12-16T03:32:33Z–03:32:40Z UTC, exit 0. The output was "Applying migration 20261218001000_phase8_s2b_notification_hardening.sql...", with JSON `dryRun:false`, `migrations` = exactly that file, and no seeds or roles. The log has no secret-pattern lines.
+- **Not done:** no migration-history readback, no other hosted read, no merge.
+- **Next:** the migration-history readback (step 3), with its own authorization. Then Codex review and the owner's merge.
+
 Only then merge, which then applies nothing new. If the readback disagrees, stop and record it. Rollback, if ever needed, is a forward fix that restores the grants. The deployed app writes only `read_at`, so the push is safe before the deploy.
 
 ### 7.6 Open for Codex
