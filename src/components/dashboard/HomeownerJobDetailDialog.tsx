@@ -14,6 +14,7 @@ import { FulfillmentPanel } from "@/components/dashboard/FulfillmentPanel";
 import { formatAppointment } from "@/lib/appointments";
 import { isRecurringPlan } from "@/lib/recurringVisits";
 import { RequestPromotionPanel } from "@/components/dashboard/RequestPromotionPanel";
+import { PlanPaymentPanel } from "@/components/dashboard/PlanPaymentPanel";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -518,6 +519,9 @@ export function HomeownerJobDetailDialog({
 
         {/* TRACE-116: the offer on a fixed-price request, and the homeowner's choice when it changes. */}
         {job.pricing_mode === "fixed" && <RequestPromotionPanel key={`offer-${job.id}`} requestId={job.id} enabled={actionsEnabled} />}
+
+        {/* TRACE-172 (DEC-2026-088): services requested together are paid once; hidden until activated. */}
+        {!job.recurrence_parent_id && <PlanPaymentPanel key={`plan-${job.id}-${job.status}-${job.quote_status ?? ""}`} requestId={job.id} enabled={actionsEnabled} />}
 
         {actionsEnabled && ["pending", "matched", "quoted", "scheduled", "in_progress"].includes(job.status) && <JobOperations key={job.id} jobId={job.id} role="homeowner" onSaved={() => {
           onOpenChange(false);

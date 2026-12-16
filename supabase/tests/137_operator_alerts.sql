@@ -826,18 +826,21 @@ select is((select array_agg(p.oid::regprocedure::text || '=' || md5(pg_get_funct
     'admin_purge_sla_records(integer)=94218deabea843502cd99dcd3aa2aea7','admin_quote_queue()=b56a6dc01644b2c1817da38729da5c08',
     'admin_sla_observations(text,bigint,integer)=6e1a427cd4542ced29b60821bbf41f96','admin_support_queue(boolean)=c426ab1ab2dd1c79db02168e6e3fb752',
     'money_exclude_event(text,uuid,uuid,text,text)=35fd21d1e0b0a68183ba9c4a23789ac9','money_finance_reconciliation()=970355af439541043ecb22f526f1f38b',
-    'money_process_event(text)=1901606ec030ae7510ece675584f5b5b','money_process_payment_event(text)=bd646edcd981068174acf300c5915f6c',
+    'money_process_event(text)=a8ee1625f97740f9adfa0719dc9041f1','money_process_payment_event(text)=bd646edcd981068174acf300c5915f6c',
     'money_receive_event(text,text,jsonb)=697f6804858922691a57a8e260662a7b','money_replay_event(text,uuid,text)=be1d24d1a5a0d66769497bd4536683ce',
     'run_lifecycle_batch(uuid,uuid)=82818770ffd0ba38d53a2066df181877'],
   'Z: the webhook and money functions, the queue readers, the overview summary, the detector, the purge and the batch are unchanged');
 -- Triggers, policies and ACLs on every public.money_* table, as one value (O2-M would add a trigger here).
+-- TRACE-172 b (20261218001000) changed money_process_event above and this value: one trigger
+-- (plan_attempt_guard) and one table with no policy and no API grant (money_plan_checkouts). The
+-- revisit is docs/agent/PLAN-CHECKOUT-LOCK-ORDER.md.
 select is(md5(coalesce((select string_agg(tgrelid::regclass || ' ' || tgname || ' ' || pg_get_triggerdef(t.oid), E'\n' order by tgrelid::regclass::text, tgname) from pg_trigger t join pg_class c on c.oid = t.tgrelid
     where not t.tgisinternal and c.relnamespace = 'public'::regnamespace and c.relname like 'money\_%'), '') || '|' ||
   coalesce((select string_agg(polrelid::regclass || ' ' || polname, E'\n' order by polrelid::regclass::text, polname) from pg_policy p join pg_class c on c.oid = p.polrelid
     where c.relnamespace = 'public'::regnamespace and c.relname like 'money\_%'), '') || '|' ||
   coalesce((select string_agg(relname || ' ' || coalesce(relacl::text, ''), E'\n' order by relname) from pg_class
     where relnamespace = 'public'::regnamespace and relname like 'money\_%' and relkind = 'r'), '')),
-  'e56fa2de0d1245d957556fc27c0eb3ce', 'Z: no trigger, policy or grant is added to any money table');
+  '3ee496280930893bd1ae0b67d74f5e10', 'Z: no trigger, policy or grant is added to any money table');
 select is((select count(*)::int from pg_trigger t join pg_class c on c.oid = t.tgrelid where not t.tgisinternal and c.relnamespace = 'private'::regnamespace
     and c.relname like 'operations\_sla\_%' and t.tgfoid <> 'private.operations_sla_guard()'::regprocedure), 1,
   'Z: the only trigger added to a 7.5F table is the alert producer');

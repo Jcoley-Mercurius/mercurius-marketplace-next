@@ -132,6 +132,8 @@ jobs:
         run: node scripts/recurring-cadence-concurrency.mjs
       - name: Concurrent recurring visit publication, checkout and capture
         run: node scripts/recurring-payment-concurrency.mjs
+      - name: Concurrent plan checkout preparation, capture, expiry and per-service refunds (TRACE-172)
+        run: node scripts/plan-checkout-concurrency.mjs
       - name: Concurrent bound-terms visit acceptance, publication and checkout against catalog revisions (TRACE-127)
         run: node scripts/bound-terms-concurrency.mjs
       - name: Concurrent offers at other terms, homeowner answers and gate switch-off (TRACE-150)

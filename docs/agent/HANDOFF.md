@@ -1,3 +1,17 @@
+# Booking redesign slice 2: plan payment built, not activated (TRACE-172 b, DEC-2026-088/089) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `c055e07`. Not merged; no PR opened; nothing pushed to hosted.
+- **Done:** migration `20261218001000_plan_checkout.sql` (table `money_plan_checkouts`, gate `plan_checkout` closed, prepare/attach/flag/process commands, per-obligation refund sums), the `plan_request_id` branch of `checkout-request`, the webhook mapping, and the homeowner "Plan payment" panel and dashboard shortcut (hidden until the gate opens).
+- **Pins changed on purpose:** SQL 137 #207/#208, 144 T-B8, 145 G3. Why, the lock order and what stayed unchanged: `docs/agent/PLAN-CHECKOUT-LOCK-ORDER.md`. `money_process_payment_event` and the 61-function money fingerprint are untouched.
+- **Evidence (local stack rebuilt from migrations, synthetic data):**
+  - Full database suite: 139 files, 10,558 tests; all pass after the four pin updates (before them, only those four failed).
+  - `plan-checkout-concurrency` P1–P4 pass; `phase5-concurrency`, `phase5-payout-concurrency`, `m1b-dispute-context-concurrency` pass after it in CI order; seven other money concurrency scripts pass.
+  - `npm run typecheck` passes; `npm run lint` 0 errors; `npm run test:unit` 112 files, 2,017 tests pass.
+  - Playwright `plan-payment` (7) and `quote-proposals` pass. `homeowner.spec.ts` "service and payment screens" at 1440 px fails intermittently on an axe contrast read; it fails at the same rate on `c055e07` without this change (4 of 12 runs).
+- **Not run:** Deno `check-edge.sh` / `test-edge.sh` (no Deno in this container); the rest of the Playwright suite. `database.types.ts` was not regenerated (it is already behind `main` by unrelated objects).
+- **Open before activation:** Codex money review; finance confirms the per-service allocation of one charge (DEC-2026-089 d); chargeback accounting for a plan charge (fails closed today); reconciliation views pick one service for a plan payment; no command records `tax_status = 'confirmed'`, so quotes cannot be approved yet; each service still needs its operator-published price snapshot; the request confirmation still says online payment isn't available for a plan with more than one service, which must change when the gate opens.
+- **Next:** Codex review of TRACE-172; then suggestions (DEC-2026-087) as the next slice.
+
 # Booking redesign slice 2: revised-quote view (TRACE-172 c, DEC-2026-088) — 2026-12-16 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of `df10bb8`. Not merged; no PR opened.

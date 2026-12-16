@@ -43,6 +43,7 @@ import {
   dashboardSectionHref,
 } from "@/lib/homeownerPortal";
 import { paymentFunctionError, sameOriginReviewUrl } from "@/lib/payments";
+import { parsePlansToPay, planMoney, type PlanToPay } from "@/lib/planPayment";
 import {
   isPastServiceRequestStatus,
   serviceRequestStatusLabel,
@@ -98,6 +99,7 @@ export default function DashboardPage() {
   const [paymentMethodsError, setPaymentMethodsError] = useState("");
   const [openingPortal, setOpeningPortal] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState<PaymentNotice | null>(null);
+  const [plansToPay, setPlansToPay] = useState<PlanToPay[]>([]);
   const { user, loading: authLoading } = useAuth();
   const access = useHomeownerAccess();
   const router = useRouter();
@@ -121,6 +123,10 @@ export default function DashboardPage() {
         setPaymentNotice({ tone: "warning", title: "Waiting for payment confirmation", description: "Returning from Stripe doesn’t confirm a payment. The invoice status below is authoritative and changes only after Stripe confirms; don’t pay again while it shows as pending." });
       } else if (searchParams.has("subscribed")) {
         setPaymentNotice({ tone: "success", title: "Subscription checkout submitted", description: "Stripe is confirming the subscription. Your service and invoice status will update after confirmation." });
+      } else if (searchParams.get("plan_payment") === "submitted") {
+        // TRACE-172: returning from Stripe is not a payment; the plan panel shows what is recorded.
+        setPaymentNotice({ tone: "warning", title: "Waiting for payment confirmation", description: "Returning from Stripe doesn’t confirm a payment. Each service in your plan shows as paid only after Stripe confirms; please don’t pay again while that is pending." });
+        router.replace("/dashboard?tab=upcoming", { scroll: false });
       } else if (searchParams.has("cancelled")) {
         setPaymentNotice({ tone: "warning", title: "Checkout cancelled", description: "No new payment was completed. An eligible invoice can be paid from this page when you’re ready." });
       }
@@ -275,6 +281,27 @@ export default function DashboardPage() {
     }
   }
 
+  // TRACE-172 (DEC-2026-088): plans every provider has confirmed. Empty until plan checkout is
+  // activated; a failure here hides the shortcut only, since each plan's own page still shows it.
+  useEffect(() => {
+    if (!user || dataMode !== "live") return;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      createClient().rpc("homeowner_plans_to_pay").then(({ data, error }) => {
+        if (active) setPlansToPay(error ? [] : parsePlansToPay(data));
+      });
+    }, 0);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [dataMode, user, requests]);
+
+  const plansReady = useMemo(
+    () => plansToPay.flatMap((plan) => {
+      const job = requests.find((request) => request.id === plan.requestId);
+      return job ? [{ plan, job }] : [];
+    }),
+    [plansToPay, requests],
+  );
+
   const { upcoming, past, quoted, awaitingConfirmation, awaitingReview } = useMemo(
     () => ({
       upcoming: requests.filter((request) => !isPastServiceRequestStatus(request.status)),
@@ -365,8 +392,11 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {dataMode !== "loading" && (quoted.length > 0 || awaitingConfirmation.length > 0 || awaitingReview.length > 0) && (
+            {dataMode !== "loading" && (plansReady.length > 0 || quoted.length > 0 || awaitingConfirmation.length > 0 || awaitingReview.length > 0) && (
               <div className="mb-8 space-y-3">
+                {plansReady.map(({ plan, job }) => (
+                  <ActionBanner key={plan.planId} icon={CreditCard} title="Your plan is ready to pay" description={`Every provider has confirmed. One payment of ${planMoney(plan.total)} covers all ${plan.services} services.`} action="Review and pay" onClick={() => setSelectedJob(job)} tone="sage" />
+                ))}
                 {quoted.map((job) => (
                   <ActionBanner key={job.id} icon={CreditCard} title={(job.quote_revision ?? 0) > 1 ? `A revised quote is ready for ${job.service_type}` : `A quote is ready for ${job.service_type}`} description={(job.quote_revision ?? 0) > 1 ? "See what changed and the earlier and revised price before approving or declining. Nothing is charged unless you approve." : "Review the price and service details before approving or declining."} action={(job.quote_revision ?? 0) > 1 ? "Review revised quote" : "Review quote"} onClick={() => setSelectedJob(job)} tone="violet" />
                 ))}

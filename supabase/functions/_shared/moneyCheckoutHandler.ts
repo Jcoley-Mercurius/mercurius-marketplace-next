@@ -1,6 +1,6 @@
 import Stripe from "npm:stripe@17.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
-import { checkout, type CheckoutAttempt } from "./money.ts";
+import { checkout, planCheckout, type CheckoutAttempt, type PlanCheckoutAttempt } from "./money.ts";
 import { requireEdgeEnvironment } from "./env.ts";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -26,6 +26,44 @@ export async function moneyCheckoutHandler(request: Request): Promise<Response> 
     const body = await request.json();
     const mode = body.mode ?? "full";
     if (!["full", "deposit", "balance"].includes(mode)) return json({ error: "INVALID_MODE" }, 400);
+    // TRACE-172 / DEC-2026-088 (3): one payment for a multi-service plan, named by any request in it.
+    if (body.plan_request_id !== undefined) {
+      if (!uuid.test(body.plan_request_id ?? "") || body.snapshot_id || body.request_id || body.invoice_id || mode !== "full") return json({ error: "REQUEST_REQUIRED" }, 400);
+      const admin = createClient(url, requireEdgeEnvironment("SUPABASE_SERVICE_ROLE_KEY"));
+      const stripe = new Stripe(key, { apiVersion: "2024-12-18.acacia" });
+      const session = await planCheckout({
+        prepare: async () => {
+          const { data, error } = await userClient.rpc("money_prepare_plan_checkout", { p_request: body.plan_request_id });
+          if (error || !data) throw new Error("PLAN_NOT_READY");
+          return { id: data.id, amount: Number(data.amount), currency: data.currency, idempotencyKey: data.stripe_idempotency_key, createdAt: data.created_at, expiresAt: data.expires_at, status: data.status, sessionId: data.stripe_session_id, url: data.checkout_url,
+            lines: (data.lines ?? []).map((line: { name: string; amount: number }) => ({ name: line.name, amount: Number(line.amount) })) } as PlanCheckoutAttempt;
+        },
+        attach: async (plan, id, checkoutUrl) => {
+          const { error } = await admin.rpc("money_attach_plan_checkout", { p_plan: plan, p_session: id, p_url: checkoutUrl });
+          if (error) throw new Error("CHECKOUT_ATTACHMENT_PENDING");
+        },
+        flag: async (plan, code) => {
+          const { error } = await admin.rpc("money_flag_plan_checkout", { p_plan: plan, p_code: code });
+          if (error) throw new Error("RECONCILIATION_WRITE_FAILED");
+        },
+      }, {
+        create: async input => {
+          const created = await stripe.checkout.sessions.create({
+            mode: "payment", payment_method_types: ["card"],
+            expires_at: Math.floor(Date.parse(input.expiresAt) / 1000),
+            client_reference_id: input.planCheckoutId,
+            metadata: { money_plan_checkout_id: input.planCheckoutId },
+            payment_intent_data: { metadata: { money_plan_checkout_id: input.planCheckoutId } },
+            line_items: input.lines.map(line => ({ price_data: { currency: input.currency, unit_amount: line.amount, product_data: { name: line.name } }, quantity: 1 })),
+            success_url: `${origin}/dashboard?tab=upcoming&plan_payment=submitted`,
+            cancel_url: `${origin}/dashboard?tab=upcoming`,
+          }, { idempotencyKey: input.idempotencyKey });
+          if (!created.url) throw new Error("CHECKOUT_URL_MISSING");
+          return { id: created.id, url: created.url };
+        },
+      }, identity.user.id, body.plan_request_id, new Date());
+      return json({ url: session.url });
+    }
     let snapshotId = body.snapshot_id;
     if (!snapshotId) {
       let requestId = body.request_id;

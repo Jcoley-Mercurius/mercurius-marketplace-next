@@ -21,10 +21,16 @@ export function normalizeMoneyEvent(event: VerifiedStripeEvent): NormalizedEvent
   const base = { id: text(event.id) };
   if (event.type === 'checkout.session.expired') {
     if (object.status !== 'expired' || object.mode !== 'payment') throw new Error('INVALID_CHECKOUT_EXPIRY');
+    // TRACE-172: a plan's session carries the plan checkout, never an attempt.
+    if (metadata.money_plan_checkout_id !== undefined) return { ...base, type: 'plan_checkout_expired', payload: { plan_checkout_id: text(metadata.money_plan_checkout_id), session_id: id(object.id) } };
     return { ...base, type: 'checkout_expired', payload: { attempt_id: text(metadata.money_attempt_id), session_id: id(object.id) } };
   }
   if (event.type === "payment_intent.succeeded") {
     if (object.status !== "succeeded" || object.currency !== "usd") throw new Error("INVALID_CAPTURE");
+    if (metadata.money_plan_checkout_id !== undefined) {
+      if (metadata.money_attempt_id !== undefined) throw new Error("AMBIGUOUS_CAPTURE");
+      return { ...base, type: "plan_capture", payload: { plan_checkout_id: text(metadata.money_plan_checkout_id), payment_id: id(object.id), amount: amount(object.amount_received), currency: "usd" } };
+    }
     return { ...base, type: "capture", payload: { attempt_id: text(metadata.money_attempt_id), payment_id: id(object.id), amount: amount(object.amount_received), currency: "usd" } };
   }
   if (event.type === "refund.updated" || event.type === "refund.created") {

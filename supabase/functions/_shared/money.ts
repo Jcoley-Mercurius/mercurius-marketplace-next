@@ -108,9 +108,10 @@ export interface CheckoutStore {
 export interface CheckoutProvider {
   create(input: { attemptId: string; amount: number; currency: "usd"; expiresAt: string; idempotencyKey: string }): Promise<{ id: string; url: string }>;
 }
-/** Both former checkout entrypoints must delegate here; only IDs/mode cross the browser boundary. */
-export async function checkout(store: CheckoutStore, provider: CheckoutProvider, customerId: string, snapshotId: string, mode: "full" | "deposit" | "balance", now: Date) {
-  const attempt = await store.prepare(reference(customerId), reference(snapshotId), mode);
+type SessionAttempt = Omit<CheckoutAttempt, "snapshotId">;
+type SessionStore = Pick<CheckoutStore, "attach" | "flag">;
+/** One prepared attempt becomes at most one provider session; uncertainty never creates a second charge. */
+async function openSession(attempt: SessionAttempt, store: SessionStore, create: () => Promise<{ id: string; url: string }>, now: Date) {
   if (attempt.status === "captured") throw new Error("ALREADY_CAPTURED");
   if (attempt.status === "expired" || Date.parse(attempt.expiresAt) <= now.getTime()) throw new Error("CHECKOUT_EXPIRED");
   if (attempt.status === "reconcile") throw new Error("RECONCILIATION_REQUIRED");
@@ -124,15 +125,40 @@ export async function checkout(store: CheckoutStore, provider: CheckoutProvider,
     await store.flag(attempt.id, "IDEMPOTENCY_WINDOW");
     throw new Error("RECONCILIATION_REQUIRED");
   }
-  try {
-    const session = await provider.create({ attemptId: attempt.id, amount: cents(attempt.amount), currency: attempt.currency, expiresAt: attempt.expiresAt, idempotencyKey: attempt.idempotencyKey });
-    reference(session.id); reference(session.url);
-    await store.attach(attempt.id, session.id, session.url);
-    return session;
-  } catch (error) {
-    // Preserve the prepared row/key. Network uncertainty is not permission for a new charge.
-    throw error;
-  }
+  // A failure here preserves the prepared row and key. Network uncertainty is not permission for a new charge.
+  const session = await create();
+  reference(session.id); reference(session.url);
+  await store.attach(attempt.id, session.id, session.url);
+  return session;
+}
+/** Both former checkout entrypoints must delegate here; only IDs/mode cross the browser boundary. */
+export async function checkout(store: CheckoutStore, provider: CheckoutProvider, customerId: string, snapshotId: string, mode: "full" | "deposit" | "balance", now: Date) {
+  const attempt = await store.prepare(reference(customerId), reference(snapshotId), mode);
+  return openSession(attempt, store, () => provider.create({ attemptId: attempt.id, amount: cents(attempt.amount), currency: attempt.currency, expiresAt: attempt.expiresAt, idempotencyKey: attempt.idempotencyKey }), now);
+}
+
+// TRACE-172 / DEC-2026-088 (3), DEC-2026-089: one checkout for a multi-service plan. The database
+// prepares it from each request's own guarded attempt; this only opens the one provider session.
+export type PlanCheckoutLine = Readonly<{ name: string; amount: number }>;
+export type PlanCheckoutAttempt = SessionAttempt & Readonly<{ lines: ReadonlyArray<PlanCheckoutLine> }>;
+export interface PlanCheckoutStore {
+  // Database authenticates the owner, checks the gate and every request, and fixes each amount.
+  prepare(customerId: string, requestId: string): Promise<PlanCheckoutAttempt>;
+  attach(planCheckoutId: string, sessionId: string, url: string): Promise<void>;
+  flag(planCheckoutId: string, code: string): Promise<void>;
+}
+export interface PlanCheckoutProvider {
+  create(input: { planCheckoutId: string; amount: number; currency: "usd"; expiresAt: string; idempotencyKey: string; lines: ReadonlyArray<PlanCheckoutLine> }): Promise<{ id: string; url: string }>;
+}
+export async function planCheckout(store: PlanCheckoutStore, provider: PlanCheckoutProvider, customerId: string, requestId: string, now: Date) {
+  const attempt = await store.prepare(reference(customerId), reference(requestId));
+  return openSession(attempt, store, () => {
+    // The session's lines must add up to the amount the database recorded, or nothing is opened.
+    if (attempt.lines.length < 2 || attempt.lines.reduce((total, line) => total + cents(line.amount), 0) !== cents(attempt.amount)
+      || attempt.lines.some(line => line.amount <= 0)) throw new Error("PLAN_ALLOCATION_MISMATCH");
+    return provider.create({ planCheckoutId: attempt.id, amount: attempt.amount, currency: attempt.currency, expiresAt: attempt.expiresAt, idempotencyKey: attempt.idempotencyKey,
+      lines: attempt.lines.map(line => ({ name: reference(line.name).slice(0, 120), amount: line.amount })) });
+  }, now);
 }
 
 export type PayoutEligibility = Readonly<{
