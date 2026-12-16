@@ -1,3 +1,14 @@
+# Phase 8 S3: security headers inventory and S3a report-only CSP for review; S2b merge recorded (TRACE-170) — 2026-12-15 ET
+
+- **Base:** `main` `bf8ec44` (#309 merge). Branch `claude/phase8-s3-security-headers`, worktree `../mm-phase8-s3`. The main checkout's two uncommitted edits (`POSTHOG-ANALYTICS.md`, `TRACEABILITY.md`) were not touched.
+- **Authority:** owner instruction, 2026-12-15 ET: repository preparation only.
+- **S2b merge recorded** ([S2b record](../../governance/PHASE-8-S2B-CHARACTERIZATION.md) §7.7): #309 merged 04:17:11Z on 12-16 as `bf8ec44` (tree = `1605082`); its production readbacks were pre-merge (§7.5c, §7.5d); merge applied nothing new; merge-commit CI run 49716992458 success, attempt 1, six jobs (04:45:58Z). No post-merge hosted read; READY not verified.
+- **S3 inventory** ([S3 record](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §1–§4): the repository sets no security header; no route loads Stripe (checkout and portal are top-level redirects); browser origins are self, Supabase (https, wss, Storage images), PostHog after consent (`us.i` and `us-assets.i`), Sentry dormant, YouTube/Vimeo frames, and stored image URLs of unknown hosts.
+- **S3a (this branch):** `next.config.ts` `headers()` on `/:path*`: report-only CSP built from the build's `NEXT_PUBLIC_*` values; enforced `nosniff`, `strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, narrow `Permissions-Policy`; no `X-Powered-By`. No enforcing CSP, HSTS, nonces or report endpoint.
+- **Evidence (local, synthetic, S3 record §6.1):** build `EXIT=0` with CI's synthetic env; route spec 25/25; two manifest mutations caught (M-2: 86 `connect-src` reports on the violation assertion); unit 33/33 new, full 112 files / 2,028; lint 0 errors; tsc, secret scan, `diff --check` pass. Gaps: Realtime `ws` not exercised (stub has none), provider profile page, PostHog/Sentry lanes.
+- **Next:** Codex reviews S3a and Q-S3-1..6; the owner answers OC-1 (framing) and OC-2 (subdomains). Before enforcing: E-1..E-9 (S3 record §7); E-1, E-3 and E-5 are hosted reads needing their own authorization.
+- **Carried, unchanged:** S0 disposition and P8-D1..D8; S1-1..S1-9 (R3-2, provenance, secret names, R5 Vercel, P8-D2, AG-1/R2b); OV-5; K-10, K-12. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
+
 # Phase 8 S2b: notification table hardening implemented for review (TRACE-170) — 2026-12-15 ET
 
 - **Base:** `main` `91c6905` (#308 merge). Branch `claude/phase8-s2b-notification-hardening`, worktree `../mm-phase8-s2b-impl`. The main checkout's uncommitted edits were not touched.
