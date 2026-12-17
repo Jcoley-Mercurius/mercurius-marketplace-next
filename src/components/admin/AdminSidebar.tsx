@@ -39,6 +39,7 @@ export const navigationGroups: { label: string; items: NavEntry[] }[] = [
   { label: "Trust & Support", items: [
     { label: "Support Tickets", href: "/admin/tickets", icon: Ticket },
     { label: "Owner Emails", href: "/admin/owner-emails", icon: Mail },
+    { label: "Emails to Homeowners", href: "/admin/homeowner-emails", icon: Mail },
     { label: "Email Evidence", href: "/admin/email-evidence", icon: MailCheck },
     { label: "Reviews", href: "/admin/reviews", icon: Star },
     { label: "Quality", href: "/admin/quality", icon: Shield },

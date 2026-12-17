@@ -1,0 +1,90 @@
+// TRACE-179 (DEC-2026-090 item 2): synthetic browser evidence for the Homeowner Emails admin page.
+// The operator read (admin_homeowner_emails) and the run route are served from memory; the
+// database contract is SQL 150 and the sender is tests/unit/homeowner-emails.test.ts.
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+import { syntheticSession } from "../fixtures/browser-session";
+
+const tags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
+const cors = { "access-control-allow-origin": "http://127.0.0.1:3103", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" };
+const ATTENTION = { id: "aaaaaaaa-0000-4000-8000-000000000001", kind: "plan_ready", state: "unknown", attempts: 3, created_at: "2026-12-17T15:00:00+00:00", last_error: "timeout homeowner@example.invalid" };
+
+type Overview = { enabled: boolean; waiting: number; counts: Record<string, number>; needs_attention: unknown[] };
+
+async function open(page: Page, state: { overview: Overview; runs: number; reply: { status: number; body: unknown } }, options: { theme?: string; width?: number } = {}) {
+  await page.route("**/*", (route) => {
+    const origin = new URL(route.request().url()).origin;
+    return ["http://127.0.0.1:3103", "http://127.0.0.1:55831"].includes(origin) ? route.fallback() : route.abort();
+  });
+  await page.route("http://127.0.0.1:55831/rest/v1/rpc/admin_homeowner_emails", (route) =>
+    route.request().method() === "OPTIONS" ? route.fulfill({ status: 204, headers: cors }) : route.fulfill({ status: 200, headers: cors, json: state.overview }));
+  await page.route("http://127.0.0.1:3103/api/admin/homeowner-emails", (route) => {
+    state.runs += 1;
+    if (state.reply.status === 200) state.overview = { ...state.overview, waiting: 0, counts: { ...state.overview.counts, pending: 0, sent: (state.overview.counts.sent ?? 0) + 2 } };
+    return route.fulfill({ status: state.reply.status, json: state.reply.body });
+  });
+  await syntheticSession(page.context(), "admin");
+  await page.addInitScript((value) => localStorage.setItem("theme", value), options.theme ?? "light");
+  await page.setViewportSize({ width: options.width ?? 1440, height: 900 });
+  await page.goto("/admin/homeowner-emails");
+}
+
+async function accessible(page: Page) {
+  expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+  expect(await page.locator("main").evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+}
+
+const count = (page: Page, term: string) => page.locator("dl > div").filter({ has: page.locator("dt", { hasText: term }) }).locator("dd");
+const sendButton = (page: Page) => page.getByRole("button", { name: "Send waiting emails" });
+
+for (const [theme, width] of [["light", 1440], ["dark", 320]] as const) {
+  test(`switched off (${theme}, ${width}px): says so and cannot start a run`, async ({ page }) => {
+    const state = { overview: { enabled: false, waiting: 0, counts: {}, needs_attention: [] }, runs: 0, reply: { status: 409, body: {} } };
+    await open(page, state, { theme, width });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Homeowner emails");
+    await expect(page.getByText("Switched off")).toBeVisible();
+    await expect(page.getByText("No email is queued or sent while this is off.")).toBeVisible();
+    await expect(sendButton(page)).toBeDisabled();
+    await expect(page.getByText("Nothing needs attention.")).toBeVisible();
+    await accessible(page);
+    expect(state.runs).toBe(0);
+  });
+}
+
+test("switched on: an admin starts a run, sees its result, and the counts refresh", async ({ page }) => {
+  const state = {
+    overview: { enabled: true, waiting: 2, counts: { pending: 2, sent: 5, unknown: 1 }, needs_attention: [ATTENTION] },
+    runs: 0,
+    reply: { status: 200, body: { state: "completed", run: { offered: 2, sent: 2, failed: 0, unknown: 0, unrecorded: 0, notSent: 0 } } },
+  };
+  await open(page, state);
+  await expect(page.getByText("Switched on")).toBeVisible();
+  await expect(count(page, "Waiting to send")).toHaveText("2");
+  await expect(count(page, "Accepted by Resend")).toHaveText("5");
+  // Outcomes only: the stored error text, with its address, is never shown.
+  await expect(page.getByText("Plan ready · Result unknown")).toBeVisible();
+  await expect(page.getByText("3 attempts")).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("example.invalid");
+  await accessible(page);
+
+  await sendButton(page).click();
+  await expect(page.getByText("2 accepted by Resend.")).toBeVisible();
+  await expect(count(page, "Accepted by Resend")).toHaveText("7");
+  await expect(count(page, "Waiting to send")).toHaveText("0");
+  await expect(sendButton(page)).toBeDisabled();
+  expect(state.runs).toBe(1);
+});
+
+test("a refused run shows the server's message and sends nothing more", async ({ page }) => {
+  const state = {
+    overview: { enabled: true, waiting: 1, counts: { pending: 1 }, needs_attention: [] },
+    runs: 0,
+    reply: { status: 409, body: { state: "disabled", message: "Homeowner emails are switched off. Nothing was sent." } },
+  };
+  await open(page, state);
+  await sendButton(page).click();
+  await expect(page.getByText("Homeowner emails are switched off. Nothing was sent.")).toBeVisible();
+  await expect(count(page, "Waiting to send")).toHaveText("1");
+  expect(state.runs).toBe(1);
+});

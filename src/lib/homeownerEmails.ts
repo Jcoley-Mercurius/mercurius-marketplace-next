@@ -1,0 +1,158 @@
+import "server-only";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { outcomeState } from "@/lib/applicationNotifications";
+import { getBrowserEnvironment } from "@/lib/env/browser";
+import { sendNotificationEmail, type NotificationResult } from "@/lib/ownerNotifications";
+import {
+  createCorrelationId,
+  logOperationalEvent,
+  type OperationalRoute,
+} from "@/lib/observability/operationalLog";
+
+// TRACE-179 (DEC-2026-090 item 2): service emails to homeowners. The first is "your plan is
+// ready", queued by the database in the same transaction as the in-app notice (TRACE-178).
+//
+// The database owns the outbox, the retry rules and the recipient lookup (migration
+// 20261223001000). This module claims one notice at a time, sends it and records the result:
+// the same claim/record pattern as the price-approval notice (draftEmailNotices.ts).
+//
+// Transactional only (CFG-014 keeps marketing consent separate): each email reports one recorded
+// event on the homeowner's own request and offers nothing.
+
+export type HomeownerEmailKind = "plan_ready";
+
+type Claim =
+  | { claimed: true; claim_id: string; attempt: number; notice_id: string; kind: string; recipient: string }
+  | { claimed: false; state: string };
+
+export type HomeownerEmailTrace = { route: OperationalRoute; correlationId: string };
+
+export type HomeownerEmailRun = {
+  /** Notices the database offered for this run. */
+  offered: number;
+  sent: number;
+  failed: number;
+  unknown: number;
+  /** Claimed and attempted, but the result could not be saved. */
+  unrecorded: number;
+  /** Not attempted: no longer true, no address, or taken by another run. */
+  notSent: number;
+};
+
+const DEFAULT_SITE_URL = "https://mercuriusmarketplace.com";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export const HOMEOWNER_EMAIL_BATCH = 20;
+
+/**
+ * Fixed wording per kind. Like the in-app notice it names no provider, service, amount or time,
+ * and it says the dashboard has the current status: an email can be read at any age.
+ */
+export function homeownerEmailMessage(kind: string, siteUrl: string): { subject: string; text: string } | null {
+  const base = siteUrl.replace(/\/+$/, "");
+  if (kind !== "plan_ready") return null;
+  return {
+    subject: "Your Mercurius plan is ready to review",
+    text: [
+      "Hello,",
+      "",
+      "Every provider in your Mercurius plan has confirmed, and your plan is ready for you to review.",
+      "",
+      `Open your dashboard to see it: ${base}/dashboard`,
+      "",
+      "Plans can change after an email is sent. Your dashboard always shows the current status.",
+      "",
+      `You are receiving this because you have a service request with Mercurius. Replies to this email are not read; for help, open ${base}/support`,
+      "",
+      "Mercurius Marketplace",
+    ].join("\n"),
+  };
+}
+
+/**
+ * One key per notice, the same on every attempt: within Resend's 24-hour retention a retry gets
+ * the first answer back instead of a second email. The database stops retrying before that
+ * window ends. No valid notice ID means no key, and no send.
+ */
+export function homeownerEmailKey(noticeId: unknown): string | null {
+  return typeof noticeId === "string" && UUID.test(noticeId) ? `homeowner-email:v1:${noticeId}` : null;
+}
+
+export const HOMEOWNER_EMAIL_NOT_SENT = "Not sent: the claim did not return a usable notice or a known kind";
+
+async function deliverOne(
+  serviceClient: SupabaseClient,
+  noticeId: string,
+  siteUrl: string,
+  send: typeof sendNotificationEmail,
+  trace: HomeownerEmailTrace,
+): Promise<"sent" | "failed" | "unknown" | "unrecorded" | "not_sent"> {
+  // Every line names the notice and the request's correlation ID; never the recipient, the
+  // provider's error text or the message.
+  const context = { ...trace, sourceKind: "homeowner_email", sourceId: noticeId } as const;
+  const { data, error } = await serviceClient.rpc("homeowner_email_claim", { p_notice: noticeId });
+  if (error) throw error;
+  const claim = data as Claim;
+  if (!claim.claimed) return "not_sent";
+
+  const attempt = Number.isInteger(claim.attempt) && claim.attempt >= 1 && claim.attempt <= 10_000 ? claim.attempt : null;
+  const record = async (outcome: "sent" | "failed" | "unknown", providerId: string | null, detail: string | null) => {
+    const { error: recordError } = await serviceClient.rpc("homeowner_email_record", {
+      p_notice: noticeId,
+      p_claim: claim.claim_id,
+      p_outcome: outcome,
+      p_provider_id: providerId,
+      p_error: detail,
+    });
+    if (recordError) {
+      logOperationalEvent({ ...context, attempt, event: "homeowner_email.record_failed", outcome: "unrecorded", error: recordError });
+      return false;
+    }
+    return true;
+  };
+
+  const idempotencyKey = claim.notice_id === noticeId ? homeownerEmailKey(claim.notice_id) : null;
+  const message = homeownerEmailMessage(claim.kind, siteUrl);
+  if (!idempotencyKey || !message) {
+    // Nothing left this server, so `failed` is truthful. If even that cannot be saved the notice
+    // stays `sending` and the database treats it as unknown after its interval.
+    return (await record("failed", null, HOMEOWNER_EMAIL_NOT_SENT)) ? "failed" : "unrecorded";
+  }
+
+  const result: NotificationResult = await send({ ...message, idempotencyKey }, claim.recipient);
+  const state = outcomeState(result);
+  if (!(await record(state, result.ok ? result.id : null, result.ok ? null : result.error))) return "unrecorded";
+  if (state !== "sent") logOperationalEvent({ ...context, attempt, event: "homeowner_email.provider_result", outcome: state });
+  return state;
+}
+
+/**
+ * Sends the emails the database offers, oldest first, one at a time. A failure on one notice is
+ * logged and the run continues with the next; the outbox keeps each notice's own state.
+ */
+export async function deliverHomeownerEmails(
+  serviceClient: SupabaseClient,
+  send: typeof sendNotificationEmail = sendNotificationEmail,
+  trace: HomeownerEmailTrace = { route: "unattributed", correlationId: createCorrelationId() },
+  limit: number = HOMEOWNER_EMAIL_BATCH,
+): Promise<HomeownerEmailRun> {
+  const { data, error } = await serviceClient.rpc("homeowner_email_pending", { p_limit: limit });
+  if (error) throw error;
+  const ids = (Array.isArray(data) ? data : []).filter((id): id is string => typeof id === "string" && UUID.test(id));
+
+  let siteUrl = DEFAULT_SITE_URL;
+  try { siteUrl = getBrowserEnvironment().siteUrl ?? DEFAULT_SITE_URL; } catch { /* keep the default */ }
+
+  const run: HomeownerEmailRun = { offered: ids.length, sent: 0, failed: 0, unknown: 0, unrecorded: 0, notSent: 0 };
+  for (const id of ids) {
+    try {
+      const outcome = await deliverOne(serviceClient, id, siteUrl, send, trace);
+      if (outcome === "not_sent") run.notSent += 1;
+      else run[outcome] += 1;
+    } catch (caught) {
+      logOperationalEvent({ ...trace, sourceKind: "homeowner_email", sourceId: id, event: "homeowner_email.failed", outcome: "failed", error: caught });
+      run.notSent += 1;
+    }
+  }
+  return run;
+}

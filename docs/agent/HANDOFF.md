@@ -1,3 +1,13 @@
+# Homeowner email channel, first email "your plan is ready" (TRACE-179) — 2026-12-17 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `0af8ebe`; draft PR #311. Not merged.
+- **Owner decision:** DEC-2026-090 item 2.
+- **Done:** migration `20261223001000` (switch, outbox, queue trigger on `private.plan_ready_notices`, claim/record/pending for the service role, admin view); `src/lib/homeownerEmails.ts`; admin route and page (sidebar "Emails to Homeowners"); `HOMEOWNER_EMAILS_ENABLED`.
+- **Off by default twice.** Nothing is queued while the database switch is off; nothing is sent unless the server flag is exactly `true`. No real email was sent in testing.
+- **Evidence (local stack):** database suite 143 files, 10,740 tests pass; unit 115 files, 2,075 tests pass; typecheck passes; lint 0 errors; Playwright `homeowner-emails`, `owner-emails`, `admin-notifications` without `@visual`: 51 pass; secret scan passes.
+- **Not built / owner decisions:** automatic sending needs a schedule (DEC-2026-010 does not allow one yet), so an admin starts each run; no reminder; no correlation tags or webhook evidence for this kind; wording and sender address to confirm; turning the database switch on is a manual, owner-authorized change.
+- **Next:** Codex review of TRACE-178 and TRACE-179; owner answers on schedule and wording.
+
 # Booking redesign slice 7: in-app "plan is ready" notice (TRACE-178) — 2026-12-17 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of `abd4644`; draft PR #311. Not merged.

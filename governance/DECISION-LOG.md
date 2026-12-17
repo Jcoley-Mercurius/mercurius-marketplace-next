@@ -285,7 +285,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **What it is not.** Not a reminder, expiry warning or payment notice: none was approved, a plan has no lapse window, and DEC-2026-078 groups 3, 5, 7 and 8 are unchanged. Not a scheduler or Cron activation (DEC-2026-010). Not an authorization to send real messages before the owner turns the email switch on, nor a migration push, hosted change, merge or gate opening.
 
-**Implementation:** TRACE-178 (item 1). Item 2 follows as its own slice.
+**Implementation:** TRACE-178 (item 1); TRACE-179 (item 2: built, switched off, started by an admin; no schedule).
 
 ### DEC-2026-089 — Plan payment: remove a stuck service and pay the rest; wait for accepted quotes; single fixed requests unchanged; refunds per service
 

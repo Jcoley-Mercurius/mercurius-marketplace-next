@@ -104,6 +104,11 @@ const EVENTS_V2 = [
   "package_draft_email.provider_result",
   "package_draft_email.record_failed",
   "package_draft_email.failed",
+  // TRACE-179 (DEC-2026-090): homeowner service emails. source_kind `homeowner_email`, source_id
+  // the outbox notice. Never the recipient, subject, body or provider error text.
+  "homeowner_email.provider_result",
+  "homeowner_email.record_failed",
+  "homeowner_email.failed",
 ] as const;
 export type OperationalEventV1 = (typeof EVENTS)[number];
 export type OperationalEventV2 = (typeof EVENTS_V2)[number];
@@ -129,6 +134,8 @@ const ROUTES = [
   "application_document_retention",
   "application_document_finalize",
   "package_draft_email",
+  // TRACE-179
+  "homeowner_email_dispatch",
   "unattributed",
 ] as const;
 export type OperationalRoute = (typeof ROUTES)[number];
@@ -141,6 +148,8 @@ const SOURCE_KINDS = [
   // TRACE-162 (Phase 7 O1)
   "package_draft",
   "provider_invitation",
+  // TRACE-179
+  "homeowner_email",
 ] as const;
 export type OperationalSourceKind = (typeof SOURCE_KINDS)[number];
 

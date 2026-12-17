@@ -178,6 +178,7 @@ export const ADMIN_NOTIFICATION_ROUTES: ReadonlyMap<string, string> = new Map([
   ["/admin/invoices", "Legacy Invoices"],
   ["/admin/tickets", "Support Tickets"],
   ["/admin/owner-emails", "Owner Emails"],
+  ["/admin/homeowner-emails", "Emails to Homeowners"],
   ["/admin/email-evidence", "Email Evidence"],
   ["/admin/reviews", "Reviews"],
   ["/admin/quality", "Quality"],
