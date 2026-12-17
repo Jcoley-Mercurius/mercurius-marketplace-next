@@ -60,8 +60,10 @@
         "y": 0.45
       },
       "placement": "Provider profile, selected-service view: labelled panel below the provider's own media. Homeowner request and dashboard suggestions (TRACE-177): small photo beside the service when no provider was chosen",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "A hand only. Uploaded by a cleaning company; no logo or place is in frame."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "A hand only. Uploaded by a cleaning company; no logo or place is in frame.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-17"
     },
     {
       "serviceId": "gutter-cleaning",
@@ -81,8 +83,10 @@
         "y": 0.5
       },
       "placement": "Provider profile, selected-service view: labelled panel below the provider's own media. Homeowner request and dashboard suggestions (TRACE-177): small photo beside the service when no provider was chosen",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Shows a clean gutter, not cleaning in progress; no free photo of a home gutter being cleaned met the rules."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Shows a clean gutter, not cleaning in progress; no free photo of a home gutter being cleaned met the rules.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-17"
     },
     {
       "serviceId": "handyman",
@@ -125,8 +129,10 @@
         "y": 0.55
       },
       "placement": "Provider profile, selected-service view: labelled panel below the provider's own media. Homeowner request and dashboard suggestions (TRACE-177): small photo beside the service when no provider was chosen",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "OWNER TO DECIDE: the cleaner's face is visible in profile as she looks down. A framed art print hangs on the wall. Not shot in Florida; the tile and white walls fit a warm-climate home."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Approved by the owner with this noted: the cleaner's face is visible in profile as she looks down. A framed art print hangs on the wall. Not shot in Florida; the tile and white walls fit a warm-climate home.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-17"
     },
     {
       "serviceId": "irrigation-maintenance",
@@ -146,8 +152,10 @@
         "y": 0.6
       },
       "placement": "Provider profile, selected-service view: labelled panel below the provider's own media. Homeowner request and dashboard suggestions (TRACE-177): small photo beside the service when no provider was chosen",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "No house in frame."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "No house in frame.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-17"
     },
     {
       "serviceId": "lawn-mowing",
@@ -167,8 +175,10 @@
         "y": 0.62
       },
       "placement": "Provider profile, selected-service view: labelled panel below the provider's own media. Homeowner request and dashboard suggestions (TRACE-177): small photo beside the service when no provider was chosen",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Shows a kept lawn, not mowing in progress: the free photos of mowing showed workers' faces or mower brand names. Evening light."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Shows a kept lawn, not mowing in progress: the free photos of mowing showed workers' faces or mower brand names. Evening light.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-17"
     },
     {
       "serviceId": "painting-interior",
@@ -188,8 +198,10 @@
         "y": 0.5
       },
       "placement": "Provider profile, selected-service view: labelled panel below the provider's own media. Homeowner request and dashboard suggestions (TRACE-177): small photo beside the service when no provider was chosen",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "A hand only."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "A hand only.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-17"
     },
     {
       "serviceId": "pest-control",
@@ -209,8 +221,10 @@
         "y": 0.5
       },
       "placement": "Provider profile, selected-service view: labelled panel below the provider's own media. Homeowner request and dashboard suggestions (TRACE-177): small photo beside the service when no provider was chosen",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "OWNER TO DECIDE: the technician's face is visible in profile, with sunglasses. Uploaded by a pest control company outside the US; no logo is visible."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Approved by the owner with this noted: the technician's face is visible in profile, with sunglasses. Uploaded by a pest control company outside the US; no logo is visible.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-17"
     },
     {
       "serviceId": "plumbing-repair",
@@ -230,8 +244,10 @@
         "y": 0.5
       },
       "placement": "Provider profile, selected-service view: labelled panel below the provider's own media. Homeowner request and dashboard suggestions (TRACE-177): small photo beside the service when no provider was chosen",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Hands and a blurred edge of a head; not identifiable. Strong blue light. The trap style is not the usual US one."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Hands and a blurred edge of a head; not identifiable. Strong blue light. The trap style is not the usual US one.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-17"
     },
     {
       "serviceId": "pool-service",
@@ -251,8 +267,10 @@
         "y": 0.62
       },
       "placement": "Provider profile, selected-service view: labelled panel below the provider's own media. Homeowner request and dashboard suggestions (TRACE-177): small photo beside the service when no provider was chosen",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "A screened pool enclosure as found at Southwest Florida homes. No pool equipment or person."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "A screened pool enclosure as found at Southwest Florida homes. No pool equipment or person.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-17"
     },
     {
       "serviceId": "shrub-hedge-trimming",
@@ -272,8 +290,10 @@
         "y": 0.5
       },
       "placement": "Provider profile, selected-service view: labelled panel below the provider's own media. Homeowner request and dashboard suggestions (TRACE-177): small photo beside the service when no provider was chosen",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Close-up; no person or house in frame."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Close-up; no person or house in frame.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-17"
     },
     {
       "serviceId": "trash-can-cleaning",
@@ -293,8 +313,10 @@
         "y": 0.62
       },
       "placement": "Provider profile, selected-service view: labelled panel below the provider's own media. Homeowner request and dashboard suggestions (TRACE-177): small photo beside the service when no provider was chosen",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Household-size carts at a curb, not being washed. Not shot in Florida: brick houses are in the distant background. The carts carry municipal marks and serial numbers, and a parked car is in the background; its plate is not readable at the sizes shown."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Household-size carts at a curb, not being washed. Not shot in Florida: brick houses are in the distant background. The carts carry municipal marks and serial numbers, and a parked car is in the background; its plate is not readable at the sizes shown.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-17"
     },
     {
       "serviceId": "tree-trimming",
@@ -314,8 +336,10 @@
         "y": 0.45
       },
       "placement": "Provider profile, selected-service view: labelled panel below the provider's own media. Homeowner request and dashboard suggestions (TRACE-177): small photo beside the service when no provider was chosen",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "The worker is small and distant; no face is identifiable. An oak, not a palm: no free photo of palm trimming was found. Uploaded by a tree company; no logo in frame."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "The worker is small and distant; no face is identifiable. An oak, not a palm: no free photo of palm trimming was found. Uploaded by a tree company; no logo in frame.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-17"
     }
   ],
   "licences": {
