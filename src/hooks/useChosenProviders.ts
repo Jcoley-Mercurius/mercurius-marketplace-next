@@ -21,7 +21,8 @@ export function providerPhotosFor(provider: ChosenProvider, serviceId: string, m
  * can read them on the provider's profile. A provider that is no longer listed, or a failed read,
  * is simply absent: the request keeps the provider's name as text.
  */
-export function useChosenProviders(contractorIds: readonly string[]): ReadonlyMap<string, ChosenProvider> {
+export function useChosenProviders(contractorIds: readonly string[], options: { photos?: boolean } = {}): ReadonlyMap<string, ChosenProvider> {
+  const withPhotos = options.photos !== false;
   const key = [...new Set(contractorIds)].sort().join(",");
   const [loaded, setLoaded] = useState<{ key: string; providers: Map<string, ChosenProvider> }>({ key: "", providers: new Map() });
 
@@ -36,6 +37,10 @@ export function useChosenProviders(contractorIds: readonly string[]): ReadonlyMa
           const listing = await client.rpc("r0_public_providers", { p_contractor: id }).maybeSingle();
           const row = listing.data as { id?: unknown; name?: unknown; logo_url?: unknown; location?: unknown } | null;
           if (listing.error || !row || row.id !== id || typeof row.name !== "string") return;
+          if (!withPhotos) {
+            providers.set(id, { id, name: row.name, logoUrl: typeof row.logo_url === "string" && row.logo_url ? row.logo_url : null, location: typeof row.location === "string" && row.location.trim() ? row.location : null, photos: [] });
+            return;
+          }
           const gallery = await client.from("contractor_gallery").select(GALLERY_PHOTO_COLUMNS)
             .eq("contractor_id", id).order("sort_order", { ascending: true }).order("id", { ascending: true }).limit(24);
           // Unreadable service links: no photos, rather than a photo under the wrong service.
@@ -53,7 +58,7 @@ export function useChosenProviders(contractorIds: readonly string[]): ReadonlyMa
       if (active) setLoaded({ key, providers });
     })();
     return () => { active = false; };
-  }, [key]);
+  }, [key, withPhotos]);
 
   return loaded.key === key ? loaded.providers : new Map();
 }

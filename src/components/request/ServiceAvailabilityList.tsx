@@ -3,6 +3,7 @@
 import { AlertTriangle, CheckCircle2, CircleSlash, FileQuestion, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChosenProviderCard } from "@/components/request/ChosenProviderCard";
+import { ServicePhoto } from "@/components/request/ServicePhoto";
 import type { GalleryPhoto } from "@/lib/providerProfile/photoServices";
 import { UNAVAILABLE_IN_AREA } from "@/lib/requestSubmission";
 import { addonLines, estimateLabel } from "@/lib/requestPreview";
@@ -79,6 +80,8 @@ function AvailabilityRow({ item, formatMoney, onRemove, onUseAnyProvider, onRegi
   return (
     <li id={`availability-${item.serviceId}`} tabIndex={-1} className="scroll-mt-24 rounded-xl border border-border bg-background p-4">
       <div className="flex items-start gap-3">
+        {/* TRACE-177: a request that starts from a service; a chosen provider shows their own media instead. */}
+        {!item.provider && !item.preferredProviderName && !item.isSomethingElse && <ServicePhoto serviceId={item.serviceId} className="w-16" />}
         <Icon aria-hidden="true" className={state.iconClass} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

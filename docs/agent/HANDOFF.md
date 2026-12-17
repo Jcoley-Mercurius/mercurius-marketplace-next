@@ -1,3 +1,12 @@
+# Booking redesign slice 6: dashboard provider logo; illustrative photos from a service (TRACE-177) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `ded785f`; draft PR #311. Not merged. The owner chose to let the merge apply migrations `20261220001000` and `20261221001000` through the Supabase GitHub integration.
+- **Owner instruction:** show the provider's logo on the dashboard once they accept; when a request starts from a service, show stock photos that suit the service and the location.
+- **Done:** logo and name on dashboard rows after acceptance (public listing read; nothing while an offer is pending). `ServicePhoto` beside a service with no chosen provider in availability rows, suggestion cards and the saved-request card. Twelve Unsplash photos recorded in the manifest as `pending_owner_review` (nine replace earlier assets, three are new); they also change the provider-profile panel. AC maintenance is kept out of the request. No migration.
+- **Open for the owner:** approve the twelve photos; accept the Unsplash License beside CC0; decide on the two photos with a worker's face in profile (house cleaning, pest control). `governance/OWNER-APPROVALS.md` is unchanged and still lists the earlier eleven.
+- **Not found:** a suitable free photo for pressure washing, window cleaning or a ground-level AC condenser.
+- **Expected in CI:** the `request` review and confirmation `@visual` baselines differ on purpose (photo; "Open this request").
+
 # Booking redesign slice 5: chosen provider carried through; stock thumbnails removed (TRACE-176) — 2026-12-16 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of `15ed545`; draft PR #311. Not merged; migrations `20261220001000` and `20261221001000` are NOT on hosted.

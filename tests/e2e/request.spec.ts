@@ -511,8 +511,9 @@ test.describe("suggestions on the services step (TRACE-173)", () => {
     const record = await intake(page, { draft: { ...draft, step: "contact" }, declines: [], invitedServices, outcomes: priced });
     const before = page.getByRole("region", { name: "Before you send" });
     await expect(before.locator("#suggestion-pool-service")).toContainText("$120.00");
-    // TRACE-176: no stock photo stands in for a service.
-    await expect(page.locator("main").getByRole("img")).toHaveCount(0);
+    // TRACE-177: a request that starts from a service shows that service's illustrative photo.
+    await expect(page.locator('#availability-lawn-mowing [data-service-photo="lawn-mowing"]').getByRole("img", { name: /^Illustrative photo of / })).toBeVisible();
+    await expect(before.locator('#suggestion-pool-service [data-service-photo="pool-service"]').getByRole("img", { name: /^Illustrative photo of / })).toBeVisible();
     await expectAccessible(page);
     await before.getByRole("button", { name: "Add Pool Service" }).click();
     await expect(page.locator("#availability-pool-service")).toContainText("$120.00");
@@ -550,12 +551,15 @@ test.describe("chosen provider carried through the request (TRACE-176)", () => {
     await expect(card.getByRole("list", { name: "Photos from Synthetic Lawn Co" }).getByRole("img")).toHaveCount(1);
     await expect(card.getByRole("img", { name: "Synthetic mowed yard" })).toBeVisible();
     await expect(card).toContainText("This is a preference until the provider accepts.");
+    // TRACE-177: the provider's own media stands alone; no illustrative photo beside it.
+    await expect(page.locator("[data-service-photo]")).toHaveCount(0);
     await expectAccessible(page);
     expect(record.previews.at(-1)!.selections[0]).toMatchObject({ preferred_contractor_id: contractor });
 
     await submitButton(page).click();
     await expect(page.getByRole("heading", { name: "Your request is saved" })).toBeVisible();
     await expect(page.locator("[data-chosen-provider]").getByRole("img", { name: "Synthetic Lawn Co logo" })).toBeVisible();
+    await expect(page.locator("[data-service-photo]")).toHaveCount(0);
     expect(record.submits[0].payload.selections[0]).toMatchObject({ preferred_contractor_id: contractor });
   });
 
@@ -568,6 +572,8 @@ test.describe("chosen provider carried through the request (TRACE-176)", () => {
     await intake(page, { draft: chosen, provider: { listing: null, gallery: [] } });
     await expect(page.locator("#availability-lawn-mowing")).toContainText("Preferred provider: Synthetic Lawn Co. This is a preference until a provider accepts.");
     await expect(page.locator("[data-chosen-provider]")).toHaveCount(0);
+    // A provider was still chosen, so no illustrative photo takes their place.
+    await expect(page.locator("[data-service-photo]")).toHaveCount(0);
   });
 });
 

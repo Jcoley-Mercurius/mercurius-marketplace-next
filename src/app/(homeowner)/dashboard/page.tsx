@@ -26,6 +26,8 @@ import { useHomeownerAccess } from "@/components/homeowner/HomeownerAccessProvid
 import { AccessCheckFailed, ClosedBookingBanner, InvitedBanner, WaitingHome } from "@/components/early-access/AccountBookingState";
 import { InterestsCard } from "@/components/early-access/InterestsCard";
 import { DashboardSuggestions } from "@/components/suggestions/DashboardSuggestions";
+import { ProviderLogo } from "@/components/provider-profile/ProviderCover";
+import { useChosenProviders, type ChosenProvider } from "@/hooks/useChosenProviders";
 import { activeCells } from "@/lib/earlyAccessExperience";
 import {
   HomeownerJobDetailDialog,
@@ -304,6 +306,14 @@ export default function DashboardPage() {
     [plansToPay, requests],
   );
 
+  // TRACE-177: the logo and name of a provider who has accepted, from their public listing.
+  // contractor_id is also set while an offer is only pending, so only assigned requests count.
+  const assignedProviderIds = useMemo(
+    () => (dataMode === "live" ? requests.filter((request) => request.contractor_id && providerStatus(request).assigned).map((request) => request.contractor_id as string) : []),
+    [requests, dataMode],
+  );
+  const assignedProviders = useChosenProviders(assignedProviderIds, { photos: false });
+  const assignedProvider = (job: ServiceRequest) => (job.contractor_id && providerStatus(job).assigned ? assignedProviders.get(job.contractor_id) : undefined);
   const { upcoming, past, quoted, awaitingConfirmation, awaitingReview } = useMemo(
     () => ({
       upcoming: requests.filter((request) => !isPastServiceRequestStatus(request.status)),
@@ -454,7 +464,7 @@ export default function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                       {dataMode === "loading" ? <ListLoading /> : upcoming.length === 0 ? <EmptyState icon={Calendar} title="No upcoming services" description="When you request a service, its status and schedule will appear here." actionHref={canRequest ? "/request" : undefined} actionLabel="Request a Service" compact /> : (
-                        <div className="space-y-3">{upcoming.slice(0, 2).map((job) => <ServiceRow key={job.id} job={job} compact onOpen={() => setSelectedJob(job)} />)}</div>
+                        <div className="space-y-3">{upcoming.slice(0, 2).map((job) => <ServiceRow key={job.id} job={job} provider={assignedProvider(job)} compact onOpen={() => setSelectedJob(job)} />)}</div>
                       )}
                     </CardContent>
                   </Card>
@@ -480,7 +490,7 @@ export default function DashboardPage() {
                   <CardHeader><CardTitle>Upcoming Services</CardTitle><CardDescription>Track requests, quotes, schedules, and active work.</CardDescription></CardHeader>
                   <CardContent>
                     {dataMode === "loading" ? <ListLoading large /> : upcoming.length === 0 ? <EmptyState icon={Calendar} title="No upcoming services scheduled" description="Build a service plan whenever your home needs attention." actionHref={canRequest ? "/request" : undefined} actionLabel="Request a Service" /> : (
-                      <div className="space-y-4">{upcoming.map((job) => <ServiceRow key={job.id} job={job} onOpen={() => setSelectedJob(job)} />)}</div>
+                      <div className="space-y-4">{upcoming.map((job) => <ServiceRow key={job.id} job={job} provider={assignedProvider(job)} onOpen={() => setSelectedJob(job)} />)}</div>
                     )}
                   </CardContent>
                 </Card>
@@ -493,7 +503,7 @@ export default function DashboardPage() {
                   <CardHeader><CardTitle>Past Services</CardTitle><CardDescription>Your completed and closed service history.</CardDescription></CardHeader>
                   <CardContent>
                     {dataMode === "loading" ? <ListLoading large /> : past.length === 0 ? <EmptyState icon={CheckCircle2} title="No completed services yet" description="Completed jobs will be saved here for easy reference." /> : (
-                      <div className="space-y-4">{past.map((job) => <ServiceRow key={job.id} job={job} />)}</div>
+                      <div className="space-y-4">{past.map((job) => <ServiceRow key={job.id} job={job} provider={assignedProvider(job)} />)}</div>
                     )}
                   </CardContent>
                 </Card>
@@ -606,7 +616,7 @@ function EmptyState({ icon: Icon, title, description, actionHref, actionLabel, c
   return <div className={cn("flex flex-col items-center px-4 text-center", compact ? "py-7" : "py-12")}><div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-muted"><Icon className="h-6 w-6 text-muted-foreground" /></div><p className="font-medium">{title}</p><p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>{actionHref && actionLabel && <Link href={actionHref} className={cn(buttonVariants(), "mt-5 bg-accent text-accent-foreground hover:bg-accent-hover")}>{actionLabel}</Link>}</div>;
 }
 
-function ServiceRow({ job, compact = false, onOpen }: { job: ServiceRequest; compact?: boolean; onOpen?: () => void }) {
+function ServiceRow({ job, provider, compact = false, onOpen }: { job: ServiceRequest; provider?: ChosenProvider; compact?: boolean; onOpen?: () => void }) {
   // TRACE-132: a time kept while no provider is committed (withdrawal, replacement awaiting you) is on hold.
   const onHold = ["pending", "matched", "quoted"].includes(job.status);
   const displayDate = job.scheduled_start_at ? `${onHold ? "On hold" : "Appointment"}: ${formatAppointment(job.scheduled_start_at)}` : job.preferred_date ? `Preferred: ${formatDate(job.preferred_date)}` : "No appointment yet";
@@ -614,7 +624,7 @@ function ServiceRow({ job, compact = false, onOpen }: { job: ServiceRequest; com
   const className = cn("flex w-full flex-col justify-between gap-4 rounded-xl bg-muted p-4 text-left sm:flex-row sm:items-center", !compact && "border border-border bg-card p-5", onOpen && "cursor-pointer transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring");
   const isPast = isPastServiceRequestStatus(job.status);
   const needsAttention = job.status === "disputed" || job.status === "cancelled";
-  const content = <><div className="flex min-w-0 items-start gap-4"><div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", isPast ? "bg-sage-light" : "bg-background", needsAttention && "bg-status-danger-bg bg-status-danger-bg")} >{needsAttention ? <AlertTriangle className="h-5 w-5 text-status-danger text-status-danger" /> : isPast ? <CheckCircle2 className="h-5 w-5 text-sage-dark" /> : <Calendar className="h-5 w-5 text-accent" />}</div><div className="min-w-0"><p className="font-semibold">{job.service_type}</p><p className="text-sm text-muted-foreground">{providerStatus(job).line}</p>{!compact && location && <p className="truncate text-sm text-muted-foreground">{location}</p>}<p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><Clock className="h-3.5 w-3.5" />{displayDate}{!job.scheduled_start_at && job.preferred_date && job.preferred_time ? ` • ${job.preferred_time}` : ""}</p></div></div><div className="flex items-center gap-2"><Badge className={cn("w-fit border", serviceRequestStatusStyle(job.status))}>{serviceRequestStatusLabel(job.status, job.matching_status)}</Badge>{onOpen && <ArrowRight className="h-4 w-4 text-muted-foreground" />}</div></>;
+  const content = <><div className="flex min-w-0 items-start gap-4">{provider && !needsAttention ? <span data-assigned-provider className="flex h-11 min-w-11 shrink-0 items-center justify-center"><ProviderLogo name={provider.name} logoUrl={provider.logoUrl} size="plate" /></span> : <div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", isPast ? "bg-sage-light" : "bg-background", needsAttention && "bg-status-danger-bg bg-status-danger-bg")} >{needsAttention ? <AlertTriangle className="h-5 w-5 text-status-danger text-status-danger" /> : isPast ? <CheckCircle2 className="h-5 w-5 text-sage-dark" /> : <Calendar className="h-5 w-5 text-accent" />}</div>}<div className="min-w-0"><p className="font-semibold">{job.service_type}</p><p className="text-sm text-muted-foreground">{providerStatus(job).line}{provider && !needsAttention ? `: ${provider.name}` : ""}</p>{!compact && location && <p className="truncate text-sm text-muted-foreground">{location}</p>}<p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><Clock className="h-3.5 w-3.5" />{displayDate}{!job.scheduled_start_at && job.preferred_date && job.preferred_time ? ` • ${job.preferred_time}` : ""}</p></div></div><div className="flex items-center gap-2"><Badge className={cn("w-fit border", serviceRequestStatusStyle(job.status))}>{serviceRequestStatusLabel(job.status, job.matching_status)}</Badge>{onOpen && <ArrowRight className="h-4 w-4 text-muted-foreground" />}</div></>;
   return onOpen ? <button type="button" className={className} onClick={onOpen} aria-label={`Open ${job.service_type} details`}>{content}</button> : <div className={className}>{content}</div>;
 }
 

@@ -2,7 +2,9 @@
 // reviewed source files. It reads docs/imagery/service-imagery-manifest.json, refuses a source
 // whose SHA-256 differs from the recorded one, and never enlarges a source.
 //
-//   node scripts/build-service-imagery.mjs <directory holding <serviceId>.img source files>
+//   node scripts/build-service-imagery.mjs <directory holding <serviceId>.img source files> [serviceId ...]
+//
+// With service ids, only those are rebuilt; the other files are left as they are.
 import { createHash } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -19,7 +21,11 @@ const outputDir = path.resolve("public/images/services");
 await mkdir(outputDir, { recursive: true });
 const { assets } = JSON.parse(await readFile("docs/imagery/service-imagery-manifest.json", "utf8"));
 
+const only = process.argv.slice(3);
+for (const id of only) if (!assets.some((asset) => asset.serviceId === id)) throw new Error(`${id}: not in the manifest.`);
+
 for (const asset of assets) {
+  if (only.length && !only.includes(asset.serviceId)) continue;
   const source = await readFile(path.join(sourceDir, `${asset.serviceId}.img`));
   const digest = createHash("sha256").update(source).digest("hex");
   if (digest !== asset.sourceSha256) throw new Error(`${asset.serviceId}: the source file does not match the manifest.`);

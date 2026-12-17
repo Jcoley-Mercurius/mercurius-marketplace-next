@@ -183,3 +183,28 @@ test("dashboard suggestions: a paired service with a real local price links to a
   await expect(panel.locator("#suggestion-pest-control")).toHaveCount(0);
   expect(declined).toEqual([{ p_service: "lawn-mowing", p_suggested: "pest-control" }]);
 });
+
+test("dashboard rows show the logo and name of a provider who accepted, and neither while an offer is only pending (TRACE-177)", async ({ page }) => {
+  const state: State = { plan: null, calls: [] };
+  await dashboard(page, state, "/dashboard");
+  const listings: string[] = [];
+  await page.route("**/rest/v1/rpc/r0_public_providers", (route) => {
+    listings.push((route.request().postDataJSON() as { p_contractor: string }).p_contractor);
+    return route.fulfill({ json: [{ id: contractor, name: "Synthetic Lawn Co", logo_url: null, location: "Cape Coral, FL" }] });
+  });
+  await page.unroute("**/rest/v1/service_requests?**");
+  await page.route("**/rest/v1/service_requests?**", (route) => route.fulfill({ json: [
+    job(first, "Synthetic Lawn Service"),
+    job(second, "Synthetic Pool Service", { status: "pending", matching_status: "offered" }),
+  ] }));
+  await page.reload();
+  const accepted = page.getByRole("button", { name: "Open Synthetic Lawn Service details" }).first();
+  await expect(accepted).toContainText("Synthetic Lawn Co");
+  await expect(accepted.locator("[data-assigned-provider]")).toBeVisible();
+  const pending = page.getByRole("button", { name: "Open Synthetic Pool Service details" }).first();
+  await expect(pending).toBeVisible();
+  await expect(pending).not.toContainText("Synthetic Lawn Co");
+  await expect(pending.locator("[data-assigned-provider]")).toHaveCount(0);
+  expect(new Set(listings)).toEqual(new Set([contractor]));
+  expect(await axe(page)).toEqual([]);
+});

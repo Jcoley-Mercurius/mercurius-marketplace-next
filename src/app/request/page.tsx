@@ -1380,6 +1380,7 @@ function RequestExperience({ invitedScope, invitedCells }: { invitedScope: strin
     const checkoutAvailable = Boolean(single && single.pricing_mode === "fixed" && single.package_tier_id && saved.photosPending === 0
       && postSave && !postSave.loading && intakeCheckoutAllowed(postSave.readback?.find((row) => row.id === single.request_id)));
     return pageShell(<RequestConfirmation
+      providerChosenFor={Object.keys(preferredProviders)}
       chosenProviders={Object.fromEntries(Object.entries(preferredProviders).flatMap(([serviceId, contractorId]) => {
         const provider = chosenProviders.get(contractorId);
         return provider ? [[serviceId, { name: provider.name, logoUrl: provider.logoUrl, location: provider.location }]] : [];

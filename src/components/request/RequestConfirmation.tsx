@@ -7,6 +7,7 @@ import { CreditCard, ImagePlus, Loader2, MapPin, RefreshCw } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Status } from "@/components/ui/status";
 import { ChosenProviderCard } from "@/components/request/ChosenProviderCard";
+import { ServicePhoto } from "@/components/request/ServicePhoto";
 import { MAX_REQUEST_PHOTOS } from "@/lib/requestPhotos";
 import type { ServiceConfirmation } from "@/lib/requestConfirmation";
 
@@ -23,10 +24,12 @@ export type PhotoRecovery = {
  * The accepted request, locked (TRACE-098 §5/§7). Shown right after save and after a reload,
  * with recovery for photos, matching and checkout; editing starts an explicitly new request.
  */
-export function RequestConfirmation({ services, chosenProviders, loading, readbackFailed, photos, checkout, onRetryPhotos, onReselectPhotos, onDiscardPhotos, onRetryMatching, onRefresh, onStartNew }: {
+export function RequestConfirmation({ services, chosenProviders, providerChosenFor = [], loading, readbackFailed, photos, checkout, onRetryPhotos, onReselectPhotos, onDiscardPhotos, onRetryMatching, onRefresh, onStartNew }: {
   services: ServiceConfirmation[];
   /** TRACE-176: by service id, the provider the homeowner chose for it. */
   chosenProviders?: Record<string, { name: string; logoUrl: string | null; location: string | null }>;
+  /** TRACE-177: service ids requested with a chosen provider; those never show an illustrative photo. */
+  providerChosenFor?: readonly string[];
   loading: boolean;
   readbackFailed: boolean;
   photos: PhotoRecovery;
@@ -70,7 +73,7 @@ export function RequestConfirmation({ services, chosenProviders, loading, readba
         {services.map((service) => (
           <li key={service.requestId} className="rounded-2xl border border-border-strong bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">{service.serviceName}</h2>
+              <div className="flex min-w-0 items-center gap-3">{!chosenProviders?.[service.serviceId] && !providerChosenFor.includes(service.serviceId) && <ServicePhoto serviceId={service.serviceId} className="w-16 sm:w-20" />}<h2 className="text-lg font-semibold">{service.serviceName}</h2></div>
               <Status state={service.status} />
             </div>
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-[10rem_1fr]">
