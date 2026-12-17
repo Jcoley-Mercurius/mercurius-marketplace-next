@@ -4,8 +4,9 @@
 - **S3b (§12):** shared `tests/fixtures/csp-watcher.ts` in the analytics and error-reporting lanes, the provider profile spec and the S3a spec (Realtime real sockets, Auth returns); workflow path filters updated. No `src/` change; the policy is unchanged.
 - **Evidence (local, synthetic):** S3a/S3b spec 32/32; provider profile 64/64; analytics 29/29 (needs full Chromium locally); error-reporting 4/4; mutations M-3c and M-4 caught.
 - **Findings:** F-1 direct `<video>` is `media-src` (Q-S3-7); F-2 Vercel Web Analytics missing from the inventory; F-3 routed sockets bypass CSP, and http(s) sources match ws(s) in Chromium (Q-S3-8); O-1 PKCE `?code=` recovery return shows "expired" (reviewed template uses `token_hash`; hosted template not verified).
-- **E-1:** [draft](../../governance/PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md), not given; the owner must answer OC-1 (external embeds) because `X-Frame-Options: DENY` is live.
-- **Next:** Codex reviews S3b and Q-S3-1..8; the owner answers OC-1/OC-2 and decides on E-1.
+- **E-1 run 2026-12-17 ET** (owner authorization of four GETs only; S3 record §14): all four responses carry the S3a headers; CSP equals the source policy; HSTS `max-age=63072000` from Vercel; OC-1 recorded unknown.
+- **CI filters:** `next.config.ts` added to the analytics, error-reporting and gallery-management path filters.
+- **Next:** Codex reviews S3b, Q-S3-1..8 and the E-1 result; the owner answers OC-1/OC-2; E-3 and E-5 need their own authorization.
 
 # Phase 8 S3: security headers inventory and S3a report-only CSP for review; S2b merge recorded (TRACE-170) — 2026-12-15 ET
 

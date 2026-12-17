@@ -1,6 +1,6 @@
 # Phase 8 S3 E-1: read-only production header check — DRAFT authorization (TRACE-170)
 
-**Status: draft, not given.** Nothing here has run. This is the text the owner would give, in their own words or by reference, to authorize one hosted read: evidence **E-1** of the [S3 record](PHASE-8-S3-SECURITY-HEADERS.md) §7.
+**Status: given by the owner for 2026-12-17 ET and run once that day** (result: [S3 record](PHASE-8-S3-SECURITY-HEADERS.md) §14). OC-1 recorded as unknown on the owner's instruction. The text below is the draft as reviewed before the run. This is the text the owner would give, in their own words or by reference, to authorize one hosted read: evidence **E-1** of the [S3 record](PHASE-8-S3-SECURITY-HEADERS.md) §7.
 **Prepared by:** Claude, 2026-12-17 ET, on branch `claude/phase8-s3b-csp-lanes`. The owner's instruction for this branch authorizes repository and local test work only.
 **Why now:** S3a merged as `main` `dbed387` (#310, 2026-12-16T18:44:52Z). Under DEC-2026-037 that merge is the production release. The headers are therefore expected live, and nobody has observed them in production yet. That includes `X-Frame-Options: DENY`, which is enforced, not report-only (§3).
 

@@ -1,6 +1,6 @@
 # Phase 8 S3: security headers and CSP inventory, and first PR S3a (report-only) for Codex review (TRACE-170)
 
-**Update 2026-12-17 ET:** S3a merged as `main` `dbed387` (#310); merge-commit CI succeeded (§11). **S3b** (CSP checks in the analytics and error-reporting lanes, provider gallery and video, Realtime and Auth returns) is §12, with findings F-1..F-3 and O-1. The E-1 authorization is drafted separately and **not given**: [E-1 draft](PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md) (§13).
+**Update 2026-12-17 ET:** S3a merged as `main` `dbed387` (#310); merge-commit CI succeeded (§11). **S3b** (CSP checks in the analytics and error-reporting lanes, provider gallery and video, Realtime and Auth returns) is §12, with findings F-1..F-3 and O-1. The E-1 authorization was drafted separately ([E-1 draft](PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md), §13), **given by the owner for 2026-12-17 ET and run once** that day: all four responses carry the S3a headers unchanged, the report-only policy equals the source's, and Vercel sends HSTS `max-age=63072000` (§14).
 
 **Status:** for Codex review. §1–§4 are an inventory from repository source. §5–§6 describe the first PR, **S3a**, on this branch: a report-only Content Security Policy and the headers whose behaviour is understood. §7 lists the evidence needed before any CSP is enforced. Nothing here approves the S3 sequence, an enforcing policy or any hosted action.
 **Authority:** the owner's instruction of 2026-12-15 ET: "Prepare Marketplace Phase 8 S3 for Codex review under TRACE-170. … Propose a small first PR for report-only CSP and the security headers whose behavior is understood. Include representative route tests and the evidence we would need before enforcing CSP. … This authorizes repository preparation only."
@@ -143,7 +143,7 @@ Worktree `../mm-phase8-s3` at commit `386ff7f`, `node_modules` hard-linked from 
 
 | # | Evidence | How | Needs |
 |---|---|---|---|
-| E-1 | Production response headers today: whether Vercel sends HSTS (value), and that S3a's headers arrive unchanged on a page, a proxy redirect, an API route and a static file | `curl -sI` of four production URLs after S3a deploys | Owner authorization (hosted read) |
+| E-1 | Production response headers today: whether Vercel sends HSTS (value), and that S3a's headers arrive unchanged on a page, a proxy redirect, an API route and a static file | `curl -sI` of four production URLs after S3a deploys | Owner authorization (hosted read). **Met 2026-12-17 ET** (§14) |
 | E-2 | No violation in CI's browser suite on S3a (this spec), across all three shards | CI on the PR and on the merge commit | None. **Met** (§11): CI run 49875624107 on `dbed387`, three browser shards |
 | E-3 | The hosts named by stored image URLs (`vendors.logo_url`, gallery `image_url`, dispute `photo_url`, others in §3), **and of `vendors.video_url` values that are not YouTube or Vimeo** (S3b F-1: played by `<video>`, governed by `media-src`) | A SELECT of **distinct URL origins only** (no rows, no paths), or production console observation (E-5) | Owner authorization (hosted read) |
 | E-4 | Analytics lane (`test:analytics`, PostHog with replay on, real SDK and recorder) and error-reporting lane (`test:error-reporting`, synthetic DSN) report no violation | Add the watcher of §6 to those lanes, or read their console output | S3b; none hosted. **Done locally in S3b** (§12.3), CI on the S3b PR to confirm |
@@ -240,8 +240,53 @@ Worktree `../mm-phase8-s3b` from `dbed387`, `node_modules` hard-linked from `../
 7. **Chromium only.** Safari and Firefox matching (F-3b) and reporting are untested.
 8. **Production** (E-1, E-5): nothing hosted was read.
 
-## 13. E-1 authorization (draft, not given)
+## 13. E-1 authorization (drafted; given for 2026-12-17 ET, run in §14)
 
-[PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md](PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md): four unauthenticated GETs to production, without following redirects: `/` (page), `/admin` (proxy `307`), `/api/health` (route handler) and `/mercurius-logo.png` (static). Only the status, the redirect path and the security headers are recorded, with the Supabase reference redacted. HSTS is recorded as observed (Q-S3-4). It includes the **OC-1 owner check for external embeds**, now urgent because `X-Frame-Options: DENY` is enforced and live, together with the remedy and rollback if anything frames the site. Not authorized and not run.
+[PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md](PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md): four unauthenticated GETs to production, without following redirects: `/` (page), `/admin` (proxy `307`), `/api/health` (route handler) and `/mercurius-logo.png` (static). Only the status, the redirect path and the security headers are recorded, with the Supabase reference redacted. HSTS is recorded as observed (Q-S3-4). It includes the **OC-1 owner check for external embeds**, now urgent because `X-Frame-Options: DENY` is enforced and live, together with the remedy and rollback if anything frames the site.
 
-**Not done in S3b:** no hosted read or write, no merge, deployment or configuration change. The policy and every enforced header are unchanged. E-1 has not run.
+**Not done in S3b:** no hosted write, merge, deployment or configuration change; the only hosted read is E-1 (§14). The policy and every enforced header are unchanged.
+
+## 14. E-1 run: production response headers (2026-12-17 ET)
+
+**Authority:** the owner's instruction of 2026-12-17 ET: "I authorize E‑1 on December 17, 2026 ET only. Use one session and follow the S3 E‑1 draft for four unauthenticated GETs to https://www.mercuriusmarketplace.com at /, /admin, /api/health, and /mercurius-logo.png. Record only the approved status, redirect path, and headers, with the Supabase reference redacted. Leave redirects unfollowed. Record external embed use as unknown unless I confirm it separately. This covers only those four requests."
+
+**Preconditions (draft §4):**
+1. OC-1: recorded as **unknown**, on the owner's instruction (§3 of the draft is unanswered).
+2. Hostname `www.mercuriusmarketplace.com`, given by the owner. No apex request was made.
+3. `origin/main` = `dbed387` at 16:30:52Z, with no change to `next.config.ts` or `src/lib/security/` since.
+4. READY: the GitHub deployment record for `dbed387` (environment Production, id 8609847055, created 2026-12-16T18:45:22Z) has latest status `success`. This is a GitHub API read, not a Vercel or production read. It is the only basis; Vercel itself was not read.
+5. One session, ET date 2026-12-17.
+
+**Method:** the draft's command, once per URL, 16:31:35–16:31:37Z, using curl's header dump piped directly into an output filter that prints only the draft §2 fields. The filter keeps only the last head's status, the `Location` path without its query, and the eight listed headers, with `*.supabase.co` labels replaced by `<ref>`. Before the run, the filter was checked offline on a synthetic head that included a cookie, a Vercel id and a query string. Raw heads were not displayed or stored. No retry, no other request.
+
+| # | Path | curl exit | Status | `Location` path |
+|---|---|---|---|---|
+| E1-1 | `/` | 0 | `200` | — |
+| E1-2 | `/admin` | 0 | `307` | `/login` |
+| E1-3 | `/api/health` | 0 | `200` | — |
+| E1-4 | `/mercurius-logo.png` | 0 | `200` | — |
+
+**Headers, identical on all four responses:**
+
+| Header | Value |
+|---|---|
+| `content-security-policy-report-only` | `default-src 'self'; script-src 'self' 'unsafe-inline' https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://<ref>.supabase.co; font-src 'self'; connect-src 'self' https://<ref>.supabase.co wss://<ref>.supabase.co https://us.i.posthog.com https://us-assets.i.posthog.com; frame-src https://www.youtube.com https://player.vimeo.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
+| `content-security-policy` | absent |
+| `x-content-type-options` | `nosniff` |
+| `referrer-policy` | `strict-origin-when-cross-origin` |
+| `x-frame-options` | `DENY` |
+| `permissions-policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()` |
+| `x-powered-by` | absent |
+| `strict-transport-security` | `max-age=63072000` |
+
+**Checks (draft §2):**
+1. The five S3a headers are present on all four responses with the §5.1 values: **pass**.
+2. The CSP is report-only, with no enforcing header, and identical on all four. It **equals** `contentSecurityPolicy()` computed from source at `dbed387` for a production build with PostHog US enabled and no Sentry DSN (Supabase reference substituted). This matches the §5.3 example: production has PostHog configured, and Sentry is dormant: **pass**.
+3. `X-Powered-By` absent: **pass**.
+4. HSTS is **present**: `max-age=63072000` (two years), without `includeSubDomains` or `preload`. The repository does not set it (S3a §5.2), so it comes from the Vercel platform. This is the evidence Q-S3-4 was waiting for. Setting HSTS in the app would duplicate or change Vercel's header; `includeSubDomains` still depends on OC-2.
+5. No deviation from expectation.
+
+**Notes:**
+- The proxy redirect (`307` → `/login`) and the static file served from Vercel's edge both carry the `headers()` set, as the local route spec showed.
+- External embeds (OC-1) remain **unknown**. `X-Frame-Options: DENY` is confirmed enforced in production, so any framing of the site that exists is blocked now.
+- E-3 (stored URL hosts) and E-5 (production console) are still unrun and need their own authorization.
