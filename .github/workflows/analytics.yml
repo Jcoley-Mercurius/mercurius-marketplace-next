@@ -2,10 +2,10 @@ name: Analytics privacy
 
 on:
   pull_request:
-    paths: ['src/**', 'tests/analytics/**', 'tests/unit/posthog*', 'tests/fixtures/browser-session.ts', 'tests/fixtures/csp-watcher.ts', 'package*.json', 'playwright.analytics.config.ts', '.github/workflows/analytics.yml']
+    paths: ['src/**', 'tests/analytics/**', 'tests/unit/posthog*', 'tests/fixtures/browser-session.ts', 'tests/fixtures/csp-watcher.ts', 'next.config.ts', 'package*.json', 'playwright.analytics.config.ts', '.github/workflows/analytics.yml']
   push:
     branches: [main]
-    paths: ['src/**', 'tests/analytics/**', 'tests/unit/posthog*', 'tests/fixtures/browser-session.ts', 'tests/fixtures/csp-watcher.ts', 'package*.json', 'playwright.analytics.config.ts', '.github/workflows/analytics.yml']
+    paths: ['src/**', 'tests/analytics/**', 'tests/unit/posthog*', 'tests/fixtures/browser-session.ts', 'tests/fixtures/csp-watcher.ts', 'next.config.ts', 'package*.json', 'playwright.analytics.config.ts', '.github/workflows/analytics.yml']
 
 permissions:
   contents: read
