@@ -1,3 +1,12 @@
+# Phase 8 S3b: CSP checks across lanes for review; S3a merge recorded; E-1 drafted (TRACE-170) — 2026-12-17 ET
+
+- **Base:** `main` `dbed387` (#310, S3a merged 2026-12-16T18:44:52Z; tree = `dd9d42b`). Merge-commit CI success: CI 49875624107 (six jobs), Analytics 49875624367, Error reporting 49875624355 ([S3 record](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §11). Branch `claude/phase8-s3b-csp-lanes`, worktree `../mm-phase8-s3b`.
+- **S3b (§12):** shared `tests/fixtures/csp-watcher.ts` in the analytics and error-reporting lanes, the provider profile spec and the S3a spec (Realtime real sockets, Auth returns); workflow path filters updated. No `src/` change; the policy is unchanged.
+- **Evidence (local, synthetic):** S3a/S3b spec 32/32; provider profile 64/64; analytics 29/29 (needs full Chromium locally); error-reporting 4/4; mutations M-3c and M-4 caught.
+- **Findings:** F-1 direct `<video>` is `media-src` (Q-S3-7); F-2 Vercel Web Analytics missing from the inventory; F-3 routed sockets bypass CSP, and http(s) sources match ws(s) in Chromium (Q-S3-8); O-1 PKCE `?code=` recovery return shows "expired" (reviewed template uses `token_hash`; hosted template not verified).
+- **E-1:** [draft](../../governance/PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md), not given; the owner must answer OC-1 (external embeds) because `X-Frame-Options: DENY` is live.
+- **Next:** Codex reviews S3b and Q-S3-1..8; the owner answers OC-1/OC-2 and decides on E-1.
+
 # Phase 8 S3: security headers inventory and S3a report-only CSP for review; S2b merge recorded (TRACE-170) — 2026-12-15 ET
 
 - **Base:** `main` `bf8ec44` (#309 merge). Branch `claude/phase8-s3-security-headers`, worktree `../mm-phase8-s3`. The main checkout's two uncommitted edits (`POSTHOG-ANALYTICS.md`, `TRACEABILITY.md`) were not touched.

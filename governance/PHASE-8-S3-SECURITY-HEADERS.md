@@ -1,5 +1,7 @@
 # Phase 8 S3: security headers and CSP inventory, and first PR S3a (report-only) for Codex review (TRACE-170)
 
+**Update 2026-12-17 ET:** S3a merged as `main` `dbed387` (#310); merge-commit CI succeeded (§11). **S3b** (CSP checks in the analytics and error-reporting lanes, provider gallery and video, Realtime and Auth returns) is §12, with findings F-1..F-3 and O-1. The E-1 authorization is drafted separately and **not given**: [E-1 draft](PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md) (§13).
+
 **Status:** for Codex review. §1–§4 are an inventory from repository source. §5–§6 describe the first PR, **S3a**, on this branch: a report-only Content Security Policy and the headers whose behaviour is understood. §7 lists the evidence needed before any CSP is enforced. Nothing here approves the S3 sequence, an enforcing policy or any hosted action.
 **Authority:** the owner's instruction of 2026-12-15 ET: "Prepare Marketplace Phase 8 S3 for Codex review under TRACE-170. … Propose a small first PR for report-only CSP and the security headers whose behavior is understood. Include representative route tests and the evidence we would need before enforcing CSP. … This authorizes repository preparation only."
 **Base:** `main` `bf8ec44` (#309 merge). **Prepared by:** Claude, 2026-12-15 ET, on branch `claude/phase8-s3-security-headers` (worktree `../mm-phase8-s3`).
@@ -142,11 +144,11 @@ Worktree `../mm-phase8-s3` at commit `386ff7f`, `node_modules` hard-linked from 
 | # | Evidence | How | Needs |
 |---|---|---|---|
 | E-1 | Production response headers today: whether Vercel sends HSTS (value), and that S3a's headers arrive unchanged on a page, a proxy redirect, an API route and a static file | `curl -sI` of four production URLs after S3a deploys | Owner authorization (hosted read) |
-| E-2 | No violation in CI's browser suite on S3a (this spec), across all three shards | CI on the PR and on the merge commit | None |
-| E-3 | The hosts named by stored image URLs (`vendors.logo_url`, gallery `image_url`, dispute `photo_url`, others in §3) | A SELECT of **distinct URL origins only** (no rows, no paths), or production console observation (E-5) | Owner authorization (hosted read) |
-| E-4 | Analytics lane (`test:analytics`, PostHog with replay on, real SDK and recorder) and error-reporting lane (`test:error-reporting`, synthetic DSN) report no violation | Add the watcher of §6 to those lanes, or read their console output | S3b; none hosted |
+| E-2 | No violation in CI's browser suite on S3a (this spec), across all three shards | CI on the PR and on the merge commit | None. **Met** (§11): CI run 49875624107 on `dbed387`, three browser shards |
+| E-3 | The hosts named by stored image URLs (`vendors.logo_url`, gallery `image_url`, dispute `photo_url`, others in §3), **and of `vendors.video_url` values that are not YouTube or Vimeo** (S3b F-1: played by `<video>`, governed by `media-src`) | A SELECT of **distinct URL origins only** (no rows, no paths), or production console observation (E-5) | Owner authorization (hosted read) |
+| E-4 | Analytics lane (`test:analytics`, PostHog with replay on, real SDK and recorder) and error-reporting lane (`test:error-reporting`, synthetic DSN) report no violation | Add the watcher of §6 to those lanes, or read their console output | S3b; none hosted. **Done locally in S3b** (§12.3), CI on the S3b PR to confirm |
 | E-5 | Production pages report no violation for real data and real configuration: provider profile with gallery and video, home spotlight, each portal with a live Realtime subscription (notifications bell, messages), checkout review, sign-in, analytics opted in | The owner (or an authorized session) opens each page with DevTools and records the console; or the S3b report endpoint over a dated window | Owner authorization; Q-S3-3 |
-| E-6 | Supabase Auth flows that leave and return (password reset, set password, invitation open) report nothing on return | Local synthetic plus E-5 | — |
+| E-6 | Supabase Auth flows that leave and return (password reset, set password, invitation open) report nothing on return | Local synthetic plus E-5 | — **Local part done in S3b** (§12.3); E-5 remains |
 | E-7 | A decision on scripts: keep `'unsafe-inline'`, or nonces (all pages dynamic; cost and caching change), or experimental SRI (static pages kept) | Q-S3-1; for nonces, a measured build and render comparison | Codex and owner |
 | E-8 | The enforcing build fails on a missing or malformed Supabase URL rather than shipping a policy without it | Unit test in S3c | — |
 | E-9 | Rollback: the enforcing step is one header key, so reverting it (or `vercel promote` of the prior deployment) restores report-only | Stated in the S3c PR | — |
@@ -163,6 +165,8 @@ Proposed order: **S3a** (this PR) → E-1, E-2 → **S3b** (E-4; optional report
 | Q-S3-4 | HSTS: rely on Vercel's (after E-1), or set `max-age=63072000` without `includeSubDomains`, or with it after OC-2? `preload`? |
 | Q-S3-5 | Missing or malformed `NEXT_PUBLIC_SUPABASE_URL` at build: name nothing (S3a, report-only) and fail only when enforcing (S3c)? |
 | Q-S3-6 | Is a headers-only change merged under DEC-2026-037 like any code PR (merge = production release), with E-1 afterwards? |
+| Q-S3-7 | (S3b F-1) Direct provider video: add `media-src 'self' <supabase>`, restrict `video_url` to YouTube/Vimeo, or decide after E-3? |
+| Q-S3-8 | (S3b F-3b) Keep the explicit `wss://<ref>.supabase.co` in `connect-src` (redundant in Chromium), or drop it after a Safari/Firefox check? |
 | OC-1 | Owner: does anything outside the repository frame the site (a partner page, a site builder, a kiosk)? |
 | OC-2 | Owner: which `mercuriusmarketplace.com` subdomains exist and do all serve HTTPS (e.g. email link tracking, marketing)? |
 
@@ -177,3 +181,67 @@ S3 is repository-only and does not depend on any of these; none is decided here.
 ## 10. Not done
 
 No hosted read or write: no production `curl`, Vercel, Supabase or PostHog read; no environment value read. No merge, deployment, activation or configuration change. Booking, payment, scheduler and email stay closed. Sentry stays dormant; O3b stays postponed.
+
+## 11. S3a merged; merge-commit CI (recorded 2026-12-17 ET)
+
+- **#310 merged** 2026-12-16T18:44:52Z as `main` `dbed387`. Its tree, `a07d1b6…`, is identical to the reviewed head `dd9d42b`. Under DEC-2026-037 the merge is the production release, so the S3a headers are expected live in production. They have not been observed there (E-1, §13). No migration and no Edge function changed.
+- **Merge-commit CI on `dbed387`, attempt 1, all succeeded:** CI run 49875624107 (six jobs: backend, lifecycle, application, browser 1/3, 2/3, 3/3; 18:44:55–19:17:30Z), Analytics privacy run 49875624367, Error reporting privacy run 49875624355. E-2 is met.
+- No hosted read after the merge. Production READY not verified.
+
+## 12. S3b: report-only CSP checks across the remaining lanes (branch `claude/phase8-s3b-csp-lanes`)
+
+**Authority:** the owner's instruction of 2026-12-16 ET: "Prepare an S3b PR that adds CSP violation checks to the analytics and error-reporting browser lanes. Add local coverage where feasible for provider gallery and video routes, Realtime notifications, and Auth return flows. Keep CSP report-only and report any coverage gaps. … This prompt authorizes repository and local test work only." **Base:** `main` `dbed387`.
+
+### 12.1 What changes (tests and CI path filters only; no `src/` change, the policy is unchanged)
+
+| Path | Change |
+|---|---|
+| `tests/fixtures/csp-watcher.ts` (new) | One watcher per browser context, covering every page, navigation and same-origin frame: the `securitypolicyviolation` event, sent through a context binding so it survives navigation, and Chromium's console report. `expectOnlyAllowedCsp`: every violation is `report` (nothing enforced); none falls outside the test's declared allowances; every declared allowance was seen, waiting up to 5 s |
+| `tests/e2e/security-headers.spec.ts` | S3a's page watcher replaced by the shared one. New: **Realtime**: homeowner, vendor and admin notification pages open a real socket to `ws://<stub>/realtime/v1/websocket` with no violation. **Auth returns**: forgot-password → the reviewed recovery link `/set-password?token_hash=…&type=recovery` → password set → portal; invitation open → Continue → `/set-password?…token_hash…&type=magiclink` → password set → `/invitation?…`; an expired-link error return; sign-in with `?redirect=` back to `/notifications`. The control's console text is matched across Chromium wordings |
+| `tests/e2e/provider-profile-route.spec.ts` | The watcher runs on all 64 tests: gallery, full-photo viewer, before/after pairs, YouTube embed, service filters. New Vimeo embed test. The direct-video test declares the one violation it expects (F-1) |
+| `tests/analytics/posthog.pw.ts` | The watcher runs on all 29 tests: consent, real SDK, remote config, recorder and its `blob:` worker, sign-in, profile and request flows. New test: the policy names the lane's PostHog API and assets hosts. One declared allowance on every page (F-2) |
+| `tests/error-reporting/sentry-browser.pw.ts` | The watcher runs on all tests. New test: the production-build policy names the synthetic DSN's ingest origin (`https://o1.ingest.us.sentry.io`); six pages render with reporting on, and a real report is sent under the policy. The two tests that `eval` on purpose declare that report and must see it, which serves as the lane's own live control |
+| `.github/workflows/analytics.yml`, `error-reporting.yml`, `gallery-management.yml` | `tests/fixtures/csp-watcher.ts` added to the path filters of the three workflows that run it |
+
+### 12.2 Findings
+
+- **F-1, inventory gap: direct provider video is `media-src`.** `ProfileBusinessFacts.tsx` embeds YouTube and Vimeo URLs. Any other `video_url` plays in a `<video src>`. The admin field "Promotional video URL" is free text. The policy sets no `media-src`, so the browser falls back to `default-src 'self'`. Under an enforcing policy, such a video from another host, including Supabase Storage, would not load. S3a §3 did not list it. The test pins the current report (`media-src`, the video URL). E-3 now includes `vendors.video_url`. **Q-S3-7:** add `media-src 'self' <supabase>`, restrict `video_url` to YouTube and Vimeo, or decide after E-3?
+- **F-2, inventory gap: Vercel Web Analytics.** `src/components/providers/SiteAnalytics.tsx` (`@vercel/analytics` 2.0.1) loads `/_vercel/insights/script.js` from the site's own origin in a production build, which `'self'` covers. Under `next dev` it loads `https://va.vercel-scripts.com/v1/script.debug.js`. The analytics lane runs `next dev`, so every page there reports that one script (`script-src-elem`). It is declared there as a dev-only allowance; the policy is unchanged. S3a §3 should list Vercel Web Analytics (same-origin script and beacon).
+- **F-3, test design and policy note: socket coverage.** (a) Playwright's `routeWebSocket` replaces `WebSocket` inside the page, so a routed socket never reaches the browser's CSP check. A routed Realtime test passes even when `connect-src` excludes the socket (mutation M-3c, first form). The Realtime tests therefore use a real socket. (b) Under CSP Level 3 matching, Chromium lets an `http:`/`https:` source match `ws:`/`wss:` on the same host and port. With the `ws://` entry removed, nothing reports (M-3, M-3b). The explicit `wss://<ref>.supabase.co` entry is redundant in Chromium. It is harmless, and kept for browsers that match more strictly. **Q-S3-8:** keep it (recommended), or drop it after a Safari and Firefox check?
+- **O-1, observation outside S3 (for Codex, no change made): PKCE return on `/set-password`.** A recovery return as `/set-password?code=…` (the shape `{{ .ConfirmationURL }}` produces under PKCE) shows "This link has expired", even though the exchange succeeds and the session cookie is written. Locally, one `grant_type=pkce` request succeeded. Then the page's own `exchangeCodeForSession` found the verifier already used, and `priorUserId` was read after the client's URL detection had signed in, so the page treated the new session as the prior account. The reviewed template, `supabase/templates/password-recovery.html`, sends `?token_hash=…&type=recovery` instead, which works (§12.3). So this affects only links not built from the reviewed template, for example a hosted template that differs from the repository. Whether the hosted recovery template matches the repository is not verified here.
+
+### 12.3 Local results (2026-12-16/17 ET, synthetic only; nothing outside `127.0.0.1` reachable)
+
+Worktree `../mm-phase8-s3b` from `dbed387`, `node_modules` hard-linked from `../mm-phase8-s3` (lockfile identical).
+
+- **Default lane:** a production build with CI's synthetic environment (`NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55831`, one worker): `EXIT=0`.
+  - `security-headers.spec.ts`: **32/32**, comprising S3a's 25 plus Realtime 3 and Auth returns 4.
+  - `provider-profile-route.spec.ts`: **64/64**, including the new Vimeo test and the F-1 allowance seen.
+- **Analytics lane** (`npm run test:analytics`, `next dev`): **29/29**. Every test passed its CSP after-check with only the F-2 allowance.
+  - Local method: the lane needs a full Chromium (`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` set to Playwright's `chromium-1234`). Playwright's default `chromium-headless-shell` reports a headless browser brand, and PostHog drops its events as a bot. This fails with the watcher off too. CI uses the runner's Chrome, and `main`'s run 49875624367 passed.
+  - Two earlier local runs failed in test bodies on cold `next dev` compiles (`/terms`, `/login`) and on the bot filter. Neither was caused by the watcher.
+- **Error-reporting lane** (`npm run test:error-reporting`, its own production build with a synthetic DSN): **4/4** (build in the lane, one worker, full Chromium). The policy equals `contentSecurityPolicy()` for the lane's environment and contains `https://o1.ingest.us.sentry.io`. Six pages rendered with reporting on, and a real report was sent with no violation. Both `eval` tests saw their declared `script-src` report, so the watcher is live on a production build
+- **Mutation checks.** In each, the built `.next/routes-manifest.json` was edited and then restored; sha256 `1aafec99…` was confirmed after each.
+  - M-3 (`ws://` removed from `connect-src`): the Realtime tests fail, but on the header-equality assertion.
+  - M-3b (the same, with the header assertion removed): **no report** (F-3b).
+  - M-3c (Supabase sources path-scoped to `/rest/ /auth/ /functions/ /storage/`, header assertion removed): all 3 Realtime tests fail on the violation assertion, with only `connect-src` reports for `ws://127.0.0.1:55831/realtime/v1/websocket` (2, 2 and 3 reports). The same mutant against the first, routed form passed, which is F-3a.
+  - M-4 (`player.vimeo.com` removed from `frame-src`): the Vimeo test fails on one `frame-src` report for `https://player.vimeo.com`; the YouTube test still passes.
+  - The spec edits for M-3b/M-3c were restored from a byte-identical copy.
+- **Static checks:** `tsc --noEmit` exit 0; `npm run lint` 0 errors (7 warnings, all pre-existing in `prototypes/booking-redesign/`); `npm run scan:secrets` pass; `git diff --check` clean; unit suite 112 files, 2,028 tests, all pass (`--exclude '.phase5-local/**'`; no unit test changed)
+
+### 12.4 Coverage gaps (not closed by S3b)
+
+1. **Stored image and video hosts** (E-3): every fixture image is a local path. Which hosts production rows name is unknown.
+2. **PostHog in a production build:** the analytics lane is `next dev`. Its policy adds `'unsafe-eval'`, and Vercel Analytics differs (F-2). The production policy with PostHog on is checked by unit tests and by E-1/E-5, not in a browser lane.
+3. **Violations inside workers** (the recorder's compression worker): these fire no `securitypolicyviolation` event in the page. The console capture is context-wide, but whether Playwright delivers worker console messages there is not verified. The recorder worker makes no network request today.
+4. **Realtime join under the policy:** the real-socket tests prove the socket passes CSP, but the stub has no Realtime endpoint, so the join fails. The joined state is covered by the routed notification specs, which do not exercise CSP (F-3a).
+5. **Other Realtime and media surfaces not separately watched:** messages (homeowner and vendor), admin requests, the vendor gallery manager and photo-service assignment (uploads, `blob:` previews, Storage), and the admin vendor logo. They use the same origins and are covered by E-5.
+6. **Auth answers are synthetic.** Hosted Auth `/verify` and `/recover` are fetches to the Supabase origin (`connect-src`). Whether the hosted recovery template matches the repository is not verified (O-1).
+7. **Chromium only.** Safari and Firefox matching (F-3b) and reporting are untested.
+8. **Production** (E-1, E-5): nothing hosted was read.
+
+## 13. E-1 authorization (draft, not given)
+
+[PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md](PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md): four unauthenticated GETs to production, without following redirects: `/` (page), `/admin` (proxy `307`), `/api/health` (route handler) and `/mercurius-logo.png` (static). Only the status, the redirect path and the security headers are recorded, with the Supabase reference redacted. HSTS is recorded as observed (Q-S3-4). It includes the **OC-1 owner check for external embeds**, now urgent because `X-Frame-Options: DENY` is enforced and live, together with the remedy and rollback if anything frames the site. Not authorized and not run.
+
+**Not done in S3b:** no hosted read or write, no merge, deployment or configuration change. The policy and every enforced header are unchanged. E-1 has not run.

@@ -3,12 +3,19 @@
 // the gallery's own fictional providers (profileFixtures.ts) are served through the same public
 // reads the route makes, so the route and the approved gallery can be compared like for like.
 // Nothing outside the app's origin is reachable, and nothing is written.
+//
+// TRACE-170 (Phase 8 S3b): every test here also watches the report-only Content Security Policy
+// (tests/fixtures/csp-watcher.ts): the gallery, its full-photo viewer and the video embeds render
+// without a violation. A provider video that is neither YouTube nor Vimeo is a direct <video>, which
+// the policy does not list (finding F-1 in governance/PHASE-8-S3-SECURITY-HEADERS.md §11); that test
+// declares the one violation it expects.
 import { test, expect, type Page, type Route } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync } from "node:fs";
 import { PROFILE_SCENARIOS, SYNTHETIC_COVERAGE_AREAS, SYNTHETIC_SERVICE_NAMES } from "../../src/components/mds/profiles/profileFixtures";
 import type { ProfileData } from "../../src/lib/providerProfile/model";
 import { syntheticSession } from "../fixtures/browser-session";
+import { expectOnlyAllowedCsp, watchCsp, type CspWatcher } from "../fixtures/csp-watcher";
 
 const tags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 const widths = [320, 390, 768, 1024, 1440];
@@ -29,9 +36,17 @@ const NORTHSIDE = IDS["northside-handyman"];
 
 test.beforeAll(() => { mkdirSync(shots, { recursive: true }); });
 
+let csp: CspWatcher;
+
 test.beforeEach(async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
   await page.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  csp = await watchCsp(page.context());
+});
+
+test.afterEach(async ({ page }) => {
+  await page.waitForLoadState("networkidle").catch(() => undefined);
+  await expectOnlyAllowedCsp(csp);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -1050,6 +1065,11 @@ test("failed provider photos stay reported and are never replaced by the stock p
 });
 
 test("provider video is kept, does not autoplay and no stock video is added", async ({ page }) => {
+  // S3b F-1: a direct video file is media-src, which the policy leaves to default-src 'self'.
+  csp.allowed.push({
+    directive: "media-src", blocked: "https://cdn.example.invalid/synthetic-provider-video.mp4", console: /synthetic-provider-video\.mp4/,
+    why: "F-1: a direct provider video from another host is reported (media-src falls back to default-src 'self')",
+  });
   await serve(page, [palmettoLive({ business: { years_experience: 9, our_promise: null, verified_specialty: null, video_url: "https://cdn.example.invalid/synthetic-provider-video.mp4" } })]);
   await open(page, `/providers/${PALMETTO}?service=gutter-cleaning`);
   await showIllustration(page);
@@ -1059,6 +1079,13 @@ test("provider video is kept, does not autoplay and no stock video is added", as
   await expect(video).toHaveAttribute("controls", "");
   expect(await video.evaluate((element: HTMLVideoElement) => element.autoplay)).toBe(false);
   await expect(illustration(page).locator("video, iframe")).toHaveCount(0);
+});
+
+test("a Vimeo provider video is embedded from the player host the policy names", async ({ page }) => {
+  await serve(page, [palmettoLive({ business: { years_experience: 9, our_promise: null, verified_specialty: null, video_url: "https://vimeo.com/123456789" } })]);
+  await open(page, `/providers/${PALMETTO}`);
+  const about = page.getByRole("region", { name: "About Palmetto Exterior Care" });
+  await expect(about.locator("iframe[title='Palmetto Exterior Care video']")).toHaveAttribute("src", "https://player.vimeo.com/video/123456789");
 });
 
 test("the request handoff is unchanged by the photo", async ({ page }) => {

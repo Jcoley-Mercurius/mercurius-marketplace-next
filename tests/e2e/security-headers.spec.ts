@@ -1,5 +1,8 @@
 // TRACE-170 (Phase 8 S3a, inventory C-1): security headers on representative routes, and no
 // report-only CSP violation while those routes render.
+// Phase 8 S3b: the same check across a Realtime socket (notifications, three portals)
+// and across the Supabase Auth flows that leave the site and come back (password reset, provider
+// invitation, sign-in with a requested destination). The watcher is tests/fixtures/csp-watcher.ts.
 //
 // The production build under test is made with CI's synthetic environment (Supabase stub at
 // http://127.0.0.1:55831, PostHog off, no Sentry DSN), so the expected policy is computed for that
@@ -8,6 +11,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { contentSecurityPolicy, PERMISSIONS_POLICY } from "../../src/lib/security/securityHeaders";
 import { syntheticSession } from "../fixtures/browser-session";
+import { expectOnlyAllowedCsp, watchCsp } from "../fixtures/csp-watcher";
 
 const APP = "http://127.0.0.1:3103";
 const STUB = "http://127.0.0.1:55831";
@@ -68,23 +72,10 @@ test.describe("response headers", () => {
   }
 });
 
-type Violation = { directive: string; blocked: string; disposition: string; source: string };
-
+/** Only the app and the Supabase stub are reachable; anything else is aborted after the CSP check. */
 async function watch(page: Page) {
   await page.route("**/*", route => [APP, STUB].includes(new URL(route.request().url()).origin) ? route.continue() : route.abort());
-  await page.addInitScript(() => {
-    const store: unknown[] = [];
-    Object.defineProperty(window, "__cspViolations", { value: store });
-    document.addEventListener("securitypolicyviolation", event => {
-      store.push({ directive: event.effectiveDirective, blocked: event.blockedURI, disposition: event.disposition, source: event.sourceFile });
-    });
-  });
-  const console: string[] = [];
-  page.on("console", message => { if (/Content Security Policy/i.test(message.text())) console.push(message.text()); });
-  return {
-    violations: () => page.evaluate(() => (window as unknown as { __cspViolations: Violation[] }).__cspViolations),
-    console,
-  };
+  return watchCsp(page.context());
 }
 
 async function render(page: Page, path: string) {
@@ -115,14 +106,8 @@ test.describe("report-only policy while pages render", () => {
         }));
       }
       const watcher = await watch(page);
-      const seen: Record<string, Violation[]> = {};
-      for (const path of paths) {
-        await render(page, path);
-        const violations = await watcher.violations();
-        if (violations.length) seen[path] = violations;
-      }
-      expect(seen).toEqual({});
-      expect(watcher.console).toEqual([]);
+      for (const path of paths) await render(page, path);
+      await expectOnlyAllowedCsp(watcher);
     });
   }
 
@@ -130,7 +115,143 @@ test.describe("report-only policy while pages render", () => {
     const watcher = await watch(page);
     await render(page, "/");
     await page.evaluate(() => { const img = document.createElement("img"); img.src = "https://csp-probe.invalid/probe.png"; document.body.append(img); });
-    await expect.poll(async () => (await watcher.violations()).length).toBe(1);
-    expect(await watcher.violations()).toEqual([expect.objectContaining({ directive: "img-src", blocked: "https://csp-probe.invalid/probe.png", disposition: "report" })]);
+    await expect.poll(() => watcher.violations.length).toBe(1);
+    expect(watcher.violations).toEqual([expect.objectContaining({ directive: "img-src", blocked: "https://csp-probe.invalid/probe.png", disposition: "report", page: "/" })]);
+    // Chromium's wording changes between versions ("[Report Only] Refused to …" or "… The policy is report-only …").
+    expect(watcher.console).toEqual([expect.stringMatching(/report[- ]only/i)]);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// S3b: Realtime. The notification pages and the header bell open a Supabase Realtime socket
+// (ws:// here, wss:// in production). The socket is real, not routed: Playwright's routeWebSocket
+// replaces WebSocket inside the page, so a routed socket never reaches the browser's CSP check.
+// The local stub has no Realtime endpoint, so the join fails; the CSP check happens when the
+// socket is created, which is what is tested. In Chromium an http(s): source also matches ws(s):
+// on the same host and port (CSP3), so connect-src's explicit ws:// entry is not what admits it.
+// ---------------------------------------------------------------------------------------------
+
+const REALTIME: { role: "homeowner" | "vendor" | "admin"; path: string }[] = [
+  { role: "homeowner", path: "/notifications" },
+  { role: "vendor", path: "/vendor/notifications" },
+  { role: "admin", path: "/admin/notifications" },
+];
+
+test.describe("report-only policy with a Realtime socket", () => {
+  for (const { role, path } of REALTIME) {
+    test(`${role}: ${path} opens its Realtime socket to the Supabase origin and reports no violation`, async ({ page }) => {
+      await syntheticSession(page.context(), role);
+      const watcher = await watch(page);
+      const sockets: string[] = [];
+      page.on("websocket", (socket) => sockets.push(socket.url()));
+      await render(page, path);
+      await expect.poll(() => sockets.some((url) => url.startsWith(`${STUB.replace(/^http/, "ws")}/realtime/v1/websocket?`)), { timeout: 15_000 }).toBe(true);
+      await expectOnlyAllowedCsp(watcher);
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// S3b: Supabase Auth flows that leave the site and return to it. The Auth answers are synthetic
+// and served here; what is checked is the return path through the app's own pages.
+// ---------------------------------------------------------------------------------------------
+
+const HOMEOWNER = "00000000-0000-4000-8000-000000000001";
+const ATTEMPT = "d4000000-0000-4000-8000-000000000001";
+const INVITATION_KEY = "A".repeat(20) + "b-_" + "9".repeat(20);
+
+/** A session the portal stub accepts (the same token shape as tests/fixtures/browser-session.ts). */
+function authSession(sub: string, role: "homeowner" | "vendor", email: string) {
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const encoded = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const token = `${encoded({ alg: "HS256", typ: "JWT" })}.${encoded({ sub, aud: "authenticated", role: "authenticated", exp: expires, fixture: "mds-only", testRole: role })}.synthetic-signature`;
+  const user = { id: sub, aud: "authenticated", role: "authenticated", email, app_metadata: {}, user_metadata: {}, identities: [], created_at: new Date().toISOString() };
+  return { access_token: token, refresh_token: "csp-fixture-only", token_type: "bearer", expires_at: expires, expires_in: 3600, user };
+}
+
+async function setPassword(page: Page) {
+  await page.getByLabel("New password", { exact: true }).fill("Synthetic-only-Password-42");
+  await page.getByLabel("Confirm password", { exact: true }).fill("Synthetic-only-Password-42");
+  await page.getByRole("button", { name: "Set password & continue" }).click();
+}
+
+async function settled(page: Page) {
+  await page.waitForLoadState("networkidle").catch(() => undefined);
+}
+
+test.describe("report-only policy across Auth returns", () => {
+  test("password reset: request a link, return with its token hash, set the password and land in the portal", async ({ page }) => {
+    test.setTimeout(60_000);
+    const watcher = await watch(page);
+    const session = authSession(HOMEOWNER, "homeowner", "homeowner@example.invalid");
+    const recovered: unknown[] = [];
+    const verified: unknown[] = [];
+    await page.route(`${STUB}/auth/v1/recover**`, (route) => { recovered.push(route.request().postDataJSON()); return route.fulfill({ json: {} }); });
+    await page.route(`${STUB}/auth/v1/verify**`, (route) => { verified.push(route.request().postDataJSON()); return route.fulfill({ json: session }); });
+    await page.route(`${STUB}/auth/v1/user**`, (route) => route.fulfill({ json: session.user }));
+
+    await render(page, "/forgot-password");
+    await page.getByLabel("Email", { exact: true }).fill("homeowner@example.invalid");
+    await page.getByRole("button", { name: "Send Reset Link" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Check your email" })).toBeVisible();
+    expect(recovered).toEqual([expect.objectContaining({ email: "homeowner@example.invalid" })]);
+
+    // The reviewed recovery email (supabase/templates/password-recovery.html) links to
+    // /set-password?token_hash=…&type=recovery on the site itself.
+    await render(page, "/set-password?token_hash=synthetic-recovery-hash&type=recovery");
+    await expect(page.getByText("This sets the password for", { exact: false })).toBeVisible();
+    expect(verified).toEqual([expect.objectContaining({ token_hash: "synthetic-recovery-hash", type: "recovery" })]);
+    await expect(page).not.toHaveURL(/token_hash/);
+    await setPassword(page);
+    await page.waitForURL((url) => url.pathname !== "/set-password", { timeout: 15_000 });
+    await settled(page);
+    await expectOnlyAllowedCsp(watcher);
+  });
+
+  test("provider invitation: open the emailed link, continue, verify, set the password and return to acceptance", async ({ page }) => {
+    test.setTimeout(60_000);
+    const watcher = await watch(page);
+    const session = authSession("d4000000-0000-4000-8000-0000000000aa", "vendor", "invited.provider@example.invalid");
+    let acceptances = 0;
+    await page.route("**/api/invitations/open", (route) => route.fulfill({
+      json: { redirect: `/set-password?invitation=${ATTEMPT}&kind=existing_provider&token_hash=synthetic-hash&type=magiclink` },
+    }));
+    await page.route(`${STUB}/auth/v1/verify**`, (route) => route.fulfill({ json: session }));
+    await page.route(`${STUB}/auth/v1/user**`, (route) => route.fulfill({ json: session.user }));
+    await page.route(`${STUB}/functions/v1/vendor-invite`, (route) => { acceptances++; return route.fulfill({ json: { status: "accepted", activated: false } }); });
+
+    await render(page, `/invitation/open?invitation=${ATTEMPT}&key=${INVITATION_KEY}&kind=existing_provider`);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.waitForURL((url) => url.pathname === "/set-password");
+    await expect(page.getByText("This sets the password for invited.provider@example.invalid", { exact: false })).toBeVisible();
+    await setPassword(page);
+    await expect(page).toHaveURL(`/invitation?attempt=${ATTEMPT}&kind=existing_provider`, { timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "Confirm access to your business profile" })).toBeVisible();
+    await settled(page);
+    expect(acceptances).toBe(0);
+    await expectOnlyAllowedCsp(watcher);
+  });
+
+  test("an expired link returns to an explanation and a new-link path", async ({ page }) => {
+    const watcher = await watch(page);
+    await render(page, `/set-password?invitation=${ATTEMPT}#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired`);
+    await expect(page.getByText("invalid or has expired", { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Send me a new link" })).toHaveAttribute("href", "/forgot-password?for=vendor");
+    await settled(page);
+    await expectOnlyAllowedCsp(watcher);
+  });
+
+  test("sign-in returns to the requested page", async ({ page }) => {
+    const watcher = await watch(page);
+    const session = authSession(HOMEOWNER, "homeowner", "homeowner@example.invalid");
+    await page.route(`${STUB}/auth/v1/token?grant_type=password`, (route) => route.fulfill({ json: session }));
+    await render(page, "/login?redirect=%2Fnotifications");
+    await page.getByLabel("Email", { exact: true }).fill("homeowner@example.invalid");
+    await page.getByLabel("Password", { exact: true }).fill("Synthetic-only-Password-42");
+    await page.getByRole("button", { name: "Sign In", exact: true }).click();
+    await page.waitForURL((url) => url.pathname === "/notifications", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1, name: "Notifications" })).toBeVisible();
+    await settled(page);
+    await expectOnlyAllowedCsp(watcher);
   });
 });
