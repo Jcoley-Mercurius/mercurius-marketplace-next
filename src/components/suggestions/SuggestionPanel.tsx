@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ServiceThumb } from "@/components/request/ServiceThumb";
 import { cn } from "@/lib/utils";
 
 /** A suggestion as shown (TRACE-173/175): always with a real local price, never pre-selected. */
@@ -42,9 +41,8 @@ export function SuggestionPanel({ headingId, heading, intro, items, notice, rela
       {items.length > 0 && (
         <ul className="mt-4 space-y-3">
           {items.map((item) => (
-            <li key={item.id} id={`suggestion-${item.id}`} className="flex items-start gap-3 rounded-xl border border-border bg-background p-4">
-              <ServiceThumb serviceId={item.id} />
-              <div className="min-w-0 flex-1">
+            <li key={item.id} id={`suggestion-${item.id}`} className="rounded-xl border border-border bg-background p-4">
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <p className="font-medium">{item.name}</p>
                   <p className="text-sm font-semibold tabular-nums">{item.price}</p>

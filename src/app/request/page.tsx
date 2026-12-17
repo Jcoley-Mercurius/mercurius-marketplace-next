@@ -65,6 +65,7 @@ import { useTrialAccess } from "@/hooks/useTrialAccess";
 import { BookingClosedState } from "@/components/early-access/BookingClosedState";
 import { activeCells, bookingState, describeCells, earlyAccessServicesFromQuery, type TrialCell } from "@/lib/earlyAccessExperience";
 import { useServiceSuggestions } from "@/hooks/useServiceSuggestions";
+import { providerPhotosFor, useChosenProviders } from "@/hooks/useChosenProviders";
 import { SuggestionPanel, type SuggestionItem } from "@/components/suggestions/SuggestionPanel";
 import { paymentFunctionError, sameOriginReviewUrl } from "@/lib/payments";
 import { parsePlanPayment } from "@/lib/planPayment";
@@ -303,6 +304,8 @@ function RequestExperience({ invitedScope, invitedCells }: { invitedScope: strin
     firstName, lastName, email, phone, smsUpdates, serviceOverrides, preferredProviders, preferredProviderNames,
     packageSelections, questionAnswers, addonQuantities, submissionKey, saved,
   } = draft;
+  // TRACE-176: a provider the homeowner chose is carried through with their public logo and photos.
+  const chosenProviders = useChosenProviders(Object.values(preferredProviders));
   const update = useCallback((patch: Partial<RequestDraft> | ((current: RequestDraft) => Partial<RequestDraft>)) => {
     setDraft((current) => ({ ...current, ...(typeof patch === "function" ? patch(current) : patch) }));
   }, []);
@@ -1310,6 +1313,10 @@ function RequestExperience({ invitedScope, invitedCells }: { invitedScope: strin
     cadence: planningFrequencyLabel(frequencies[service.id] ?? service.defaultFrequency),
     availability: availabilityFor(step === "contact" ? "final" : "availability", service.id),
     preferredProviderName: preferredProviderNames[service.id],
+    ...(chosenProviders.get(preferredProviders[service.id] ?? "") ? (() => {
+      const provider = chosenProviders.get(preferredProviders[service.id])!;
+      return { provider: { name: provider.name, logoUrl: provider.logoUrl, location: provider.location, photos: providerPhotosFor(provider, service.id) } };
+    })() : {}),
     explicitOffering: explicitSelection(service.id)?.packageName,
     interestSent: interestSentFor.includes(service.id),
     isSomethingElse: service.id === otherServiceId,
@@ -1373,6 +1380,10 @@ function RequestExperience({ invitedScope, invitedCells }: { invitedScope: strin
     const checkoutAvailable = Boolean(single && single.pricing_mode === "fixed" && single.package_tier_id && saved.photosPending === 0
       && postSave && !postSave.loading && intakeCheckoutAllowed(postSave.readback?.find((row) => row.id === single.request_id)));
     return pageShell(<RequestConfirmation
+      chosenProviders={Object.fromEntries(Object.entries(preferredProviders).flatMap(([serviceId, contractorId]) => {
+        const provider = chosenProviders.get(contractorId);
+        return provider ? [[serviceId, { name: provider.name, logoUrl: provider.logoUrl, location: provider.location }]] : [];
+      }))}
       services={confirmations}
       loading={postSave?.loading ?? true}
       readbackFailed={postSave?.readbackFailed ?? false}

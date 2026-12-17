@@ -6,7 +6,7 @@ import Link from "next/link";
 import { CreditCard, ImagePlus, Loader2, MapPin, RefreshCw } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Status } from "@/components/ui/status";
-import { ServiceThumb } from "@/components/request/ServiceThumb";
+import { ChosenProviderCard } from "@/components/request/ChosenProviderCard";
 import { MAX_REQUEST_PHOTOS } from "@/lib/requestPhotos";
 import type { ServiceConfirmation } from "@/lib/requestConfirmation";
 
@@ -23,8 +23,10 @@ export type PhotoRecovery = {
  * The accepted request, locked (TRACE-098 §5/§7). Shown right after save and after a reload,
  * with recovery for photos, matching and checkout; editing starts an explicitly new request.
  */
-export function RequestConfirmation({ services, loading, readbackFailed, photos, checkout, onRetryPhotos, onReselectPhotos, onDiscardPhotos, onRetryMatching, onRefresh, onStartNew }: {
+export function RequestConfirmation({ services, chosenProviders, loading, readbackFailed, photos, checkout, onRetryPhotos, onReselectPhotos, onDiscardPhotos, onRetryMatching, onRefresh, onStartNew }: {
   services: ServiceConfirmation[];
+  /** TRACE-176: by service id, the provider the homeowner chose for it. */
+  chosenProviders?: Record<string, { name: string; logoUrl: string | null; location: string | null }>;
   loading: boolean;
   readbackFailed: boolean;
   photos: PhotoRecovery;
@@ -68,7 +70,7 @@ export function RequestConfirmation({ services, loading, readbackFailed, photos,
         {services.map((service) => (
           <li key={service.requestId} className="rounded-2xl border border-border-strong bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3"><ServiceThumb serviceId={service.serviceId} /><h2 className="text-lg font-semibold">{service.serviceName}</h2></div>
+              <h2 className="text-lg font-semibold">{service.serviceName}</h2>
               <Status state={service.status} />
             </div>
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-[10rem_1fr]">
@@ -77,6 +79,9 @@ export function RequestConfirmation({ services, loading, readbackFailed, photos,
               <dt className="text-muted-foreground">Provider</dt><dd>{service.provider}</dd>
               <dt className="text-muted-foreground">Payment</dt><dd>{service.payment}</dd>
             </dl>
+            {chosenProviders?.[service.serviceId] && (
+              <ChosenProviderCard {...chosenProviders[service.serviceId]} note="The Provider line above says whether they have accepted." />
+            )}
             {service.canRetryMatching && (
               <Button type="button" variant="outline" size="sm" className="mt-4" onClick={() => onRetryMatching(service.requestId)}><RefreshCw className="size-4" /> Try finding a provider again</Button>
             )}

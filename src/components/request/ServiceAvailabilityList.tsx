@@ -2,8 +2,8 @@
 
 import { AlertTriangle, CheckCircle2, CircleSlash, FileQuestion, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ServiceThumb } from "@/components/request/ServiceThumb";
-import { cn } from "@/lib/utils";
+import { ChosenProviderCard } from "@/components/request/ChosenProviderCard";
+import type { GalleryPhoto } from "@/lib/providerProfile/photoServices";
 import { UNAVAILABLE_IN_AREA } from "@/lib/requestSubmission";
 import { addonLines, estimateLabel } from "@/lib/requestPreview";
 import { blockingDetail, parseBlocking } from "@/lib/pricingContent";
@@ -24,6 +24,8 @@ export type AvailabilityItem = {
   frequencyOptions?: { value: string; label: string }[];
   /** TRACE-174: the price shown before submission refused it as changed; null when it was not a fixed price. */
   priceWas?: number | null;
+  /** TRACE-176: the chosen provider's public logo and own photos for this service, when readable. */
+  provider?: { name: string; logoUrl: string | null; location: string | null; photos: GalleryPhoto[] };
 };
 
 /**
@@ -77,7 +79,7 @@ function AvailabilityRow({ item, formatMoney, onRemove, onUseAnyProvider, onRegi
   return (
     <li id={`availability-${item.serviceId}`} tabIndex={-1} className="scroll-mt-24 rounded-xl border border-border bg-background p-4">
       <div className="flex items-start gap-3">
-        {!item.isSomethingElse && <ServiceThumb serviceId={item.serviceId} />}
+        <Icon aria-hidden="true" className={state.iconClass} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p className="font-medium">{item.name}</p>
@@ -92,7 +94,7 @@ function AvailabilityRow({ item, formatMoney, onRemove, onUseAnyProvider, onRegi
               </select>
             </label>
           ) : <p className="text-xs text-muted-foreground">{item.cadence}</p>}
-          <p className="mt-2 text-sm"><Icon aria-hidden="true" className={cn(state.iconClass, "mr-1.5 mt-0 inline size-4 align-[-0.15em]")} /><span className="font-medium">{state.label}.</span> {state.detail}</p>
+          <p className="mt-2 text-sm"><span className="font-medium">{state.label}.</span> {state.detail}</p>
           {priceChanged && (
             <p className="mt-2 rounded-lg border border-status-warning bg-status-warning-bg p-3 text-sm text-foreground">
               <span className="font-medium">The price changed.</span> {item.priceWas != null ? `It was ${formatMoney(item.priceWas)}; it is now ${formatMoney(priceNow!)}.` : `It is now ${formatMoney(priceNow!)}.`} Nothing was submitted. Submitting again accepts the new price.
@@ -104,7 +106,10 @@ function AvailabilityRow({ item, formatMoney, onRemove, onUseAnyProvider, onRegi
                 ? `${formatMoney(line.amount_cents / 100)}–${formatMoney(line.amount_max_cents / 100)}` : formatMoney(line.amount_cents / 100)}{line.required ? " (required)" : ""}
             </li>)}</ul>
           )}
-          {item.preferredProviderName && (
+          {item.provider ? (
+            <ChosenProviderCard name={item.provider.name} logoUrl={item.provider.logoUrl} location={item.provider.location} photos={item.provider.photos}
+              note="This is a preference until the provider accepts. Photos are the provider’s own." />
+          ) : item.preferredProviderName && (
             <p className="mt-1 text-xs text-muted-foreground">Preferred provider: {item.preferredProviderName}. This is a preference until a provider accepts.</p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">

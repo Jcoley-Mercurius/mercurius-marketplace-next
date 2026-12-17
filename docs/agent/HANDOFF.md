@@ -1,3 +1,13 @@
+# Booking redesign slice 5: chosen provider carried through; stock thumbnails removed (TRACE-176) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `15ed545`; draft PR #311. Not merged; migrations `20261220001000` and `20261221001000` are NOT on hosted.
+- **Owner instruction:** the stock service photos did not fit; show the provider's own logo and photos instead.
+- **Done:** removed `ServiceThumb` and its manifest placement (TRACE-175 b withdrawn). A chosen provider's public logo, name, location and own photos for that service show in the request rows; logo and name on the saved-request card. Public reads only; no migration.
+- **Evidence (production build, synthetic test backend):** Playwright `request`, `plan-payment`, `plan-builder`, `homeowner` without `@visual`: 146 of 147 pass; the one failure is the known intermittent `homeowner` 1440 px contrast read. Typecheck passes; lint 0 errors; unit 114 files, 2,059 tests pass; secret scan passes.
+- **Expected in CI:** the two `request` confirmation `@visual` baselines differ on purpose ("Open this request", TRACE-174).
+- **Limit:** a provider appears only when the homeowner chose one; otherwise none is assigned until one accepts.
+- **Next:** baselines from CI; the accepted provider's logo on the dashboard; the owner pushes the two migrations.
+
 # Booking redesign slice 4: wider suggestions and service photos (TRACE-175) — 2026-12-16 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of `b2a39e6`; draft PR #311. Not merged; migrations `20261220001000` and `20261221001000` are NOT on hosted (this session has no hosted credentials; the owner pushes them).

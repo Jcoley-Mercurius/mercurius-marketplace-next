@@ -65,6 +65,8 @@ type Scenario = {
   declines?: { service_id: string; suggested_service_id: string }[];
   /** Services the invitation covers in 33904; defaults to lawn mowing only. */
   invitedServices?: string[];
+  /** TRACE-176: the public listing and gallery of a chosen provider; without it the listing read fails. */
+  provider?: { listing: Outcome | null; gallery: Outcome[] };
 };
 
 class Recorder {
@@ -128,6 +130,11 @@ async function intake(page: Page, scenario: Scenario = {}) {
         return route.fulfill({ json: { homeowner: true, cells: scenario.invitedServices.map((service_id) => ({ ...trialCell("active"), service_id, service_name: service_id })) } });
       }
       return trial === "error" ? route.fulfill({ status: 500, json: { message: "Synthetic outage" } }) : route.fulfill({ json: trialAccess[trial] });
+    }
+    if (path === "/rest/v1/rpc/r0_public_providers" && scenario.provider) return route.fulfill({ json: scenario.provider.listing });
+    if (path === "/rest/v1/contractor_gallery" && scenario.provider) return route.fulfill({ json: scenario.provider.gallery });
+    if (url.pathname.startsWith("/storage/v1/object/public/synthetic-provider/")) {
+      return route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120" fill="#567"/></svg>' });
     }
     if (path === "/rest/v1/rpc/homeowner_declined_suggestions" && scenario.declines) {
       return route.fulfill({ json: [...scenario.declines, ...record.declined.map((call) => ({ service_id: call.p_service, suggested_service_id: call.p_suggested }))] });
@@ -504,10 +511,8 @@ test.describe("suggestions on the services step (TRACE-173)", () => {
     const record = await intake(page, { draft: { ...draft, step: "contact" }, declines: [], invitedServices, outcomes: priced });
     const before = page.getByRole("region", { name: "Before you send" });
     await expect(before.locator("#suggestion-pool-service")).toContainText("$120.00");
-    // TRACE-175: a reviewed illustrative photo where one is mapped, a neutral tile where none is.
-    await expect(before.locator("#suggestion-pool-service").getByRole("img")).toHaveAttribute("alt", /^Illustrative photo of/);
-    await expect(before.locator("#suggestion-pest-control [data-service-thumb='none']")).toBeVisible();
-    await expect(page.locator("#availability-lawn-mowing").getByRole("img")).toHaveAttribute("alt", /^Illustrative photo of/);
+    // TRACE-176: no stock photo stands in for a service.
+    await expect(page.locator("main").getByRole("img")).toHaveCount(0);
     await expectAccessible(page);
     await before.getByRole("button", { name: "Add Pool Service" }).click();
     await expect(page.locator("#availability-pool-service")).toContainText("$120.00");
@@ -523,6 +528,47 @@ test.describe("suggestions on the services step (TRACE-173)", () => {
       await expectAccessible(page);
     });
   }
+});
+
+test.describe("chosen provider carried through the request (TRACE-176)", () => {
+  const contractor = "00000000-0000-4000-8000-0000000000c1";
+  const photo = (id: string, services: string[], caption: string | null = null) => ({ id, image_url: `${supabase}/storage/v1/object/public/synthetic-provider/${id}.svg`, caption, sort_order: 0, contractor_gallery_services: services.map((service_id) => ({ service_id })) });
+  const listing = { id: contractor, name: "Synthetic Lawn Co", logo_url: `${supabase}/storage/v1/object/public/synthetic-provider/logo.svg`, location: "Cape Coral, FL" };
+  const chosen = { preferredProviders: { "lawn-mowing": contractor }, preferredProviderNames: { "lawn-mowing": "Synthetic Lawn Co" } };
+
+  test("the chosen provider's logo and own photos for that service show on the review and the confirmation", async ({ page }) => {
+    const record = await intake(page, {
+      draft: chosen,
+      provider: { listing, gallery: [photo("p-lawn", ["lawn-mowing"], "Synthetic mowed yard"), photo("p-pool", ["pool-service"]), photo("p-general", [])] },
+    });
+    const card = page.locator("#availability-lawn-mowing [data-chosen-provider]");
+    await expect(card).toContainText("Your chosen provider");
+    await expect(card).toContainText("Synthetic Lawn Co");
+    await expect(card).toContainText("Cape Coral, FL");
+    await expect(card.getByRole("img", { name: "Synthetic Lawn Co logo" })).toBeVisible();
+    // Only the photo saved against lawn mowing: never another service's, and no general one beside it.
+    await expect(card.getByRole("list", { name: "Photos from Synthetic Lawn Co" }).getByRole("img")).toHaveCount(1);
+    await expect(card.getByRole("img", { name: "Synthetic mowed yard" })).toBeVisible();
+    await expect(card).toContainText("This is a preference until the provider accepts.");
+    await expectAccessible(page);
+    expect(record.previews.at(-1)!.selections[0]).toMatchObject({ preferred_contractor_id: contractor });
+
+    await submitButton(page).click();
+    await expect(page.getByRole("heading", { name: "Your request is saved" })).toBeVisible();
+    await expect(page.locator("[data-chosen-provider]").getByRole("img", { name: "Synthetic Lawn Co logo" })).toBeVisible();
+    expect(record.submits[0].payload.selections[0]).toMatchObject({ preferred_contractor_id: contractor });
+  });
+
+  test("with no photo for the service the provider's general photos show; an unlisted provider keeps only the name", async ({ page }) => {
+    await intake(page, { draft: chosen, provider: { listing, gallery: [photo("p-pool", ["pool-service"]), photo("p-general", [])] } });
+    const card = page.locator("#availability-lawn-mowing [data-chosen-provider]");
+    await expect(card.getByRole("img", { name: "Synthetic Lawn Co work example" })).toHaveCount(1);
+
+    await page.evaluate(() => sessionStorage.clear());
+    await intake(page, { draft: chosen, provider: { listing: null, gallery: [] } });
+    await expect(page.locator("#availability-lawn-mowing")).toContainText("Preferred provider: Synthetic Lawn Co. This is a preference until a provider accepts.");
+    await expect(page.locator("[data-chosen-provider]")).toHaveCount(0);
+  });
 });
 
 test.describe("slice-1 polish (TRACE-174)", () => {
