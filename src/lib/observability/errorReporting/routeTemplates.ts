@@ -46,6 +46,7 @@ export const ROUTE_TEMPLATES = [
   "/api/admin/owner-emails",
   "/api/admin/package-draft-emails",
   "/api/contact-submissions",
+  "/api/cron/homeowner-emails",
   "/api/early-access",
   "/api/early-access/manage",
   "/api/early-access/unsubscribe",

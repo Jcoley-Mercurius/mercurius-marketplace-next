@@ -13,6 +13,14 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Homeowner emails sent automatically — 2026-12-17
+
+Josh was told on 2026-12-17 (America/New_York) that homeowner emails were built to be started by an admin because the recorded decisions did not allow a schedule, and was asked: "Should homeowner emails send automatically on a schedule, or stay admin-started?" Recorded as [DEC-2026-091](DECISION-LOG.md). The answer, verbatim:
+
+> Send automatically
+
+It did not name an interval, and did not authorize turning the email switches on, a hosted change or a merge.
+
 ## Plan-ready notice and homeowner emails — 2026-12-17
 
 Josh was told on 2026-12-17 (America/New_York) that a proposed "plan is ready" email and reminder conflicted with recorded decisions (DEC-2026-010: email and reminder timing inactive; DEC-2026-078: homeowner notices in-app, reminders none) and that no homeowner service email exists, and was asked whether to build the in-app notice only or to open a homeowner email channel as well. Recorded as [DEC-2026-090](DECISION-LOG.md). The instruction, verbatim:

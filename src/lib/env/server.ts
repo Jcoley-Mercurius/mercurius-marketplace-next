@@ -19,6 +19,7 @@ function serverSource(): EnvironmentSource {
     RESEND_WEBHOOK_SECRET_PREVIOUS: process.env.RESEND_WEBHOOK_SECRET_PREVIOUS,
     EMAIL_EVIDENCE_PROBES_ENABLED: process.env.EMAIL_EVIDENCE_PROBES_ENABLED,
     HOMEOWNER_EMAILS_ENABLED: process.env.HOMEOWNER_EMAILS_ENABLED,
+    CRON_SECRET: process.env.CRON_SECRET,
     VERCEL_ENV: process.env.VERCEL_ENV,
   };
 }
@@ -102,4 +103,14 @@ export function getEmailEvidenceProbeEnvironment() {
  */
 export function getHomeownerEmailEnvironment() {
   return { enabled: serverSource().HOMEOWNER_EMAILS_ENABLED === "true" } as const;
+}
+
+/**
+ * TRACE-180 (DEC-2026-091): the secret Vercel Cron sends as `Authorization: Bearer <secret>`.
+ * Null when unset or shorter than 16 characters, so the scheduled route refuses every call.
+ * Never throws.
+ */
+export function getCronSecret(): string | null {
+  const value = serverSource().CRON_SECRET;
+  return typeof value === "string" && value.length >= 16 ? value : null;
 }

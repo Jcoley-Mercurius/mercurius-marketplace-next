@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 
 // TRACE-179 (DEC-2026-090 item 2): the homeowner email outbox, for an admin. The read and the run
 // are admin-only on the server; this page only presents them. It shows counts and outcomes, never
-// an address, a name or a message. No schedule sends these emails: an admin starts each run.
+// an address, a name or a message. A scheduled run sends them (TRACE-180); an admin can also start one.
 
 type Attention = { id: string; kind: string; state: string; attempts: number; created_at: string; last_error: string | null };
 type Overview = { enabled: boolean; waiting: number; counts: Record<string, number>; needs_attention: Attention[] };
@@ -96,7 +96,7 @@ export default function HomeownerEmailsPage() {
           </CardTitle>
           <CardDescription>
             {overview.enabled
-              ? "Emails are queued when their event is recorded. They are not sent on a schedule: start a run here."
+              ? "Emails are queued when their event is recorded and sent automatically about every 10 minutes. You can also start a run here."
               : "No email is queued or sent while this is off. Turning it on is an owner decision made in the database and the server settings."}
           </CardDescription>
         </CardHeader>

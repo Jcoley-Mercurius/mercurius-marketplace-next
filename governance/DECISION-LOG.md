@@ -271,6 +271,20 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-091 — Homeowner emails are sent automatically on a schedule
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York). **Date:** 2026-12-17.
+
+**Source of approval.** The owner's answer of 2026-12-17 ET to the question "Should homeowner emails send automatically on a schedule, or stay admin-started?", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Homeowner emails sent automatically — 2026-12-17").
+
+**Decision.** The homeowner email outbox (DEC-2026-090 item 2) is run on a schedule, so a queued email goes out without an operator. This is an exception to DEC-2026-010 for this one job.
+
+**As implemented (not chosen by the owner; change on request).** A Vercel Cron on production every 10 minutes, calling a route that requires `CRON_SECRET`. The admin's manual run stays.
+
+**What it is not.** Not a scheduler for anything else: lifecycle batches, reminders, expiry, the evidence purge and matching stay unscheduled (DEC-2026-003, 004, 010). Not a reminder or a second email. Not activation: the database switch and `HOMEOWNER_EMAILS_ENABLED` stay off until the owner turns them on, and `CRON_SECRET` has to be set in Vercel. No migration push, hosted change or merge is authorized by it.
+
+**Implementation:** TRACE-180.
+
 ### DEC-2026-090 — Homeowner is told in the app when a plan is ready; homeowner service emails begin
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York). **Date:** 2026-12-17.

@@ -5,5 +5,11 @@
       "main": true,
       "**": false
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/homeowner-emails",
+      "schedule": "*/10 * * * *"
+    }
+  ]
 }

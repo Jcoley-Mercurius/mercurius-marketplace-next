@@ -11,9 +11,9 @@ import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
-// TRACE-179 (DEC-2026-090 item 2): an admin starts one run of the homeowner email outbox. The
+// TRACE-179 (DEC-2026-090 item 2): an admin starts one extra run of the homeowner email outbox. The
 // admin's own session proves the role (public.admin_homeowner_emails refuses anyone else); the
-// service client then claims, sends and records. No schedule calls this route (DEC-2026-010).
+// service client then claims, sends and records. The scheduled run is /api/cron/homeowner-emails (TRACE-180).
 //
 // Two switches, both off by default: HOMEOWNER_EMAILS_ENABLED on this server and the database
 // switch the operator view reports. With either off, nothing is claimed and nothing is sent.

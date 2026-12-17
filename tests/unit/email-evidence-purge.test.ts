@@ -192,7 +192,12 @@ describe("call sites (no repetition, no scheduling)", () => {
     expect(page).not.toMatch(/setInterval/);
   });
 
-  it("no scheduler is configured", () => {
-    expect(JSON.parse(readFileSync("vercel.json", "utf8"))).not.toHaveProperty("crons");
+  // DEC-2026-091 (TRACE-180) allows one schedule: the homeowner email run. Nothing schedules the
+  // purge, and that route never calls it.
+  it("no scheduler is configured for the purge", () => {
+    const crons = (JSON.parse(readFileSync("vercel.json", "utf8")) as { crons?: Array<{ path: string }> }).crons ?? [];
+    expect(crons.map((cron) => cron.path)).toEqual(["/api/cron/homeowner-emails"]);
+    const scheduled = readFileSync("src/app/api/cron/homeowner-emails/route.ts", "utf8") + readFileSync("src/lib/homeownerEmails.ts", "utf8");
+    expect(scheduled).not.toMatch(/purge/i);
   });
 });
