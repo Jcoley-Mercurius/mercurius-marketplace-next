@@ -1,3 +1,12 @@
+# Booking redesign slice 4: wider suggestions and service photos (TRACE-175) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `b2a39e6`; draft PR #311. Not merged; migrations `20261220001000` and `20261221001000` are NOT on hosted (this session has no hosted credentials; the owner pushes them).
+- **Done:** suggestions also on the Review step and the dashboard overview, through one hook and one panel; 48 px service photos (the eleven owner-approved assets) in availability rows, suggestion cards and saved-request cards. No migration.
+- **Evidence (production build, synthetic test backend):** Playwright `request`, `plan-builder`, `services-page`, `plan-payment`, `homeowner`, `quote-proposals`, `early-access` without `@visual`: 213 of 214 pass; the one failure is the known intermittent `homeowner` 1440 px contrast read (3 of 3 on repeat). Typecheck passes; lint 0 errors; unit 114 files, 2,059 tests pass; secret scan passes.
+- **Expected in CI:** the four `request` `@visual` baselines differ on purpose and need regenerating with CI's pinned browser.
+- **Not built:** provider logos in the request (no provider is assigned until one accepts); photos for services without an approved asset (pest control, pressure washing, window cleaning and others).
+- **Next:** owner looks at the photo placement and pushes the two migrations; baselines; Codex review.
+
 # Booking redesign: merged `main`, migrations renumbered, PR opened for review — 2026-12-16 ET
 
 - **Merged:** `main` `dbed387` (Phase 8 S2b and S3a) into `claude/intelligent-turing-67q7tb`. Conflicts were this file and `governance/TRACEABILITY.md` only; both sides kept.

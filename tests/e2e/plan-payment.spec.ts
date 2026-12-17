@@ -146,3 +146,40 @@ test("plan payment: a failed load is said, with a retry, and returning from Stri
   await panel.getByRole("button", { name: "Try again" }).click();
   await expect(panel.getByRole("button", { name: "Pay $150.50 for the plan" })).toBeVisible();
 });
+
+// TRACE-175 (DEC-2026-087 item 4): suggestions beside open requests. Synthetic answers only.
+test("dashboard suggestions: a paired service with a real local price links to a new request, and No thanks is saved", async ({ page }) => {
+  const declined: Row[] = [];
+  const previews: Row[] = [];
+  // Routes registered later win, so the fixture comes first and the page is then reloaded.
+  const state: State = { plan: null, calls: [] };
+  await dashboard(page, state, "/dashboard");
+  await page.route("**/rest/v1/rpc/r0_my_trial_access", (route) => route.fulfill({ json: { homeowner: true, cells: ["lawn-mowing", "pest-control", "pool-service"].map((service_id) => ({ zip_code: "33904", service_id, service_name: service_id, state: "active", changed_at: "2026-09-29T12:00:00Z" })) } }));
+  await page.route("**/rest/v1/rpc/pricing_server_now", (route) => route.fulfill({ json: new Date().toISOString() }));
+  // An empty live catalog, so the static service references are used, as in the request spec.
+  await page.route(/\/rest\/v1\/(service_categories|services_catalog|vendor_packages|package_tiers|package_promotions|package_qualifying_questions)\?/, (route) => route.fulfill({ json: [] }));
+  await page.route("**/rest/v1/rpc/homeowner_declined_suggestions", (route) => route.fulfill({ json: [] }));
+  await page.route("**/rest/v1/rpc/homeowner_decline_suggestion", (route) => { declined.push(route.request().postDataJSON() as Row); return route.fulfill({ status: 204, body: "" }); });
+  await page.route("**/rest/v1/rpc/preview_service_request_selections", (route) => {
+    const payload = (route.request().postDataJSON() as { p_payload: { stage: string; location: Row; selections: { service_id: string }[] } }).p_payload;
+    previews.push(payload as unknown as Row);
+    return route.fulfill({ json: { stage: payload.stage, coverage: "covered", outcomes: payload.selections.map((selection, index) => selection.service_id === "pest-control"
+      ? { selection_index: index, service_id: selection.service_id, outcome: "eligible_fixed", pricing_mode: "fixed", total: 89, promotion: false }
+      : { selection_index: index, service_id: selection.service_id, outcome: "unavailable", reason: "no_eligible_provider" }) } });
+  });
+  await page.unroute("**/rest/v1/service_requests?**");
+  await page.route("**/rest/v1/service_requests?**", (route) => route.fulfill({ json: [job(first, "Synthetic Lawn Service", { service_catalog_id: "lawn-mowing" })] }));
+  await page.reload();
+  const panel = page.getByRole("region", { name: "Worth considering" });
+  await expect(panel.locator("#suggestion-pest-control")).toContainText("$89.00");
+  await expect(panel.locator("#suggestion-pest-control")).toContainText("Goes with your Lawn Care");
+  // Pool service has no offer here, so it is not suggested.
+  await expect(panel.locator("#suggestion-pool-service")).toHaveCount(0);
+  expect(previews.at(-1)).toMatchObject({ stage: "availability", location: { zip_code: "33904" } });
+  await expect(panel.getByRole("link", { name: "Request Pest Control" })).toHaveAttribute("href", "/request?service=pest-control");
+  expect(await axe(page)).toEqual([]);
+  await panel.getByRole("button", { name: /^No thanks.*Pest Control$/ }).click();
+  await expect(panel.getByRole("status")).toContainText("We won’t suggest Pest Control with Lawn Care again.");
+  await expect(panel.locator("#suggestion-pest-control")).toHaveCount(0);
+  expect(declined).toEqual([{ p_service: "lawn-mowing", p_suggested: "pest-control" }]);
+});

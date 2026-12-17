@@ -12,6 +12,14 @@
     "altText": "Describes the photo and begins with 'Illustrative photo of'",
     "restrictions": "Never presented as the provider's team, completed work, customer results or before-and-after evidence."
   },
+  "additionalPlacements": [
+    {
+      "placement": "Homeowner request flow and dashboard suggestions (TRACE-175): a 48 px square crop beside the service name in availability rows, suggestion cards and saved-request cards",
+      "requestedBy": "Owner instruction, 2026-12-16 ET: add stock images of the selected service during the request",
+      "rules": "Same assets and alt text (begins with 'Illustrative photo of'). Lazy, intrinsic size reserved. A service with no mapped photo, or a failed load, shows a neutral tile. No provider is named beside the photo as its author.",
+      "ownerReview": "The eleven assets are approved_by_owner for the provider profile placement. This placement follows the owner's instruction and awaits the owner's look at the result before merge."
+    }
+  ],
   "approvalStatuses": [
     "pending_owner_review",
     "approved_by_owner",

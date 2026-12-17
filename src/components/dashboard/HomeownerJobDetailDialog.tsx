@@ -58,6 +58,9 @@ import { DISPUTE_REASON_CATEGORIES } from "@/lib/support";
 export type HomeownerDashboardJob = {
   id: string;
   service_type: string;
+  /** TRACE-175: the catalog service and ZIP code, for suggestions beside open requests. */
+  service_catalog_id?: string | null;
+  zip_code?: string | null;
   status: string;
   scheduled_start_at?: string | null;
   vendor_completed_at?: string | null;

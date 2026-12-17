@@ -25,6 +25,8 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { useHomeownerAccess } from "@/components/homeowner/HomeownerAccessProvider";
 import { AccessCheckFailed, ClosedBookingBanner, InvitedBanner, WaitingHome } from "@/components/early-access/AccountBookingState";
 import { InterestsCard } from "@/components/early-access/InterestsCard";
+import { DashboardSuggestions } from "@/components/suggestions/DashboardSuggestions";
+import { activeCells } from "@/lib/earlyAccessExperience";
 import {
   HomeownerJobDetailDialog,
   type HomeownerDashboardJob,
@@ -158,7 +160,7 @@ export default function DashboardPage() {
       const [requestResult, invoiceResult] = await Promise.all([
         supabase
           .from("service_requests")
-          .select("id, service_type, status, preferred_date, preferred_time, address, city, state, contractor_id, description, photo_proof_urls, total_amount, created_at, quote_declined_at, quote_approved_at, matching_status, current_quote_id, quote_revision, quote_status, quote_expires_at, quote_amount, scheduled_start_at, vendor_completed_at, homeowner_confirmed_at, preferred_contractor_id, match_expires_at, pricing_mode, quote_only, frequency, recurrence_parent_id")
+          .select("id, service_type, status, preferred_date, preferred_time, address, city, state, contractor_id, description, photo_proof_urls, total_amount, created_at, quote_declined_at, quote_approved_at, matching_status, current_quote_id, quote_revision, quote_status, quote_expires_at, quote_amount, scheduled_start_at, vendor_completed_at, homeowner_confirmed_at, preferred_contractor_id, match_expires_at, pricing_mode, quote_only, frequency, recurrence_parent_id, service_catalog_id, zip_code")
           .eq("customer_id", user.id)
           .order("created_at", { ascending: false }),
         supabase
@@ -439,6 +441,10 @@ export default function DashboardPage() {
                 )}
 
                 {access.status === "ready" && !canRequest && dataMode === "live" && <InterestsCard />}
+                {access.status === "ready" && canRequest && dataMode === "live" && requests.length > 0 && (
+                  <DashboardSuggestions userId={user.id} invitedCells={activeCells(access.access)}
+                    requests={requests.map((request) => ({ serviceId: request.service_catalog_id ?? null, zipCode: request.zip_code ?? null, status: request.status, createdAt: request.created_at ?? "" }))} />
+                )}
 
                 <div className="grid gap-8 lg:grid-cols-2">
                   <Card>

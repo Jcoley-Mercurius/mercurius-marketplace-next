@@ -500,6 +500,22 @@ test.describe("suggestions on the services step (TRACE-173)", () => {
     expect(record.previews.every((preview) => preview.selections.every((selection) => selection.service_id === "lawn-mowing"))).toBe(true);
   });
 
+  test("the review step suggests once more before sending, with the service photo, and adding re-prices the plan", async ({ page }) => {
+    const record = await intake(page, { draft: { ...draft, step: "contact" }, declines: [], invitedServices, outcomes: priced });
+    const before = page.getByRole("region", { name: "Before you send" });
+    await expect(before.locator("#suggestion-pool-service")).toContainText("$120.00");
+    // TRACE-175: a reviewed illustrative photo where one is mapped, a neutral tile where none is.
+    await expect(before.locator("#suggestion-pool-service").getByRole("img")).toHaveAttribute("alt", /^Illustrative photo of/);
+    await expect(before.locator("#suggestion-pest-control [data-service-thumb='none']")).toBeVisible();
+    await expect(page.locator("#availability-lawn-mowing").getByRole("img")).toHaveAttribute("alt", /^Illustrative photo of/);
+    await expectAccessible(page);
+    await before.getByRole("button", { name: "Add Pool Service" }).click();
+    await expect(page.locator("#availability-pool-service")).toContainText("$120.00");
+    expect(record.previews.at(-1)).toMatchObject({ stage: "final" });
+    expect(record.previews.at(-1)!.selections.map((selection) => selection.service_id)).toEqual(["lawn-mowing", "pool-service"]);
+    expect(record.submits).toHaveLength(0);
+  });
+
   for (const width of [320, 1440]) {
     test(`suggestions ${width}px: axe and reflow`, async ({ page }) => {
       await intake(page, { draft, declines: [], invitedServices, outcomes: priced, width });
