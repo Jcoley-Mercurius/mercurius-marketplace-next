@@ -3,7 +3,7 @@ create extension if not exists pgtap with schema extensions;
 select no_plan();
 
 -- TRACE-173 / DEC-2026-087 item 4: a declined suggestion stays declined across requests for that
--- service (20261219001000). Synthetic fixture only.
+-- service (20261221001000). Synthetic fixture only.
 insert into auth.users(id,raw_user_meta_data) values
  ('a1470000-0000-4000-8000-000000000001','{}'),('a1470000-0000-4000-8000-000000000002','{}');
 create function pg_temp.act(n integer) returns text language sql as $$

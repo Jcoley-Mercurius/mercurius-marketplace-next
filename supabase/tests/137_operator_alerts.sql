@@ -831,7 +831,7 @@ select is((select array_agg(p.oid::regprocedure::text || '=' || md5(pg_get_funct
     'run_lifecycle_batch(uuid,uuid)=82818770ffd0ba38d53a2066df181877'],
   'Z: the webhook and money functions, the queue readers, the overview summary, the detector, the purge and the batch are unchanged');
 -- Triggers, policies and ACLs on every public.money_* table, as one value (O2-M would add a trigger here).
--- TRACE-172 b (20261218001000) changed money_process_event above and this value: one trigger
+-- TRACE-172 b (20261220001000) changed money_process_event above and this value: one trigger
 -- (plan_attempt_guard) and one table with no policy and no API grant (money_plan_checkouts). The
 -- revisit is docs/agent/PLAN-CHECKOUT-LOCK-ORDER.md.
 select is(md5(coalesce((select string_agg(tgrelid::regclass || ' ' || tgname || ' ' || pg_get_triggerdef(t.oid), E'\n' order by tgrelid::regclass::text, tgname) from pg_trigger t join pg_class c on c.oid = t.tgrelid

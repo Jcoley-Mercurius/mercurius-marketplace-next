@@ -568,7 +568,7 @@ select is((select string_agg(p.oid::regprocedure::text || '=' || md5(pg_get_func
   || E'private.dispute_record_decision()=57fc2f7146dd3434090878add8ee90f3',
   'T-B8 public.money_payable (the copied source), admin_resolve_dispute and dispute_record_decision are unchanged');
 -- The writers whose lock order plan §4.2 and record §4 trace. If one changes, the lock analysis and the
--- concurrency script must be revisited. Revisited for TRACE-172 b (20261218001000: money_process_event
+-- concurrency script must be revisited. Revisited for TRACE-172 b (20261220001000: money_process_event
 -- routes plan events, money_authorize_refund sums refunds per obligation; locks unchanged) in
 -- docs/agent/PLAN-CHECKOUT-LOCK-ORDER.md.
 select is((select count(*)::text || '|' || md5(string_agg(pg_get_functiondef(p.oid), E'\n' order by n.nspname, p.proname, pg_get_function_identity_arguments(p.oid)))

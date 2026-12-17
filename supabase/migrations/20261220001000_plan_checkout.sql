@@ -84,7 +84,7 @@ create trigger plan_attempt_guard before update on public.money_checkout_attempt
 
 -- The ledger entries of one captured attempt of a plan. These are the capture lines of
 -- money_process_payment_event (20261018005000), repeated here so that pinned function stays
--- untouched; test 146 proves a plan capture and a single capture of the same terms record the
+-- untouched; test 147 proves a plan capture and a single capture of the same terms record the
 -- same lines. p_key is the capture journal key.
 create function private.money_apply_capture(p_attempt uuid,p_payment text,p_key text,p_event text) returns void
 language plpgsql security definer set search_path to '' as $function$

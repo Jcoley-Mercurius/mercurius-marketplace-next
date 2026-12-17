@@ -1,6 +1,6 @@
 # Plan checkout: lock order and pin revisit (TRACE-172 b)
 
-Migration `20261218001000_plan_checkout.sql` adds one payment for a multi-service plan
+Migration `20261220001000_plan_checkout.sql` adds one payment for a multi-service plan
 (DEC-2026-088, DEC-2026-089). SQL 144 T-B8 says that when a traced money writer changes, the lock
 trace in `governance/PHASE-7-AUDIT-COMPLETENESS-M1B.md` §2 and the concurrency evidence must be
 revisited. This note is that revisit. It is implementation evidence for Codex money review, not an
@@ -53,7 +53,7 @@ and are not rewritten; a readback after this migration must expect the new trace
 
 Not changed, and still passing their pins: `public.money_process_payment_event` and the rest of the
 61-function promotion-money fingerprint (`61|eb3f9702…`). The plan capture's ledger lines live in
-`private.money_apply_capture` so the pinned function stays byte-identical; SQL 146 asserts a plan
+`private.money_apply_capture` so the pinned function stays byte-identical; SQL 147 asserts a plan
 capture and a single capture of the same terms write the same lines.
 
 `private.money_refund_blocker` and `private.money_cancellation_refund_line` are also replaced with
@@ -61,7 +61,7 @@ the same per-obligation refund sum. They are outside the pinned sets.
 
 ## 3. Evidence (local stack, synthetic `example.invalid` users)
 
-- SQL `146_plan_checkout.sql`: 109 assertions.
+- SQL `147_plan_checkout.sql`: 109 assertions.
 - `scripts/plan-checkout-concurrency.mjs`: P1 parallel prepares give one plan checkout; P2 a
   duplicated capture event captures once and each service is credited once; P3 a capture racing an
   expiry leaves a consistent outcome; P4 concurrent refunds on two services of one payment are limited

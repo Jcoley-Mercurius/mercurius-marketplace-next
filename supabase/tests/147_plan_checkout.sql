@@ -3,7 +3,7 @@ create extension if not exists pgtap with schema extensions;
 select no_plan();
 
 -- TRACE-172 / DEC-2026-088 (3), DEC-2026-089: one payment for a multi-service plan
--- (20261218001000). Synthetic fixture only.
+-- (20261220001000). Synthetic fixture only.
 insert into auth.users(id,raw_user_meta_data) values
  ('a1460000-0000-4000-8000-000000000001','{}'),('a1460000-0000-4000-8000-000000000002','{}'),
  ('a1460000-0000-4000-8000-000000000003','{}'),('a1460000-0000-4000-8000-000000000004','{}');

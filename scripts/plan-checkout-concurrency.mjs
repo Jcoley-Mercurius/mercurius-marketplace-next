@@ -1,5 +1,5 @@
 // TRACE-172 / DEC-2026-088 (3), DEC-2026-089: one payment for a multi-service plan, across real
-// sessions and commits. Migration 20261218001000; single-session cases are SQL 146; lock order in
+// sessions and commits. Migration 20261220001000; single-session cases are SQL 147; lock order in
 // docs/agent/PLAN-CHECKOUT-LOCK-ORDER.md.
 //
 // Run only against the isolated local stack after a clean reset. Leaves synthetic fixtures in that

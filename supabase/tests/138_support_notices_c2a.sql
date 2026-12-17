@@ -505,9 +505,11 @@ select is((select array_agg(p.oid::regprocedure::text || '=' || md5(pg_get_funct
     'respond_to_reschedule_request(uuid,uuid,uuid,boolean,jsonb,text)=00e7b2f8bfccb7786ca85a903b933f07'
   ]) x),
   'Z: the readers, the requester predicate, the first-reply rule, the detector, notify_user, has_role, the message and ticket helpers and the other ticket producers are unchanged');
-select is((select count(*)::int from pg_policy where polrelid = 'public.notifications'::regclass), 5, 'Z: notifications still has its five policies');
-select is((select relacl::text from pg_class where oid = 'public.notifications'::regclass), '{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=arwd/postgres}',
-  'Z: notifications grants unchanged');
+-- Phase 8 S2b (20261218001000, TRACE-170) dropped "Admins can insert notifications" and left authenticated
+-- table-level SELECT and DELETE plus UPDATE (read_at); suite 146 pins the detail.
+select is((select count(*)::int from pg_policy where polrelid = 'public.notifications'::regclass), 4, 'Z: notifications has its four policies (S2b dropped the admin INSERT policy)');
+select is((select relacl::text from pg_class where oid = 'public.notifications'::regclass), '{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=rd/postgres}',
+  'Z: notifications table grants as S2b left them');
 
 select * from finish();
 rollback;

@@ -1,6 +1,6 @@
 // TRACE-172 / DEC-2026-088, DEC-2026-089: one payment for a multi-service plan, after every
 // provider has confirmed. Synthetic fixture only; the database's answers are stubbed here, and the
-// real commands are proven by SQL 146 and scripts/plan-checkout-concurrency.mjs.
+// real commands are proven by SQL 147 and scripts/plan-checkout-concurrency.mjs.
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { syntheticSession } from "../fixtures/browser-session";

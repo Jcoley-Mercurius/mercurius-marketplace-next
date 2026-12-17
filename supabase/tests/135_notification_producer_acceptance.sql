@@ -696,9 +696,9 @@ select is((select count(*)::int from public.notifications where id in (select id
   and (select count(*)::int from public.notifications where id in (select id from c1_rows) and user_id = pg_temp.u(3)) > 0, true,
   'isolation: homeowner A and provider P each received rows, so the reads above are not vacuous');
 select is(pg_temp.refused(1, format('update public.notifications set title = ''Changed'' where id = any(%L::uuid[]) and user_id <> %L',
-  (select array_agg(id) from c1_rows), pg_temp.u(1))), 'ok', 'isolation: an update aimed at other accounts'' rows runs without error');
+  (select array_agg(id) from c1_rows), pg_temp.u(1))), '42501', 'isolation: an update of title aimed at other accounts'' rows is refused (UPDATE (read_at) only, 20261218001000)');
 select is((select count(*)::int from public.notifications where id in (select id from c1_rows) and title = 'Changed'), 0,
-  'isolation: and changes none of them (own-row UPDATE policy)');
+  'isolation: and changes none of them');
 
 select * from finish();
 rollback;

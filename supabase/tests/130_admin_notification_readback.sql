@@ -104,7 +104,8 @@ create function pg_temp.mark(p_user integer, p_ids uuid[]) returns bigint langua
 -- =====================================================================================================
 select ok((pg_temp.call(1, format('select to_jsonb(count(*)) from public.notifications where id in (%L, %L, %L)', pg_temp.n(20), pg_temp.n(21), pg_temp.n(22))))::text::int = 3,
   'RLS lets admin A read admin B''s, a homeowner''s and a vendor''s rows: the page''s user_id filter is the isolation');
-select is((select count(*) from pg_policy where polrelid = 'public.notifications'::regclass), 5::bigint, 'notifications still has its five policies');
+-- Phase 8 S2b (20261218001000, TRACE-170) dropped "Admins can insert notifications"; suite 146 pins the rest.
+select is((select count(*) from pg_policy where polrelid = 'public.notifications'::regclass), 4::bigint, 'notifications has its four policies (S2b dropped the admin INSERT policy)');
 select is((select pg_get_expr(polqual, polrelid) from pg_policy where polrelid = 'public.notifications'::regclass and polname = 'Admins can view all notifications'),
   'has_role(auth.uid(), ''admin''::app_role)', 'the admin read policy is unchanged');
 select is((select string_agg(coalesce(pg_get_expr(polqual, polrelid), 'none') || ' / ' || coalesce(pg_get_expr(polwithcheck, polrelid), 'none'), ' | ') from pg_policy where polrelid = 'public.notifications'::regclass and polcmd in ('w', '*')),

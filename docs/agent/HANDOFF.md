@@ -1,3 +1,10 @@
+# Booking redesign: merged `main`, migrations renumbered, PR opened for review — 2026-12-16 ET
+
+- **Merged:** `main` `dbed387` (Phase 8 S2b and S3a) into `claude/intelligent-turing-67q7tb`. Conflicts were this file and `governance/TRACEABILITY.md` only; both sides kept.
+- **Renumbered:** `main` took `20261218001000` (already on hosted) and suite `146`. The plan-checkout migration is now `20261220001000_plan_checkout.sql` (suite `147_plan_checkout.sql`); the suggestion declines are `20261221001000_homeowner_suggestion_declines.sql` (suite `148`). Contents unchanged; older entries below name the earlier numbers.
+- **Evidence on the merged tree (local stack rebuilt from migrations):** full database suite 141 files, 10,648 tests pass; `plan-checkout-concurrency` P1–P4 pass; `npm run typecheck` passes; `npm run lint` 0 errors; `npm run test:unit` 114 files, 2,059 tests pass; secret scan passes. Playwright was not re-run after the merge.
+- **Before merge:** both migrations need the owner's authorization and a push to hosted (dry run first). Merging deploys to production.
+
 # Booking redesign slice 1 polish (TRACE-174) — 2026-12-16 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of the TRACE-173 commit. Not merged; no PR opened; nothing pushed to hosted.
@@ -11,8 +18,8 @@
 # Booking redesign slice 3: service suggestions (TRACE-173, DEC-2026-087 item 4) — 2026-12-16 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of the TRACE-172 gap-fix commit. Not merged; no PR opened; nothing pushed to hosted.
-- **Done:** "Worth considering" on the services step: hand-written pairings, shown only with a real fixed price from the availability preview at the entered ZIP code and only inside the homeowner's invitation; "No thanks" is stored per account and service pair (migration `20261219001000_homeowner_suggestion_declines.sql`) and the suggestion is not offered again.
-- **Evidence (local stack rebuilt from migrations, synthetic data):** full database suite 140 files, 10,582 tests pass (includes SQL 147 and the SQL 001 security contract); `npm run typecheck` passes; `npm run lint` 0 errors; `npm run test:unit` 113 files, 2,026 tests pass; Playwright `request` and `plan-builder` 127 pass (no `@visual`); secret scan passes.
+- **Done:** "Worth considering" on the services step: hand-written pairings, shown only with a real fixed price from the availability preview at the entered ZIP code and only inside the homeowner's invitation; "No thanks" is stored per account and service pair (migration `20261221001000_homeowner_suggestion_declines.sql`) and the suggestion is not offered again.
+- **Evidence (local stack rebuilt from migrations, synthetic data):** full database suite 140 files, 10,582 tests pass (includes SQL 148 and the SQL 001 security contract); `npm run typecheck` passes; `npm run lint` 0 errors; `npm run test:unit` 113 files, 2,026 tests pass; Playwright `request` and `plan-builder` 127 pass (no `@visual`); secret scan passes.
 - **Not run:** the rest of the Playwright suite; `@visual` baselines. `database.types.ts` not regenerated.
 - **Limits:** a decline whose save fails is hidden for that visit only. Suggestions appear on the services step only (not on the review step or the dashboard). The pairing list covers eight services.
 - **Open:** owner authorization to push the migration to hosted before any merge; Codex review.
@@ -21,7 +28,7 @@
 # Booking redesign slice 2: plan payment built, not activated (TRACE-172 b, DEC-2026-088/089) — 2026-12-16 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of `c055e07`. Not merged; no PR opened; nothing pushed to hosted.
-- **Done:** migration `20261218001000_plan_checkout.sql` (table `money_plan_checkouts`, gate `plan_checkout` closed, prepare/attach/flag/process commands, per-obligation refund sums), the `plan_request_id` branch of `checkout-request`, the webhook mapping, and the homeowner "Plan payment" panel and dashboard shortcut (hidden until the gate opens).
+- **Done:** migration `20261220001000_plan_checkout.sql` (table `money_plan_checkouts`, gate `plan_checkout` closed, prepare/attach/flag/process commands, per-obligation refund sums), the `plan_request_id` branch of `checkout-request`, the webhook mapping, and the homeowner "Plan payment" panel and dashboard shortcut (hidden until the gate opens).
 - **Pins changed on purpose:** SQL 137 #207/#208, 144 T-B8, 145 G3. Why, the lock order and what stayed unchanged: `docs/agent/PLAN-CHECKOUT-LOCK-ORDER.md`. `money_process_payment_event` and the 61-function money fingerprint are untouched.
 - **Evidence (local stack rebuilt from migrations, synthetic data):**
   - Full database suite: 139 files, 10,558 tests; all pass after the four pin updates (before them, only those four failed).
@@ -67,6 +74,32 @@
 - **Known gap:** a card with a local status still shows "Price confirmed before booking" beside "Not available yet in your area" (existing wording).
 - **Open for the owner:** decisions 3, 4 and 5 (multi-service payment timing, revised-quote display, offer-window wording) before slice 2. Suggestions (pairing list, real-offer prices, remembered "No thanks") are decided but not built.
 - **Next:** Codex review of the diff; the owner decides whether to open a PR. Merging to `main` deploys to production.
+# Phase 8 S3: security headers inventory and S3a report-only CSP for review; S2b merge recorded (TRACE-170) — 2026-12-15 ET
+
+- **Base:** `main` `bf8ec44` (#309 merge). Branch `claude/phase8-s3-security-headers`, worktree `../mm-phase8-s3`. The main checkout's two uncommitted edits (`POSTHOG-ANALYTICS.md`, `TRACEABILITY.md`) were not touched.
+- **Authority:** owner instruction, 2026-12-15 ET: repository preparation only.
+- **S2b merge recorded** ([S2b record](../../governance/PHASE-8-S2B-CHARACTERIZATION.md) §7.7): #309 merged 04:17:11Z on 12-16 as `bf8ec44` (tree = `1605082`); its production readbacks were pre-merge (§7.5c, §7.5d); merge applied nothing new; merge-commit CI run 49716992458 success, attempt 1, six jobs (04:45:58Z). No post-merge hosted read; READY not verified.
+- **S3 inventory** ([S3 record](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §1–§4): the repository sets no security header; no route loads Stripe (checkout and portal are top-level redirects); browser origins are self, Supabase (https, wss, Storage images), PostHog after consent (`us.i` and `us-assets.i`), Sentry dormant, YouTube/Vimeo frames, and stored image URLs of unknown hosts.
+- **S3a (this branch):** `next.config.ts` `headers()` on `/:path*`: report-only CSP built from the build's `NEXT_PUBLIC_*` values; enforced `nosniff`, `strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, narrow `Permissions-Policy`; no `X-Powered-By`. No enforcing CSP, HSTS, nonces or report endpoint.
+- **Evidence (local, synthetic, S3 record §6.1):** build `EXIT=0` with CI's synthetic env; route spec 25/25; two manifest mutations caught (M-2: 86 `connect-src` reports on the violation assertion); unit 33/33 new, full 112 files / 2,028; lint 0 errors; tsc, secret scan, `diff --check` pass. Gaps: Realtime `ws` not exercised (stub has none), provider profile page, PostHog/Sentry lanes.
+- **Next:** Codex reviews S3a and Q-S3-1..6; the owner answers OC-1 (framing) and OC-2 (subdomains). Before enforcing: E-1..E-9 (S3 record §7); E-1, E-3 and E-5 are hosted reads needing their own authorization.
+- **Carried, unchanged:** S0 disposition and P8-D1..D8; S1-1..S1-9 (R3-2, provenance, secret names, R5 Vercel, P8-D2, AG-1/R2b); OV-5; K-10, K-12. Sentry dormant; O3b postponed. Booking, payment, scheduler and email closed.
+
+# Phase 8 S2b: notification table hardening implemented for review (TRACE-170) — 2026-12-15 ET
+
+- **Base:** `main` `91c6905` (#308 merge). Branch `claude/phase8-s2b-notification-hardening`, worktree `../mm-phase8-s2b-impl`. The main checkout's uncommitted edits were not touched.
+- **Authority:** owner instruction, 2026-12-15 ET: local implementation on a disposable stack and a review PR only. It settles Q-S2b-1..5 ([S2b record](../../governance/PHASE-8-S2B-CHARACTERIZATION.md) §7).
+- **Done:**
+  - suite `146` pins first: 64/64 on the unchanged replay;
+  - migration `20261218001000`: `authenticated` loses table INSERT and UPDATE, keeps UPDATE (`read_at`); the admin INSERT policy is dropped; no dedupe key;
+  - expectation edits in 119 ×2 and 135 ×1, plus deviation D-1: 130 ×1 and 138 ×2;
+  - evidence in §7.4.
+- **Dry run done (owner authorization, 2026-12-15 ET, §7.5a):** run once at 01:31:11Z UTC on 12-16, exit 0. It would push exactly `20261218001000`.
+- **Push done (owner authorization, 2026-12-15 ET, §7.5b):** a fresh dry run again listed exactly `20261218001000`; `db push --linked` ran once at 03:32:33Z UTC on 12-16, exit 0, and applied exactly that migration.
+- **Readback done (owner authorization, 2026-12-15 ET, §7.5c):** one SELECT at 03:39:28Z UTC on 12-16, exit 0. `20261218001000` is recorded once with 6 statements; 254 recorded equals 254 files; none later. The release prerequisites are complete.
+- **Hosted policy/grant comparison done (owner authorization, 2026-12-15 ET, §7.5d; Q-S2b-6):** one catalog SELECT at 03:41:16Z UTC on 12-16, exit 0. 18 of 18 match suite 146's pins and suite 138's `relacl`.
+- **Next:** Codex review, then the owner's merge, which applies nothing new.
+- **Unchanged:** no hosted behavioural probe, data read or merge. No `src/` or producer change. R5 Vercel pending. R3-2, AG-1, K-10 and K-12 open.
 
 # Phase 8 G3-09: legacy `vendor-application-notify` undeployed from production (TRACE-170) — 2026-12-15 ET
 
