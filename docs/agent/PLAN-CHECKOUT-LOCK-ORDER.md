@@ -37,6 +37,27 @@ So every plan command follows: (event row) → (submission row) → plan-checkou
 The first draft of this migration locked obligations before the request advisory locks. That was
 found by reading §2 and corrected before any pin was changed.
 
+### 1a. The plan-ready notice (TRACE-178, migration `20261222001000`)
+
+`private.plan_ready_notify` takes one new lock: a transaction-level advisory lock on the plan
+(`pg_advisory_xact_lock(20261222, hashtext(submission id))`). Nothing else takes it.
+
+- It is taken from a deferred constraint trigger on `private.plan_ready_checks`, so at commit, after
+  every lock the command itself takes. The function then only reads (`money_plan_payment_state`) and
+  inserts one notification and one ledger row. It asks for no request, obligation, submission or
+  plan-checkout lock, so it adds no edge to the order above.
+- Why it exists: two commands that complete the same plan concurrently each read the other's change
+  as uncommitted. Without the lock neither would announce. With it the second waits for the first
+  to commit and reads its result (READ COMMITTED).
+- A transaction that changes services of two plans takes two of these locks, in row order. Two such
+  transactions over the same two plans could deadlock; Postgres rolls one back. No command today
+  changes services of two plans in one transaction.
+- The two row triggers on `service_requests` and `money_obligations` only insert into the private
+  queue, and only while the `plan_checkout` gate is open. The deferred trigger is on the queue, not
+  on those tables, so a transaction can still `ALTER` them after updating rows.
+- Pin changed: SQL 137 Z (triggers, policies and grants on `money_*` tables) for the one new trigger
+  on `money_obligations`. No function in the money fingerprint changed.
+
 ## 2. Pinned functions that changed, and why
 
 | Pin | Function | Change |

@@ -271,6 +271,22 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-090 — Homeowner is told in the app when a plan is ready; homeowner service emails begin
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York). **Date:** 2026-12-17.
+
+**Source of approval.** The owner's instruction of 2026-12-17 ET, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Plan-ready notice and homeowner emails — 2026-12-17"). It was given after he was told that the first proposal (an email and a reminder) went beyond DEC-2026-010 and DEC-2026-078, and that no homeowner service email exists today.
+
+**Decision.**
+1. When every provider in a plan has confirmed, the homeowner gets one in-app notice that the plan is ready to review. It uses standard wording and opens the plan on the dashboard (DEC-2026-076 rows 6 and 7).
+2. Mercurius starts sending service emails to homeowners. The first is the same "plan is ready" event. This changes the DEC-2026-078 position that homeowner notices are in-app only, for the events an owner decision names.
+
+**Constraints that still apply.** MPS §10 and MTS §5: each email is tied to one business event, sent once, recorded durably with a stable idempotency key, retried within limits and reconcilable. Emails of this kind are transactional; marketing consent (CFG-014) is separate and is not implied.
+
+**What it is not.** Not a reminder, expiry warning or payment notice: none was approved, a plan has no lapse window, and DEC-2026-078 groups 3, 5, 7 and 8 are unchanged. Not a scheduler or Cron activation (DEC-2026-010). Not an authorization to send real messages before the owner turns the email switch on, nor a migration push, hosted change, merge or gate opening.
+
+**Implementation:** TRACE-178 (item 1). Item 2 follows as its own slice.
+
 ### DEC-2026-089 — Plan payment: remove a stuck service and pay the rest; wait for accepted quotes; single fixed requests unchanged; refunds per service
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-16 (America/New_York). **Date:** 2026-12-16.

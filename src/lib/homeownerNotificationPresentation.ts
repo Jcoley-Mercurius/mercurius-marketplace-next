@@ -86,6 +86,15 @@ const BY_TITLE: Record<string, Record<string, Copy>> = {
       description:
         `No eligible provider accepted one of your requests, so it is not available yet in your area. ${DASHBOARD} for its current status.`,
     },
+    // TRACE-178 / DEC-2026-090 (private.plan_ready_notify): every service still in a plan has
+    // confirmed terms. Written once per plan; a homeowner can read it at any age, so it says the
+    // confirmations were recorded, not that the plan can still be completed.
+    "Your plan is ready": {
+      key: "plan_ready",
+      title: "Your plan is ready to review",
+      description:
+        `Every provider in one of your plans has confirmed. ${DASHBOARD} to review the plan and see what it needs from you.`,
+    },
     // N-CXL-03 (vendor_accept_job, replacement offer).
     "Replacement provider found": {
       key: "replacement_found",

@@ -1,3 +1,13 @@
+# Booking redesign slice 7: in-app "plan is ready" notice (TRACE-178) — 2026-12-17 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `abd4644`; draft PR #311. Not merged.
+- **Owner decision:** DEC-2026-090 — tell the homeowner in the app when a plan is ready, and start homeowner service emails. Reminders, a schedule and activation were not approved.
+- **Done:** migration `20261222001000` (ledger, queue, `private.plan_ready_notify`, two queueing row triggers, one deferred trigger on the queue); controlled wording `plan_ready`; contract row N-REQ-07; lock note §1a.
+- **Design note:** a deferred trigger directly on `service_requests` or `money_obligations` made later `ALTER TABLE` in the same transaction fail (SQL 143 and 144 showed it), and a gate test in a trigger `WHEN` clause would have needed `service_role` to reach the private schema. Hence the private queue table.
+- **Evidence (local stack):** database suite 142 files, 10,688 tests pass; SQL 137 Z repinned for the one new trigger on `money_obligations`. Typecheck passes; lint 0 errors; unit 114 files, 2,061 tests pass. Concurrency: two commits completing one plan give one notice.
+- **Not announced:** a plan that becomes payable through a separate checkout expiring or the gate opening, until its next recorded change.
+- **Next:** homeowner email for the same event (durable outbox, idempotency key, off by default; no scheduler). Codex money review of this migration.
+
 # Booking redesign slice 6: dashboard provider logo; illustrative photos from a service (TRACE-177) — 2026-12-16 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of `ded785f`; draft PR #311. Not merged. The owner chose to let the merge apply migrations `20261220001000` and `20261221001000` through the Supabase GitHub integration.

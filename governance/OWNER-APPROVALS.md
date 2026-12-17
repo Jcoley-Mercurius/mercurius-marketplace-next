@@ -13,6 +13,14 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Plan-ready notice and homeowner emails — 2026-12-17
+
+Josh was told on 2026-12-17 (America/New_York) that a proposed "plan is ready" email and reminder conflicted with recorded decisions (DEC-2026-010: email and reminder timing inactive; DEC-2026-078: homeowner notices in-app, reminders none) and that no homeowner service email exists, and was asked whether to build the in-app notice only or to open a homeowner email channel as well. Recorded as [DEC-2026-090](DECISION-LOG.md). The instruction, verbatim:
+
+> Yes, build in the app notice and also the emails. I want to start adding those. I think that's more professional. Probably nobody checks them, right, but I think that could be an option. The problem with emails: it could scale real quickly and get pricey, right?
+
+It approved the in-app notice and starting homeowner emails. It did not name a reminder, a schedule or an activation date, and did not authorize a migration push, a hosted change, a merge, real sends or a gate opening.
+
 ## Booking redesign plan-payment rules — 2026-12-16
 
 Josh answered the four points DEC-2026-088 left open, as presented to him with a recommendation for each, on 2026-12-16 (America/New_York). Recorded as [DEC-2026-089](DECISION-LOG.md). The instruction, verbatim:

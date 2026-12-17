@@ -7,7 +7,8 @@ import { notificationDestination } from "@/lib/notificationDestination";
 
 // Every (type, title) a live producer writes to a homeowner recipient: pg_get_functiondef on the local
 // replay of main 453e98d (246 migrations), plus the dormant legacy quote text and the C2b resolution
-// title (migration 20261211001000), and the two M2 matching titles (migration 20261214001000).
+// title (migration 20261211001000), the two M2 matching titles (migration 20261214001000), and the
+// plan-ready title (migration 20261222001000).
 const producerTitles: Array<[type: string, title: string, key: string]> = [
   ["job_status", "Your quote is ready", "quote_ready"],
   ["job_status", "Itemized quote ready to review", "itemized_quote"],
@@ -32,6 +33,7 @@ const producerTitles: Array<[type: string, title: string, key: string]> = [
   ["job_status", "Review moderation updated", "review_moderation"],
   ["job_status", "Provider choice needed", "provider_choice_needed"],
   ["job_status", "Not available yet in your area", "not_available_in_area"],
+  ["job_status", "Your plan is ready", "plan_ready"],
   ["job_confirmation", "Please confirm your completed service", "confirm_reminder"],
   ["job_confirmation", "Your completed service is under review", "completion_review"],
   ["dispute", "Dispute received", "dispute_received"],
