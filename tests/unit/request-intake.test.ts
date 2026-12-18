@@ -248,7 +248,7 @@ describe("honest confirmation", () => {
 
   it("reports quote dispatch as it is", () => {
     const quote = request({ pricing_mode: "custom_quote", quote_only: true, total_amount: null, package_id: null, package_tier_id: null });
-    expect(confirm([quote], [row({ pricing_mode: "custom_quote", status: "matched", matching_status: "offered" })])[0]).toMatchObject({ status: "matching", summary: "Offered to an eligible provider for a quote. No provider has accepted yet." });
+    expect(confirm([quote], [row({ pricing_mode: "custom_quote", status: "matched", matching_status: "offered" })])[0]).toMatchObject({ status: "matching", summary: "Offered to an eligible provider for a quote. No provider has accepted yet. Each provider has up to four hours to answer; if they pass, we offer it to the next one." });
     expect(confirm([quote], [row({ pricing_mode: "custom_quote", matching_status: "exhausted" })])[0]).toMatchObject({ status: "unavailable" });
     expect(confirm([quote], [row({ pricing_mode: "custom_quote" })], { matching: { r1: "failed" } })[0]).toMatchObject({ status: "submitted", canRetryMatching: true });
     expect(confirm([quote], [row({ pricing_mode: "custom_quote", matching_status: "awaiting_consent" })])[0].summary).toContain("without your consent");
@@ -271,6 +271,9 @@ describe("honest confirmation", () => {
     expect(failed).toContain("Check this request in your dashboard before paying");
     expect(failed).not.toMatch(/no payment was collected/i);
     expect(confirm([request({}), request({ request_id: "r2", service_id: "house-cleaning", selection_index: 1 })], [row({}), row({ id: "r2" })], { checkout: { kind: "not_offered", reason: "multiple" } })[0].payment).toContain("payment wasn’t requested");
+    // TRACE-172 (DEC-2026-088): with plan checkout activated, the plan is paid once, later.
+    const plan = confirm([request({}), request({ request_id: "r2", service_id: "house-cleaning", selection_index: 1 })], [row({}), row({ id: "r2" })], { checkout: { kind: "not_offered", reason: "plan" } })[0].payment;
+    expect(plan).toContain("You pay once for the whole plan, after every provider has confirmed. Nothing has been charged.");
   });
 });
 

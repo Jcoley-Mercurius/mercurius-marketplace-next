@@ -1,3 +1,152 @@
+# Homeowner completion email (TRACE-182) — 2026-12-17 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `3b424eb` (main `bd1849b` merged in); PR #311. Not merged.
+- **Owner decision:** DEC-2026-093 — "Completion email"; wording approved ("Approve completion email").
+- **Done:** migration `20261225001000` — `vendor_completed` queues one `completion_confirm` outbox row per completion; claim skips it when the completion no longer waits; wording in `homeownerEmailMessage`; SQL 152.
+- **For Codex:** new trigger on `service_requests` (failure swallowed); `homeowner_email_claim` replaced. **Not verified:** skip after a real homeowner confirmation.
+- **Still off:** both email switches; no reminder exists.
+
+# Homeowner email sent on the event (TRACE-181) — 2026-12-17 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `550d3a9`; PR #311 (ready for review). Not merged.
+- **Owner decision:** DEC-2026-092 — "actually want it within mins", then "Send on the event" over Vercel Pro.
+- **Done:** migration `20261224001000` — outbox insert → `net.http_get` to the TRACE-180 route with the bearer secret from `private.homeowner_email_dispatch` (empty by default); `admin_homeowner_emails()` reports `instant`; admin page wording; SQL 151.
+- **Not verified:** a real request leaving the database (tests roll back first); pg_net enabled on hosted. **For Codex:** secret in a private table rather than Vault; failures are not retried by this path.
+- **Before activation (owner-authorized, in addition to TRACE-180's):** `update private.homeowner_email_dispatch set url = 'https://<production host>/api/cron/homeowner-emails', secret = '<CRON_SECRET>'`.
+
+# Homeowner emails on a schedule (TRACE-180) — 2026-12-17 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `5d0e917`; PR #311 (ready for review). Not merged.
+- **Owner decision:** DEC-2026-091 — "Send automatically". Exception to DEC-2026-010 for this job only.
+- **Done:** `vercel.json` cron once a day (14:00 UTC; the owner confirmed the plan is Hobby, which allows no more) → `GET /api/cron/homeowner-emails`, which needs `CRON_SECRET`; admin run kept; scheduler guard in `email-evidence-purge.test.ts` narrowed.
+- **Consequence:** an email can wait up to a day unless an admin starts a run. **Before activation:** set `CRON_SECRET` and `HOMEOWNER_EMAILS_ENABLED=true` in Vercel Production and turn on `private.homeowner_email_settings`; each is an owner-authorized change.
+- **Still off:** both email switches and the `plan_checkout` gate.
+
+# Homeowner email channel, first email "your plan is ready" (TRACE-179) — 2026-12-17 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `0af8ebe`; draft PR #311. Not merged.
+- **Owner decision:** DEC-2026-090 item 2.
+- **Done:** migration `20261223001000` (switch, outbox, queue trigger on `private.plan_ready_notices`, claim/record/pending for the service role, admin view); `src/lib/homeownerEmails.ts`; admin route and page (sidebar "Emails to Homeowners"); `HOMEOWNER_EMAILS_ENABLED`.
+- **Off by default twice.** Nothing is queued while the database switch is off; nothing is sent unless the server flag is exactly `true`. No real email was sent in testing.
+- **Evidence (local stack):** database suite 143 files, 10,740 tests pass; unit 115 files, 2,075 tests pass; typecheck passes; lint 0 errors; Playwright `homeowner-emails`, `owner-emails`, `admin-notifications` without `@visual`: 51 pass; secret scan passes.
+- **Not built / owner decisions:** automatic sending needs a schedule (DEC-2026-010 does not allow one yet), so an admin starts each run; no reminder; no correlation tags or webhook evidence for this kind; wording and sender address to confirm; turning the database switch on is a manual, owner-authorized change.
+- **Next:** Codex review of TRACE-178 and TRACE-179; owner answers on schedule and wording.
+
+# Booking redesign slice 7: in-app "plan is ready" notice (TRACE-178) — 2026-12-17 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `abd4644`; draft PR #311. Not merged.
+- **Owner decision:** DEC-2026-090 — tell the homeowner in the app when a plan is ready, and start homeowner service emails. Reminders, a schedule and activation were not approved.
+- **Done:** migration `20261222001000` (ledger, queue, `private.plan_ready_notify`, two queueing row triggers, one deferred trigger on the queue); controlled wording `plan_ready`; contract row N-REQ-07; lock note §1a.
+- **Design note:** a deferred trigger directly on `service_requests` or `money_obligations` made later `ALTER TABLE` in the same transaction fail (SQL 143 and 144 showed it), and a gate test in a trigger `WHEN` clause would have needed `service_role` to reach the private schema. Hence the private queue table.
+- **Evidence (local stack):** database suite 142 files, 10,688 tests pass; SQL 137 Z repinned for the one new trigger on `money_obligations`. Typecheck passes; lint 0 errors; unit 114 files, 2,061 tests pass. Concurrency: two commits completing one plan give one notice.
+- **Not announced:** a plan that becomes payable through a separate checkout expiring or the gate opening, until its next recorded change.
+- **Next:** homeowner email for the same event (durable outbox, idempotency key, off by default; no scheduler). Codex money review of this migration.
+
+# Booking redesign slice 6: dashboard provider logo; illustrative photos from a service (TRACE-177) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `ded785f`; draft PR #311. Not merged. The owner chose to let the merge apply migrations `20261220001000` and `20261221001000` through the Supabase GitHub integration.
+- **Owner instruction:** show the provider's logo on the dashboard once they accept; when a request starts from a service, show stock photos that suit the service and the location.
+- **Done:** logo and name on dashboard rows after acceptance (public listing read; nothing while an offer is pending). `ServicePhoto` beside a service with no chosen provider in availability rows, suggestion cards and the saved-request card. Twelve Unsplash photos recorded in the manifest (nine replace earlier assets, three are new); they also change the provider-profile panel. AC maintenance is kept out of the request. No migration.
+- **Owner approval (2026-12-17):** “Approve all twelve”, as presented with the Unsplash License and the two photos showing a worker's face in profile (house cleaning, pest control). Recorded in the manifest and `governance/OWNER-APPROVALS.md`.
+- **Not found:** a suitable free photo for pressure washing, window cleaning or a ground-level AC condenser.
+- **Screenshot baselines:** the four `request` `@visual` baselines are stale (photo; "Open this request"). CI runs `test:a11y`, which excludes `@visual`, so CI does not catch this; they need regenerating with the pinned browser. Earlier entries below that expect a CI failure are wrong on this point.
+
+# Booking redesign slice 5: chosen provider carried through; stock thumbnails removed (TRACE-176) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `15ed545`; draft PR #311. Not merged; migrations `20261220001000` and `20261221001000` are NOT on hosted.
+- **Owner instruction:** the stock service photos did not fit; show the provider's own logo and photos instead.
+- **Done:** removed `ServiceThumb` and its manifest placement (TRACE-175 b withdrawn). A chosen provider's public logo, name, location and own photos for that service show in the request rows; logo and name on the saved-request card. Public reads only; no migration.
+- **Evidence (production build, synthetic test backend):** Playwright `request`, `plan-payment`, `plan-builder`, `homeowner` without `@visual`: 146 of 147 pass; the one failure is the known intermittent `homeowner` 1440 px contrast read. Typecheck passes; lint 0 errors; unit 114 files, 2,059 tests pass; secret scan passes.
+- **Expected in CI:** the two `request` confirmation `@visual` baselines differ on purpose ("Open this request", TRACE-174).
+- **Limit:** a provider appears only when the homeowner chose one; otherwise none is assigned until one accepts.
+- **Next:** baselines from CI; the accepted provider's logo on the dashboard; the owner pushes the two migrations.
+
+# Booking redesign slice 4: wider suggestions and service photos (TRACE-175) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `b2a39e6`; draft PR #311. Not merged; migrations `20261220001000` and `20261221001000` are NOT on hosted (this session has no hosted credentials; the owner pushes them).
+- **Done:** suggestions also on the Review step and the dashboard overview, through one hook and one panel; 48 px service photos (the eleven owner-approved assets) in availability rows, suggestion cards and saved-request cards. No migration.
+- **Evidence (production build, synthetic test backend):** Playwright `request`, `plan-builder`, `services-page`, `plan-payment`, `homeowner`, `quote-proposals`, `early-access` without `@visual`: 213 of 214 pass; the one failure is the known intermittent `homeowner` 1440 px contrast read (3 of 3 on repeat). Typecheck passes; lint 0 errors; unit 114 files, 2,059 tests pass; secret scan passes.
+- **Expected in CI:** the four `request` `@visual` baselines differ on purpose and need regenerating with CI's pinned browser.
+- **Not built:** provider logos in the request (no provider is assigned until one accepts); photos for services without an approved asset (pest control, pressure washing, window cleaning and others).
+- **Next:** owner looks at the photo placement and pushes the two migrations; baselines; Codex review.
+
+# Booking redesign: merged `main`, migrations renumbered, PR opened for review — 2026-12-16 ET
+
+- **Merged:** `main` `dbed387` (Phase 8 S2b and S3a) into `claude/intelligent-turing-67q7tb`. Conflicts were this file and `governance/TRACEABILITY.md` only; both sides kept.
+- **Renumbered:** `main` took `20261218001000` (already on hosted) and suite `146`. The plan-checkout migration is now `20261220001000_plan_checkout.sql` (suite `147_plan_checkout.sql`); the suggestion declines are `20261221001000_homeowner_suggestion_declines.sql` (suite `148`). Contents unchanged; older entries below name the earlier numbers.
+- **Evidence on the merged tree (local stack rebuilt from migrations):** full database suite 141 files, 10,648 tests pass; `plan-checkout-concurrency` P1–P4 pass; `npm run typecheck` passes; `npm run lint` 0 errors; `npm run test:unit` 114 files, 2,059 tests pass; secret scan passes. Playwright was not re-run after the merge.
+- **Before merge:** both migrations need the owner's authorization and a push to hosted (dry run first). Merging deploys to production.
+
+# Booking redesign slice 1 polish (TRACE-174) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of the TRACE-173 commit. Not merged; no PR opened; nothing pushed to hosted.
+- **Done:** jump to the first service needing attention (summary and phone bar); "How often" changeable in the availability row on the Your Home and Review steps; a was/now statement and an "Accept new price and request service" button after a `price_changed` refusal; "Open this request" on each confirmation card. Presentation only, no migration.
+- **Already present, unchanged:** a confirmation card per saved request; the explicit second submission after a price change.
+- **Evidence (production build, synthetic test backend):** Playwright `request`, `plan-builder`, `services-page`, `plan-payment` without `@visual`: 153 pass; `npm run typecheck` passes; `npm run lint` 0 errors; `npm run test:unit` 113 files, 2,026 tests pass; secret scan passes.
+- **Not run:** the rest of the Playwright suite; `@visual` baselines; real phone, on-screen keyboard, screen reader.
+- **Limits:** package, answers and add-ons are still edited on their own steps; only frequency changes in place. Changing frequency clears a package chosen for the old frequency (existing rule), which can ask for answers again.
+- **Next:** review remaining gaps with the owner; the owner returns with the tax rule by category, the chargeback rule for a plan charge, finance and Codex money review, and live-payments authorization.
+
+# Booking redesign slice 3: service suggestions (TRACE-173, DEC-2026-087 item 4) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of the TRACE-172 gap-fix commit. Not merged; no PR opened; nothing pushed to hosted.
+- **Done:** "Worth considering" on the services step: hand-written pairings, shown only with a real fixed price from the availability preview at the entered ZIP code and only inside the homeowner's invitation; "No thanks" is stored per account and service pair (migration `20261221001000_homeowner_suggestion_declines.sql`) and the suggestion is not offered again.
+- **Evidence (local stack rebuilt from migrations, synthetic data):** full database suite 140 files, 10,582 tests pass (includes SQL 148 and the SQL 001 security contract); `npm run typecheck` passes; `npm run lint` 0 errors; `npm run test:unit` 113 files, 2,026 tests pass; Playwright `request` and `plan-builder` 127 pass (no `@visual`); secret scan passes.
+- **Not run:** the rest of the Playwright suite; `@visual` baselines. `database.types.ts` not regenerated.
+- **Limits:** a decline whose save fails is hidden for that visit only. Suggestions appear on the services step only (not on the review step or the dashboard). The pairing list covers eight services.
+- **Open:** owner authorization to push the migration to hosted before any merge; Codex review.
+- **Next:** slice-1 polish (shortcut to what needs attention, editing a service in place, accepting a refreshed price, a confirmation card per request).
+
+# Booking redesign slice 2: plan payment built, not activated (TRACE-172 b, DEC-2026-088/089) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `c055e07`. Not merged; no PR opened; nothing pushed to hosted.
+- **Done:** migration `20261220001000_plan_checkout.sql` (table `money_plan_checkouts`, gate `plan_checkout` closed, prepare/attach/flag/process commands, per-obligation refund sums), the `plan_request_id` branch of `checkout-request`, the webhook mapping, and the homeowner "Plan payment" panel and dashboard shortcut (hidden until the gate opens).
+- **Pins changed on purpose:** SQL 137 #207/#208, 144 T-B8, 145 G3. Why, the lock order and what stayed unchanged: `docs/agent/PLAN-CHECKOUT-LOCK-ORDER.md`. `money_process_payment_event` and the 61-function money fingerprint are untouched.
+- **Evidence (local stack rebuilt from migrations, synthetic data):**
+  - Full database suite: 139 files, 10,558 tests; all pass after the four pin updates (before them, only those four failed).
+  - `plan-checkout-concurrency` P1–P4 pass; `phase5-concurrency`, `phase5-payout-concurrency`, `m1b-dispute-context-concurrency` pass after it in CI order; seven other money concurrency scripts pass.
+  - `npm run typecheck` passes; `npm run lint` 0 errors; `npm run test:unit` 112 files, 2,017 tests pass.
+  - Playwright `plan-payment` (7) and `quote-proposals` pass. `homeowner.spec.ts` "service and payment screens" at 1440 px fails intermittently on an axe contrast read; it fails at the same rate on `c055e07` without this change (4 of 12 runs).
+- **Follow-up, same day:** `scripts/check-edge.sh` and `scripts/test-edge.sh` pass locally with Deno 2.9.9 (CI pins 2.9.6), including a new runtime test of the `plan_request_id` branch against a faked Stripe. The request confirmation now says a plan is paid once, later, when plan checkout is activated (wording unchanged while the gate is closed). A service card with an address-specific status and no local price no longer shows "Price confirmed before booking" (TRACE-171 polish). Playwright `request`, `plan-builder`, `plan-payment`, `services-page` without `@visual`: 144 of 145 pass; the one failure is the known intermittent `services-page` filter contrast read.
+- **Not run:** the rest of the Playwright suite. `database.types.ts` was not regenerated (it is already behind `main` by unrelated objects).
+- **Open before activation:** Codex money review; finance confirms the per-service allocation of one charge (DEC-2026-089 d); chargeback accounting for a plan charge (fails closed today); reconciliation views pick one service for a plan payment; no command records `tax_status = 'confirmed'`, so quotes cannot be approved yet; each service still needs its operator-published price snapshot; the owner's tax rule by service category (DEC-2026-015 §4) is the decision that unblocks quote approval and is not something to implement without it.
+- **Next:** Codex review of TRACE-172; then suggestions (DEC-2026-087) as the next slice.
+
+# Booking redesign slice 2: revised-quote view (TRACE-172 c, DEC-2026-088) — 2026-12-16 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `df10bb8`. Not merged; no PR opened.
+- **Done:** a quote at revision 2 or later is "Review revised quote" in the homeowner dialog and dashboard banner, with "What changed" against the quote it replaces. Read-only over terms the homeowner's account can already read; no migration.
+- **Evidence:** typecheck and lint (0 errors) pass; `tests/unit/quote-proposals.test.ts` 16 pass; `tests/e2e/quote-proposals.spec.ts` and `tests/e2e/homeowner.spec.ts` 23 pass on the synthetic fixture.
+- **Found, not changed:** no command records `tax_status = 'confirmed'` on quote terms, so no quote can be approved yet. The plan payment (DEC-2026-089 b) waits on accepted quotes, so this must be closed first.
+- **Next:** the plan payment (TRACE-172 b).
+
+# Booking redesign slice 2: decisions recorded, offer-window wording (TRACE-172, DEC-2026-088) — 2026-12-15 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of TRACE-171 (`87ddcb9`). Not merged; no PR opened.
+- **Owner decisions:** one plan payment after every provider confirms; "Review revised quote" with old and new totals; the offer-window sentence.
+- **Done:** the offer-window wording, copy only (`offerStatus.ts`, `requestConfirmation.ts`). `npm run typecheck` passes; the two unit files, 81 tests, pass.
+- **Not started:** the plan payment and the revised-quote view. Both need a migration and a Codex-defined slice; the plan payment also needs the four owner answers listed in DEC-2026-088 and finance review.
+
+# Booking redesign slice 1: local price on the first request step (TRACE-171, DEC-2026-087) — 2026-12-15 ET
+
+- **Base:** `main` `91c6905`. Branch `claude/intelligent-turing-67q7tb`. Not merged; no PR opened.
+- **Authority:** the owner's instruction of 2026-12-15 ET (OWNER-APPROVALS "Booking redesign slice 1 and suggestion rules"). No Codex slice definition preceded it; the owner instructed implementation directly. Codex review is still owed.
+- **Scope:**
+  - `/request` step 1 asks for the ZIP code. Once it is covered, each selected service shows its price, model and status from the existing availability preview, in the existing wording; the summary and phone bar total the checked fixed prices.
+  - `/services`: "Request service" for a homeowner whose active invitation covers that service; everyone else keeps "Join early access".
+  - Unchanged: draft, coverage check, address step, final recheck, submission, the `/request` admission gate, `PUBLIC_BOOKING_OPEN` (false). No migration, no new server read.
+- **Evidence (this container, production build with the synthetic test backend):**
+  - `npm run scan:secrets`, `npm run typecheck`: pass. `npm run lint`: 0 errors (warnings only in `prototypes/`).
+  - `npm run test:unit`: 111 files, 1997 tests pass.
+  - Playwright, `request`, `services-page`, `early-access`, `plan-builder`, `homeowner` specs without `@visual`: 181 pass. They include the new TRACE-171 tests and the services step of the axe and reflow matrix (320–1440 px, both themes) with a checked ZIP code.
+  - Run with the container's Chromium, not the pinned revision. The four `request` `@visual` baselines fail here on unchanged `main` as well, so they say nothing about this change; CI decides.
+  - Two axe contrast failures appeared once each and passed on rerun (`services-page` filter, `homeowner` dark 1440 px); neither screen's code path changed in the second case. Treated as timing, not verified further.
+  - The rest of the Playwright suite and the database suite were not run.
+- **Not done:** real phone, on-screen keyboard, screen reader, homeowner sessions. From the prototype's slice-1 list: the attention shortcut in the sticky bar, the inline edit sheet, refreshed-price acceptance and per-request confirmation cards are not in this change.
+- **Known gap:** a card with a local status still shows "Price confirmed before booking" beside "Not available yet in your area" (existing wording).
+- **Open for the owner:** decisions 3, 4 and 5 (multi-service payment timing, revised-quote display, offer-window wording) before slice 2. Suggestions (pairing list, real-offer prices, remembered "No thanks") are decided but not built.
+- **Next:** Codex review of the diff; the owner decides whether to open a PR. Merging to `main` deploys to production.
+
 # Phase 8 S3b: CSP checks across lanes for review; S3a merge recorded; E-1 drafted (TRACE-170) — 2026-12-17 ET
 
 - **Base:** `main` `dbed387` (#310, S3a merged 2026-12-16T18:44:52Z; tree = `dd9d42b`). Merge-commit CI success: CI 49875624107 (six jobs), Analytics 49875624367, Error reporting 49875624355 ([S3 record](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §11). Branch `claude/phase8-s3b-csp-lanes`, worktree `../mm-phase8-s3b`.

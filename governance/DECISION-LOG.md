@@ -271,6 +271,131 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-093 — Homeowner is emailed when a provider marks a service complete
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York), for the email and its wording. **Date:** 2026-12-17.
+
+**Source of approval.** "Completion email", recorded verbatim with the offer it answered in [OWNER-APPROVALS](OWNER-APPROVALS.md).
+
+**Decision.** When a provider marks a service complete (N-FUL-02), the homeowner gets one email asking them to confirm or report an issue, in addition to the existing in-app notice. This is the second event named under DEC-2026-090 item 2.
+
+**As implemented.** One email per completion: a service marked complete again after rework is a new event. The email is not sent if, when it is claimed, that completion no longer waits for the homeowner. Its text follows the in-app notice: silence does not confirm completion (MPS §6.4) and Mercurius reviews after 72 hours (DEC-2026-006). It names no provider, service, amount or payout.
+
+**What it is not.** Not a reminder: nothing is sent at 24, 48 or 72 hours (DEC-2026-010, DEC-2026-078 unchanged). Not a change to completion, confirmation, escalation or payout rules. Not activation, and no hosted change or merge is authorized by it.
+
+**Wording.** Approved by the owner as written on 2026-12-17 ("Approve completion email"; [OWNER-APPROVALS](OWNER-APPROVALS.md)); `tests/unit/homeowner-emails.test.ts` checks its subject and key sentences. **Open.** The 72-hour sentence repeats the in-app notice; whether that review happens without a scheduler is the existing DEC-2026-006 / DEC-2026-010 position and is not changed here.
+
+**Implementation:** TRACE-182.
+
+### DEC-2026-092 — A homeowner email is sent when its event is recorded
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York). **Date:** 2026-12-17.
+
+**Source of approval.** "actually want it within mins", then the choice "Send on the event" over upgrading the hosting plan, both recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
+
+**Decision.** A homeowner email goes out within minutes of its event. Because the hosting plan schedules no faster than daily, the database asks the site for a run when an email is queued. The daily run (DEC-2026-091) stays as the sweep for retries, and the admin's run stays.
+
+**As implemented.** A trigger on the outbox calls `net.http_get` (pg_net, already installed by `20260729103856`) to the address in `private.homeowner_email_dispatch`, presenting the secret stored there as a bearer token; the route is the one the schedule calls and the secret is `CRON_SECRET`. The request is made after commit, carries no homeowner data, and a failure to make it cannot undo the plan change. Empty by default: no request is made until an operator stores the address and secret.
+
+**What it is not.** Not a general database webhook: one trigger, one route, one purpose. Not a retry mechanism: an email that fails waits for the next event, the daily run or an admin. Not activation, and no hosted change, secret storage or merge is authorized by it.
+
+**For review.** The bearer secret is stored in a private table no API role can read (precedent: `public.internal_worker_tokens`), not in Supabase Vault; pg_net keeps each response for a few hours in `net._http_response` (counts only). Codex should confirm both are acceptable.
+
+**Implementation:** TRACE-181.
+
+**Wording.** The owner approved the plan-ready email text as written on 2026-12-17 ("Approve email wording"; [OWNER-APPROVALS](OWNER-APPROVALS.md)). The text is `homeownerEmailMessage` in `src/lib/homeownerEmails.ts`; `tests/unit/homeowner-emails.test.ts` checks its subject and key sentences, not every word.
+
+### DEC-2026-091 — Homeowner emails are sent automatically on a schedule
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York). **Date:** 2026-12-17.
+
+**Source of approval.** The owner's answer of 2026-12-17 ET to the question "Should homeowner emails send automatically on a schedule, or stay admin-started?", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Homeowner emails sent automatically — 2026-12-17").
+
+**Decision.** The homeowner email outbox (DEC-2026-090 item 2) is run on a schedule, so a queued email goes out without an operator. This is an exception to DEC-2026-010 for this one job.
+
+**As implemented (not chosen by the owner; change on request).** A Vercel Cron on production once a day (14:00 UTC), calling a route that requires `CRON_SECRET`. The owner confirmed on 2026-12-17 that the Vercel plan is Hobby, which refuses a deployment with a cron more frequent than daily, so the first choice of every 10 minutes was withdrawn before merge. The admin's manual run stays and sends at once. The owner confirmed the daily interval ("Daily is fine").
+
+**What it is not.** Not a scheduler for anything else: lifecycle batches, reminders, expiry, the evidence purge and matching stay unscheduled (DEC-2026-003, 004, 010). Not a reminder or a second email. Not activation: the database switch and `HOMEOWNER_EMAILS_ENABLED` stay off until the owner turns them on, and `CRON_SECRET` has to be set in Vercel. No migration push, hosted change or merge is authorized by it.
+
+**Implementation:** TRACE-180.
+
+### DEC-2026-090 — Homeowner is told in the app when a plan is ready; homeowner service emails begin
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York). **Date:** 2026-12-17.
+
+**Source of approval.** The owner's instruction of 2026-12-17 ET, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Plan-ready notice and homeowner emails — 2026-12-17"). It was given after he was told that the first proposal (an email and a reminder) went beyond DEC-2026-010 and DEC-2026-078, and that no homeowner service email exists today.
+
+**Decision.**
+1. When every provider in a plan has confirmed, the homeowner gets one in-app notice that the plan is ready to review. It uses standard wording and opens the plan on the dashboard (DEC-2026-076 rows 6 and 7).
+2. Mercurius starts sending service emails to homeowners. The first is the same "plan is ready" event. This changes the DEC-2026-078 position that homeowner notices are in-app only, for the events an owner decision names.
+
+**Constraints that still apply.** MPS §10 and MTS §5: each email is tied to one business event, sent once, recorded durably with a stable idempotency key, retried within limits and reconcilable. Emails of this kind are transactional; marketing consent (CFG-014) is separate and is not implied.
+
+**What it is not.** Not a reminder, expiry warning or payment notice: none was approved, a plan has no lapse window, and DEC-2026-078 groups 3, 5, 7 and 8 are unchanged. Not a scheduler or Cron activation (DEC-2026-010). Not an authorization to send real messages before the owner turns the email switch on, nor a migration push, hosted change, merge or gate opening.
+
+**Implementation:** TRACE-178 (item 1); TRACE-179 (item 2: built, switched off, started by an admin; no schedule).
+
+### DEC-2026-089 — Plan payment: remove a stuck service and pay the rest; wait for accepted quotes; single fixed requests unchanged; refunds per service
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-16 (America/New_York). **Date:** 2026-12-16.
+
+**Source of approval.** The owner's instruction of 2026-12-16 ET, recorded verbatim with the four recommendations in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Booking redesign plan-payment rules — 2026-12-16"). It settles the points DEC-2026-088 left open.
+
+**Decision.**
+1. When a provider declines, or none is found, for one service in a plan, the homeowner may remove that service and pay for the rest. The plan does not wait indefinitely.
+2. A plan payment waits until every quote in the plan is accepted, so the one payment covers a known total.
+3. A single-service fixed-price request is still paid at intake, as today.
+4. Cancellation and refund rules (CFG-006) keep applying per service. The one charge is allocated to the plan's requests. **Finance confirms the allocation before activation.**
+
+**What it is not.** Not a fee, payout, cancellation or matching change; each request keeps its own money snapshot (DEC-2026-067). No migration push, hosted change, merge or activation is authorized.
+
+**Implementation:** TRACE-172 (b).
+
+### DEC-2026-088 — Booking redesign slice 2: one plan payment after every provider confirms; revised-quote review; offer-window wording
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-15 (America/New_York). **Date:** 2026-12-15.
+
+**Source of approval.** The owner's instruction of 2026-12-15 ET, recorded verbatim with the options he was shown in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Booking redesign slice 2 decisions — 2026-12-15").
+
+**Decision.**
+1. A plan with more than one service is paid once, for the whole plan, after every provider in it has confirmed. Not per service.
+2. A revised quote is shown to the homeowner as "Review revised quote", with what changed and the old and new totals. Nothing is charged until the homeowner accepts the new quote.
+3. Homeowner wording for the offer window: "Each provider has up to four hours to answer; if they pass, we offer it to the next one." It describes the process (CFG matching: one exclusive four-hour offer at a time) and promises no time for an acceptance.
+
+**Context.** Today a single fixed, non-quote request can be paid at intake; a plan with several services is saved without payment ("Online payment isn't available for a plan with more than one service"). `quote_revision` exists, but a homeowner has no read of an earlier quote's amount. Offer copy named the deadline but not what happens after it.
+
+**Not settled by this decision (owner, before item 1 is built).**
+- A provider declines, or none is found, for one service: does the plan wait, or can the homeowner pay for the rest?
+- A service in the plan needs a quote: does the plan payment wait for the quote to be accepted?
+- A single-service fixed request is paid at intake today, before a provider confirms. Does that stay?
+- One charge covering several requests: refunds, cancellation (CFG-006) and the fee snapshot stay per request; the allocation needs finance review.
+
+**What it is not.** Not a price, fee, payout, cancellation or matching change. Item 3 does not change the offer window or promise a response time. No migration, payment path or hosted change is authorized.
+
+**Implementation:** TRACE-172. Item 3 implemented. Items 1 and 2 not started: each needs a new server capability (a plan checkout; a homeowner read of the superseded quote) and a Codex-defined slice with money review.
+
+### DEC-2026-087 — Booking redesign slice 1: local price on the first request step; invited homeowners reach the request from Services; suggestion rules
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-15 (America/New_York). **Date:** 2026-12-15.
+
+**Source of approval.** The owner's instruction of 2026-12-15 ET, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Booking redesign slice 1 and suggestion rules — 2026-12-15").
+
+**Decision.**
+1. Booking stays by invitation. A person who is not invited keeps the early-access path. On `/services`, a row's action leads to `/request?service=<id>` only for a signed-in homeowner whose active invitation covers that service.
+2. Prices may be shown before sign-in or invitation, and the price for a ZIP code as soon as it is entered.
+3. Slice 1 of the booking redesign is implemented: the first step of `/request` asks for the ZIP code and shows each selected service's price, pricing model and status for it.
+4. For later slices (not implemented here): service suggestions use a hand-written pairing list, show only prices read from real provider offers, and a declined suggestion stays declined across requests for that service.
+
+**Context.** The prototype's handoff named these as open. Before this decision `/services` carried no `/request` link for anyone (TRACE-161; [record](SERVICES-PAGE-OPTION-C.md) §1), and `/request` showed lowest published rates on step 1 and the address check on step 2 (TRACE-098).
+
+**What it changes in earlier records.** TRACE-161's "no `/request` link on `/services`" now holds for the server HTML and for every visitor who is not invited for that service. The anonymous check in `early-access.spec.ts` is unchanged and still passes.
+
+**What it is not.** Not public booking: `PUBLIC_BOOKING_OPEN` stays false, the `/request` admission gate (TRACE-103) is unchanged, and the request command still enforces admission (TRACE-101). Not a price, fee, payout, matching, cancellation or promotion change: DEC-2026-015 still keeps promoted rates off intake. No migration, no new server read, no hosted change. Item 2 needs no new surface in slice 1: `/plan-builder` already checks a ZIP code for any visitor (TRACE-165) and `preview_service_request_selections` is granted to `anon` (TRACE-098).
+
+**Open, for the owner.** Decisions 3, 4 and 5 of the same list (payment timing for multi-service plans, revised-quote display, offer-window wording), needed before slice 2.
+
+**Implementation:** TRACE-171.
+
 ### DEC-2026-086 — Phase 7 delivery milestone closed with named exceptions; transition to Phase 8 (boundary amendment)
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-11 (America/New_York). **Date:** 2026-12-11.

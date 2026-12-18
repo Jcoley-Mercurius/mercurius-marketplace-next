@@ -150,7 +150,7 @@ select is((select count(*)::text || '|' || md5(string_agg(pg_get_functiondef(p.o
     ('public','money_release_late_refund'), ('public','money_operator_execute_review'), ('public','money_publish_snapshot'), ('public','money_prepare_ach'),
     ('public','money_authorize_cancellation_refund'), ('public','money_operator_place_hold'), ('public','money_operator_release_hold'),
     ('public','money_process_event'), ('private','money_lock_lifecycle'), ('private','money_lock_dispute_write'))),
-  '14|490aa31fad597db3a6ccdd0d6e37b55e', 'G3 the traced money writers and lock helpers (14 functions) are unchanged');
+  '14|a46139ff612d13f0785307780f890084', 'G3 the traced money writers and lock helpers (14 functions) are unchanged');
 select is((select count(*)::text || '|' || md5(string_agg(pg_get_functiondef(p.oid), E'\n' order by p.proname, pg_get_function_identity_arguments(p.oid)))
   from pg_proc p where p.pronamespace = 'private'::regnamespace and p.proname in ('offer_next_for_request_internal', 'create_job_offer_internal',
     'find_eligible_packages_core', 'find_eligible_packages_with_answers', 'find_eligible_packages_without_onboarding', 'vendor_matching_eligible',

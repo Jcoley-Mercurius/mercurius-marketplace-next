@@ -13,6 +13,97 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Homeowner emails sent automatically — 2026-12-17
+
+Josh was told on 2026-12-17 (America/New_York) that homeowner emails were built to be started by an admin because the recorded decisions did not allow a schedule, and was asked: "Should homeowner emails send automatically on a schedule, or stay admin-started?" Recorded as [DEC-2026-091](DECISION-LOG.md). The answer, verbatim:
+
+> Send automatically
+
+It did not name an interval, and did not authorize turning the email switches on, a hosted change or a merge.
+
+Josh then said the Vercel plan is Hobby ("Vercel is Hobby"), which allows a cron no more often than daily, and was asked on 2026-12-17 whether once a day is fast enough for the plan-ready email or whether it should be sent within minutes. The answer, verbatim:
+
+> Daily is fine
+
+This confirms the once-a-day interval. It authorizes nothing else.
+
+Later on 2026-12-17 Josh changed this: "actually want it within mins". Told that Hobby cannot schedule faster than daily, and offered (a) the database asking the site to send when a plan becomes ready, free, with one secret stored in Supabase at switch-on, or (b) Vercel Pro at about $20 a month with a 10-minute schedule, Josh chose:
+
+> Send on the event (Recommended)
+
+Recorded as [DEC-2026-092](DECISION-LOG.md). It did not authorize storing the secret, turning any switch on, a hosted change or a merge.
+
+Josh was shown the full text of the plan-ready email on 2026-12-17 (subject "Your Mercurius plan is ready to review" and the body in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`), told it goes out from the sender address the existing owner emails use, and asked "Do you approve this wording as written?". The answer, verbatim:
+
+> Approve email wording
+
+This approves that wording for the `plan_ready` email. A change to the text needs a new approval. It did not name a different sender address, and authorizes no switch, hosted change or merge.
+
+Asked on 2026-12-17 "what other improvements are next?", Josh was offered, first, one email to the homeowner when a provider marks a job complete, linking to the confirm button, described as a single event email and not a reminder, needing his yes and his approval of the wording. The answer, verbatim:
+
+> Completion email
+
+Recorded as [DEC-2026-093](DECISION-LOG.md). It approves building that email. The wording had not been shown when this was said and is not approved by it. It authorizes no reminder, switch, hosted change or merge.
+
+Josh was then shown the full text of the completion email on 2026-12-17 (subject "Please confirm your completed Mercurius service" and the body in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`, kind `completion_confirm`), told that its 72-hour sentence matches the in-app notice and that it says nothing about payout, and asked "Do you approve the completion email wording as written?". The answer, verbatim:
+
+> Approve completion email
+
+This approves that wording for the `completion_confirm` email. A change to the text needs a new approval. It authorizes no switch, hosted change or merge.
+
+## Plan-ready notice and homeowner emails — 2026-12-17
+
+Josh was told on 2026-12-17 (America/New_York) that a proposed "plan is ready" email and reminder conflicted with recorded decisions (DEC-2026-010: email and reminder timing inactive; DEC-2026-078: homeowner notices in-app, reminders none) and that no homeowner service email exists, and was asked whether to build the in-app notice only or to open a homeowner email channel as well. Recorded as [DEC-2026-090](DECISION-LOG.md). The instruction, verbatim:
+
+> Yes, build in the app notice and also the emails. I want to start adding those. I think that's more professional. Probably nobody checks them, right, but I think that could be an option. The problem with emails: it could scale real quickly and get pricey, right?
+
+It approved the in-app notice and starting homeowner emails. It did not name a reminder, a schedule or an activation date, and did not authorize a migration push, a hosted change, a merge, real sends or a gate opening.
+
+## Booking redesign plan-payment rules — 2026-12-16
+
+Josh answered the four points DEC-2026-088 left open, as presented to him with a recommendation for each, on 2026-12-16 (America/New_York). Recorded as [DEC-2026-089](DECISION-LOG.md). The instruction, verbatim:
+
+> I agree with all four of your recommendations
+
+The four recommendations as presented to him, verbatim:
+
+1. "**A provider declines, or none is found, for one service.** Does the whole plan wait, or can the homeowner pay for the services that are confirmed? I recommend letting them remove the stuck service and pay for the rest; otherwise one unavailable service blocks the whole plan indefinitely."
+2. "**A service in the plan needs a quote.** Does the plan payment wait until that quote is accepted? I recommend yes, so the single payment covers a known total."
+3. "**Single-service fixed-price requests.** These are paid at intake today, before a provider confirms. Keep that, or move them to pay-after-confirmation to match plans? I recommend keeping it for now, since changing it alters a working payment path."
+4. "**Refunds on a combined charge.** I recommend that cancellation and refund rules keep applying per service, with the one charge split behind the scenes. Finance should confirm the split."
+
+It did not authorize a migration push, a hosted change, a merge or activation. Item 4 keeps the finance confirmation of the split open.
+
+## Booking redesign slice 2 decisions — 2026-12-15
+
+Josh answered decisions 3, 4 and 5 of the booking redesign list, as presented to him after slice 1 (TRACE-171), on 2026-12-15 (America/New_York). Recorded as [DEC-2026-088](DECISION-LOG.md). The instruction, verbatim:
+
+> On number 3, I want to go with the alternative, but on 4 and 5, I agree with your recommendations.
+
+The options as presented to him, verbatim:
+
+- **3. When does a multi-service plan get paid?** Recommended: "open payment per service once its provider confirms, so one slow service doesn't hold up the others." Alternative: "one payment for the whole plan after every provider confirms. That is simpler to explain, but the slowest provider delays everything." **He chose the alternative.**
+- **4. What does a homeowner see when a quote is revised?** Recommended: "a "Review revised quote" state showing what changed with the old and new totals, and nothing is charged until they accept the new one." **Approved.**
+- **5. Offer-window wording.** Recommended: "say "Each provider has up to four hours to answer; if they pass, we offer it to the next one." This describes the process without promising when the homeowner gets a yes." **Approved.**
+
+It did not authorize a migration, a payment-path change, a hosted change, a merge or activation, and it did not settle how a plan payment behaves when a provider declines, when a service needs a quote, or how one charge is refunded per service.
+
+## Booking redesign slice 1 and suggestion rules — 2026-12-15
+
+Josh answered the open decisions listed for the booking redesign prototype ([handoff](../prototypes/booking-redesign/README.md), merged in PR #300) on 2026-12-15 (America/New_York). Recorded as [DEC-2026-087](DECISION-LOG.md). The numbers are those of the list given to him in the session that day. The instruction, verbatim:
+
+> Yes, I agree to both 1 and 2 for slice 1, so let's go ahead and implement slice 1. Once that's implemented, present me with 3, 4, and 5 that are needed for slice 2, and then we can work in that direction. Number 11: you used a handwritten list. That's fine. Make sure that it's linked to real offers and that that data is pulled in. I agree with the "no thanks." We don't want to keep hounding people over and over.
+
+What the numbers referred to, as listed to him:
+
+- **1.** Keep early access for people who are not invited; link invited homeowners from the Services page straight to the request.
+- **2.** Prices may be shown before sign-in or invitation: the local price as soon as a ZIP code is entered.
+- **11.** Service suggestions use a hand-written pairing list.
+- **13 ("no thanks").** A declined suggestion stays declined across requests for that service.
+- **3, 4, 5.** Not decided. They are to be presented after slice 1: when a multi-service plan is paid, what a homeowner sees when a quote is revised, and the offer-window wording.
+
+It authorized implementing slice 1 in the application. It did not open public booking (`PUBLIC_BOOKING_OPEN` stays false), change any price, fee, payout, matching or cancellation rule, or authorize a migration, hosted change or merge.
+
 ## Phase 7 delivery milestone closed with exceptions; Phase 8 transition — 2026-12-11
 
 Josh approved the Phase 7 boundary amendment proposed in [PR #286](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/pull/286) §5 ([closeout handoff](PHASE-7-FINAL-CLOSEOUT-HANDOFF.md), head `5ad170a`) on 2026-12-11 (America/New_York). Recorded as [DEC-2026-086](DECISION-LOG.md). The approval, verbatim:
@@ -126,6 +217,7 @@ Josh replied "approved" to the P2B comparison images and the P2C contact sheet, 
 |---|---|---|
 | P2B provider profile (PR #175, merged as `55e9667`) | Visual acceptance of the live-route composition shown in the desktop and phone comparison images, which use synthetic providers | Real phones, screen readers, forced colours, 200% browser zoom and inspection of the production site |
 | P2C illustrative service photos (PR #176) | All 11 photos in [the manifest](../docs/imagery/service-imagery-manifest.json), for the labelled panel below a provider's own media, including the Interior Painting photo showing a worker from behind | Merge or release of PR #176, Codex review, any other placement, and any photo for pressure washing, window cleaning or tree trimming |
+| TRACE-177 illustrative service photos (PR #311), 2026-12-17: “Approve all twelve” | The twelve photos on the review sheet, recorded in [the manifest](../docs/imagery/service-imagery-manifest.json): house cleaning, deep cleaning, gutter cleaning, interior painting, plumbing repair, trash can cleaning, irrigation maintenance, pool service, lawn care, shrub and hedge trimming, tree trimming, pest control. Nine replace photos approved under P2C. Approved as presented: the Unsplash License (not CC0), and a worker's face in profile in the house cleaning and pest control photos. Placements: the labelled provider-profile panel, and beside a service requested without a chosen provider | Merge or release of PR #311, Codex review, and any photo for pressure washing, window cleaning or a ground-level AC condenser. The AC maintenance photo approved under P2C is unchanged and is not shown in the request |
 
 The photos remain illustrative. This approval does not allow them to be presented as a provider's team, completed work, customer results or before-and-after evidence.
 

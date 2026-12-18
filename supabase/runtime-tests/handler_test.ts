@@ -124,6 +124,55 @@ if (["checkout-request", "create-checkout"].includes(name)) {
     delete fixture.MERCURIUS_MONEY_MODE;
   });
 }
+if (name === "checkout-request") {
+  // TRACE-172 (DEC-2026-088): one Stripe session for a plan, with the database's lines and key.
+  Deno.test("checkout-request: a plan opens one session with a line per service and a stable key", async () => {
+    calls = []; unexpected = [];
+    fixture.MERCURIUS_MONEY_MODE = 'test'; fixture.STRIPE_SECRET_KEY = 'sk_test_' + 'synthetic-no-network';
+    const plan = '10000000-0000-4000-8000-000000000172'; const member = '10000000-0000-4000-8000-000000000173';
+    const keys: (string | null)[] = []; const attached: unknown[] = [];
+    let lines = [{ name: 'Synthetic service one', amount: 10000 }, { name: 'Synthetic service two', amount: 5050 }];
+    route = (url, init) => {
+      if (url.pathname === '/auth/v1/user') return json({ id: '10000000-0000-4000-8000-000000000001' });
+      if (url.pathname === '/rest/v1/rpc/money_prepare_plan_checkout') {
+        equal(JSON.parse(String(init?.body)), { p_request: member });
+        return json({ id: plan, amount: 15050, currency: 'usd', stripe_idempotency_key: 'synthetic-plan-key', created_at: new Date().toISOString(),
+          expires_at: new Date(Date.now() + 3_600_000).toISOString(), status: 'prepared', stripe_session_id: null, checkout_url: null, lines });
+      }
+      if (url.pathname === '/v1/checkout/sessions') {
+        keys.push(new Headers(init?.headers).get('idempotency-key'));
+        const fields = new URLSearchParams(String(init?.body));
+        equal(fields.get('line_items[0][price_data][unit_amount]'), '10000');
+        equal(fields.get('line_items[1][price_data][unit_amount]'), '5050');
+        equal(fields.has('line_items[2][price_data][unit_amount]'), false);
+        equal(fields.get('metadata[money_plan_checkout_id]'), plan);
+        equal(fields.get('payment_intent_data[metadata][money_plan_checkout_id]'), plan);
+        equal(fields.has('metadata[money_attempt_id]'), false);
+        equal(fields.has('payment_intent_data[transfer_data][destination]'), false);
+        return json({ id: 'cs_synthetic_plan', url: 'https://checkout.stripe.com/synthetic-plan' });
+      }
+      if (url.pathname === '/rest/v1/rpc/money_attach_plan_checkout') { attached.push(JSON.parse(String(init?.body))); return json(null); }
+    };
+    const response = await request({ plan_request_id: member }, { Authorization: 'Bearer synthetic-user' });
+    equal(response.status, 200); equal((await response.json()).url, 'https://checkout.stripe.com/synthetic-plan');
+    equal(keys, ['synthetic-plan-key']);
+    equal(attached, [{ p_plan: plan, p_session: 'cs_synthetic_plan', p_url: 'https://checkout.stripe.com/synthetic-plan' }]);
+
+    // Lines that do not add up to the recorded amount open nothing at Stripe.
+    lines = [{ name: 'Synthetic service one', amount: 10000 }, { name: 'Synthetic service two', amount: 5000 }];
+    const mismatch = await request({ plan_request_id: member }, { Authorization: 'Bearer synthetic-user' });
+    equal(mismatch.status >= 400, true); await mismatch.body?.cancel();
+    equal(keys.length, 1);
+
+    // A plan request cannot be combined with another target or a partial mode.
+    for (const body of [{ plan_request_id: member, request_id: member }, { plan_request_id: member, mode: 'deposit' }, { plan_request_id: 'not-a-uuid' }]) {
+      const refused = await request(body, { Authorization: 'Bearer synthetic-user' });
+      equal(refused.status, 400); await refused.body?.cancel();
+    }
+    equal(keys.length, 1);
+    delete fixture.MERCURIUS_MONEY_MODE;
+  });
+}
 if (name === "refund-invoice") {
   // TRACE-076: the verified token names the actor; a body field never does.
   const operator = "10000000-0000-4000-8000-000000000076";

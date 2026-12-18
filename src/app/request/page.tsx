@@ -42,11 +42,12 @@ import {
   planningPrice,
   planningSummaryItem,
   type PlanningService,
+  type PlanningSummaryItem,
 } from "@/components/planning/ServicePlanning";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { InterestConfirmation, RequestConfirmation } from "@/components/request/RequestConfirmation";
-import { ServiceAvailabilityList, type AvailabilityItem } from "@/components/request/ServiceAvailabilityList";
+import { ServiceAvailabilityList, describeAvailability, type AvailabilityItem } from "@/components/request/ServiceAvailabilityList";
 import { AddonPicker, type AddonOption } from "@/components/request/AddonPicker";
 import { CodeEntry, OfferChoices } from "@/components/pricing/OfferChoices";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -62,8 +63,12 @@ import { WorkflowStepper, type WorkflowStep } from "@/components/ui/workflow-ste
 import { useServiceCatalog } from "@/hooks/useServiceCatalog";
 import { useTrialAccess } from "@/hooks/useTrialAccess";
 import { BookingClosedState } from "@/components/early-access/BookingClosedState";
-import { activeCells, bookingState, describeCells, earlyAccessServicesFromQuery } from "@/lib/earlyAccessExperience";
+import { activeCells, bookingState, describeCells, earlyAccessServicesFromQuery, type TrialCell } from "@/lib/earlyAccessExperience";
+import { useServiceSuggestions } from "@/hooks/useServiceSuggestions";
+import { providerPhotosFor, useChosenProviders } from "@/hooks/useChosenProviders";
+import { SuggestionPanel, type SuggestionItem } from "@/components/suggestions/SuggestionPanel";
 import { paymentFunctionError, sameOriginReviewUrl } from "@/lib/payments";
+import { parsePlanPayment } from "@/lib/planPayment";
 import {
   centsLabel,
   choiceFromOption,
@@ -247,10 +252,10 @@ export default function RequestServicePage() {
   if (!trial.access.homeowner) return shell(<BookingClosedState reason="not_homeowner" serviceIds={serviceIds} />);
   const booking = bookingState(trial.access);
   if (booking !== "invited") return shell(<BookingClosedState reason={booking} serviceIds={serviceIds} />);
-  return <RequestExperience invitedScope={describeCells(activeCells(trial.access))} />;
+  return <RequestExperience invitedScope={describeCells(activeCells(trial.access))} invitedCells={activeCells(trial.access)} />;
 }
 
-function RequestExperience({ invitedScope }: { invitedScope: string }) {
+function RequestExperience({ invitedScope, invitedCells }: { invitedScope: string; invitedCells: TrialCell[] }) {
   const [errors, setErrors] = useState<FormErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
   const focusNextStep = useRef(false);
@@ -272,6 +277,10 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
   const [availabilityPreview, setAvailabilityPreview] = useState<PreviewState | null>(null);
   const [finalPreview, setFinalPreview] = useState<PreviewState | null>(null);
   const [interestSentFor, setInterestSentFor] = useState<string[]>([]);
+  // TRACE-173 (DEC-2026-087 item 4): what the last suggestion action did, announced in the panel.
+  const [suggestionNotice, setSuggestionNotice] = useState<string | null>(null);
+  // TRACE-174: prices shown when a submission was refused as changed, for the terms then on screen.
+  const [priceChanges, setPriceChanges] = useState<{ signature: string; was: Record<string, number | null> } | null>(null);
   const [submissionUnknown, setSubmissionUnknown] = useState(false);
   const [keyConflict, setKeyConflict] = useState(false);
   const [postSave, setPostSave] = useState<PostSave | null>(null);
@@ -295,6 +304,8 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
     firstName, lastName, email, phone, smsUpdates, serviceOverrides, preferredProviders, preferredProviderNames,
     packageSelections, questionAnswers, addonQuantities, submissionKey, saved,
   } = draft;
+  // TRACE-176: a provider the homeowner chose is carried through with their public logo and photos.
+  const chosenProviders = useChosenProviders(Object.values(preferredProviders));
   const update = useCallback((patch: Partial<RequestDraft> | ((current: RequestDraft) => Partial<RequestDraft>)) => {
     setDraft((current) => ({ ...current, ...(typeof patch === "function" ? patch(current) : patch) }));
   }, []);
@@ -528,6 +539,35 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
   }, [normalizedZip, previewSelections]);
 
   const availabilitySignature = previewSignature("availability", normalizedZip, previewSelections("availability"));
+
+  /** The frequency a service enters the plan with: the requested one when priced, else the first priced one. */
+  const entryFrequency = useCallback((id: string): Frequency | undefined => {
+    const service = requestServiceOptions.find((item) => item.id === id);
+    const requested = frequencies[id] ?? service?.defaultFrequency;
+    const firstLive = service?.frequencies.find((item) => servicePrice(service, item) > 0);
+    return requested && service && servicePrice(service, requested) > 0 ? requested : firstLive ?? requested;
+  }, [frequencies, requestServiceOptions]);
+
+  // TRACE-173/175: suggested on the services step and once more on the review, by one rule.
+  const suggestionCatalogIds = useMemo(() => requestServiceOptions.filter((service) => service.id !== otherServiceId).map((service) => service.id), [requestServiceOptions]);
+  const suggested = useServiceSuggestions({
+    userId: user?.id ?? null,
+    enabled: coverageStatus === "covered" && !saved && (step === "services" || step === "contact"),
+    zipCode: normalizedZip,
+    baseIds: selectedIds,
+    catalogIds: suggestionCatalogIds,
+    invitedCells,
+    frequencyFor: entryFrequency,
+  });
+  const suggestions: SuggestionItem[] = suggested.suggestions.map((item) => ({
+    id: item.id,
+    base: item.base,
+    name: requestServiceOptions.find((service) => service.id === item.id)?.name ?? formatServiceName(item.id),
+    baseName: requestServiceOptions.find((service) => service.id === item.base)?.name ?? formatServiceName(item.base),
+    reason: item.reason,
+    cadence: planningFrequencyLabel(entryFrequency(item.id) ?? "one-time"),
+    price: item.exact ? formatMoney(item.total) : `From ${formatMoney(item.total)}`,
+  }));
   const finalSignature = previewSignature("final", normalizedZip, previewSelections("final"));
 
   // Once location and configuration are known, each selection's local outcome is checked early.
@@ -677,14 +717,23 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
       setErrors((current) => withoutKey(withoutKey(current, `availability-${id}`), `submission-${id}`));
       return;
     }
-    const service = requestServiceOptions.find((item) => item.id === id);
-    const requested = frequencies[id] ?? service?.defaultFrequency;
-    const firstLive = service?.frequencies.find((item) => servicePrice(service, item) > 0);
-    const frequency = requested && service && servicePrice(service, requested) > 0 ? requested : firstLive ?? requested;
+    const frequency = entryFrequency(id);
     update((current) => ({
       selectedIds: [...current.selectedIds, id],
       frequencies: frequency ? { ...current.frequencies, [id]: frequency } : current.frequencies,
     }));
+  }
+
+  function addSuggestion(item: SuggestionItem) {
+    if (selectedIds.includes(item.id)) return;
+    toggleService(item.id);
+    setSuggestionNotice(`${item.name} added to your plan.`);
+  }
+
+  // "No thanks" is remembered for the account: the suggestion is not offered beside this service again.
+  function declineSuggestion(item: SuggestionItem) {
+    suggested.decline(item);
+    setSuggestionNotice(`Okay. We won’t suggest ${item.name} with ${item.baseName} again.`);
   }
 
   function changeServiceFrequency(id: string, frequency: Frequency) {
@@ -958,6 +1007,15 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
         const message = refusalMessage(outcome, service?.name ?? formatServiceName(outcome.service_id), formatMoney);
         if (message) nextErrors[`availability-${outcome.service_id}`] = `${message} Nothing was submitted.`;
       }
+      // TRACE-174: keep what the homeowner was shown, so the change is stated as was and now.
+      const changedPrices = result.outcomes.filter((outcome) => outcome.outcome === "price_changed");
+      setPriceChanges(changedPrices.length ? {
+        signature: finalSignature,
+        was: Object.fromEntries(changedPrices.map((outcome) => {
+          const shown = availabilityFor("final", outcome.service_id);
+          return [outcome.service_id, shown && shown !== "error" && shown.kind === "fixed" && shown.exact ? shown.total : null];
+        })),
+      } : null);
       // TRACE-116: an offer that changed is cleared, never re-applied at another saving.
       const changedOffers = result.outcomes.filter((outcome) => outcome.outcome === "promotion_changed").map((outcome) => outcome.service_id);
       if (changedOffers.length) {
@@ -1054,6 +1112,14 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
       matching[request.request_id] = error ? "failed" : "started";
     }
     if (Object.keys(matching).length) rows = await readRequests(record);
+    // TRACE-172 (DEC-2026-088): when plan checkout is activated, a plan with more than one service
+    // is paid once, later. A failed read keeps the wording that promises nothing.
+    if (requests.length > 1) {
+      const { data, error } = await createClient().rpc("homeowner_plan_payment", { p_request: requests[0].request_id });
+      if (!error && parsePlanPayment(data)?.activated) {
+        setPostSave((current) => current && current.checkout.kind === "not_offered" ? { ...current, checkout: { kind: "not_offered", reason: "plan" } } : current);
+      }
+    }
     setPostSave((current) => current && { ...current, loading: false, readback: rows, readbackFailed: rows === null, matching: { ...current.matching, ...matching } });
 
     const payableRow = rows?.find((row) => row.id === payable?.request_id);
@@ -1247,10 +1313,20 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
     cadence: planningFrequencyLabel(frequencies[service.id] ?? service.defaultFrequency),
     availability: availabilityFor(step === "contact" ? "final" : "availability", service.id),
     preferredProviderName: preferredProviderNames[service.id],
+    ...(chosenProviders.get(preferredProviders[service.id] ?? "") ? (() => {
+      const provider = chosenProviders.get(preferredProviders[service.id])!;
+      return { provider: { name: provider.name, logoUrl: provider.logoUrl, location: provider.location, photos: providerPhotosFor(provider, service.id) } };
+    })() : {}),
     explicitOffering: explicitSelection(service.id)?.packageName,
     interestSent: interestSentFor.includes(service.id),
     isSomethingElse: service.id === otherServiceId,
+    frequency: frequencies[service.id] ?? service.defaultFrequency,
+    frequencyOptions: service.frequencies.map((frequency) => ({ value: frequency, label: planningFrequencyLabel(frequency) })),
+    ...(step === "contact" && priceChanges?.signature === finalSignature && service.id in priceChanges.was ? { priceWas: priceChanges.was[service.id] } : {}),
   }));
+  const changeFrequencyInPlace = (serviceId: string, frequency: string) => {
+    if (isPricingFrequency(frequency)) changeServiceFrequency(serviceId, frequency);
+  };
   const interestOnly = step === "contact" && selectedServices.length > 0 && reviewItems.every((item) => item.interestSent);
 
   const pageShell = (content: ReactNode) => (
@@ -1304,6 +1380,11 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
     const checkoutAvailable = Boolean(single && single.pricing_mode === "fixed" && single.package_tier_id && saved.photosPending === 0
       && postSave && !postSave.loading && intakeCheckoutAllowed(postSave.readback?.find((row) => row.id === single.request_id)));
     return pageShell(<RequestConfirmation
+      providerChosenFor={Object.keys(preferredProviders)}
+      chosenProviders={Object.fromEntries(Object.entries(preferredProviders).flatMap(([serviceId, contractorId]) => {
+        const provider = chosenProviders.get(contractorId);
+        return provider ? [[serviceId, { name: provider.name, logoUrl: provider.logoUrl, location: provider.location }]] : [];
+      }))}
       services={confirmations}
       loading={postSave?.loading ?? true}
       readbackFailed={postSave?.readbackFailed ?? false}
@@ -1362,9 +1443,12 @@ function RequestExperience({ invitedScope }: { invitedScope: string }) {
           <form ref={formRef} noValidate onSubmit={handleSubmit}>
             <FormErrorSummary errors={errors} />
             <IntakeTrapField inputRef={trapRef} />
-            {step === "services" && <ServicesStep services={requestServiceOptions} categories={catalogCategories} catalogLoading={catalogLoading} catalogError={catalogError} onRetryCatalog={retryCatalog} selectedIds={selectedIds} frequencies={frequencies} preferredProviderNames={preferredProviderNames} otherServiceDetails={otherServiceDetails} onOtherServiceDetails={(value) => update({ otherServiceDetails: value })} onToggle={toggleService} onFrequencyChange={changeServiceFrequency} localStatusFor={(service) => localStatus(service, catalogLoading || catalogError, availabilityFor("availability", service.id), selectedIds.includes(service.id))} onContinue={continueFromServices} />}
-            {step === "details" && <DetailsStep streetAddress={streetAddress} city={city} stateCode={stateCode} zipCode={zipCode} coverageStatus={coverageStatus} coverageResult={coverageResult} preferredDate={preferredDate} preferredEndDate={preferredEndDate} timeOfDay={timeOfDay} description={description} accessMethod={accessMethod} petStatus={petStatus} entryInstructions={entryInstructions} parkingNotes={parkingNotes} photos={photos} photoMessages={photoMessages} selectedServices={selectedServices} availabilityItems={reviewItems} questionsFor={questionsFor} scopeFor={(serviceId) => scopeFor(explicitSelection(serviceId), availabilityFor("availability", serviceId))} questionAnswers={questionAnswers} addonsFor={addonsFor} onAddonQuantity={setAddonQuantity} isSignedIn={!!user} onQuestionAnswer={(serviceId, questionKey, answer) => update((current) => ({ questionAnswers: { ...current.questionAnswers, [serviceId]: { ...(current.questionAnswers[serviceId] ?? {}), [questionKey]: answer } } }))} onStreetAddress={(value) => update({ streetAddress: value })} onCity={(value) => update({ city: value })} onStateCode={(value) => update({ stateCode: value })} onZipCode={(value) => update({ zipCode: value })} onPreferredDate={(value) => update((current) => ({ preferredDate: value, preferredEndDate: current.preferredEndDate && current.preferredEndDate < value ? value : current.preferredEndDate }))} onPreferredEndDate={(value) => update({ preferredEndDate: value })} onTimeOfDay={(value) => update({ timeOfDay: value })} onDescription={(value) => update({ description: value })} onAccessMethod={(value) => update({ accessMethod: value })} onPetStatus={(value) => update({ petStatus: value })} onEntryInstructions={(value) => update({ entryInstructions: value })} onParkingNotes={(value) => update({ parkingNotes: value })} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} onPhotoDrop={handlePhotoDrop} onRetryCoverage={() => void verifyCoverage()} onRetryAvailability={() => void runPreview("availability")} onRemoveService={removeService} onUseAnyProvider={allowAnyProvider} onBack={() => changeStep("services")} />}
-            {step === "contact" && <ContactStep selectedServices={selectedServices} frequencies={frequencies} availabilityItems={reviewItems} coverageStatus={coverageStatus} coverageResult={coverageResult} preferredDate={preferredDate} preferredEndDate={preferredEndDate} timeOfDay={timeOfDay} accessMethod={accessMethod} petStatus={petStatus} entryInstructions={entryInstructions} parkingNotes={parkingNotes} photos={photos} photoUploadProgress={photoUploadProgress} firstName={firstName} lastName={lastName} email={email} phone={phone} smsUpdates={smsUpdates} isSubmitting={isSubmitting} isSignedIn={!!user} submissionUnknown={submissionUnknown} keyConflict={keyConflict} interestOnly={interestOnly} onFinishWithInterest={finishWithInterest} onSubmitAsNew={() => void submitAsNew()} onRemoveService={removeService} onUseAnyProvider={allowAnyProvider} onRegisterInterest={(serviceId) => void registerServiceInterest(serviceId)} onRetryAvailability={() => void runPreview("final")} onFirstName={(value) => update({ firstName: value })} onLastName={(value) => update({ lastName: value })} onEmail={(value) => update({ email: value })} onPhone={(value) => update({ phone: value })} onSmsUpdates={(value) => update({ smsUpdates: value })} onRetryCoverage={() => void verifyCoverage()} onBack={() => changeStep("details")}
+            {step === "services" && <ServicesStep services={requestServiceOptions} categories={catalogCategories} catalogLoading={catalogLoading} catalogError={catalogError} onRetryCatalog={retryCatalog} selectedIds={selectedIds} frequencies={frequencies} preferredProviderNames={preferredProviderNames} otherServiceDetails={otherServiceDetails} onOtherServiceDetails={(value) => update({ otherServiceDetails: value })} onToggle={toggleService} onFrequencyChange={changeServiceFrequency} localStatusFor={(service) => localStatus(service, catalogLoading || catalogError, availabilityFor("availability", service.id), selectedIds.includes(service.id))} onContinue={continueFromServices}
+              suggestions={suggestions} suggestionNotice={suggestionNotice} onAddSuggestion={addSuggestion} onDeclineSuggestion={declineSuggestion}
+              zipCode={zipCode} onZipCode={(value) => update({ zipCode: value })} coverageStatus={coverageStatus} coverageResult={coverageResult} availabilityItems={reviewItems}
+              onRetryCoverage={() => void verifyCoverage()} onRetryAvailability={() => void runPreview("availability")} onRemoveService={removeService} onUseAnyProvider={allowAnyProvider} />}
+            {step === "details" && <DetailsStep streetAddress={streetAddress} city={city} stateCode={stateCode} zipCode={zipCode} coverageStatus={coverageStatus} coverageResult={coverageResult} preferredDate={preferredDate} preferredEndDate={preferredEndDate} timeOfDay={timeOfDay} description={description} accessMethod={accessMethod} petStatus={petStatus} entryInstructions={entryInstructions} parkingNotes={parkingNotes} photos={photos} photoMessages={photoMessages} selectedServices={selectedServices} availabilityItems={reviewItems} questionsFor={questionsFor} scopeFor={(serviceId) => scopeFor(explicitSelection(serviceId), availabilityFor("availability", serviceId))} questionAnswers={questionAnswers} addonsFor={addonsFor} onAddonQuantity={setAddonQuantity} isSignedIn={!!user} onQuestionAnswer={(serviceId, questionKey, answer) => update((current) => ({ questionAnswers: { ...current.questionAnswers, [serviceId]: { ...(current.questionAnswers[serviceId] ?? {}), [questionKey]: answer } } }))} onStreetAddress={(value) => update({ streetAddress: value })} onCity={(value) => update({ city: value })} onStateCode={(value) => update({ stateCode: value })} onZipCode={(value) => update({ zipCode: value })} onPreferredDate={(value) => update((current) => ({ preferredDate: value, preferredEndDate: current.preferredEndDate && current.preferredEndDate < value ? value : current.preferredEndDate }))} onPreferredEndDate={(value) => update({ preferredEndDate: value })} onTimeOfDay={(value) => update({ timeOfDay: value })} onDescription={(value) => update({ description: value })} onAccessMethod={(value) => update({ accessMethod: value })} onPetStatus={(value) => update({ petStatus: value })} onEntryInstructions={(value) => update({ entryInstructions: value })} onParkingNotes={(value) => update({ parkingNotes: value })} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} onPhotoDrop={handlePhotoDrop} onRetryCoverage={() => void verifyCoverage()} onRetryAvailability={() => void runPreview("availability")} onRemoveService={removeService} onUseAnyProvider={allowAnyProvider} onFrequencyChange={changeFrequencyInPlace} onBack={() => changeStep("services")} />}
+            {step === "contact" && <ContactStep selectedServices={selectedServices} frequencies={frequencies} availabilityItems={reviewItems} coverageStatus={coverageStatus} coverageResult={coverageResult} preferredDate={preferredDate} preferredEndDate={preferredEndDate} timeOfDay={timeOfDay} accessMethod={accessMethod} petStatus={petStatus} entryInstructions={entryInstructions} parkingNotes={parkingNotes} photos={photos} photoUploadProgress={photoUploadProgress} firstName={firstName} lastName={lastName} email={email} phone={phone} smsUpdates={smsUpdates} isSubmitting={isSubmitting} isSignedIn={!!user} submissionUnknown={submissionUnknown} keyConflict={keyConflict} interestOnly={interestOnly} onFinishWithInterest={finishWithInterest} onSubmitAsNew={() => void submitAsNew()} onRemoveService={removeService} onUseAnyProvider={allowAnyProvider} onRegisterInterest={(serviceId) => void registerServiceInterest(serviceId)} onRetryAvailability={() => void runPreview("final")} onFrequencyChange={changeFrequencyInPlace} suggestions={suggestions} suggestionNotice={suggestionNotice} onAddSuggestion={addSuggestion} onDeclineSuggestion={declineSuggestion} onFirstName={(value) => update({ firstName: value })} onLastName={(value) => update({ lastName: value })} onEmail={(value) => update({ email: value })} onPhone={(value) => update({ phone: value })} onSmsUpdates={(value) => update({ smsUpdates: value })} onRetryCoverage={() => void verifyCoverage()} onBack={() => changeStep("details")}
               offers={offerItems} offersChecking={offersChecking} offersError={offersError} onRetryOffers={() => setPromotionRefresh((value) => value + 1)}
               onChooseOffer={choosePromotion} onApplyCode={applyPromotionCode} />}
           </form>
@@ -1430,14 +1514,38 @@ function localStatus(service: ServiceOption, catalogUnknown: boolean, availabili
     if (availability.kind === "unavailable") return { label: "Not available yet in your area", detail: "No eligible provider offers this at your address. You can remove it, or ask us to notify you on the review step." };
     if (availability.kind === "promotion") return { label: "Online pricing unavailable", detail: "This service’s current price can’t be booked online yet." };
   }
+  // TRACE-171: once the ZIP code is checked, a quote or blocked selection says so on its card,
+  // in the same words the availability list uses.
+  if (selected && availability && availability !== "error" && availability.kind === "fixed") {
+    // A fixed price here: the card keeps its cadence choice when the catalog lists one, and
+    // otherwise says it is available rather than repeating the catalog's wider status.
+    if (service.availability === "fixed" && service.frequencies.some((frequency) => servicePrice(service, frequency) > 0)) return undefined;
+    const state = describeAvailability({ serviceId: service.id, name: service.name, cadence: "", availability, interestSent: false, isSomethingElse: false }, formatMoney);
+    return { label: state.label, detail: state.detail };
+  }
+  if (selected && availability && availability !== "error" && (availability.kind === "quote" || availability.kind === "needs_attention")) {
+    const state = describeAvailability({ serviceId: service.id, name: service.name, cadence: "", availability, interestSent: false, isSomethingElse: false }, formatMoney);
+    return { label: state.label, detail: state.detail };
+  }
   if (catalogUnknown) return undefined;
   const live = service.frequencies.some((frequency) => servicePrice(service, frequency) > 0);
   if (service.availability === "fixed" && !live && service.promotedFrequencies?.length) {
     return { label: "Online pricing unavailable", detail: "This service’s current price can’t be booked online yet." };
   }
-  if (service.availability === "sourcing") return { label: "Not available yet", detail: "No provider offers this service yet. Keep it in your plan and we’ll confirm on the next step; you can ask to be notified." };
-  if (service.availability === "quote") return { label: "Quote required", detail: "Providers quote this service. We check your address on the next step; nothing is priced or booked until you accept a quote." };
+  if (service.availability === "sourcing") return { label: "Not available yet", detail: "No provider offers this service yet. Keep it in your plan and we’ll check it for your ZIP code; you can ask to be notified." };
+  if (service.availability === "quote") return { label: "Quote required", detail: "Providers quote this service. Add your ZIP code to check it where you live; nothing is priced or booked until you accept a quote." };
   return undefined;
+}
+
+/** A plan-summary line as the ZIP check found it (TRACE-171): never a published rate. */
+function localSummaryItem(published: PlanningSummaryItem, item: AvailabilityItem): PlanningSummaryItem {
+  const availability = item.availability;
+  if (availability === undefined) return { ...published, availability: "sourcing", price: 0, statusLabel: "Checking", note: "Confirming providers and price" };
+  const state = describeAvailability(item, formatMoney);
+  if (availability === "error") return { ...published, availability: "sourcing", price: 0, statusLabel: "Not checked", note: state.label };
+  if (availability.kind === "fixed") return { ...published, availability: "fixed", price: availability.total, priceLabel: state.amount, note: availability.exact ? published.cadence : `${published.cadence} · depends on your answers` };
+  if (availability.kind === "quote") return { ...published, availability: "quote", price: 0, statusLabel: state.amount, note: `${published.cadence} · ${state.label.toLowerCase()}` };
+  return { ...published, availability: "sourcing", price: 0, statusLabel: availability.kind === "needs_attention" ? "Needs attention" : "Not available", note: state.label };
 }
 
 function scopeFor(explicit: PublicPackageSelection | undefined, availability: ServiceAvailability | "error" | undefined) {
@@ -1474,7 +1582,24 @@ function ServicesStep({
   onFrequencyChange,
   localStatusFor,
   onContinue,
+  zipCode,
+  onZipCode,
+  coverageStatus,
+  coverageResult,
+  availabilityItems,
+  onRetryCoverage,
+  onRetryAvailability,
+  onRemoveService,
+  onUseAnyProvider,
+  suggestions,
+  suggestionNotice,
+  onAddSuggestion,
+  onDeclineSuggestion,
 }: {
+  suggestions: SuggestionItem[];
+  suggestionNotice: string | null;
+  onAddSuggestion: (item: SuggestionItem) => void;
+  onDeclineSuggestion: (item: SuggestionItem) => void;
   services: ServiceOption[];
   categories: RequestCategory[];
   catalogLoading: boolean;
@@ -1489,6 +1614,16 @@ function ServicesStep({
   onFrequencyChange: (id: string, value: Frequency) => void;
   localStatusFor: (service: ServiceOption) => { label: string; detail: string } | undefined;
   onContinue: () => void;
+  zipCode: string;
+  onZipCode: (value: string) => void;
+  coverageStatus: RequestCoverageStatus;
+  coverageResult: RequestCoverageResult | null;
+  /** Each selection's outcome for the entered ZIP code, from the availability preview. */
+  availabilityItems: AvailabilityItem[];
+  onRetryCoverage: () => void;
+  onRetryAvailability: () => void;
+  onRemoveService: (serviceId: string) => void;
+  onUseAnyProvider: (serviceId: string) => void;
 }) {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [browseAll, setBrowseAll] = useState(false);
@@ -1496,11 +1631,51 @@ function ServicesStep({
   const catalogServices = services.filter((service) => service.id !== otherServiceId);
   const catchAll = services.find((service) => service.id === otherServiceId);
   const selected = services.filter((service) => selectedIds.includes(service.id));
+  // TRACE-171 (DEC-2026-087): with a covered ZIP code the plan shows what the availability
+  // preview returned for it, never the published rate. Without one it stays on published rates.
+  const zip = zipCode.trim().slice(0, 5);
+  const local = coverageStatus === "covered" && /^\d{5}$/.test(zip);
+  const localItem = (serviceId: string) => local ? availabilityItems.find((item) => item.serviceId === serviceId) : undefined;
   const summaryItems = selected.map((service) => {
     const frequency = frequencies[service.id] ?? service.defaultFrequency;
-    return planningSummaryItem(toPlanningService(service), frequency);
+    const published = planningSummaryItem(toPlanningService(service), frequency);
+    const item = localItem(service.id);
+    return item ? localSummaryItem(published, item) : published;
   });
   const publishedTotal = selected.reduce((total, service) => total + servicePrice(service, frequencies[service.id] ?? service.defaultFrequency), 0);
+  const localLines = local ? selected.map((service) => localItem(service.id)?.availability) : [];
+  const localFixed = localLines.flatMap((availability) => availability && availability !== "error" && availability.kind === "fixed" ? [availability] : []);
+  const localAttention = localLines.filter((availability) => availability === "error"
+    || (availability && availability.kind !== "fixed" && availability.kind !== "quote")).length;
+  const localPending = localLines.filter((availability) => availability === undefined).length;
+  const firstAttentionId = local ? selected.find((service) => {
+    const availability = localItem(service.id)?.availability;
+    return availability === "error" || (availability && availability.kind !== "fixed" && availability.kind !== "quote");
+  })?.id : undefined;
+  const totalRows = local
+    ? [{
+        key: "local",
+        label: `${localFixed.some((availability) => !availability.exact) ? "Starting prices" : "Fixed prices"} in ${zip}`,
+        amount: localFixed.reduce((total, availability) => total + availability.total, 0),
+        detail: localPending > 0 ? "Checking your plan" : localFixed.some((availability) => !availability.exact) ? "Final price depends on your answers" : "Checked again when you submit",
+        emphasis: true,
+      }]
+    : [{ key: "published", label: "Published rates", amount: publishedTotal, detail: "Confirmed for your address before you submit", emphasis: true }];
+  const summaryLabels = local ? {
+    intro: `Checked for ${zip}. Prices and availability are confirmed again when you submit.`,
+    priced: `Priced in ${zip}`,
+    other: "Quote or needs attention",
+    otherNotice: localAttention > 0
+      ? `${localAttention} service${localAttention === 1 ? " needs" : "s need"} attention before you can submit. See the list under your ZIP code.`
+      : null,
+    mobileStatus: localPending > 0 ? `checking ${zip}` : localAttention > 0 ? `${localAttention} need${localAttention === 1 ? "s" : ""} attention` : `checked for ${zip}`,
+    // TRACE-174: one tap to the first service that needs attention; the list is far above the bar.
+    ...(firstAttentionId ? { attention: { label: localAttention === 1 ? "Review 1 service that needs attention" : `Review ${localAttention} services that need attention`, onReview: () => {
+      const row = document.getElementById(`availability-${firstAttentionId}`);
+      row?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+      row?.focus({ preventScroll: true });
+    } } } : {}),
+  } : undefined;
   const availableCategories = categories.filter((category) =>
     catalogServices.some((service) => service.categoryId === category.id),
   );
@@ -1517,6 +1692,13 @@ function ServicesStep({
     || `${service.name} ${service.description}`.toLowerCase().includes(normalizedSearch),
   );
 
+  /** "$100.00 in 33904" on a selected card whose fixed price was confirmed for the ZIP code. */
+  function localPriceFor(serviceId: string) {
+    const item = selectedIds.includes(serviceId) ? localItem(serviceId) : undefined;
+    if (!item?.availability || item.availability === "error" || item.availability.kind !== "fixed") return undefined;
+    return `${describeAvailability(item, formatMoney).amount} in ${zip}`;
+  }
+
   function renderServiceCard(service: ServiceOption, layout: "tile" | "row" = "tile") {
     const frequency = frequencies[service.id] ?? service.defaultFrequency;
     return (
@@ -1530,6 +1712,7 @@ function ServicesStep({
         requestedProviderName={preferredProviderNames[service.id]}
         layout={layout}
         localStatus={localStatusFor(service)}
+        localPrice={localPriceFor(service.id)}
       />
     );
   }
@@ -1544,9 +1727,29 @@ function ServicesStep({
           What does your home need?
         </h2>
         <p className="mt-2 max-w-2xl leading-6 text-muted-foreground">
-          Choose one or more services. Prices shown here are the lowest published rates; on the next step we check which providers serve your address and confirm the price there.
+          Choose one or more services. Add your ZIP code to see each one’s price and availability where you live; until then, prices shown are the lowest published rates.
         </p>
       </div>
+
+      <section aria-labelledby="service-zip-heading" className="mb-8 rounded-2xl border border-accent-border bg-accent-subtle/35 p-4 sm:p-5">
+        <h3 id="service-zip-heading" className="text-lg font-semibold">Where is the home?</h3>
+        <div className="mt-3 max-w-xs">
+          <FormField id="serviceZip" label="ZIP code" help="Used to check providers and prices. You’ll add the full address on the next step.">{control => <Input {...control} autoComplete="postal-code" inputMode="numeric" maxLength={10} className="h-12 bg-background" value={zipCode} onChange={(event) => onZipCode(event.target.value.replace(/[^\d-]/g, ""))} />}</FormField>
+        </div>
+        {coverageStatus !== "idle" && (
+          <div className="mt-4"><CoverageStatusPanel status={coverageStatus} result={coverageResult} onRetry={onRetryCoverage} /></div>
+        )}
+        {local && availabilityItems.length > 0 && (
+          <div className="mt-4">
+            <ServiceAvailabilityList headingId="services-availability" heading={`Your plan in ${zip}`} items={availabilityItems} formatMoney={formatMoney} onRemove={onRemoveService} onUseAnyProvider={onUseAnyProvider} onRetry={onRetryAvailability} />
+          </div>
+        )}
+        {local && availabilityItems.length > 0 && (
+          <SuggestionPanel className="mt-4" headingId="service-suggestions-heading" heading="Worth considering"
+            intro={`Available in ${zip} at the price shown. Nothing is added unless you choose it.`}
+            items={suggestions} notice={suggestionNotice} onAdd={onAddSuggestion} onDecline={onDeclineSuggestion} />
+        )}
+      </section>
 
       {catalogError && (
         <div className="mb-8">
@@ -1646,7 +1849,8 @@ function ServicesStep({
 
         <PlanningPlanSummary
           items={summaryItems}
-          totalRows={[{ key: "published", label: "Published rates", amount: publishedTotal, detail: "Confirmed for your address before you submit", emphasis: true }]}
+          totalRows={totalRows}
+          labels={summaryLabels}
           actionLabel="Continue to your home"
           onAction={onContinue}
           onRemove={onToggle}
@@ -1701,6 +1905,7 @@ type DetailsStepProps = {
   onPhotoDrop: (event: DragEvent<HTMLLabelElement>) => void;
   onRetryCoverage: () => void;
   onRetryAvailability: () => void;
+  onFrequencyChange: (serviceId: string, frequency: string) => void;
   onRemoveService: (serviceId: string) => void;
   onUseAnyProvider: (serviceId: string) => void;
   onBack: () => void;
@@ -1753,7 +1958,7 @@ function DetailsStep(props: DetailsStepProps) {
           <CoverageStatusPanel status={props.coverageStatus} result={props.coverageResult} onRetry={props.onRetryCoverage} />
 
           {props.coverageStatus === "covered" && props.availabilityItems.length > 0 && (
-            <ServiceAvailabilityList headingId="details-availability" items={props.availabilityItems} formatMoney={formatMoney} onRemove={props.onRemoveService} onUseAnyProvider={props.onUseAnyProvider} onRetry={props.onRetryAvailability} />
+            <ServiceAvailabilityList headingId="details-availability" items={props.availabilityItems} formatMoney={formatMoney} onRemove={props.onRemoveService} onUseAnyProvider={props.onUseAnyProvider} onRetry={props.onRetryAvailability} onFrequencyChange={props.onFrequencyChange} />
           )}
         </CardContent>
       </Card>
@@ -2106,6 +2311,7 @@ type ContactStepProps = {
   onUseAnyProvider: (serviceId: string) => void;
   onRegisterInterest: (serviceId: string) => void;
   onRetryAvailability: () => void;
+  onFrequencyChange: (serviceId: string, frequency: string) => void;
   onFirstName: (value: string) => void;
   onLastName: (value: string) => void;
   onEmail: (value: string) => void;
@@ -2119,6 +2325,10 @@ type ContactStepProps = {
   onRetryOffers: () => void;
   onChooseOffer: (serviceId: string, option: PromotionOption | null) => void;
   onApplyCode: (serviceId: string, code: string) => void;
+  suggestions: SuggestionItem[];
+  suggestionNotice: string | null;
+  onAddSuggestion: (item: SuggestionItem) => void;
+  onDeclineSuggestion: (item: SuggestionItem) => void;
 };
 
 function ContactStep(props: ContactStepProps) {
@@ -2137,7 +2347,9 @@ function ContactStep(props: ContactStepProps) {
   const submitLabel = props.submissionUnknown ? "Check and finish submitting"
     : !covered
     ? props.coverageStatus === "waitlist" ? "Join the service-area list" : props.coverageStatus === "error" ? "Check coverage again" : "Notify me when coverage expands"
-    : props.isSignedIn ? "Request service" : "Sign in to request service";
+    : !props.isSignedIn ? "Sign in to request service"
+    : props.availabilityItems.some((item) => item.priceWas !== undefined && item.availability && item.availability !== "error" && item.availability.kind === "fixed" && item.availability.exact && item.availability.total !== item.priceWas)
+    ? "Accept new price and request service" : "Request service";
 
   return (
     <div>
@@ -2169,7 +2381,12 @@ function ContactStep(props: ContactStepProps) {
           )}
 
           {covered && props.availabilityItems.length > 0 && (
-            <ServiceAvailabilityList headingId="review-availability" items={props.availabilityItems} formatMoney={formatMoney} onRemove={props.onRemoveService} onUseAnyProvider={props.onUseAnyProvider} onRegisterInterest={props.onRegisterInterest} onRetry={props.onRetryAvailability} />
+            <ServiceAvailabilityList headingId="review-availability" items={props.availabilityItems} formatMoney={formatMoney} onRemove={props.onRemoveService} onUseAnyProvider={props.onUseAnyProvider} onRegisterInterest={props.onRegisterInterest} onRetry={props.onRetryAvailability} onFrequencyChange={props.onFrequencyChange} />
+          )}
+          {covered && props.availabilityItems.length > 0 && (
+            <SuggestionPanel headingId="review-suggestions-heading" heading="Before you send"
+              intro="Often requested together, and available at this address at the price shown. Nothing is added unless you choose it."
+              items={props.suggestions} notice={props.suggestionNotice} onAdd={props.onAddSuggestion} onDecline={props.onDeclineSuggestion} />
           )}
 
           {covered && (props.offers.length > 0 || props.offersError) && (

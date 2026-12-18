@@ -7,6 +7,7 @@ import type { SubmittedRequest } from "@/lib/requestSubmission";
 import type { requestStatusPresentation } from "@/components/ui/status";
 import { canonicalRequestState, type RequestState } from "./lifecycle";
 import { serviceRequestStatuses } from "./serviceRequestStatus";
+import { OFFER_WINDOW_COPY } from "./offerStatus";
 
 export type RequestReadback = {
   id: string;
@@ -22,7 +23,8 @@ export type RequestReadback = {
 
 export type MatchingStart = "not_needed" | "started" | "failed";
 export type CheckoutState =
-  | { kind: "not_offered"; reason: "quote" | "multiple" }
+  // "plan": TRACE-172 (DEC-2026-088), one payment for the plan after every provider confirms.
+  | { kind: "not_offered"; reason: "quote" | "multiple" | "plan" }
   | { kind: "failed" }
   | { kind: "pending" };
 
@@ -145,8 +147,8 @@ export function describeConfirmation(input: ConfirmationInput): ServiceConfirmat
     }
     if (row.matching_status === "offered") {
       return { ...base, status: "matching", summary: mode === "fixed"
-        ? "Offered to an eligible provider. No provider has accepted yet."
-        : "Offered to an eligible provider for a quote. No provider has accepted yet.", provider, payment };
+        ? `Offered to an eligible provider. No provider has accepted yet.${preferred ? "" : ` ${OFFER_WINDOW_COPY}`}`
+        : `Offered to an eligible provider for a quote. No provider has accepted yet.${preferred ? "" : ` ${OFFER_WINDOW_COPY}`}`, provider, payment };
     }
     if (row.matching_status === "quote_pending") {
       return { ...base, status: "quote_required", summary: "Waiting for a quote. Nothing is scheduled until you accept one.", provider, payment };
@@ -180,6 +182,7 @@ function paymentLine(mode: ServiceConfirmation["mode"], amount: number | null, r
   if (mode === "deposit_quote") return "Quote required. Any deposit is set only when you accept a quote. Nothing has been charged.";
   if (mode === "custom_quote") return "Quote required. No amount is set yet and nothing has been charged.";
   if (checkout.kind === "failed") return `${price}. Payment didn’t start from this page. Check this request in your dashboard before paying.`;
+  if (checkout.kind === "not_offered" && checkout.reason === "plan") return `${price}. You pay once for the whole plan, after every provider has confirmed. Nothing has been charged.`;
   if (checkout.kind === "not_offered" && checkout.reason === "multiple") return `${price}. Online payment isn’t available for a plan with more than one service, so payment wasn’t requested.`;
   return `${price}. Payment isn’t complete until secure checkout confirms it.`;
 }

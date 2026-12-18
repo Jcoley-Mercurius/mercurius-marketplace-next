@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  draftsFromItems, draftsFromPricingInputs, parseQuoteItems, proposalSendable, quoteApproval, quoteWindowOpen, vendorQuoteView,
+  draftsFromItems, draftsFromPricingInputs, parseQuoteItems, proposalSendable, quoteApproval, quoteRevisionChanges, quoteWindowOpen, vendorQuoteView,
   type QuoteItemDraft, type QuoteProposal, type QuoteTerms,
 } from "@/lib/quoteProposals";
 
@@ -98,5 +98,36 @@ describe("proposalSendable", () => {
     expect(proposalSendable(proposal(), { contractor_id: "c2", quote_revision: 0 })).toBe(false);
     expect(proposalSendable(proposal(), { contractor_id: "c1", quote_revision: 1 })).toBe(false);
     expect(proposalSendable(proposal({ status: "returned" }), { contractor_id: "c1", quote_revision: 0 })).toBe(false);
+  });
+});
+
+describe("quoteRevisionChanges (TRACE-172, DEC-2026-088)", () => {
+  const item = (kind: string, description: string, amount_cents: number) => ({ kind, description, quantity: 1, unit_cents: amount_cents, amount_cents });
+  const earlier = terms({ items: [item("labor", "Stump removal", 20000), item("addon", "Haul-away", 5000)], subtotal_cents: 25000 });
+
+  it("compares subtotals while tax is pending on either quote, and lists each changed line", () => {
+    const revised = terms({ items: [item("labor", "stump removal ", 24000), item("materials", "Fill dirt", 3000), item("discount", "Neighbor discount", 1000)], subtotal_cents: 26000,
+      tax_status: "confirmed", tax_cents: 0, total_cents: 26000 });
+    expect(quoteRevisionChanges(earlier as never, revised as never)).toEqual({
+      basis: "subtotal", before_cents: 25000, after_cents: 26000, scopeChanged: false,
+      lines: [
+        { change: "changed", kind: "labor", description: "stump removal ", before_cents: 20000, after_cents: 24000 },
+        { change: "added", kind: "materials", description: "Fill dirt", after_cents: 3000 },
+        { change: "added", kind: "discount", description: "Neighbor discount", after_cents: -1000 },
+        { change: "removed", kind: "addon", description: "Haul-away", before_cents: 5000 },
+      ],
+    });
+  });
+
+  it("compares totals only when both quotes have confirmed tax", () => {
+    const before = terms({ ...earlier, tax_status: "confirmed", tax_cents: 1500, total_cents: 26500 });
+    const after = terms({ ...earlier, scope: "A different scope", tax_status: "confirmed", tax_cents: 1500, total_cents: 26500 });
+    expect(quoteRevisionChanges(before as never, after as never)).toEqual({ basis: "total", before_cents: 26500, after_cents: 26500, lines: [], scopeChanged: true });
+  });
+
+  it("matches repeated lines one for one", () => {
+    const before = terms({ items: [item("labor", "Visit", 10000), item("labor", "Visit", 10000)] });
+    const after = terms({ items: [item("labor", "Visit", 10000)] });
+    expect(quoteRevisionChanges(before as never, after as never).lines).toEqual([{ change: "removed", kind: "labor", description: "Visit", before_cents: 10000 }]);
   });
 });

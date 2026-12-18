@@ -44,6 +44,22 @@ export type PlanningSummaryItem = {
   price: number;
   priceLabel: string;
   availability: PlanningAvailability;
+  /** Address-specific text for an unpriced line (TRACE-171); replaces "Quote" / "Matching". */
+  statusLabel?: string;
+  /** Address-specific second line; replaces the cadence or "Price confirmed before booking". */
+  note?: string;
+};
+
+/** Wording for a summary whose lines were checked for a ZIP code (TRACE-171). */
+export type PlanningSummaryLabels = {
+  intro?: string;
+  priced?: string;
+  other?: string;
+  /** Replaces the "still need provider matching or a quote" notice; null hides it. */
+  otherNotice?: string | null;
+  mobileStatus?: string;
+  /** TRACE-174: jumps to the first line that needs the homeowner's attention. */
+  attention?: { label: string; onReview: () => void };
 };
 
 export type PlanningTotalRow = {
@@ -66,6 +82,7 @@ export function PlanningServiceCard({
   requestedProviderName,
   showSingleFrequency = true,
   localStatus,
+  localPrice,
 }: {
   service: PlanningService;
   selected: boolean;
@@ -79,11 +96,13 @@ export function PlanningServiceCard({
   showSingleFrequency?: boolean;
   /** Address-specific state (TRACE-098). Replaces the network badge, price and cadence choice. */
   localStatus?: { label: string; detail: string };
+  /** Price confirmed for the homeowner's ZIP code (TRACE-171). Replaces the lowest published price. */
+  localPrice?: string;
 }) {
   const dark = variant === "dark";
   const liveFrequencies = planningLiveFrequencies(service);
   const availableNow = !localStatus && service.availability === "fixed" && liveFrequencies.length > 0;
-  const cardPrice = localStatus ? null : planningCardPriceLabel(service);
+  const cardPrice = localPrice ?? (localStatus ? null : planningCardPriceLabel(service));
   const selectedPackage = service.packageSelections?.[frequency];
   const providerProofs = (selected ? service.providerProofsByFrequency?.[frequency] : service.providerProofs)
     ?? service.providerProofs
@@ -137,8 +156,8 @@ export function PlanningServiceCard({
                 {localStatus
                   ? <Badge variant="secondary" className="w-fit border-border-strong bg-muted text-foreground">{localStatus.label}</Badge>
                   : <PlanningAvailabilityBadge availability={availableNow ? "fixed" : service.availability} variant={variant} />}
-                {layout === "tile" && <PlanningCardPrice variant={variant} label={cardPrice} />}
-                {layout === "row" && <span className="sm:hidden"><PlanningCardPrice variant={variant} label={cardPrice} /></span>}
+                {layout === "tile" && <PlanningCardPrice variant={variant} label={cardPrice} local={Boolean(localStatus)} />}
+                {layout === "row" && <span className="sm:hidden"><PlanningCardPrice variant={variant} label={cardPrice} local={Boolean(localStatus)} /></span>}
               </div>
               {requestedProviderName && (
                 <p className={cn("mt-3 flex items-center gap-1 text-xs font-medium", dark ? "text-accent" : "text-sage-dark")}>
@@ -149,7 +168,7 @@ export function PlanningServiceCard({
           </div>
           {layout === "row" && (
             <>
-              <div className="hidden shrink-0 text-right sm:block"><PlanningCardPrice variant={variant} label={cardPrice} /></div>
+              <div className="hidden shrink-0 text-right sm:block"><PlanningCardPrice variant={variant} label={cardPrice} local={Boolean(localStatus)} /></div>
               <SelectionMark selected={selected} variant={variant} showPlus />
             </>
           )}
@@ -266,6 +285,7 @@ export function PlanningPlanSummary({
   actionClassName,
   showMobileBar = false,
   footer,
+  labels,
 }: {
   items: PlanningSummaryItem[];
   totalRows: PlanningTotalRow[];
@@ -281,6 +301,7 @@ export function PlanningPlanSummary({
   actionClassName?: string;
   showMobileBar?: boolean;
   footer?: ReactNode;
+  labels?: PlanningSummaryLabels;
 }) {
   const dark = variant === "dark";
   const pricedItems = items.filter((item) => item.availability === "fixed" && item.price > 0);
@@ -290,7 +311,7 @@ export function PlanningPlanSummary({
     <>
       <div className={cn("border-b px-5 py-5 sm:px-6", dark ? "border-white/10 bg-white/[0.035]" : "border-accent-border bg-accent-subtle")}>
         <h3 className="flex items-center gap-2 text-lg font-semibold"><ReceiptText className={cn("h-5 w-5", dark ? "text-coral" : "text-accent")} />{title}</h3>
-        <p className={cn("mt-1 text-xs leading-5", dark ? "text-white/45" : "text-foreground")}>Live prices and matching requests stay separate until every rate is confirmed.</p>
+        <p className={cn("mt-1 text-xs leading-5", dark ? "text-white/45" : "text-foreground")}>{labels?.intro ?? "Live prices and matching requests stay separate until every rate is confirmed."}</p>
       </div>
       <div className="space-y-5 p-5 sm:p-6">
         {items.length === 0 ? (
@@ -300,8 +321,8 @@ export function PlanningPlanSummary({
           </div>
         ) : (
           <div className="space-y-4">
-            {pricedItems.length > 0 && <SummaryGroup title="Live-priced" variant={variant}>{pricedItems.map((item) => <SummaryRow key={item.id} item={item} onRemove={onRemove} variant={variant} />)}</SummaryGroup>}
-            {matchingItems.length > 0 && <SummaryGroup title="Needs matching or quote" variant={variant}>{matchingItems.map((item) => <SummaryRow key={item.id} item={item} onRemove={onRemove} variant={variant} />)}</SummaryGroup>}
+            {pricedItems.length > 0 && <SummaryGroup title={labels?.priced ?? "Live-priced"} variant={variant}>{pricedItems.map((item) => <SummaryRow key={item.id} item={item} onRemove={onRemove} variant={variant} />)}</SummaryGroup>}
+            {matchingItems.length > 0 && <SummaryGroup title={labels?.other ?? "Needs matching or quote"} variant={variant}>{matchingItems.map((item) => <SummaryRow key={item.id} item={item} onRemove={onRemove} variant={variant} />)}</SummaryGroup>}
           </div>
         )}
         {items.length > 0 && (
@@ -312,11 +333,14 @@ export function PlanningPlanSummary({
                 <div className="text-right"><p className={cn("font-semibold tabular-nums", row.emphasis ? "text-2xl" : "text-lg")}>{formatPlanningMoney(row.amount)}</p>{row.detail && <p className={cn("text-[10px] uppercase tracking-wider", dark ? "text-white/35" : "text-muted-foreground")}>{row.detail}</p>}</div>
               </div>
             ))}
-            {matchingItems.length > 0 && (
+            {matchingItems.length > 0 && labels?.otherNotice !== null && (
               <div className={cn("flex items-start gap-2 rounded-xl border px-3 py-2.5 text-xs", dark ? "border-coral/20 bg-coral/[0.06] text-white/60" : "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-100")}>
                 <Clock3 className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", dark ? "text-coral" : "text-amber-700")} />
-                <p>{matchingItems.length} service{matchingItems.length === 1 ? "" : "s"} still need provider matching or a quote. No price is included for those items.</p>
+                <p>{labels?.otherNotice ?? `${matchingItems.length} service${matchingItems.length === 1 ? "" : "s"} still need provider matching or a quote. No price is included for those items.`}</p>
               </div>
+            )}
+            {labels?.attention && (
+              <Button type="button" variant="outline" className="min-h-11 w-full" onClick={labels.attention.onReview}>{labels.attention.label}</Button>
             )}
             <PlanningAction label={actionLabel} href={actionHref} onAction={onAction} onBeforeNavigate={onActionBeforeNavigate} disabled={items.length === 0} className={actionClassName} variant={variant} />
             {footer}
@@ -333,8 +357,13 @@ export function PlanningPlanSummary({
       </aside>
       {showMobileBar && items.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border-strong bg-background/95 px-4 py-3 shadow-[0_-12px_35px_-20px_hsl(215_25%_20%_/_0.35)] backdrop-blur lg:hidden [padding-bottom:calc(0.75rem+env(safe-area-inset-bottom))]">
+          {labels?.attention && (
+            <div className="mx-auto mb-2 max-w-2xl">
+              <Button type="button" variant="outline" className="min-h-11 w-full bg-background" onClick={labels.attention.onReview}>{labels.attention.label}</Button>
+            </div>
+          )}
           <div className="mx-auto flex max-w-2xl items-center gap-3">
-            <div className="min-w-0 flex-1"><p className="truncate text-xs text-muted-foreground">{items.length} selected{matchingItems.length > 0 ? ` · ${matchingItems.length} need matching` : " · live-priced"}</p><p className="font-semibold tabular-nums">{primaryTotal ? `${primaryTotal.label}: ${formatPlanningMoney(primaryTotal.amount)}` : "Pricing confirmed after matching"}</p></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-xs text-muted-foreground">{items.length} selected{labels?.mobileStatus ? ` · ${labels.mobileStatus}` : matchingItems.length > 0 ? ` · ${matchingItems.length} need matching` : " · live-priced"}</p><p className="font-semibold tabular-nums">{primaryTotal ? `${primaryTotal.label}: ${formatPlanningMoney(primaryTotal.amount)}` : "Pricing confirmed after matching"}</p></div>
             <PlanningAction label="Continue" onAction={onAction} disabled={false} variant="light" compact />
           </div>
         </div>
@@ -349,7 +378,10 @@ function PlanningAction({ label, href, onAction, onBeforeNavigate, disabled, cla
   return <Button type="button" size={compact ? "default" : "lg"} disabled={disabled} onClick={onAction} className={styles}>{label}<ArrowRight className="h-4 w-4" /></Button>;
 }
 
-function PlanningCardPrice({ variant, label }: { variant: PlanningVariant; label: string | null }) {
+function PlanningCardPrice({ variant, label, local = false }: { variant: PlanningVariant; label: string | null; local?: boolean }) {
+  // With an address-specific status and no price for that address, the status badge is the whole
+  // answer: "Price confirmed before booking" would be wrong for a service that is not available.
+  if (!label && local) return null;
   if (label) return <span className={cn("text-sm font-semibold", variant === "dark" ? "text-white" : "text-foreground")}>{label}</span>;
   return <span className={cn("text-xs", variant === "dark" ? "text-white/45" : "text-muted-foreground")}>Price confirmed before booking</span>;
 }
@@ -366,7 +398,7 @@ function SummaryGroup({ title, children, variant }: { title: string; children: R
 function SummaryRow({ item, onRemove, variant }: { item: PlanningSummaryItem; onRemove: (serviceId: string) => void; variant: PlanningVariant }) {
   const isPriced = item.availability === "fixed" && item.price > 0;
   const dark = variant === "dark";
-  return <div className="group flex items-start gap-2"><span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", isPriced ? "bg-accent" : dark ? "bg-coral" : "bg-amber-500")} /><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><p className="truncate text-sm font-medium">{item.name}</p><p className={cn("shrink-0 text-sm font-semibold", dark && "text-white/75")}>{isPriced ? item.priceLabel : item.availability === "quote" ? "Quote" : "Matching"}</p></div><p className={cn("mt-0.5 text-[11px]", dark ? "text-white/35" : "text-muted-foreground")}>{isPriced ? item.cadence : "Price confirmed before booking"}</p></div><button type="button" onClick={() => onRemove(item.id)} className={cn("rounded-md p-1 transition-colors hover:text-destructive", dark ? "text-white/30 hover:bg-white/5" : "text-muted-foreground hover:bg-destructive/10")} aria-label={`Remove ${item.name}`}><X className="h-3.5 w-3.5" /></button></div>;
+  return <div className="group flex items-start gap-2"><span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", isPriced ? "bg-accent" : dark ? "bg-coral" : "bg-amber-500")} /><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><p className="truncate text-sm font-medium">{item.name}</p><p className={cn("shrink-0 text-sm font-semibold", dark && "text-white/75")}>{isPriced ? item.priceLabel : item.statusLabel ?? (item.availability === "quote" ? "Quote" : "Matching")}</p></div><p className={cn("mt-0.5 text-[11px]", dark ? "text-white/35" : "text-muted-foreground")}>{item.note ?? (isPriced ? item.cadence : "Price confirmed before booking")}</p></div><button type="button" onClick={() => onRemove(item.id)} className={cn("rounded-md p-1 transition-colors hover:text-destructive", dark ? "text-white/30 hover:bg-white/5" : "text-muted-foreground hover:bg-destructive/10")} aria-label={`Remove ${item.name}`}><X className="h-3.5 w-3.5" /></button></div>;
 }
 
 export function PlanningAvailabilityBadge({ availability, variant = "light", className }: { availability: PlanningAvailability; variant?: PlanningVariant; className?: string }) {

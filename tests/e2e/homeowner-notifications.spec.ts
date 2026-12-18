@@ -579,3 +579,29 @@ for (const width of [320, 1440]) {
     expect(store.patches().map((p) => p.url.searchParams.get("id"))).toEqual([`eq.${rowId(2)}`]);
   });
 }
+
+// TRACE-178 (DEC-2026-090): written once by private.plan_ready_notify when every service still in a
+// plan has confirmed terms (SQL 149). The stored row is exactly what the producer writes; the page
+// shows the controlled copy and opens the plan's request on the dashboard.
+const PLAN_READY_BODY = "Every provider in your plan has confirmed. Open your dashboard to review your plan.";
+const PLAN_READY_SHOWN = "Every provider in one of your plans has confirmed. Open your dashboard to review the plan and see what it needs from you.";
+for (const width of [320, 1440]) {
+  test(`plan ready notice ${width}px: shows controlled copy and opens the plan's request`, async ({ page }) => {
+    const store = new Store([
+      row(1, { ...unread, title: "Your plan is ready", body: PLAN_READY_BODY }),
+      row(100, { user_id: OTHER_HOMEOWNER, ...unread, title: "Your plan is ready", body: PLAN_READY_BODY }),
+    ]);
+    await openPage(page, store, { width });
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page).first()).toContainText("Your plan is ready to review");
+    await expect(rows(page).first()).toContainText(PLAN_READY_SHOWN);
+    await expect(main(page)).not.toContainText(PLAN_READY_BODY);
+    await expect(summary(page)).toHaveText("1 unread update");
+    await accessible(page, { timestampContrast: true });
+
+    const destination = jobDestination(page);
+    await rowFor(page, "Your plan is ready to review").click();
+    await destination;
+    expect(store.patches().map((p) => p.url.searchParams.get("id"))).toEqual([`eq.${rowId(1)}`]);
+  });
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bankTransition, canRetryBank, captureJournal, checkout, commercial, earningsJournal, fee, payoutEligibility, processorCostJournal, refundJournal, retained, type CheckoutAttempt, type CommercialTerms } from "../../supabase/functions/_shared/money";
+import { bankTransition, canRetryBank, captureJournal, checkout, commercial, earningsJournal, fee, payoutEligibility, planCheckout, processorCostJournal, refundJournal, retained, type CheckoutAttempt, type CommercialTerms, type PlanCheckoutAttempt } from "../../supabase/functions/_shared/money";
 import { acceptMoneyEvent, normalizeMoneyEvent } from "../../supabase/functions/_shared/moneyWebhook";
 
 const terms: CommercialTerms = { service: 10000, addons: 2000, discount: 2000, adjustment: -1000, tax: 630, tip: 2000, deposit: 3000, currency: "usd", sourceVersion: "synthetic-offering-v1", policyVersion: "CFG-005", taxEvidence: "synthetic-tax-calculation", promotionTerms: "synthetic-approved-terms", commissionRateBps: 1500 };
@@ -81,6 +81,49 @@ describe("checkout uncertainty", () => {
     for (const status of ["captured", "expired", "reconcile"] as const) {
       await expect(checkout({ prepare: async () => ({ ...attempt, status }), attach: async () => {}, flag: async () => {} }, { create: async () => { throw new Error("provider should not run"); } }, "owner", "snapshot-v1", "full", new Date("2026-09-04T00:01:00Z"))).rejects.not.toThrow("provider should not run");
     }
+  });
+});
+
+describe("plan checkout (TRACE-172, DEC-2026-088)", () => {
+  const plan: PlanCheckoutAttempt = { id: "synthetic-plan", amount: 21400, currency: "usd", idempotencyKey: "plan-key", createdAt: "2026-12-16T00:00:00Z", expiresAt: "2026-12-16T01:00:00Z", status: "prepared", sessionId: null, url: null,
+    lines: [{ name: "Synthetic service 1", amount: 10700 }, { name: "Synthetic service 2", amount: 10700 }] };
+  const now = new Date("2026-12-16T00:01:00Z");
+  const quiet = { attach: async () => {}, flag: async () => {} };
+  it("opens one session for the recorded amount, one line per service, with the plan's key", async () => {
+    const inputs: unknown[] = []; const attached: string[] = [];
+    const session = await planCheckout({ prepare: async () => plan, attach: async (id, sessionId) => { attached.push(`${id}:${sessionId}`); }, flag: async () => {} },
+      { create: async input => { inputs.push(input); return { id: "cs_plan", url: "https://checkout.stripe.com/plan" }; } }, "owner", "request-1", now);
+    expect(session).toEqual({ id: "cs_plan", url: "https://checkout.stripe.com/plan" });
+    expect(inputs).toEqual([{ planCheckoutId: "synthetic-plan", amount: 21400, currency: "usd", expiresAt: plan.expiresAt, idempotencyKey: "plan-key", lines: plan.lines }]);
+    expect(attached).toEqual(["synthetic-plan:cs_plan"]);
+  });
+  it("opens nothing when the lines do not add up to the recorded amount", async () => {
+    for (const lines of [[{ name: "A", amount: 10700 }, { name: "B", amount: 10600 }], [{ name: "A", amount: 21400 }], [{ name: "A", amount: 21400 }, { name: "B", amount: 0 }]]) {
+      await expect(planCheckout({ prepare: async () => ({ ...plan, lines }), ...quiet }, { create: async () => { throw new Error("provider should not run"); } }, "owner", "request-1", now))
+        .rejects.toThrow("PLAN_ALLOCATION_MISMATCH");
+    }
+  });
+  it("returns the existing session and never contacts the provider for paid, expired or unresolved plans", async () => {
+    const provider = { create: async () => { throw new Error("provider should not run"); } };
+    expect(await planCheckout({ prepare: async () => ({ ...plan, status: "session_created" as const, sessionId: "cs_plan", url: "https://checkout.stripe.com/plan" }), ...quiet }, provider, "owner", "request-1", now))
+      .toEqual({ id: "cs_plan", url: "https://checkout.stripe.com/plan" });
+    for (const status of ["captured", "expired", "reconcile"] as const) {
+      await expect(planCheckout({ prepare: async () => ({ ...plan, status }), ...quiet }, provider, "owner", "request-1", now)).rejects.not.toThrow("provider should not run");
+    }
+  });
+  it("flags a plan too close to expiry instead of opening a session", async () => {
+    const flagged: string[] = [];
+    await expect(planCheckout({ prepare: async () => plan, attach: async () => {}, flag: async (id, code) => { flagged.push(`${id}:${code}`); } },
+      { create: async () => { throw new Error("provider should not run"); } }, "owner", "request-1", new Date("2026-12-16T00:40:00Z"))).rejects.toThrow("RECONCILIATION_REQUIRED");
+    expect(flagged).toEqual(["synthetic-plan:SESSION_WINDOW_CLOSED"]);
+  });
+  it("maps a plan's payment and expiry to plan events, never to a single attempt", () => {
+    const paid = { id: "evt_plan", type: "payment_intent.succeeded", livemode: false, data: { object: { id: "pi_plan", status: "succeeded", amount_received: 21400, currency: "usd", metadata: { money_plan_checkout_id: "plan" } } } };
+    expect(normalizeMoneyEvent(paid)).toEqual({ id: "evt_plan", type: "plan_capture", payload: { plan_checkout_id: "plan", payment_id: "pi_plan", amount: 21400, currency: "usd" } });
+    expect(() => normalizeMoneyEvent({ ...paid, data: { object: { ...paid.data.object, metadata: { money_plan_checkout_id: "plan", money_attempt_id: "attempt" } } } })).toThrow("AMBIGUOUS_CAPTURE");
+    expect(() => normalizeMoneyEvent({ ...paid, data: { object: { ...paid.data.object, metadata: { money_plan_checkout_id: "" } } } })).toThrow();
+    expect(normalizeMoneyEvent({ id: "evt_plan_expired", type: "checkout.session.expired", livemode: false, data: { object: { id: "cs_plan", status: "expired", mode: "payment", metadata: { money_plan_checkout_id: "plan" } } } }))
+      .toEqual({ id: "evt_plan_expired", type: "plan_checkout_expired", payload: { plan_checkout_id: "plan", session_id: "cs_plan" } });
   });
 });
 

@@ -61,6 +61,12 @@ type Scenario = {
   readbackFails?: () => boolean;
   /** TRACE-116: homeowner_promotion_options; without it promotions are closed, as on production. "fail" is an outage. */
   offers?: (payload: { selections: Selection[]; codes: Record<string, string> }, count: number) => unknown;
+  /** TRACE-173: homeowner_declined_suggestions rows. Without it the read fails, so nothing is suggested. */
+  declines?: { service_id: string; suggested_service_id: string }[];
+  /** Services the invitation covers in 33904; defaults to lawn mowing only. */
+  invitedServices?: string[];
+  /** TRACE-176: the public listing and gallery of a chosen provider; without it the listing read fails. */
+  provider?: { listing: Outcome | null; gallery: Outcome[] };
 };
 
 class Recorder {
@@ -75,6 +81,7 @@ class Recorder {
   checkouts = 0;
   trialReads = 0;
   offers: { selections: Selection[]; codes: Record<string, string> }[] = [];
+  declined: { p_service: string; p_suggested: string }[] = [];
 }
 
 function submittedFor(selections: Selection[], reused = false) {
@@ -119,7 +126,22 @@ async function intake(page: Page, scenario: Scenario = {}) {
     if (path === "/rest/v1/rpc/r0_my_trial_access") {
       record.trialReads += 1;
       const trial = scenario.trial ?? "invited";
+      if (trial === "invited" && scenario.invitedServices) {
+        return route.fulfill({ json: { homeowner: true, cells: scenario.invitedServices.map((service_id) => ({ ...trialCell("active"), service_id, service_name: service_id })) } });
+      }
       return trial === "error" ? route.fulfill({ status: 500, json: { message: "Synthetic outage" } }) : route.fulfill({ json: trialAccess[trial] });
+    }
+    if (path === "/rest/v1/rpc/r0_public_providers" && scenario.provider) return route.fulfill({ json: scenario.provider.listing });
+    if (path === "/rest/v1/contractor_gallery" && scenario.provider) return route.fulfill({ json: scenario.provider.gallery });
+    if (url.pathname.startsWith("/storage/v1/object/public/synthetic-provider/")) {
+      return route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120" fill="#567"/></svg>' });
+    }
+    if (path === "/rest/v1/rpc/homeowner_declined_suggestions" && scenario.declines) {
+      return route.fulfill({ json: [...scenario.declines, ...record.declined.map((call) => ({ service_id: call.p_service, suggested_service_id: call.p_suggested }))] });
+    }
+    if (path === "/rest/v1/rpc/homeowner_decline_suggestion" && scenario.declines) {
+      record.declined.push(request.postDataJSON());
+      return route.fulfill({ status: 204, body: "" });
     }
     if (path === "/rest/v1/rpc/preview_service_request_selections") {
       const payload = request.postDataJSON().p_payload as { stage: string; selections: Selection[] };
@@ -196,7 +218,7 @@ async function intake(page: Page, scenario: Scenario = {}) {
 }
 
 const summary = (page: Page) => page.getByRole("region", { name: "Please check your answers" });
-const submitButton = (page: Page) => page.getByRole("button", { name: /^(Request service|Sign in to request service|Check and finish submitting)$/ });
+const submitButton = (page: Page) => page.getByRole("button", { name: /^(Request service|Accept new price and request service|Sign in to request service|Check and finish submitting)$/ });
 const storedDraft = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("nextRequestFlowState") ?? "{}"));
 
 async function expectAccessible(page: Page) {
@@ -341,6 +363,258 @@ test.describe("coverage and early availability (I1, I2)", () => {
   });
 });
 
+test.describe("local price on the services step (TRACE-171)", () => {
+  const plan = { step: "services", zipCode: "", selectedIds: ["lawn-mowing", "house-cleaning", "pool-service"], frequencies: { "lawn-mowing": "one-time", "house-cleaning": "monthly", "pool-service": "weekly" } };
+  const outcomes = (selection: Selection) => selection.service_id === "lawn-mowing" ? fixed("lawn-mowing", 100)
+    : selection.service_id === "house-cleaning" ? quote("house-cleaning") : unavailable("pool-service");
+  const localPlan = (page: Page) => page.getByRole("region", { name: "Your plan in 33904" });
+
+  test("a ZIP code on step 1 shows each service's local price, model and status; nothing is checked before it", async ({ page }) => {
+    const record = await intake(page, { draft: plan, outcomes, width: 1280 });
+    const aside = page.getByRole("complementary").filter({ hasText: "Your service plan" });
+    await expect(aside).toContainText("Published rates");
+    await expect(page.getByRole("region", { name: /^Your plan in/ })).toHaveCount(0);
+    expect(record.previews).toHaveLength(0);
+
+    await page.getByLabel("ZIP code").fill("33904");
+    await expect(page.getByText("This ZIP code is in our service area")).toBeVisible();
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("Available.");
+    await expect(localPlan(page).locator("#availability-house-cleaning")).toContainText("Quote required.");
+    await expect(localPlan(page).locator("#availability-pool-service")).toContainText("Not available yet in your area.");
+    // A service that is not available here makes no promise about a price.
+    const unavailableCard = page.locator("button", { hasText: "Not available yet in your area" }).first();
+    await expect(unavailableCard).toBeVisible();
+    await expect(unavailableCard).not.toContainText("Price confirmed before booking");
+    // The plan summary carries the checked amounts, not the published rates.
+    await expect(aside).toContainText("Fixed prices in 33904");
+    await expect(aside).toContainText("$100.00");
+    await expect(aside).not.toContainText("Published rates");
+    await expect(aside).toContainText("1 service needs attention before you can submit.");
+    expect(record.previews.every((preview) => preview.stage === "availability")).toBe(true);
+    expect(record.previews.at(-1)!.selections.map((selection) => selection.service_id)).toEqual(["lawn-mowing", "house-cleaning", "pool-service"]);
+    expect(record.submits).toHaveLength(0);
+
+    // The blocked service is corrected in place, and the ZIP code carries to the address step.
+    await localPlan(page).getByRole("button", { name: "Remove Pool Service" }).click();
+    await expect(localPlan(page).locator("#availability-pool-service")).toHaveCount(0);
+    await expect(aside).not.toContainText("before you can submit");
+    await aside.getByRole("button", { name: "Continue to your home" }).click();
+    await expect(page.locator("#request-step")).toHaveText("Where and when do you need service?");
+    await expect(page.locator("#zip")).toHaveValue("33904");
+    await expect(page.getByRole("region", { name: "Availability at this address" }).locator("#availability-lawn-mowing")).toContainText("$100.00");
+  });
+
+  test("a ZIP code carried into the request prices the plan on arrival, and the phone bar names it", async ({ page }) => {
+    await intake(page, { draft: { ...plan, zipCode: "33904", selectedIds: ["lawn-mowing"] }, outcomes });
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
+    await expect(page.getByLabel("ZIP code")).toHaveValue("33904");
+    const bar = page.locator("div.fixed").filter({ hasText: "1 selected" });
+    await expect(bar).toContainText("checked for 33904");
+    await expect(bar).toContainText("Fixed prices in 33904: $100.00");
+    // The selected card shows the same checked price.
+    await expect(page.getByRole("button", { name: /Lawn Care/, pressed: true }).first()).toContainText("$100.00 in 33904");
+  });
+
+  for (const coverage of ["uncovered", "waitlist", "error"] as const) {
+    test(`${coverage} ZIP on step 1: coverage is stated and no local price is shown`, async ({ page }) => {
+      const record = await intake(page, { draft: { ...plan, zipCode: "33904" }, outcomes, coverage, width: 1280 });
+      await expect(page.getByText(coverage === "uncovered" ? "We don’t serve this ZIP code yet" : coverage === "waitlist" ? "This area is coming soon" : "We couldn’t check coverage")).toBeVisible();
+      await expect(page.getByRole("region", { name: /^Your plan in/ })).toHaveCount(0);
+      await expect(page.getByRole("complementary").filter({ hasText: "Your service plan" })).toContainText("Published rates");
+      expect(record.previews).toHaveLength(0);
+    });
+  }
+
+  test("a failed local check on step 1 says so and can be retried", async ({ page }) => {
+    let failing = true;
+    await intake(page, { draft: { ...plan, zipCode: "33904", selectedIds: ["lawn-mowing"] }, outcomes, previewFails: () => failing });
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("Couldn’t check availability");
+    await expect(page.locator("div.fixed").filter({ hasText: "1 selected" })).toContainText("1 needs attention");
+    failing = false;
+    await localPlan(page).getByRole("button", { name: "Check again" }).click();
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
+  });
+});
+
+test.describe("suggestions on the services step (TRACE-173)", () => {
+  const invitedServices = ["lawn-mowing", "pest-control", "pool-service", "pressure-washing"];
+  const draft = { step: "services", zipCode: "33904", selectedIds: ["lawn-mowing"], frequencies: { "lawn-mowing": "one-time" } };
+  const panel = (page: Page) => page.getByRole("region", { name: "Worth considering" });
+  const localPlan = (page: Page) => page.getByRole("region", { name: "Your plan in 33904" });
+  const priced = (selection: Selection) => selection.service_id === "pest-control" ? fixed("pest-control", 89)
+    : selection.service_id === "pool-service" ? fixed("pool-service", 120) : fixed(selection.service_id, 100);
+
+  test("a paired service is suggested with its real local price, never pre-selected, and one tap adds it", async ({ page }) => {
+    const record = await intake(page, { draft, declines: [], invitedServices, outcomes: priced, width: 1280 });
+    await expect(panel(page).locator("#suggestion-pest-control")).toContainText("$89.00");
+    await expect(panel(page).locator("#suggestion-pest-control")).toContainText("Goes with Lawn Care");
+    await expect(panel(page).locator("#suggestion-pool-service")).toContainText("$120.00");
+    expect((await storedDraft(page)).selectedIds).toEqual(["lawn-mowing"]);
+    await expect(localPlan(page).locator("#availability-pest-control")).toHaveCount(0);
+    // Priced by the availability preview for the entered ZIP code, never from published rates.
+    const suggestionPreview = record.previews.find((preview) => preview.selections.some((selection) => selection.service_id === "pest-control"))!;
+    expect(suggestionPreview.stage).toBe("availability");
+    expect(suggestionPreview.selections.map((selection) => selection.service_id)).toEqual(["pest-control", "pool-service"]);
+
+    await panel(page).getByRole("button", { name: "Add Pest Control" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Pest Control added to your plan." })).toBeFocused();
+    await expect(localPlan(page).locator("#availability-pest-control")).toContainText("$89.00");
+    await expect(panel(page).locator("#suggestion-pest-control")).toHaveCount(0);
+    expect((await storedDraft(page)).selectedIds).toEqual(["lawn-mowing", "pest-control"]);
+    expect(record.declined).toHaveLength(0);
+    expect(record.submits).toHaveLength(0);
+  });
+
+  test("No thanks is saved for the account and the suggestion does not come back", async ({ page }) => {
+    const record = await intake(page, { draft, declines: [], invitedServices, outcomes: priced });
+    await panel(page).getByRole("button", { name: /^No thanks.*Pest Control$/ }).click();
+    await expect(page.getByRole("status").filter({ hasText: "We won’t suggest Pest Control with Lawn Care again." })).toBeFocused();
+    await expect(panel(page).locator("#suggestion-pest-control")).toHaveCount(0);
+    await expect(panel(page).locator("#suggestion-pool-service")).toBeVisible();
+    expect(record.declined).toEqual([{ p_service: "lawn-mowing", p_suggested: "pest-control" }]);
+    expect((await storedDraft(page)).selectedIds).toEqual(["lawn-mowing"]);
+
+    await page.reload();
+    await expect(panel(page).locator("#suggestion-pool-service")).toBeVisible();
+    await expect(panel(page).locator("#suggestion-pest-control")).toHaveCount(0);
+  });
+
+  test("a suggestion without a real fixed price here, outside the invitation, or already declined is not shown", async ({ page }) => {
+    // Pest control is quote-only here, pool service is declined, pressure washing is not paired with lawn mowing.
+    const record = await intake(page, {
+      draft, invitedServices, declines: [{ service_id: "lawn-mowing", suggested_service_id: "pool-service" }],
+      outcomes: (selection) => selection.service_id === "pest-control" ? quote("pest-control") : fixed(selection.service_id, 100),
+    });
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
+    await expect.poll(() => record.previews.some((preview) => preview.selections.some((selection) => selection.service_id === "pest-control"))).toBe(true);
+    await expect(panel(page)).toHaveCount(0);
+    expect(record.previews.some((preview) => preview.selections.some((selection) => selection.service_id === "pool-service"))).toBe(false);
+  });
+
+  test("nothing is suggested outside the invitation, before a ZIP code, or when declines can’t be read", async ({ page }) => {
+    // Default invitation: lawn mowing only.
+    let record = await intake(page, { draft, declines: [], outcomes: priced });
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
+    await expect(panel(page)).toHaveCount(0);
+    expect(record.previews.every((preview) => preview.selections.every((selection) => selection.service_id === "lawn-mowing"))).toBe(true);
+
+    // The declines read fails (no fixture): suggestions stay off rather than risk repeating one.
+    await page.evaluate(() => sessionStorage.clear());
+    record = await intake(page, { draft, invitedServices, outcomes: priced });
+    await expect(localPlan(page).locator("#availability-lawn-mowing")).toContainText("$100.00");
+    await expect(panel(page)).toHaveCount(0);
+    expect(record.previews.every((preview) => preview.selections.every((selection) => selection.service_id === "lawn-mowing"))).toBe(true);
+  });
+
+  test("the review step suggests once more before sending, with the service photo, and adding re-prices the plan", async ({ page }) => {
+    const record = await intake(page, { draft: { ...draft, step: "contact" }, declines: [], invitedServices, outcomes: priced });
+    const before = page.getByRole("region", { name: "Before you send" });
+    await expect(before.locator("#suggestion-pool-service")).toContainText("$120.00");
+    // TRACE-177: a request that starts from a service shows that service's illustrative photo.
+    await expect(page.locator('#availability-lawn-mowing [data-service-photo="lawn-mowing"]').getByRole("img", { name: /^Illustrative photo of / })).toBeVisible();
+    await expect(before.locator('#suggestion-pool-service [data-service-photo="pool-service"]').getByRole("img", { name: /^Illustrative photo of / })).toBeVisible();
+    await expectAccessible(page);
+    await before.getByRole("button", { name: "Add Pool Service" }).click();
+    await expect(page.locator("#availability-pool-service")).toContainText("$120.00");
+    expect(record.previews.at(-1)).toMatchObject({ stage: "final" });
+    expect(record.previews.at(-1)!.selections.map((selection) => selection.service_id)).toEqual(["lawn-mowing", "pool-service"]);
+    expect(record.submits).toHaveLength(0);
+  });
+
+  for (const width of [320, 1440]) {
+    test(`suggestions ${width}px: axe and reflow`, async ({ page }) => {
+      await intake(page, { draft, declines: [], invitedServices, outcomes: priced, width });
+      await expect(panel(page).locator("#suggestion-pest-control")).toBeVisible();
+      await expectAccessible(page);
+    });
+  }
+});
+
+test.describe("chosen provider carried through the request (TRACE-176)", () => {
+  const contractor = "00000000-0000-4000-8000-0000000000c1";
+  const photo = (id: string, services: string[], caption: string | null = null) => ({ id, image_url: `${supabase}/storage/v1/object/public/synthetic-provider/${id}.svg`, caption, sort_order: 0, contractor_gallery_services: services.map((service_id) => ({ service_id })) });
+  const listing = { id: contractor, name: "Synthetic Lawn Co", logo_url: `${supabase}/storage/v1/object/public/synthetic-provider/logo.svg`, location: "Cape Coral, FL" };
+  const chosen = { preferredProviders: { "lawn-mowing": contractor }, preferredProviderNames: { "lawn-mowing": "Synthetic Lawn Co" } };
+
+  test("the chosen provider's logo and own photos for that service show on the review and the confirmation", async ({ page }) => {
+    const record = await intake(page, {
+      draft: chosen,
+      provider: { listing, gallery: [photo("p-lawn", ["lawn-mowing"], "Synthetic mowed yard"), photo("p-pool", ["pool-service"]), photo("p-general", [])] },
+    });
+    const card = page.locator("#availability-lawn-mowing [data-chosen-provider]");
+    await expect(card).toContainText("Your chosen provider");
+    await expect(card).toContainText("Synthetic Lawn Co");
+    await expect(card).toContainText("Cape Coral, FL");
+    await expect(card.getByRole("img", { name: "Synthetic Lawn Co logo" })).toBeVisible();
+    // Only the photo saved against lawn mowing: never another service's, and no general one beside it.
+    await expect(card.getByRole("list", { name: "Photos from Synthetic Lawn Co" }).getByRole("img")).toHaveCount(1);
+    await expect(card.getByRole("img", { name: "Synthetic mowed yard" })).toBeVisible();
+    await expect(card).toContainText("This is a preference until the provider accepts.");
+    // TRACE-177: the provider's own media stands alone; no illustrative photo beside it.
+    await expect(page.locator("[data-service-photo]")).toHaveCount(0);
+    await expectAccessible(page);
+    expect(record.previews.at(-1)!.selections[0]).toMatchObject({ preferred_contractor_id: contractor });
+
+    await submitButton(page).click();
+    await expect(page.getByRole("heading", { name: "Your request is saved" })).toBeVisible();
+    await expect(page.locator("[data-chosen-provider]").getByRole("img", { name: "Synthetic Lawn Co logo" })).toBeVisible();
+    await expect(page.locator("[data-service-photo]")).toHaveCount(0);
+    expect(record.submits[0].payload.selections[0]).toMatchObject({ preferred_contractor_id: contractor });
+  });
+
+  test("with no photo for the service the provider's general photos show; an unlisted provider keeps only the name", async ({ page }) => {
+    await intake(page, { draft: chosen, provider: { listing, gallery: [photo("p-pool", ["pool-service"]), photo("p-general", [])] } });
+    const card = page.locator("#availability-lawn-mowing [data-chosen-provider]");
+    await expect(card.getByRole("img", { name: "Synthetic Lawn Co work example" })).toHaveCount(1);
+
+    await page.evaluate(() => sessionStorage.clear());
+    await intake(page, { draft: chosen, provider: { listing: null, gallery: [] } });
+    await expect(page.locator("#availability-lawn-mowing")).toContainText("Preferred provider: Synthetic Lawn Co. This is a preference until a provider accepts.");
+    await expect(page.locator("[data-chosen-provider]")).toHaveCount(0);
+    // A provider was still chosen, so no illustrative photo takes their place.
+    await expect(page.locator("[data-service-photo]")).toHaveCount(0);
+  });
+});
+
+test.describe("slice-1 polish (TRACE-174)", () => {
+  test("the phone bar jumps to the first service that needs attention", async ({ page }) => {
+    await intake(page, {
+      draft: { step: "services", zipCode: "33904", selectedIds: ["lawn-mowing", "pool-service"], frequencies: { "lawn-mowing": "one-time", "pool-service": "weekly" } },
+      outcomes: (selection) => selection.service_id === "pool-service" ? unavailable("pool-service") : fixed(selection.service_id, 100),
+    });
+    const shortcut = page.getByRole("button", { name: "Review 1 service that needs attention" }).filter({ visible: true });
+    await expect(shortcut).toHaveCount(1);
+    await expectAccessible(page);
+    await shortcut.click();
+    await expect(page.locator("#availability-pool-service")).toBeFocused();
+    await expect(page.locator("#availability-pool-service")).toBeInViewport();
+    await page.locator("#availability-pool-service").getByRole("button", { name: "Remove Pool Service" }).click();
+    await expect(page.getByRole("button", { name: /that needs? attention/ })).toHaveCount(0);
+  });
+
+  test("how often can be changed on the review step, and the price is checked again", async ({ page }) => {
+    const record = await intake(page, {
+      // The synthetic catalog is empty, so the plan entry carries the frequencies the service offers.
+      draft: { selectedIds: ["lawn-mowing"], frequencies: { "lawn-mowing": "weekly" }, serviceOverrides: { "lawn-mowing": { name: "Lawn Care", description: "Mowing, edging & yard upkeep", defaultFrequency: "weekly", frequencies: ["weekly", "monthly"] } } },
+      outcomes: (selection) => fixed(selection.service_id, selection.frequency === "weekly" ? 45 : 60),
+    });
+    const row = page.locator("#availability-lawn-mowing");
+    await expect(row).toContainText("$45.00");
+    await expectAccessible(page);
+    await row.getByLabel(/How often/).selectOption("monthly");
+    await expect(row).toContainText("$60.00");
+    await expect(page.getByRole("heading", { name: "Review and confirm" })).toBeVisible();
+    expect(record.previews.at(-1)).toMatchObject({ stage: "final", selections: [{ service_id: "lawn-mowing", frequency: "monthly" }] });
+    expect((await storedDraft(page)).frequencies["lawn-mowing"]).toBe("monthly");
+    await submitButton(page).click();
+    await expect(page.getByRole("heading", { name: "Your request is saved" })).toBeVisible();
+    expect(record.submits[0].payload.selections[0]).toMatchObject({ frequency: "monthly", expected: { pricing_mode: "fixed", total: 60 } });
+    // Each saved request links to its own entry in the dashboard.
+    await expect(page.getByRole("link", { name: /^Open this request/ })).toHaveAttribute("href", `/dashboard?job=${requestIdFor(0)}`);
+  });
+});
+
 test.describe("provider consent, answers and current terms (I2, I6)", () => {
   test("an ineligible preferred provider falls back only after explicit consent", async ({ page }) => {
     const provider = "00000000-0000-4000-8000-000000000002";
@@ -394,6 +668,9 @@ test.describe("provider consent, answers and current terms (I2, I6)", () => {
     await submitButton(page).click();
     await expect(summary(page)).toContainText("the current price for this address is $130.00. Review it, then submit again. Nothing was submitted.");
     await expect(page.locator("#availability-lawn-mowing")).toContainText("$130.00");
+    // TRACE-174: the change is stated as was and now, and the button names what submitting accepts.
+    await expect(page.locator("#availability-lawn-mowing")).toContainText("The price changed. It was $100.00; it is now $130.00. Nothing was submitted. Submitting again accepts the new price.");
+    await expect(submitButton(page)).toHaveText(/Accept new price and request service/);
     expect(record.submits).toHaveLength(1);
     await submitButton(page).click();
     await expect(page.getByRole("heading", { name: "Your request is saved" })).toBeVisible();
@@ -829,7 +1106,7 @@ test.describe("accessibility matrix (I7)", () => {
         test(`${step} ${theme} ${width}px: axe and reflow`, async ({ page }) => {
           await intake(page, { draft: { step }, width, theme });
           await expect(page.locator("#request-step")).toBeVisible();
-          if (step !== "services") await expect(page.locator("#availability-lawn-mowing")).toContainText("$100.00");
+          await expect(page.locator("#availability-lawn-mowing")).toContainText("$100.00");
           await expectAccessible(page);
         });
       }

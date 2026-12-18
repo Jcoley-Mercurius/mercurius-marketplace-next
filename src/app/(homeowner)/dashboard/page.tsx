@@ -25,6 +25,10 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { useHomeownerAccess } from "@/components/homeowner/HomeownerAccessProvider";
 import { AccessCheckFailed, ClosedBookingBanner, InvitedBanner, WaitingHome } from "@/components/early-access/AccountBookingState";
 import { InterestsCard } from "@/components/early-access/InterestsCard";
+import { DashboardSuggestions } from "@/components/suggestions/DashboardSuggestions";
+import { ProviderLogo } from "@/components/provider-profile/ProviderCover";
+import { useChosenProviders, type ChosenProvider } from "@/hooks/useChosenProviders";
+import { activeCells } from "@/lib/earlyAccessExperience";
 import {
   HomeownerJobDetailDialog,
   type HomeownerDashboardJob,
@@ -43,6 +47,7 @@ import {
   dashboardSectionHref,
 } from "@/lib/homeownerPortal";
 import { paymentFunctionError, sameOriginReviewUrl } from "@/lib/payments";
+import { parsePlansToPay, planMoney, type PlanToPay } from "@/lib/planPayment";
 import {
   isPastServiceRequestStatus,
   serviceRequestStatusLabel,
@@ -98,6 +103,7 @@ export default function DashboardPage() {
   const [paymentMethodsError, setPaymentMethodsError] = useState("");
   const [openingPortal, setOpeningPortal] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState<PaymentNotice | null>(null);
+  const [plansToPay, setPlansToPay] = useState<PlanToPay[]>([]);
   const { user, loading: authLoading } = useAuth();
   const access = useHomeownerAccess();
   const router = useRouter();
@@ -121,6 +127,10 @@ export default function DashboardPage() {
         setPaymentNotice({ tone: "warning", title: "Waiting for payment confirmation", description: "Returning from Stripe doesn’t confirm a payment. The invoice status below is authoritative and changes only after Stripe confirms; don’t pay again while it shows as pending." });
       } else if (searchParams.has("subscribed")) {
         setPaymentNotice({ tone: "success", title: "Subscription checkout submitted", description: "Stripe is confirming the subscription. Your service and invoice status will update after confirmation." });
+      } else if (searchParams.get("plan_payment") === "submitted") {
+        // TRACE-172: returning from Stripe is not a payment; the plan panel shows what is recorded.
+        setPaymentNotice({ tone: "warning", title: "Waiting for payment confirmation", description: "Returning from Stripe doesn’t confirm a payment. Each service in your plan shows as paid only after Stripe confirms; please don’t pay again while that is pending." });
+        router.replace("/dashboard?tab=upcoming", { scroll: false });
       } else if (searchParams.has("cancelled")) {
         setPaymentNotice({ tone: "warning", title: "Checkout cancelled", description: "No new payment was completed. An eligible invoice can be paid from this page when you’re ready." });
       }
@@ -152,7 +162,7 @@ export default function DashboardPage() {
       const [requestResult, invoiceResult] = await Promise.all([
         supabase
           .from("service_requests")
-          .select("id, service_type, status, preferred_date, preferred_time, address, city, state, contractor_id, description, photo_proof_urls, total_amount, created_at, quote_declined_at, quote_approved_at, matching_status, current_quote_id, quote_status, quote_expires_at, quote_amount, scheduled_start_at, vendor_completed_at, homeowner_confirmed_at, preferred_contractor_id, match_expires_at, pricing_mode, quote_only, frequency, recurrence_parent_id")
+          .select("id, service_type, status, preferred_date, preferred_time, address, city, state, contractor_id, description, photo_proof_urls, total_amount, created_at, quote_declined_at, quote_approved_at, matching_status, current_quote_id, quote_revision, quote_status, quote_expires_at, quote_amount, scheduled_start_at, vendor_completed_at, homeowner_confirmed_at, preferred_contractor_id, match_expires_at, pricing_mode, quote_only, frequency, recurrence_parent_id, service_catalog_id, zip_code")
           .eq("customer_id", user.id)
           .order("created_at", { ascending: false }),
         supabase
@@ -275,6 +285,35 @@ export default function DashboardPage() {
     }
   }
 
+  // TRACE-172 (DEC-2026-088): plans every provider has confirmed. Empty until plan checkout is
+  // activated; a failure here hides the shortcut only, since each plan's own page still shows it.
+  useEffect(() => {
+    if (!user || dataMode !== "live") return;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      createClient().rpc("homeowner_plans_to_pay").then(({ data, error }) => {
+        if (active) setPlansToPay(error ? [] : parsePlansToPay(data));
+      });
+    }, 0);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [dataMode, user, requests]);
+
+  const plansReady = useMemo(
+    () => plansToPay.flatMap((plan) => {
+      const job = requests.find((request) => request.id === plan.requestId);
+      return job ? [{ plan, job }] : [];
+    }),
+    [plansToPay, requests],
+  );
+
+  // TRACE-177: the logo and name of a provider who has accepted, from their public listing.
+  // contractor_id is also set while an offer is only pending, so only assigned requests count.
+  const assignedProviderIds = useMemo(
+    () => (dataMode === "live" ? requests.filter((request) => request.contractor_id && providerStatus(request).assigned).map((request) => request.contractor_id as string) : []),
+    [requests, dataMode],
+  );
+  const assignedProviders = useChosenProviders(assignedProviderIds, { photos: false });
+  const assignedProvider = (job: ServiceRequest) => (job.contractor_id && providerStatus(job).assigned ? assignedProviders.get(job.contractor_id) : undefined);
   const { upcoming, past, quoted, awaitingConfirmation, awaitingReview } = useMemo(
     () => ({
       upcoming: requests.filter((request) => !isPastServiceRequestStatus(request.status)),
@@ -365,10 +404,13 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {dataMode !== "loading" && (quoted.length > 0 || awaitingConfirmation.length > 0 || awaitingReview.length > 0) && (
+            {dataMode !== "loading" && (plansReady.length > 0 || quoted.length > 0 || awaitingConfirmation.length > 0 || awaitingReview.length > 0) && (
               <div className="mb-8 space-y-3">
+                {plansReady.map(({ plan, job }) => (
+                  <ActionBanner key={plan.planId} icon={CreditCard} title="Your plan is ready to pay" description={`Every provider has confirmed. One payment of ${planMoney(plan.total)} covers all ${plan.services} services.`} action="Review and pay" onClick={() => setSelectedJob(job)} tone="sage" />
+                ))}
                 {quoted.map((job) => (
-                  <ActionBanner key={job.id} icon={CreditCard} title={`A quote is ready for ${job.service_type}`} description="Review the price and service details before approving or declining." action="Review quote" onClick={() => setSelectedJob(job)} tone="violet" />
+                  <ActionBanner key={job.id} icon={CreditCard} title={(job.quote_revision ?? 0) > 1 ? `A revised quote is ready for ${job.service_type}` : `A quote is ready for ${job.service_type}`} description={(job.quote_revision ?? 0) > 1 ? "See what changed and the earlier and revised price before approving or declining. Nothing is charged unless you approve." : "Review the price and service details before approving or declining."} action={(job.quote_revision ?? 0) > 1 ? "Review revised quote" : "Review quote"} onClick={() => setSelectedJob(job)} tone="violet" />
                 ))}
                 {awaitingConfirmation.map((job) => (
                   <ActionBanner key={job.id} icon={CheckCircle2} title={`Is your ${job.service_type} all set?`} description="Your provider marked this service complete. Review the details and confirm the work." action="Review service" onClick={() => setSelectedJob(job)} tone="amber" />
@@ -409,6 +451,10 @@ export default function DashboardPage() {
                 )}
 
                 {access.status === "ready" && !canRequest && dataMode === "live" && <InterestsCard />}
+                {access.status === "ready" && canRequest && dataMode === "live" && requests.length > 0 && (
+                  <DashboardSuggestions userId={user.id} invitedCells={activeCells(access.access)}
+                    requests={requests.map((request) => ({ serviceId: request.service_catalog_id ?? null, zipCode: request.zip_code ?? null, status: request.status, createdAt: request.created_at ?? "" }))} />
+                )}
 
                 <div className="grid gap-8 lg:grid-cols-2">
                   <Card>
@@ -418,7 +464,7 @@ export default function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                       {dataMode === "loading" ? <ListLoading /> : upcoming.length === 0 ? <EmptyState icon={Calendar} title="No upcoming services" description="When you request a service, its status and schedule will appear here." actionHref={canRequest ? "/request" : undefined} actionLabel="Request a Service" compact /> : (
-                        <div className="space-y-3">{upcoming.slice(0, 2).map((job) => <ServiceRow key={job.id} job={job} compact onOpen={() => setSelectedJob(job)} />)}</div>
+                        <div className="space-y-3">{upcoming.slice(0, 2).map((job) => <ServiceRow key={job.id} job={job} provider={assignedProvider(job)} compact onOpen={() => setSelectedJob(job)} />)}</div>
                       )}
                     </CardContent>
                   </Card>
@@ -444,7 +490,7 @@ export default function DashboardPage() {
                   <CardHeader><CardTitle>Upcoming Services</CardTitle><CardDescription>Track requests, quotes, schedules, and active work.</CardDescription></CardHeader>
                   <CardContent>
                     {dataMode === "loading" ? <ListLoading large /> : upcoming.length === 0 ? <EmptyState icon={Calendar} title="No upcoming services scheduled" description="Build a service plan whenever your home needs attention." actionHref={canRequest ? "/request" : undefined} actionLabel="Request a Service" /> : (
-                      <div className="space-y-4">{upcoming.map((job) => <ServiceRow key={job.id} job={job} onOpen={() => setSelectedJob(job)} />)}</div>
+                      <div className="space-y-4">{upcoming.map((job) => <ServiceRow key={job.id} job={job} provider={assignedProvider(job)} onOpen={() => setSelectedJob(job)} />)}</div>
                     )}
                   </CardContent>
                 </Card>
@@ -457,7 +503,7 @@ export default function DashboardPage() {
                   <CardHeader><CardTitle>Past Services</CardTitle><CardDescription>Your completed and closed service history.</CardDescription></CardHeader>
                   <CardContent>
                     {dataMode === "loading" ? <ListLoading large /> : past.length === 0 ? <EmptyState icon={CheckCircle2} title="No completed services yet" description="Completed jobs will be saved here for easy reference." /> : (
-                      <div className="space-y-4">{past.map((job) => <ServiceRow key={job.id} job={job} />)}</div>
+                      <div className="space-y-4">{past.map((job) => <ServiceRow key={job.id} job={job} provider={assignedProvider(job)} />)}</div>
                     )}
                   </CardContent>
                 </Card>
@@ -570,7 +616,7 @@ function EmptyState({ icon: Icon, title, description, actionHref, actionLabel, c
   return <div className={cn("flex flex-col items-center px-4 text-center", compact ? "py-7" : "py-12")}><div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-muted"><Icon className="h-6 w-6 text-muted-foreground" /></div><p className="font-medium">{title}</p><p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>{actionHref && actionLabel && <Link href={actionHref} className={cn(buttonVariants(), "mt-5 bg-accent text-accent-foreground hover:bg-accent-hover")}>{actionLabel}</Link>}</div>;
 }
 
-function ServiceRow({ job, compact = false, onOpen }: { job: ServiceRequest; compact?: boolean; onOpen?: () => void }) {
+function ServiceRow({ job, provider, compact = false, onOpen }: { job: ServiceRequest; provider?: ChosenProvider; compact?: boolean; onOpen?: () => void }) {
   // TRACE-132: a time kept while no provider is committed (withdrawal, replacement awaiting you) is on hold.
   const onHold = ["pending", "matched", "quoted"].includes(job.status);
   const displayDate = job.scheduled_start_at ? `${onHold ? "On hold" : "Appointment"}: ${formatAppointment(job.scheduled_start_at)}` : job.preferred_date ? `Preferred: ${formatDate(job.preferred_date)}` : "No appointment yet";
@@ -578,7 +624,7 @@ function ServiceRow({ job, compact = false, onOpen }: { job: ServiceRequest; com
   const className = cn("flex w-full flex-col justify-between gap-4 rounded-xl bg-muted p-4 text-left sm:flex-row sm:items-center", !compact && "border border-border bg-card p-5", onOpen && "cursor-pointer transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring");
   const isPast = isPastServiceRequestStatus(job.status);
   const needsAttention = job.status === "disputed" || job.status === "cancelled";
-  const content = <><div className="flex min-w-0 items-start gap-4"><div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", isPast ? "bg-sage-light" : "bg-background", needsAttention && "bg-status-danger-bg bg-status-danger-bg")} >{needsAttention ? <AlertTriangle className="h-5 w-5 text-status-danger text-status-danger" /> : isPast ? <CheckCircle2 className="h-5 w-5 text-sage-dark" /> : <Calendar className="h-5 w-5 text-accent" />}</div><div className="min-w-0"><p className="font-semibold">{job.service_type}</p><p className="text-sm text-muted-foreground">{providerStatus(job).line}</p>{!compact && location && <p className="truncate text-sm text-muted-foreground">{location}</p>}<p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><Clock className="h-3.5 w-3.5" />{displayDate}{!job.scheduled_start_at && job.preferred_date && job.preferred_time ? ` • ${job.preferred_time}` : ""}</p></div></div><div className="flex items-center gap-2"><Badge className={cn("w-fit border", serviceRequestStatusStyle(job.status))}>{serviceRequestStatusLabel(job.status, job.matching_status)}</Badge>{onOpen && <ArrowRight className="h-4 w-4 text-muted-foreground" />}</div></>;
+  const content = <><div className="flex min-w-0 items-start gap-4">{provider && !needsAttention ? <span data-assigned-provider className="flex h-11 min-w-11 shrink-0 items-center justify-center"><ProviderLogo name={provider.name} logoUrl={provider.logoUrl} size="plate" /></span> : <div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", isPast ? "bg-sage-light" : "bg-background", needsAttention && "bg-status-danger-bg bg-status-danger-bg")} >{needsAttention ? <AlertTriangle className="h-5 w-5 text-status-danger text-status-danger" /> : isPast ? <CheckCircle2 className="h-5 w-5 text-sage-dark" /> : <Calendar className="h-5 w-5 text-accent" />}</div>}<div className="min-w-0"><p className="font-semibold">{job.service_type}</p><p className="text-sm text-muted-foreground">{providerStatus(job).line}{provider && !needsAttention ? `: ${provider.name}` : ""}</p>{!compact && location && <p className="truncate text-sm text-muted-foreground">{location}</p>}<p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><Clock className="h-3.5 w-3.5" />{displayDate}{!job.scheduled_start_at && job.preferred_date && job.preferred_time ? ` • ${job.preferred_time}` : ""}</p></div></div><div className="flex items-center gap-2"><Badge className={cn("w-fit border", serviceRequestStatusStyle(job.status))}>{serviceRequestStatusLabel(job.status, job.matching_status)}</Badge>{onOpen && <ArrowRight className="h-4 w-4 text-muted-foreground" />}</div></>;
   return onOpen ? <button type="button" className={className} onClick={onOpen} aria-label={`Open ${job.service_type} details`}>{content}</button> : <div className={className}>{content}</div>;
 }
 

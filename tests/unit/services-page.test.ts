@@ -9,6 +9,7 @@ import {
   featuredServices,
   livePriceFor,
   parsePublicCatalog,
+  serviceAction,
   serviceDestination,
   type PublicCatalog,
 } from "@/lib/servicesPage/catalog";
@@ -83,6 +84,24 @@ describe("featured services", () => {
   it("never lead to the request form", () => {
     expect(serviceDestination("pool-service")).toBe("/early-access?service=pool-service");
     expect(fallbackPublicCatalog().services.every((item) => !serviceDestination(item.id).startsWith("/request"))).toBe(true);
+  });
+});
+
+describe("row action by admission (TRACE-171)", () => {
+  const cell = (serviceId: string, state: "active" | "unavailable" | "revoked" = "active") => ({ zipCode: "33904", serviceId, serviceName: serviceId, state, changedAt: null });
+  const early = { kind: "early_access", href: "/early-access?service=pool-service", label: "Join early access" };
+
+  it("keeps early access for visitors, failed reads and accounts that are not invited", () => {
+    expect(serviceAction("pool-service", null)).toEqual(early);
+    expect(serviceAction("pool-service", { homeowner: true, cells: [] })).toEqual(early);
+    expect(serviceAction("pool-service", { homeowner: true, cells: [cell("pool-service", "revoked"), cell("pool-service", "unavailable")] })).toEqual(early);
+    expect(serviceAction("pool-service", { homeowner: false, cells: [cell("pool-service")] })).toEqual(early);
+  });
+
+  it("sends an invited homeowner to the request only for a service the invitation covers", () => {
+    const access = { homeowner: true, cells: [cell("pool-service")] };
+    expect(serviceAction("pool-service", access)).toEqual({ kind: "request", href: "/request?service=pool-service", label: "Request service" });
+    expect(serviceAction("lawn-mowing", access)).toEqual({ kind: "early_access", href: "/early-access?service=lawn-mowing", label: "Join early access" });
   });
 });
 

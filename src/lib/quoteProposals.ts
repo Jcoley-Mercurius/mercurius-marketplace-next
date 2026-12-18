@@ -144,6 +144,50 @@ export function quoteApproval(terms: QuoteTerms | null): { approvable: boolean; 
   return { approvable: true, reason: null };
 }
 
+// TRACE-172 / DEC-2026-088 (4): a revised quote is shown against the one it replaces. Both sets
+// of terms are stored, server-computed records; this only sets them side by side.
+export type QuoteLineChange =
+  | { change: "added"; kind: QuoteItemKind; description: string; after_cents: number }
+  | { change: "removed"; kind: QuoteItemKind; description: string; before_cents: number }
+  | { change: "changed"; kind: QuoteItemKind; description: string; before_cents: number; after_cents: number };
+export type QuoteRevisionChanges = {
+  /** "total" only when both revisions have confirmed tax; otherwise the subtotals are compared. */
+  basis: "total" | "subtotal";
+  before_cents: number;
+  after_cents: number;
+  lines: QuoteLineChange[];
+  scopeChanged: boolean;
+};
+
+const lineKey = (item: QuoteItem) => `${item.kind}\u0000${item.description.trim().toLowerCase()}`;
+const signed = (item: QuoteItem) => (item.kind === "discount" ? -item.amount_cents : item.amount_cents);
+
+/** What differs between the quote being replaced and the revised one. */
+export function quoteRevisionChanges(previous: QuoteTerms, current: QuoteTerms): QuoteRevisionChanges {
+  const confirmed = (terms: QuoteTerms) => terms.tax_status === "confirmed" && terms.total_cents != null;
+  const basis = confirmed(previous) && confirmed(current) ? "total" : "subtotal";
+  const waiting = new Map<string, QuoteItem[]>();
+  for (const item of previous.items ?? []) waiting.set(lineKey(item), [...(waiting.get(lineKey(item)) ?? []), item]);
+  const lines: QuoteLineChange[] = [];
+  for (const item of current.items ?? []) {
+    const before = waiting.get(lineKey(item))?.shift();
+    if (!before) lines.push({ change: "added", kind: item.kind, description: item.description, after_cents: signed(item) });
+    else if (before.amount_cents !== item.amount_cents) {
+      lines.push({ change: "changed", kind: item.kind, description: item.description, before_cents: signed(before), after_cents: signed(item) });
+    }
+  }
+  for (const rest of waiting.values()) {
+    for (const item of rest) lines.push({ change: "removed", kind: item.kind, description: item.description, before_cents: signed(item) });
+  }
+  return {
+    basis,
+    before_cents: basis === "total" ? previous.total_cents! : previous.subtotal_cents,
+    after_cents: basis === "total" ? current.total_cents! : current.subtotal_cents,
+    lines,
+    scopeChanged: previous.scope.trim() !== current.scope.trim(),
+  };
+}
+
 export type VendorQuoteJob = QuoteFields & {
   status: string;
   matching_status?: string | null;

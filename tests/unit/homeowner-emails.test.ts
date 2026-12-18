@@ -1,0 +1,192 @@
+// TRACE-179 (DEC-2026-090 item 2): the homeowner email sender.
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  HOMEOWNER_EMAIL_NOT_SENT,
+  deliverHomeownerEmails,
+  homeownerEmailKey,
+  homeownerEmailMessage,
+} from "../../src/lib/homeownerEmails";
+import { getHomeownerEmailEnvironment } from "../../src/lib/env/server";
+
+const first = "33333333-3333-4333-8333-333333333333";
+const second = "44444444-4444-4444-8444-444444444444";
+const trace = { route: "homeowner_email_dispatch", correlationId: "11111111-1111-4111-8111-111111111111" } as const;
+
+type Reply = { data?: unknown; error?: { code?: string; message: string } | null };
+
+function fakeClient(pending: unknown, claims: Record<string, Reply>, record: Reply = {}) {
+  const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
+  const client = {
+    rpc: vi.fn(async (name: string, args: Record<string, unknown>) => {
+      calls.push({ name, args });
+      const reply: Reply =
+        name === "homeowner_email_pending" ? { data: pending }
+        : name === "homeowner_email_claim" ? claims[args.p_notice as string] ?? {}
+        : record;
+      return { data: reply.data ?? null, error: reply.error ?? null };
+    }),
+  };
+  return { client: client as unknown as SupabaseClient, calls };
+}
+
+const claimed = (id: string, extra: Record<string, unknown> = {}) => ({
+  data: { claimed: true, claim_id: `claim-${id.slice(0, 4)}`, attempt: 1, notice_id: id, kind: "plan_ready", recipient: "homeowner@example.invalid", ...extra },
+});
+const recorded = (calls: Array<{ name: string; args: Record<string, unknown> }>) => calls.filter((c) => c.name === "homeowner_email_record").map((c) => c.args);
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("plan ready email", () => {
+  const message = homeownerEmailMessage("plan_ready", "https://example.test/")!;
+
+  it("says the plan is ready, links the dashboard and Support, and names nothing else", () => {
+    expect(message.subject).toBe("Your Mercurius plan is ready to review");
+    expect(message.text).toContain("Every provider in your Mercurius plan has confirmed");
+    expect(message.text).toContain("https://example.test/dashboard");
+    expect(message.text).toContain("https://example.test/support");
+    expect(message.text).toContain("Your dashboard always shows the current status.");
+    expect(message.text).not.toMatch(/\$\d|\d{1,2}:\d{2}|\b(am|pm)\b/i);
+    expect(message).not.toHaveProperty("replyTo");
+  });
+
+  it("makes no payment or scheduling claim and offers nothing", () => {
+    expect(`${message.subject}\n${message.text}`).not.toMatch(
+      /\b(paid|pay|charged?|refund(ed)?|owed?|fee|payout|is scheduled|discount|offer|save|deal|book now)\b/i,
+    );
+  });
+
+  it("has no message for an unknown kind", () => {
+    expect(homeownerEmailMessage("newsletter", "https://example.test")).toBeNull();
+  });
+});
+
+describe("the completion email", () => {
+  const message = homeownerEmailMessage("completion_confirm", "https://example.test/")!;
+
+  it("asks for a confirmation or an issue report, and says silence does not confirm", () => {
+    expect(message.subject).toBe("Please confirm your completed Mercurius service");
+    expect(message.text).toContain("Your provider marked one of your services complete. Please confirm it, or report an issue, from your dashboard.");
+    expect(message.text).toContain("If you do not respond within 72 hours, Mercurius will review the job. Silence does not confirm completion.");
+    expect(message.text).toContain("https://example.test/dashboard");
+    expect(message.text).toContain("https://example.test/support");
+    expect(message.text).toContain("Your dashboard always shows the current status.");
+  });
+
+  it("names no amount, time, payout or offer", () => {
+    expect(message.text).not.toMatch(/\$\d|\d{1,2}:\d{2}|\b(am|pm)\b/i);
+    expect(`${message.subject}\n${message.text}`).not.toMatch(/pay|payout|refund|discount|offer|upgrade|remind/i);
+    expect(message).not.toHaveProperty("replyTo");
+  });
+
+  it("ends with the same footer as the plan-ready email", () => {
+    const tail = (text: string) => text.split("\n").slice(-3).join("\n");
+    expect(tail(message.text)).toBe(tail(homeownerEmailMessage("plan_ready", "https://example.test/")!.text));
+  });
+});
+
+describe("idempotency key", () => {
+  it("is one key per notice, whatever the attempt", () => {
+    expect(homeownerEmailKey(first)).toBe(`homeowner-email:v1:${first}`);
+  });
+  it("is refused for anything that is not a canonical UUID", () => {
+    for (const bad of [null, undefined, 7, "", "not-a-uuid", "ABCDEF12-3333-4333-8333-333333333333", `${first} `]) expect(homeownerEmailKey(bad)).toBeNull();
+  });
+});
+
+describe("server switch", () => {
+  it("is on only for exactly \"true\"", () => {
+    for (const [value, enabled] of [[undefined, false], ["", false], ["false", false], ["TRUE", false], [" true", false], ["1", false], ["true", true]] as const) {
+      if (value === undefined) vi.stubEnv("HOMEOWNER_EMAILS_ENABLED", "");
+      else vi.stubEnv("HOMEOWNER_EMAILS_ENABLED", value);
+      expect(getHomeownerEmailEnvironment().enabled).toBe(enabled);
+    }
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("a run", () => {
+  it("sends nothing when nothing is offered", async () => {
+    const { client, calls } = fakeClient([], {});
+    const send = vi.fn();
+    expect(await deliverHomeownerEmails(client, send, trace)).toEqual({ offered: 0, sent: 0, failed: 0, unknown: 0, unrecorded: 0, notSent: 0 });
+    expect(send).not.toHaveBeenCalled();
+    expect(calls.map((c) => c.name)).toEqual(["homeowner_email_pending"]);
+  });
+
+  it("sends each offered notice once, to the claimed address, with the notice's key, and records it", async () => {
+    const { client, calls } = fakeClient([first, second], { [first]: claimed(first), [second]: claimed(second, { attempt: 2 }) });
+    const send = vi.fn(async () => ({ ok: true as const, id: "msg_1" }));
+    const run = await deliverHomeownerEmails(client, send, trace);
+    expect(run).toMatchObject({ offered: 2, sent: 2, failed: 0, unknown: 0 });
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls.map(([message, to]) => [(message as { idempotencyKey?: string }).idempotencyKey, to])).toEqual([
+      [`homeowner-email:v1:${first}`, "homeowner@example.invalid"],
+      [`homeowner-email:v1:${second}`, "homeowner@example.invalid"],
+    ]);
+    expect(recorded(calls)).toEqual([
+      { p_notice: first, p_claim: "claim-3333", p_outcome: "sent", p_provider_id: "msg_1", p_error: null },
+      { p_notice: second, p_claim: "claim-4444", p_outcome: "sent", p_provider_id: "msg_1", p_error: null },
+    ]);
+  });
+
+  it("does not send a notice the database will not release", async () => {
+    const { client, calls } = fakeClient([first], { [first]: { data: { claimed: false, state: "skipped" } } });
+    const send = vi.fn();
+    expect(await deliverHomeownerEmails(client, send, trace)).toMatchObject({ offered: 1, sent: 0, notSent: 1 });
+    expect(send).not.toHaveBeenCalled();
+    expect(recorded(calls)).toEqual([]);
+  });
+
+  it("records a refusal as failed and a timeout as unknown", async () => {
+    const { client, calls } = fakeClient([first, second], { [first]: claimed(first), [second]: claimed(second) });
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, definite: true, error: "Resend returned 422" })
+      .mockResolvedValueOnce({ ok: false, definite: false, error: "The operation timed out" });
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    expect(await deliverHomeownerEmails(client, send, trace)).toMatchObject({ sent: 0, failed: 1, unknown: 1 });
+    expect(recorded(calls).map((r) => [r.p_outcome, r.p_provider_id])).toEqual([["failed", null], ["unknown", null]]);
+  });
+
+  it("sends nothing when the claim names another notice or an unknown kind, and records why", async () => {
+    const { client, calls } = fakeClient([first, second], {
+      [first]: claimed(first, { notice_id: second }),
+      [second]: claimed(second, { kind: "newsletter" }),
+    });
+    const send = vi.fn();
+    expect(await deliverHomeownerEmails(client, send, trace)).toMatchObject({ sent: 0, failed: 2 });
+    expect(send).not.toHaveBeenCalled();
+    expect(recorded(calls).map((r) => [r.p_outcome, r.p_error])).toEqual([["failed", HOMEOWNER_EMAIL_NOT_SENT], ["failed", HOMEOWNER_EMAIL_NOT_SENT]]);
+  });
+
+  it("reports an attempt whose result could not be saved, and goes on", async () => {
+    const { client } = fakeClient([first, second], { [first]: claimed(first), [second]: claimed(second) }, { error: { code: "40001", message: "Notification claim is not current" } });
+    const send = vi.fn(async () => ({ ok: true as const, id: "msg_1" }));
+    const lines: string[] = [];
+    for (const method of ["log", "info", "warn", "error"] as const) vi.spyOn(console, method).mockImplementation((line: unknown) => void lines.push(String(line)));
+    expect(await deliverHomeownerEmails(client, send, trace)).toMatchObject({ offered: 2, sent: 0, unrecorded: 2 });
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(lines.join("\n")).toContain("homeowner_email.record_failed");
+    expect(lines.join("\n")).not.toContain("example.invalid");
+  });
+
+  it("keeps going when one claim throws, without logging the address", async () => {
+    const { client } = fakeClient([first, second], { [first]: { error: { code: "XX000", message: "boom homeowner@example.invalid" } }, [second]: claimed(second) });
+    const send = vi.fn(async () => ({ ok: true as const, id: "msg_2" }));
+    const lines: string[] = [];
+    for (const method of ["log", "info", "warn", "error"] as const) vi.spyOn(console, method).mockImplementation((line: unknown) => void lines.push(String(line)));
+    expect(await deliverHomeownerEmails(client, send, trace)).toMatchObject({ offered: 2, sent: 1, notSent: 1 });
+    expect(lines.join("\n")).toContain("homeowner_email.failed");
+    expect(lines.join("\n")).not.toContain("example.invalid");
+  });
+
+  it("ignores anything offered that is not a notice ID", async () => {
+    const { client } = fakeClient([first, "x", 5, null], { [first]: claimed(first) });
+    const send = vi.fn(async () => ({ ok: true as const, id: "msg_1" }));
+    expect(await deliverHomeownerEmails(client, send, trace)).toMatchObject({ offered: 1, sent: 1 });
+  });
+});
