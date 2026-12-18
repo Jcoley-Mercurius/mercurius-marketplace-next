@@ -3,6 +3,8 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type BrowserContext, type Page, type Route } from "@playwright/test";
 import { BROWSER_EVENT_PATHS, OPTIONAL_EVENT_PATHS, keyPaths, parseEnvelope, tokenLike } from "../fixtures/sentry-envelope";
+import { expectOnlyAllowedCsp, watchCsp, type CspAllowance, type CspWatcher } from "../fixtures/csp-watcher";
+import { contentSecurityPolicy } from "../../src/lib/security/securityHeaders";
 
 // TRACE-162 (Phase 7 O3a, DEC-2026-074): real Chromium, a production build of the real page and
 // the real browser SDK, switched on with a synthetic DSN (playwright.error-reporting.config.ts).
@@ -20,6 +22,21 @@ const PLANTED = "PLANTED";
 const TOKENS = tokenLike(PLANTED);
 const ORIGIN = "http://127.0.0.1:3105";
 const LOCATION_MARKERS = ["<anonymous>", "native", "<unrecognized>"];
+
+// TRACE-170 (Phase 8 S3b, evidence E-4): every test also watches the report-only Content Security
+// Policy of this production build, which names the synthetic DSN's ingest origin. Two tests run
+// code through eval on purpose; the policy has no 'unsafe-eval' outside `next dev`, so each of them
+// declares that report, and must see it: the lane's own control that the watcher is live.
+let csp: CspWatcher;
+test.beforeEach(async ({ context }) => { csp = await watchCsp(context); });
+test.afterEach(async ({ page }) => {
+  await page.waitForLoadState("networkidle").catch(() => undefined);
+  await expectOnlyAllowedCsp(csp);
+});
+const EVAL: CspAllowance = {
+  directive: "script-src", blocked: "eval", console: /'unsafe-eval'/,
+  why: "the test evaluates a string on purpose; production builds do not allow eval",
+};
 
 type Captured = { url: string; headers: Record<string, string>; body: string };
 type Frame = { filename?: string; lineno?: number };
@@ -121,7 +138,26 @@ test("the build-scripts list is the digest of every script the build wrote", asy
   expect(JSON.stringify(document)).not.toContain("/_next/");
 });
 
+test("the report-only policy names the ingest origin of this build's DSN, and pages report no violation", async ({ page, context, request }) => {
+  const response = await request.get("/faq");
+  expect(response.headers()["content-security-policy-report-only"]).toBe(contentSecurityPolicy({
+    supabaseUrl: "http://127.0.0.1:55833", posthogEnabled: "0", posthogToken: undefined, posthogHost: undefined,
+    sentryDsn: "https://0123456789abcdef0123456789abcdef@o1.ingest.us.sentry.io/2", development: false,
+  }));
+  expect(response.headers()["content-security-policy-report-only"]).toContain("https://o1.ingest.us.sentry.io");
+  const { sentry } = await intercept(context);
+  for (const path of ["/", "/faq", "/contact", "/login", "/services", "/providers"]) {
+    await page.goto(path);
+    await reportingStarted(page);
+    await page.waitForLoadState("networkidle").catch(() => undefined);
+  }
+  // A real report from page code, so the ingest origin is contacted under the policy.
+  await page.evaluate(() => { setTimeout(() => { throw new Error("csp lane"); }, 0); });
+  await expect.poll(() => sentry.length, { timeout: 15_000 }).toBeGreaterThanOrEqual(1);
+});
+
 test("a browser error reaches the Sentry transport with only the approved fields", async ({ page, context }) => {
+  csp.allowed.push(EVAL);
   const built = builtScripts();
   const { sentry, refused } = await intercept(context);
 
@@ -180,6 +216,7 @@ test("a browser error reaches the Sentry transport with only the approved fields
 });
 
 test("a frame's file is reported only for the build's own scripts, never for a script the page merely holds", async ({ page, context }) => {
+  csp.allowed.push(EVAL);
   const built = builtScripts();
   // Token-named /_next/static/ paths on this origin, none of which the build wrote:
   // - failed: requested and answered 404 by the server;
