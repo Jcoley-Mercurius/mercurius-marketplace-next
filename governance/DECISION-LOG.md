@@ -279,7 +279,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Decision.** The homeowner email outbox (DEC-2026-090 item 2) is run on a schedule, so a queued email goes out without an operator. This is an exception to DEC-2026-010 for this one job.
 
-**As implemented (not chosen by the owner; change on request).** A Vercel Cron on production every 10 minutes, calling a route that requires `CRON_SECRET`. The admin's manual run stays.
+**As implemented (not chosen by the owner; change on request).** A Vercel Cron on production once a day (14:00 UTC), calling a route that requires `CRON_SECRET`. The owner confirmed on 2026-12-17 that the Vercel plan is Hobby, which refuses a deployment with a cron more frequent than daily, so the first choice of every 10 minutes was withdrawn before merge. The admin's manual run stays and sends at once.
 
 **What it is not.** Not a scheduler for anything else: lifecycle batches, reminders, expiry, the evidence purge and matching stay unscheduled (DEC-2026-003, 004, 010). Not a reminder or a second email. Not activation: the database switch and `HOMEOWNER_EMAILS_ENABLED` stay off until the owner turns them on, and `CRON_SECRET` has to be set in Vercel. No migration push, hosted change or merge is authorized by it.
 

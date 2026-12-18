@@ -96,7 +96,7 @@ export default function HomeownerEmailsPage() {
           </CardTitle>
           <CardDescription>
             {overview.enabled
-              ? "Emails are queued when their event is recorded and sent automatically about every 10 minutes. You can also start a run here."
+              ? "Emails are queued when their event is recorded and sent automatically once a day. To send sooner, start a run here."
               : "No email is queued or sent while this is off. Turning it on is an owner decision made in the database and the server settings."}
           </CardDescription>
         </CardHeader>

@@ -2,8 +2,8 @@
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of `5d0e917`; PR #311 (ready for review). Not merged.
 - **Owner decision:** DEC-2026-091 — "Send automatically". Exception to DEC-2026-010 for this job only.
-- **Done:** `vercel.json` cron every 10 minutes → `GET /api/cron/homeowner-emails`, which needs `CRON_SECRET`; admin run kept; scheduler guard in `email-evidence-purge.test.ts` narrowed.
-- **Before merge:** confirm the Vercel plan allows a cron more often than daily (Hobby does not, and the deploy would fail). **Before activation:** set `CRON_SECRET` and `HOMEOWNER_EMAILS_ENABLED=true` in Vercel Production and turn on `private.homeowner_email_settings`; each is an owner-authorized change.
+- **Done:** `vercel.json` cron once a day (14:00 UTC; the owner confirmed the plan is Hobby, which allows no more) → `GET /api/cron/homeowner-emails`, which needs `CRON_SECRET`; admin run kept; scheduler guard in `email-evidence-purge.test.ts` narrowed.
+- **Consequence:** an email can wait up to a day unless an admin starts a run. **Before activation:** set `CRON_SECRET` and `HOMEOWNER_EMAILS_ENABLED=true` in Vercel Production and turn on `private.homeowner_email_settings`; each is an owner-authorized change.
 - **Still off:** both email switches and the `plan_checkout` gate.
 
 # Homeowner email channel, first email "your plan is ready" (TRACE-179) — 2026-12-17 ET

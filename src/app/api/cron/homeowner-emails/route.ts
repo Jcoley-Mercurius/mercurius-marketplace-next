@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // TRACE-180 (DEC-2026-091): the scheduled run of the homeowner email outbox. Vercel Cron calls
-// this on production (vercel.json) with `Authorization: Bearer <CRON_SECRET>`. It does exactly
+// this on production once a day (vercel.json; the Hobby plan allows no more) with `Authorization: Bearer <CRON_SECRET>`. It does exactly
 // what the admin's "Send waiting emails" does, and nothing else.
 //
 // Three things must all be true for an email to leave: the caller presents the secret,

@@ -9,7 +9,7 @@
   "crons": [
     {
       "path": "/api/cron/homeowner-emails",
-      "schedule": "*/10 * * * *"
+      "schedule": "0 14 * * *"
     }
   ]
 }

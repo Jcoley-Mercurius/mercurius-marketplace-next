@@ -70,9 +70,10 @@ describe("scheduled homeowner email run", () => {
 });
 
 describe("schedule", () => {
-  it("is one cron, on this route, every ten minutes", () => {
+  // Vercel Hobby refuses a deployment whose cron runs more than once a day.
+  it("is one cron, on this route, once a day", () => {
     const config = JSON.parse(readFileSync("vercel.json", "utf8")) as { crons?: unknown; git?: unknown };
-    expect(config.crons).toEqual([{ path: "/api/cron/homeowner-emails", schedule: "*/10 * * * *" }]);
+    expect(config.crons).toEqual([{ path: "/api/cron/homeowner-emails", schedule: "0 14 * * *" }]);
     // Branch deploys stay off (DEC-2026-037), so the cron exists on production only.
     expect(config.git).toEqual({ deploymentEnabled: { main: true, "**": false } });
   });
