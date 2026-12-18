@@ -287,6 +287,8 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Implementation:** TRACE-181.
 
+**Wording.** The owner approved the plan-ready email text as written on 2026-12-17 ("Approve email wording"; [OWNER-APPROVALS](OWNER-APPROVALS.md)). The text is `homeownerEmailMessage` in `src/lib/homeownerEmails.ts`; `tests/unit/homeowner-emails.test.ts` checks its subject and key sentences, not every word.
+
 ### DEC-2026-091 — Homeowner emails are sent automatically on a schedule
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York). **Date:** 2026-12-17.
