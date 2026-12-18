@@ -21,6 +21,12 @@ Josh was told on 2026-12-17 (America/New_York) that homeowner emails were built 
 
 It did not name an interval, and did not authorize turning the email switches on, a hosted change or a merge.
 
+Josh then said the Vercel plan is Hobby ("Vercel is Hobby"), which allows a cron no more often than daily, and was asked on 2026-12-17 whether once a day is fast enough for the plan-ready email or whether it should be sent within minutes. The answer, verbatim:
+
+> Daily is fine
+
+This confirms the once-a-day interval. It authorizes nothing else.
+
 ## Plan-ready notice and homeowner emails — 2026-12-17
 
 Josh was told on 2026-12-17 (America/New_York) that a proposed "plan is ready" email and reminder conflicted with recorded decisions (DEC-2026-010: email and reminder timing inactive; DEC-2026-078: homeowner notices in-app, reminders none) and that no homeowner service email exists, and was asked whether to build the in-app notice only or to open a homeowner email channel as well. Recorded as [DEC-2026-090](DECISION-LOG.md). The instruction, verbatim:
