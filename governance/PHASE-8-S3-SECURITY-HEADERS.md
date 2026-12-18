@@ -349,7 +349,7 @@ The offline tests check:
 - **Database check** (`node scripts/phase8-s3-e3-synthetic-check.mjs`):
   - Setup: container `public.ecr.aws/supabase/postgres:17.6.1.155`, the version in `supabase/.temp/postgres-version`, bound to 127.0.0.1 and removed afterwards. It holds only the three tables and four columns the query reads.
   - The database is set `default_transaction_read_only = on` before each query run.
-  - The query runs through the repository's Supabase CLI **2.116.0** `db query --db-url … -o csv`, the same client and format as the hosted run. The harness never passes `--linked`. `supabase/.temp/project-ref` is tracked, so every checkout is linked.
+  - The query runs through the repository's Supabase CLI **2.116.0** `db query --db-url … -o csv`, over a direct database connection. *Corrected 2026-12-18 (§16.3): this read "the same client and format as the hosted run". The CLI and output option are the same, but the hosted run (`--linked`) goes through the Management API, which this check does not exercise.* The harness never passes `--linked`. `supabase/.temp/project-ref` is tracked, so every checkout is linked.
 
   | Run | Values | Output rows | Origins | SQL output = model, byte for byte | Checker |
   |---|---|---|---|---|---|
@@ -423,3 +423,113 @@ CSP stays report-only. Nothing in this section changes a header.
 | Q-E3-4 | Is `contractors.website` in scope? It is a link (`<a href>`), not an embed, so CSP does not govern it. Excluded here. |
 
 **Not done:** no production or other hosted read; no Supabase, Vercel, PostHog or Sentry read; no database reset (the throwaway container was created and removed by the harness; no existing stack was touched); no merge, deployment, activation or paid service; CSP report-only and the policy unchanged.
+
+## 16. E-3 review corrections (2026-12-18 ET)
+
+**Authority:** the owner's instruction of 2026-12-18 ET: "Prepare the TRACE-170 E-3 review corrections in a separate worktree. Start from current main and verify its exact-commit CI. Check the six migrations added by #311 and any subsequent changes against the four E-3 fields and the app's video classification. Fix Supabase project-reference redaction for Storage and Functions hostnames … Update the draft to flag data: and blob: direct-video counts, describe the direct-versus-linked transport accurately, and gate the checker on query success. Limit failure evidence to exit status and a sanitized error class. Keep the existing query scope and record the Codex dispositions in the existing S3 record. … No hosted checks, reset, merge, deploy, paid setup, or activation. Keep CSP report-only."
+**Base:** `main` `bea7d95`, branch `claude/phase8-s3-e3-review-fixes`, worktree `../mm-phase8-s3-e3-fixes`. **Nothing hosted was read.** The query, the policy, `next.config.ts` and `src/` are unchanged.
+
+### 16.1 Main and its CI
+
+- **#313 (E-3 preparation)** was merged by the owner 2026-12-18T12:00:13Z as `5267d46`. Its tree equals the PR head `c219a76`. CI 50290799975 succeeded with six jobs, 12:00:25–12:26:26Z. GitHub records no review.
+- **#311 (booking redesign, TRACE-171 to 174)** was merged by the owner 2026-12-18T13:43:24Z as `main` `bea7d95`, from head `3f5a8b6`. GitHub records no review. Workflows on `bea7d95` (push, attempt 1):
+
+  | Workflow | Run | Result |
+  |---|---|---|
+  | Error reporting privacy | 50307645008 | success |
+  | Analytics privacy | 50307645041 | success |
+  | Gallery management | 50307645060 | success |
+  | CI | 50307645116 | success: six jobs (backend, lifecycle, application, browser 1/3, 2/3, 3/3), 13:43:35–14:12:18Z |
+
+### 16.2 #311 against the four E-3 fields and the video classification
+
+- **Migrations.** #311 adds six: `20261220001000_plan_checkout`, `20261221001000_homeowner_suggestion_declines`, `20261222001000_plan_ready_notice`, `20261223001000_homeowner_email_outbox`, `20261224001000_homeowner_email_instant` and `20261225001000_homeowner_email_completion`. None of them names `contractors`, `contractor_gallery`, `job_photos`, any of the four columns or `r0_public_providers`. The latest migration is now `20261225001000`, file 260.
+- **Video classification.** `ProfileBusinessFacts.tsx` and `publicProfile.ts` are unchanged, and so are `src/lib/security/` and `next.config.ts`. The drift pins pass.
+- **New render sites in #311.** Both are `img-src` and read fields E-3 already covers:
+  - `ChosenProviderCard` renders `<img src={photo.image_url}>`. The values are `contractor_gallery` rows read by `useChosenProviders`.
+  - `useChosenProviders` passes `logo_url` from `r0_public_providers`, as stored, to the existing `ProviderLogo`. An empty string becomes `null`; the value is not trimmed, as E-3 assumes.
+- **Other images and `vercel.json`.** `ServicePhoto` and the new service images are local files. `vercel.json` adds a cron only.
+- **Conclusion:** no new stored-URL field and no change to the video classification. The query scope stays as it is.
+
+### 16.3 Codex dispositions and changes
+
+The dispositions below are as relayed in the owner's instruction. Items with no disposition relayed stay open.
+
+| Item (from the handoff of `c219a76`) | Disposition | Change |
+|---|---|---|
+| **F-1**: redaction missed Storage and Functions hosts (`<ref>.storage.supabase.co`, `<ref>.functions.supabase.co`) | Fix it; keep the service suffix and the port; use consistent aliases across host forms; add regression tests | `redact()` now matches any `http(s)` host under `supabase.co` or `supabase.in`, with an optional port. It replaces the first label, and any later label shaped like a reference (20 lower-case letters). The aliases are numbered in code-unit order of the reference, across all fields and forms, so one project has one alias everywhere. A new guard refuses the output if the linked reference survives anywhere (`refused: linked project reference outside a Supabase host`). Five fixtures added: Storage (linked and a second other project), Functions, port and `.supabase.in` |
+| **F-2**: direct-video `data:`/`blob:` counts are blocked under `default-src 'self'` but were not flagged | Flag them in the draft | Draft §2 check 6. The checker adds `data_or_blob_outside_policy=<n>` to the `contractors.video_url` summary line. Two fixtures added |
+| **F-3**: §15.4 said "the same client and format as the hosted run" | Describe the direct-versus-linked transport accurately | §15.4 corrected in place and marked; draft §1 "Transport"; header comment of the synthetic harness |
+| Checker run whatever the query's result | Gate the checker on query success | Draft §1 command block: the checker reads the CSV only if the query exits 0 |
+| Failure evidence (the draft said "the first error line"; refusals carried a line count and a line number) | Limit it to the exit status and a sanitized error class | New `--query-failed <status>` form. It reads the saved stderr and prints `query failed: exit=<n> class=<class>` with a class from a fixed list, exit 3. Refusals now read `refused: <check>` only. Draft §2 and §5 |
+| Query scope | Keep it | SQL unchanged (blob `d6f763a0…`). So there is no per-field total (Q-E3-1) and no second query for host-hiding labels (Q-E3-2) in this run |
+| Q-E3-3, Q-E3-4; O-E3-1..3 | None relayed | Open |
+
+### 16.4 Results (2026-12-18 ET; offline and a throwaway container only)
+
+- **Offline:** `vitest run scripts/phase8-s3-e3-check.test.mjs`: **122/122**, up from 97.
+  - Run against the previous checker (`931a4d7b…`), 39 of the 122 fail. Those are every redaction, refusal-wording, video-flag and classifier test.
+  - The new tests cover:
+    - every Supabase host form, with port and service labels kept;
+    - one alias per project across forms and fields;
+    - a reference-shaped later label;
+    - lookalike hosts left alone (`supabase.co.example.com`, `x.notsupabase.co`, `x.supabase.com`);
+    - the survival guard;
+    - the 20 refusals naming no digit or `line=`;
+    - each error class, including stderr that contains a URL and a token, which is never echoed;
+    - exit-status validation.
+- **Database check** (`node scripts/phase8-s3-e3-synthetic-check.mjs`): the container and CLI are the same as in §15.4. The harness now also asserts all seven redacted host forms, and that no synthetic reference survives.
+
+  | Run | Values | Output rows | Origins | SQL output = model, byte for byte | Checker |
+  |---|---|---|---|---|---|
+  | Fixtures | 74 | 68 | 24 | yes | pass |
+  | Empty tables | 0 | 44 | 0 | yes | pass |
+  | Fuzz, seed 20261217, 600 per field | 2,400 | 83 | 39 | yes | pass |
+
+  Read-only control: write refused (exit 1). Container removed. The fixture summary lines after the checker:
+
+  ```
+  contractor_gallery.image_url: origins=5 rejected=15 may_hide_origin=15
+  contractors.logo_url: origins=9 rejected=19 may_hide_origin=10
+  contractors.video_url: origins=8 rejected=4 may_hide_origin=0 data_or_blob_outside_policy=2
+  job_photos.photo_url: origins=2 rejected=2 may_hide_origin=0
+  ```
+
+- **Gate rehearsal.** The draft §1 block was extracted from the draft and run as written in a scratch directory, with `npx` replaced by a shell function, so there was no network and no CLI. The four cases:
+
+  | Stub | Printed | `exit=` |
+  |---|---|---|
+  | Query exits 1; stderr carries an `ERROR:` line with a URL and a token | `query failed: exit=1 class=sql` | 3 |
+  | Query exits 1 after printing part of the CSV; stderr `502 Bad Gateway` | `query failed: exit=1 class=server`; the checker never sees the partial CSV | 3 |
+  | Query exits 0 with the fixture CSV; stderr the CLI's update notice | The checked output and `# check passed` | 0 |
+  | Query exits 0 with an origin carrying a path and a token | `refused: origin row` | 2 |
+
+  Neither the URL nor the token appeared in any printed line.
+- **Unit suite and lint:**
+  - `eslint scripts/phase8-s3-e3-*.mjs` is clean.
+  - `vitest run` (`--maxWorkers=2`) passes: **117/117 files, 2,206/2,206 tests**, using the worktree's own `npm ci` (688 packages).
+  - A first run against the main checkout's older `node_modules` failed to load five error-reporting files (`@sentry/core` missing). That environment did not match the branch; nothing in the branch was wrong.
+  - The synthetic check and the gate rehearsal above were rerun on the final files.
+
+### 16.5 Revised files (blobs, `git hash-object`)
+
+| File | Before (`c219a76`) | After |
+|---|---|---|
+| `scripts/phase8-s3-e3-url-origins.sql` | `d6f763a0f8579e89e190c84b9b706ee18b4d6a30` | unchanged |
+| `scripts/phase8-s3-e3-check.mjs` | `931a4d7b5c000fecc351533afd1feea0b77fba5f` | `a18ea454cadb39d9e202c8227791a0d092692e21` |
+| `scripts/phase8-s3-e3-fixtures.mjs` | `70ac343c63277ed4a6d678d20b05f38af03370a6` | `8ad038246f6b1b5d3ce458f847c7b181749852d2` |
+| `scripts/phase8-s3-e3-check.test.mjs` | `9efb3301a2777b67e83f700c68cf37ca31ac97ef` | `9247cc4d13b658aaabd87f70511f302cda929e12` |
+| `scripts/phase8-s3-e3-synthetic-check.mjs` | `457a19eefa529a1073bfa2ff3409dd93fc7be10f` | `a9784da8a5e245b1cf175bd143b1bce3946304df` |
+
+The commit is given in the handoff, since a file cannot name its own commit. The draft's `<reviewed-commit>` and `<blob>` placeholders are filled only after Codex clears the revision.
+
+### 16.6 Questions for Codex re-review
+
+| # | Question |
+|---|---|
+| Q-E3-5 | Transport: one difference between the Management API output and a direct connection remains untested. Any such difference would make the checker refuse and spend the one read. Accept that for one read, or rehearse the format first? A rehearsal would be a separate hosted read and needs its own authorization. |
+| Q-E3-6 | Redaction treats the first label of any `*.supabase.co`/`.in` host as a reference. A hypothetical `cdn.<ref>.supabase.co` would print as `<other-supabase-ref-N>.<ref>.supabase.co`. It over-redacts and never under-redacts. Acceptable? |
+| Q-E3-7 | Error classes match patterns in the CLI's likely messages; anything else is `unrecognized`. Only the class name is printed, so a wrong class loses precision but never leaks a value. Acceptable, or should every failure be recorded as one generic class? |
+| Q-E3-1..4 | Q-E3-1 and Q-E3-2 are answered for this run by "keep the existing query scope". Q-E3-3 and Q-E3-4 stay open. |
+
+**Not done:** no production or other hosted read; no Supabase, Vercel, PostHog or Sentry read; no database reset (one throwaway container, created and removed by the harness; the running `mercurius-hoa` local stack was not touched); no merge, push, deployment, activation or paid service; CSP report-only and the policy unchanged.
