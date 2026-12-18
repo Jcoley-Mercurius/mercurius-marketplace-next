@@ -20,7 +20,7 @@ import {
 // Transactional only (CFG-014 keeps marketing consent separate): each email reports one recorded
 // event on the homeowner's own request and offers nothing.
 
-export type HomeownerEmailKind = "plan_ready";
+export type HomeownerEmailKind = "plan_ready" | "completion_confirm";
 
 type Claim =
   | { claimed: true; claim_id: string; attempt: number; notice_id: string; kind: string; recipient: string }
@@ -50,6 +50,31 @@ export const HOMEOWNER_EMAIL_BATCH = 20;
  */
 export function homeownerEmailMessage(kind: string, siteUrl: string): { subject: string; text: string } | null {
   const base = siteUrl.replace(/\/+$/, "");
+  const footer = [
+    `You are receiving this because you have a service request with Mercurius. Replies to this email are not read; for help, open ${base}/support`,
+    "",
+    "Mercurius Marketplace",
+  ];
+  // TRACE-182 (DEC-2026-093). Says what the in-app notice N-FUL-02 says, including that silence
+  // does not confirm (MPS §6.4) and the 72-hour review (DEC-2026-006). It names no payout.
+  if (kind === "completion_confirm") {
+    return {
+      subject: "Please confirm your completed Mercurius service",
+      text: [
+        "Hello,",
+        "",
+        "Your provider marked one of your services complete. Please confirm it, or report an issue, from your dashboard.",
+        "",
+        `Open your dashboard: ${base}/dashboard`,
+        "",
+        "If you do not respond within 72 hours, Mercurius will review the job. Silence does not confirm completion.",
+        "",
+        "Services can change after an email is sent. Your dashboard always shows the current status.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
   if (kind !== "plan_ready") return null;
   return {
     subject: "Your Mercurius plan is ready to review",
@@ -62,9 +87,7 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
       "",
       "Plans can change after an email is sent. Your dashboard always shows the current status.",
       "",
-      `You are receiving this because you have a service request with Mercurius. Replies to this email are not read; for help, open ${base}/support`,
-      "",
-      "Mercurius Marketplace",
+      ...footer,
     ].join("\n"),
   };
 }

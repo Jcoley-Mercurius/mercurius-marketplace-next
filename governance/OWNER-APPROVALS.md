@@ -39,6 +39,12 @@ Josh was shown the full text of the plan-ready email on 2026-12-17 (subject "You
 
 This approves that wording for the `plan_ready` email. A change to the text needs a new approval. It did not name a different sender address, and authorizes no switch, hosted change or merge.
 
+Asked on 2026-12-17 "what other improvements are next?", Josh was offered, first, one email to the homeowner when a provider marks a job complete, linking to the confirm button, described as a single event email and not a reminder, needing his yes and his approval of the wording. The answer, verbatim:
+
+> Completion email
+
+Recorded as [DEC-2026-093](DECISION-LOG.md). It approves building that email. The wording had not been shown when this was said and is not approved by it. It authorizes no reminder, switch, hosted change or merge.
+
 ## Plan-ready notice and homeowner emails — 2026-12-17
 
 Josh was told on 2026-12-17 (America/New_York) that a proposed "plan is ready" email and reminder conflicted with recorded decisions (DEC-2026-010: email and reminder timing inactive; DEC-2026-078: homeowner notices in-app, reminders none) and that no homeowner service email exists, and was asked whether to build the in-app notice only or to open a homeowner email channel as well. Recorded as [DEC-2026-090](DECISION-LOG.md). The instruction, verbatim:

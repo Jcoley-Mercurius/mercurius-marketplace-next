@@ -61,6 +61,30 @@ describe("plan ready email", () => {
   });
 });
 
+describe("the completion email", () => {
+  const message = homeownerEmailMessage("completion_confirm", "https://example.test/")!;
+
+  it("asks for a confirmation or an issue report, and says silence does not confirm", () => {
+    expect(message.subject).toBe("Please confirm your completed Mercurius service");
+    expect(message.text).toContain("Your provider marked one of your services complete. Please confirm it, or report an issue, from your dashboard.");
+    expect(message.text).toContain("If you do not respond within 72 hours, Mercurius will review the job. Silence does not confirm completion.");
+    expect(message.text).toContain("https://example.test/dashboard");
+    expect(message.text).toContain("https://example.test/support");
+    expect(message.text).toContain("Your dashboard always shows the current status.");
+  });
+
+  it("names no amount, time, payout or offer", () => {
+    expect(message.text).not.toMatch(/\$\d|\d{1,2}:\d{2}|\b(am|pm)\b/i);
+    expect(`${message.subject}\n${message.text}`).not.toMatch(/pay|payout|refund|discount|offer|upgrade|remind/i);
+    expect(message).not.toHaveProperty("replyTo");
+  });
+
+  it("ends with the same footer as the plan-ready email", () => {
+    const tail = (text: string) => text.split("\n").slice(-3).join("\n");
+    expect(tail(message.text)).toBe(tail(homeownerEmailMessage("plan_ready", "https://example.test/")!.text));
+  });
+});
+
 describe("idempotency key", () => {
   it("is one key per notice, whatever the attempt", () => {
     expect(homeownerEmailKey(first)).toBe(`homeowner-email:v1:${first}`);

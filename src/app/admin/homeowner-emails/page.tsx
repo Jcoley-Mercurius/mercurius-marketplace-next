@@ -25,7 +25,7 @@ const STATES: Array<[state: string, label: string]> = [
   ["sending", "Being sent"],
   ["skipped", "Not sent (no longer true, or no address)"],
 ];
-const KIND_LABEL: Record<string, string> = { plan_ready: "Plan ready" };
+const KIND_LABEL: Record<string, string> = { plan_ready: "Plan ready", completion_confirm: "Confirm completion" };
 const STATE_LABEL: Record<string, string> = { failed: "Refused", unknown: "Result unknown", sending: "Interrupted" };
 
 function runSummary(run: Run) {
@@ -83,7 +83,7 @@ export default function HomeownerEmailsPage() {
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent">Support</p>
           <h1 className="font-heading text-3xl font-semibold tracking-tight">Homeowner emails</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-            Service emails to homeowners, starting with “your plan is ready”. Each is sent once. “Accepted by Resend” means Resend accepted it, not that it reached the inbox.
+            Service emails to homeowners: “your plan is ready” and “please confirm your completed service”. Each is sent once. “Accepted by Resend” means Resend accepted it, not that it reached the inbox.
           </p>
         </div>
         <Button variant="outline" className="min-h-11" onClick={() => void load()}><RefreshCw />Refresh</Button>

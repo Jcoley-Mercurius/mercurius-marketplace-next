@@ -271,6 +271,22 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-093 — Homeowner is emailed when a provider marks a service complete
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York), for the email; **wording PENDING** owner approval. **Date:** 2026-12-17.
+
+**Source of approval.** "Completion email", recorded verbatim with the offer it answered in [OWNER-APPROVALS](OWNER-APPROVALS.md).
+
+**Decision.** When a provider marks a service complete (N-FUL-02), the homeowner gets one email asking them to confirm or report an issue, in addition to the existing in-app notice. This is the second event named under DEC-2026-090 item 2.
+
+**As implemented.** One email per completion: a service marked complete again after rework is a new event. The email is not sent if, when it is claimed, that completion no longer waits for the homeowner. Its text follows the in-app notice: silence does not confirm completion (MPS §6.4) and Mercurius reviews after 72 hours (DEC-2026-006). It names no provider, service, amount or payout.
+
+**What it is not.** Not a reminder: nothing is sent at 24, 48 or 72 hours (DEC-2026-010, DEC-2026-078 unchanged). Not a change to completion, confirmation, escalation or payout rules. Not activation, and no hosted change or merge is authorized by it.
+
+**Open.** The owner has not approved the wording. The 72-hour sentence repeats the in-app notice; whether that review happens without a scheduler is the existing DEC-2026-006 / DEC-2026-010 position and is not changed here.
+
+**Implementation:** TRACE-182.
+
 ### DEC-2026-092 — A homeowner email is sent when its event is recorded
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York). **Date:** 2026-12-17.
