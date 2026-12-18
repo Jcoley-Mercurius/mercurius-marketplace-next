@@ -51,6 +51,12 @@ Josh was then shown the full text of the completion email on 2026-12-17 (subject
 
 This approves that wording for the `completion_confirm` email. A change to the text needs a new approval. It authorizes no switch, hosted change or merge.
 
+On 2026-12-18 Josh asked for delivery tracking ("Start delivery tracking"). He was then told that the delivery-receipt system (TRACE-155) is built but has never been armed in production, that an earlier statement that owner emails already record delivery was wrong, and was offered (a) a simple status check, where the admin page asks Resend for the latest status of each sent email, or (b) extending the receipt system to homeowner emails, which works only after its activation checklist is approved and changes fingerprinted functions. The answer, verbatim:
+
+> Simple status check
+
+Recorded as [DEC-2026-094](DECISION-LOG.md). It authorizes no change to the receipt system, no arming, no switch, hosted change or merge.
+
 ## Plan-ready notice and homeowner emails — 2026-12-17
 
 Josh was told on 2026-12-17 (America/New_York) that a proposed "plan is ready" email and reminder conflicted with recorded decisions (DEC-2026-010: email and reminder timing inactive; DEC-2026-078: homeowner notices in-app, reminders none) and that no homeowner service email exists, and was asked whether to build the in-app notice only or to open a homeowner email channel as well. Recorded as [DEC-2026-090](DECISION-LOG.md). The instruction, verbatim:

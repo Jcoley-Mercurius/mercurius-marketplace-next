@@ -1,3 +1,11 @@
+# Homeowner email delivery status (TRACE-183) — 2026-12-18 ET
+
+- **Base:** branch `claude/homeowner-email-delivery-status`, stacked on `claude/intelligent-turing-67q7tb` at `3f5a8b6` (PR #311, not merged). Its PR targets that branch until #311 merges.
+- **Owner decision:** DEC-2026-094 — "Simple status check" over extending the TRACE-155 receipt system (which is built and not armed).
+- **Done:** migration `20261226001000`; `src/lib/homeownerEmailDelivery.ts` reads `last_event` from Resend after each dispatcher run; admin page section and button; SQL 153.
+- **Not verified:** a real Resend lookup; the Production key's permission to read emails. **Not evidence** under the 7.3 plan; TRACE-155 untouched.
+- **Still off:** both email switches.
+
 # Homeowner completion email (TRACE-182) — 2026-12-17 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of `3b424eb` (main `bd1849b` merged in); PR #311. Not merged.
