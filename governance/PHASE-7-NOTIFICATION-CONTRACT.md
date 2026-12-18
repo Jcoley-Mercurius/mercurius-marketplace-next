@@ -185,7 +185,7 @@ Source references are rechecked at `11c05b0` (database references are byte-ident
 | N-REQ-04 | Decline / expiry / exhaustion / consent needed | Homeowner | ABSENT |
 | N-REQ-05 | Legacy match trigger "24 hours" | Provider | DORMANT (would conflict with CFG-009) |
 | N-REQ-06 | Request submission / coverage outcome | Homeowner | ABSENT as a message (screen confirmation only) |
-| N-REQ-07 | Plan ready to review (every service still in a plan has confirmed terms; TRACE-178, DEC-2026-090) | Homeowner | ALIGNED in source, in-app, once per plan (`private.plan_ready_notify`, SQL 149); cannot occur while the `plan_checkout` gate is closed. Email (TRACE-179): INCOMPLETE — outbox and sender built (SQL 150), both switches off; scheduled once a day on production (TRACE-180, DEC-2026-091) with an admin run as well; no delivery evidence |
+| N-REQ-07 | Plan ready to review (every service still in a plan has confirmed terms; TRACE-178, DEC-2026-090) | Homeowner | ALIGNED in source, in-app, once per plan (`private.plan_ready_notify`, SQL 149); cannot occur while the `plan_checkout` gate is closed. Email (TRACE-179): INCOMPLETE — outbox and sender built (SQL 150), both switches off; asked for when queued once an operator stores the dispatch address and secret (TRACE-181, DEC-2026-092; SQL 151), swept once a day on production (TRACE-180, DEC-2026-091), with an admin run as well; no delivery evidence |
 | N-QTE-01 | Provider proposes quote | Admins | UNDOCUMENTED |
 | N-QTE-02 | Operator returns proposal | Provider | INCOMPLETE |
 | N-QTE-03 | Operator sends itemized quote | Homeowner | ALIGNED |

@@ -27,6 +27,12 @@ Josh then said the Vercel plan is Hobby ("Vercel is Hobby"), which allows a cron
 
 This confirms the once-a-day interval. It authorizes nothing else.
 
+Later on 2026-12-17 Josh changed this: "actually want it within mins". Told that Hobby cannot schedule faster than daily, and offered (a) the database asking the site to send when a plan becomes ready, free, with one secret stored in Supabase at switch-on, or (b) Vercel Pro at about $20 a month with a 10-minute schedule, Josh chose:
+
+> Send on the event (Recommended)
+
+Recorded as [DEC-2026-092](DECISION-LOG.md). It did not authorize storing the secret, turning any switch on, a hosted change or a merge.
+
 ## Plan-ready notice and homeowner emails — 2026-12-17
 
 Josh was told on 2026-12-17 (America/New_York) that a proposed "plan is ready" email and reminder conflicted with recorded decisions (DEC-2026-010: email and reminder timing inactive; DEC-2026-078: homeowner notices in-app, reminders none) and that no homeowner service email exists, and was asked whether to build the in-app notice only or to open a homeowner email channel as well. Recorded as [DEC-2026-090](DECISION-LOG.md). The instruction, verbatim:

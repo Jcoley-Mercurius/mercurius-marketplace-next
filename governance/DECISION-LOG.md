@@ -271,6 +271,22 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-092 — A homeowner email is sent when its event is recorded
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York). **Date:** 2026-12-17.
+
+**Source of approval.** "actually want it within mins", then the choice "Send on the event" over upgrading the hosting plan, both recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
+
+**Decision.** A homeowner email goes out within minutes of its event. Because the hosting plan schedules no faster than daily, the database asks the site for a run when an email is queued. The daily run (DEC-2026-091) stays as the sweep for retries, and the admin's run stays.
+
+**As implemented.** A trigger on the outbox calls `net.http_get` (pg_net, already installed by `20260729103856`) to the address in `private.homeowner_email_dispatch`, presenting the secret stored there as a bearer token; the route is the one the schedule calls and the secret is `CRON_SECRET`. The request is made after commit, carries no homeowner data, and a failure to make it cannot undo the plan change. Empty by default: no request is made until an operator stores the address and secret.
+
+**What it is not.** Not a general database webhook: one trigger, one route, one purpose. Not a retry mechanism: an email that fails waits for the next event, the daily run or an admin. Not activation, and no hosted change, secret storage or merge is authorized by it.
+
+**For review.** The bearer secret is stored in a private table no API role can read (precedent: `public.internal_worker_tokens`), not in Supabase Vault; pg_net keeps each response for a few hours in `net._http_response` (counts only). Codex should confirm both are acceptable.
+
+**Implementation:** TRACE-181.
+
 ### DEC-2026-091 — Homeowner emails are sent automatically on a schedule
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York). **Date:** 2026-12-17.

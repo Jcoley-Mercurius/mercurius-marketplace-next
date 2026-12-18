@@ -10,7 +10,7 @@ const tags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 const cors = { "access-control-allow-origin": "http://127.0.0.1:3103", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" };
 const ATTENTION = { id: "aaaaaaaa-0000-4000-8000-000000000001", kind: "plan_ready", state: "unknown", attempts: 3, created_at: "2026-12-17T15:00:00+00:00", last_error: "timeout homeowner@example.invalid" };
 
-type Overview = { enabled: boolean; waiting: number; counts: Record<string, number>; needs_attention: unknown[] };
+type Overview = { enabled: boolean; instant?: boolean; waiting: number; counts: Record<string, number>; needs_attention: unknown[] };
 
 async function open(page: Page, state: { overview: Overview; runs: number; reply: { status: number; body: unknown } }, options: { theme?: string; width?: number } = {}) {
   await page.route("**/*", (route) => {
@@ -60,6 +60,9 @@ test("switched on: an admin starts a run, sees its result, and the counts refres
   };
   await open(page, state);
   await expect(page.getByText("Switched on")).toBeVisible();
+  // Sending on the event is not set up in this overview, and the page says so.
+  await expect(page.getByText("sent automatically once a day")).toBeVisible();
+  await expect(page.getByText("is not set up")).toBeVisible();
   await expect(count(page, "Waiting to send")).toHaveText("2");
   await expect(count(page, "Accepted by Resend")).toHaveText("5");
   // Outcomes only: the stored error text, with its address, is never shown.
@@ -78,11 +81,13 @@ test("switched on: an admin starts a run, sees its result, and the counts refres
 
 test("a refused run shows the server's message and sends nothing more", async ({ page }) => {
   const state = {
-    overview: { enabled: true, waiting: 1, counts: { pending: 1 }, needs_attention: [] },
+    overview: { enabled: true, instant: true, waiting: 1, counts: { pending: 1 }, needs_attention: [] },
     runs: 0,
     reply: { status: 409, body: { state: "disabled", message: "Homeowner emails are switched off. Nothing was sent." } },
   };
   await open(page, state);
+  // TRACE-181: with sending on the event set up, the page says emails go out at once.
+  await expect(page.getByText("Emails are sent as soon as their event is recorded.")).toBeVisible();
   await sendButton(page).click();
   await expect(page.getByText("Homeowner emails are switched off. Nothing was sent.")).toBeVisible();
   await expect(count(page, "Waiting to send")).toHaveText("1");

@@ -10,10 +10,11 @@ import { createClient } from "@/lib/supabase/client";
 
 // TRACE-179 (DEC-2026-090 item 2): the homeowner email outbox, for an admin. The read and the run
 // are admin-only on the server; this page only presents them. It shows counts and outcomes, never
-// an address, a name or a message. A scheduled run sends them (TRACE-180); an admin can also start one.
+// an address, a name or a message. The database asks for a run when an email is queued (TRACE-181), a
+// scheduled run sweeps once a day (TRACE-180), and an admin can also start one.
 
 type Attention = { id: string; kind: string; state: string; attempts: number; created_at: string; last_error: string | null };
-type Overview = { enabled: boolean; waiting: number; counts: Record<string, number>; needs_attention: Attention[] };
+type Overview = { enabled: boolean; instant?: boolean; waiting: number; counts: Record<string, number>; needs_attention: Attention[] };
 type Run = { offered: number; sent: number; failed: number; unknown: number; unrecorded: number; notSent: number };
 
 const STATES: Array<[state: string, label: string]> = [
@@ -96,7 +97,9 @@ export default function HomeownerEmailsPage() {
           </CardTitle>
           <CardDescription>
             {overview.enabled
-              ? "Emails are queued when their event is recorded and sent automatically once a day. To send sooner, start a run here."
+              ? overview.instant
+                ? "Emails are sent as soon as their event is recorded. A daily run retries any that did not go out, and you can start a run here."
+                : "Emails are queued when their event is recorded and sent automatically once a day. Sending as soon as the event is recorded is not set up. To send sooner, start a run here."
               : "No email is queued or sent while this is off. Turning it on is an owner decision made in the database and the server settings."}
           </CardDescription>
         </CardHeader>

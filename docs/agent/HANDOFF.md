@@ -1,3 +1,11 @@
+# Homeowner email sent on the event (TRACE-181) — 2026-12-17 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb` on top of `550d3a9`; PR #311 (ready for review). Not merged.
+- **Owner decision:** DEC-2026-092 — "actually want it within mins", then "Send on the event" over Vercel Pro.
+- **Done:** migration `20261224001000` — outbox insert → `net.http_get` to the TRACE-180 route with the bearer secret from `private.homeowner_email_dispatch` (empty by default); `admin_homeowner_emails()` reports `instant`; admin page wording; SQL 151.
+- **Not verified:** a real request leaving the database (tests roll back first); pg_net enabled on hosted. **For Codex:** secret in a private table rather than Vault; failures are not retried by this path.
+- **Before activation (owner-authorized, in addition to TRACE-180's):** `update private.homeowner_email_dispatch set url = 'https://<production host>/api/cron/homeowner-emails', secret = '<CRON_SECRET>'`.
+
 # Homeowner emails on a schedule (TRACE-180) — 2026-12-17 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of `5d0e917`; PR #311 (ready for review). Not merged.
