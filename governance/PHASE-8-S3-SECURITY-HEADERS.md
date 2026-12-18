@@ -1,6 +1,6 @@
 # Phase 8 S3: security headers and CSP inventory, and first PR S3a (report-only) for Codex review (TRACE-170)
 
-**Update 2026-12-17 ET:** S3a merged as `main` `dbed387` (#310); merge-commit CI succeeded (§11). **S3b** (CSP checks in the analytics and error-reporting lanes, provider gallery and video, Realtime and Auth returns) is §12, with findings F-1..F-3 and O-1. The E-1 authorization was drafted separately ([E-1 draft](PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md), §13), **given by the owner for 2026-12-17 ET and run once** that day: all four responses carry the S3a headers unchanged, the report-only policy equals the source's, and Vercel sends HSTS `max-age=63072000` (§14).
+**Update 2026-12-17 ET:** S3a merged as `main` `dbed387` (#310); merge-commit CI succeeded (§11). **S3b** (CSP checks in the analytics and error-reporting lanes, provider gallery and video, Realtime and Auth returns) is §12, with findings F-1..F-3 and O-1. The E-1 authorization was drafted separately ([E-1 draft](PHASE-8-S3-E1-AUTHORIZATION-DRAFT.md), §13), **given by the owner for 2026-12-17 ET and run once** that day: all four responses carry the S3a headers unchanged, the report-only policy equals the source's, and Vercel sends HSTS `max-age=63072000` (§14). **Update 2026-12-17 ET (later):** S3b merged as `main` `bd1849b` (#312). **E-3 prepared:** a read-only query of stored URL origins, its fail-closed checker, synthetic evidence and a draft authorization, for Codex review. Field names corrected, with observations O-E3-1..3 and Q-E3-1..4 (§15). Not run.
 
 **Status:** for Codex review. §1–§4 are an inventory from repository source. §5–§6 describe the first PR, **S3a**, on this branch: a report-only Content Security Policy and the headers whose behaviour is understood. §7 lists the evidence needed before any CSP is enforced. Nothing here approves the S3 sequence, an enforcing policy or any hosted action.
 **Authority:** the owner's instruction of 2026-12-15 ET: "Prepare Marketplace Phase 8 S3 for Codex review under TRACE-170. … Propose a small first PR for report-only CSP and the security headers whose behavior is understood. Include representative route tests and the evidence we would need before enforcing CSP. … This authorizes repository preparation only."
@@ -145,7 +145,7 @@ Worktree `../mm-phase8-s3` at commit `386ff7f`, `node_modules` hard-linked from 
 |---|---|---|---|
 | E-1 | Production response headers today: whether Vercel sends HSTS (value), and that S3a's headers arrive unchanged on a page, a proxy redirect, an API route and a static file | `curl -sI` of four production URLs after S3a deploys | Owner authorization (hosted read). **Met 2026-12-17 ET** (§14) |
 | E-2 | No violation in CI's browser suite on S3a (this spec), across all three shards | CI on the PR and on the merge commit | None. **Met** (§11): CI run 49875624107 on `dbed387`, three browser shards |
-| E-3 | The hosts named by stored image URLs (`vendors.logo_url`, gallery `image_url`, dispute `photo_url`, others in §3), **and of `vendors.video_url` values that are not YouTube or Vimeo** (S3b F-1: played by `<video>`, governed by `media-src`) | A SELECT of **distinct URL origins only** (no rows, no paths), or production console observation (E-5) | Owner authorization (hosted read) |
+| E-3 | The hosts named by stored image URLs (`vendors.logo_url`, gallery `image_url`, dispute `photo_url`, others in §3), **and of `vendors.video_url` values that are not YouTube or Vimeo** (S3b F-1: played by `<video>`, governed by `media-src`) | A SELECT of **distinct URL origins only** (no rows, no paths), or production console observation (E-5) | Owner authorization (hosted read). **Prepared 2026-12-17 ET (§15):** fields are `contractors.logo_url`, `contractor_gallery.image_url`, `job_photos.photo_url` and direct `contractors.video_url`; [draft authorization](PHASE-8-S3-E3-AUTHORIZATION-DRAFT.md); not run |
 | E-4 | Analytics lane (`test:analytics`, PostHog with replay on, real SDK and recorder) and error-reporting lane (`test:error-reporting`, synthetic DSN) report no violation | Add the watcher of §6 to those lanes, or read their console output | S3b; none hosted. **Done locally in S3b** (§12.3), CI on the S3b PR to confirm |
 | E-5 | Production pages report no violation for real data and real configuration: provider profile with gallery and video, home spotlight, each portal with a live Realtime subscription (notifications bell, messages), checkout review, sign-in, analytics opted in | The owner (or an authorized session) opens each page with DevTools and records the console; or the S3b report endpoint over a dated window | Owner authorization; Q-S3-3 |
 | E-6 | Supabase Auth flows that leave and return (password reset, set password, invitation open) report nothing on return | Local synthetic plus E-5 | — **Local part done in S3b** (§12.3); E-5 remains |
@@ -290,3 +290,136 @@ Worktree `../mm-phase8-s3b` from `dbed387`, `node_modules` hard-linked from `../
 - The proxy redirect (`307` → `/login`) and the static file served from Vercel's edge both carry the `headers()` set, as the local route spec showed.
 - External embeds (OC-1) remain **unknown**. `X-Frame-Options: DENY` is confirmed enforced in production, so any framing of the site that exists is blocked now.
 - E-3 (stored URL hosts) and E-5 (production console) are still unrun and need their own authorization.
+
+## 15. E-3 prepared: stored URL origins query, synthetic evidence, draft authorization (2026-12-17 ET)
+
+**Authority:** the owner's instruction of 2026-12-17 ET: "Prepare E-3 only in a separate worktree. Build a read-only query for Codex review that returns distinct URL origins for the stored image fields in the S3 inventory and direct provider video URLs, using the app's YouTube/Vimeo classification. Return only origins and aggregate counts for rejected or malformed inputs. … Test with synthetic data and draft the separate, dated authorization for one production read. … Leave CSP report-only. … Do not run any production read, reset a database, merge, deploy, set up a paid service or activate anything."
+**Base:** `main` `bd1849b`, branch `claude/phase8-s3-e3-prep`, worktree `../mm-phase8-s3-e3`. **Nothing hosted was read.** The policy, `next.config.ts` and `src/` are unchanged.
+
+### 15.1 S3b merged; workflows on the merge commit
+
+- **#312 merged** by the owner 2026-12-18T03:07:55Z (22:07:55 ET, 2026-12-17) as `main` `bd1849b`. Its tree, `46a9054…`, is identical to the PR head `b0eff79`, which includes the E-1 run record (§14). GitHub records no review on #312.
+- `next.config.ts`, `src/lib/security/` and `supabase/migrations/` are unchanged since `dbed387`. The latest migration is still `20261218001000` (254 files).
+- Workflows on `bd1849b` (push, attempt 1):
+
+  | Workflow | Run | Result |
+  |---|---|---|
+  | Error reporting privacy | 50214766244 | success |
+  | Analytics privacy | 50214766253 | success |
+  | Gallery management | 50214766261 | success |
+  | CI | 50214766276 | success: six jobs (backend, lifecycle, application, browser 1/3, 2/3, 3/3), 03:07:57–03:35:32Z |
+
+  E-4 (the analytics and error-reporting lanes with the CSP watcher) is confirmed in CI on `main`.
+
+### 15.2 Fields read (correction to §3 and §7)
+
+§3 and §7 name `vendors.logo_url`, gallery `image_url` and dispute `photo_url`. In the schema (`src/lib/supabase/database.types.ts`, migrations), the stored URL columns that reach an `<img>` or `<video>` as they are stored are these:
+
+| Field | Directive | Rendered by (source at `bd1849b`) | What the app writes |
+|---|---|---|---|
+| `contractors.logo_url` | `img-src` | `ProviderCover`/`ProviderLogo`, `SpotlightProviders`, `ServicePlanning`, `HomeownerJobDetailDialog`, vendor profile, admin vendor | A Storage **signed URL** with its token: vendor profile and admin upload, TTL 10 years (`src/lib/vendorMedia.ts`, admin `uploadMedia`) |
+| `contractor_gallery.image_url` | `img-src` | `ProfileMediaGallery`, `ProviderCover`, `GalleryManager`, `PhotoServiceAssignment`, `VendorProfilePanels` | Signed URL, as above |
+| `job_photos.photo_url` | `img-src` | admin disputes, `<img src={photo.photo_url}>` | A Storage **path**, not a URL (`src/lib/requestPhotos.ts`, `DisputePanel`): O-E3-1 |
+| `contractors.video_url` | `media-src` | `ProviderVideo` in `ProfileBusinessFacts.tsx`: `<video src>` for any value that does not match the YouTube or Vimeo regex | Admin free text ("Promotional video URL") |
+
+Not read, with the reason:
+- **Paths signed at render**, whose origin is the policy's Supabase URL: `service_requests.photo_proof_urls` (`HomeownerJobDetailDialog`), dispute submission `photo_path` (`DisputePanel` `EvidencePhoto`), and `vendor_applications.document_urls` (admin applications).
+- `profiles.avatar_url`: no source renders it.
+- Static service imagery and `next/image`: local files, and `next/image` has no `remotePatterns`.
+
+### 15.3 The query and its output check (for Codex review)
+
+| File | Role |
+|---|---|
+| `scripts/phase8-s3-e3-url-origins.sql` | One `SELECT`. It reads the four fields above from every row. For `video_url`, it skips values the app embeds, using the app's regexes with `[\w-]` and `\d` written as ASCII classes, as JavaScript reads them. Each remaining value is trimmed as a browser trims it. A value becomes an origin (`scheme://host[:port]`, lower case, default port dropped) only if all of these hold: the scheme is `http(s)`; exactly two slashes follow it; there is no `@`; the host is a plain ASCII DNS name or dotted-quad IPv4; and the port, if any, is 1–65535 without a leading zero. Anything else is counted under one of 11 fixed labels. Output: one row per distinct origin and field, with no count, plus a fixed grid of 44 label counts |
+| `scripts/phase8-s3-e3-check.mjs` | Fail-closed check of the saved CSV before anyone reads it. It checks the exact header, five columns, printable ASCII without quotes, known field and directive pairs, origin syntax (no path, query, credentials or default port), known labels and numeric counts, strict order, all 44 label rows, and at most 200 origins per field. A refusal names the check, line count and line number, never a value. On a pass, it prints the rows with Supabase labels redacted (`<ref>` for the linked project, `<other-supabase-ref-N>` for any other) and per-field summaries, including `may_hide_origin`. It also holds the JavaScript reference model of the query |
+| `scripts/phase8-s3-e3-fixtures.mjs` | 67 synthetic values covering every label and both video outcomes. They use reserved example hosts, documentation IPs and a synthetic Supabase ref. Signed-URL tokens are assembled at run time |
+| `scripts/phase8-s3-e3-check.test.mjs` | Offline (vitest), listed below |
+| `scripts/phase8-s3-e3-synthetic-check.mjs` | Runs the query in a throwaway container, listed in §15.4 |
+
+The offline tests check:
+- the model against every fixture, and against the browser URL parser (`new URL().origin`) for each accepted origin;
+- drift pins: the app's two regexes and the `<video src>` fallback still appear in `ProfileBusinessFacts.tsx`; the SQL's copies, fields and labels match the checker's in order; and the SQL is one statement with no writing keyword;
+- 20 refusal cases, each asserting that the message names no value;
+- the 200-origin cap, empty tables and redaction.
+
+### 15.4 Synthetic results (2026-12-17 ET; throwaway container only)
+
+- **Offline:** `vitest run scripts/phase8-s3-e3-check.test.mjs`: **97/97**.
+- **Database check** (`node scripts/phase8-s3-e3-synthetic-check.mjs`):
+  - Setup: container `public.ecr.aws/supabase/postgres:17.6.1.155`, the version in `supabase/.temp/postgres-version`, bound to 127.0.0.1 and removed afterwards. It holds only the three tables and four columns the query reads.
+  - The database is set `default_transaction_read_only = on` before each query run.
+  - The query runs through the repository's Supabase CLI **2.116.0** `db query --db-url … -o csv`, the same client and format as the hosted run. The harness never passes `--linked`. `supabase/.temp/project-ref` is tracked, so every checkout is linked.
+
+  | Run | Values | Output rows | Origins | SQL output = model, byte for byte | Checker |
+  |---|---|---|---|---|---|
+  | Fixtures | 67 | 63 | 19 | yes | pass |
+  | Empty tables | 0 | 44 | 0 | yes | pass |
+  | Fuzz, seed 20261217, 600 per field | 2,400 | 83 | 39 | yes | pass |
+
+  - The fuzz set exercised every label except `blank`, which the fixtures cover: `nonstandard_slashes` 454, `scheme_other` 360, `userinfo` 321, `scheme_relative` 318, `relative` 205, `control_char` 174, `host_invalid` 136, `scheme_blob` 118, `scheme_data` 109, `port_invalid` 67. Origins 54; embedded videos 84.
+  - Read-only control: a `create table` through the same client was refused (exit 1).
+  - On the fixtures, none of 26 forbidden substrings (paths, `token=`, `?`, `#`, `@`, user names, fragments, ids) appears in the output. Redaction gave `https://<ref>.supabase.co` and `https://<other-supabase-ref-1>.supabase.co`.
+- **Fixture output after the checker** (synthetic), summary lines:
+
+  ```
+  contractor_gallery.image_url: origins=4 rejected=15 may_hide_origin=15
+  contractors.logo_url: origins=7 rejected=19 may_hide_origin=10
+  contractors.video_url: origins=7 rejected=2 may_hide_origin=0
+  job_photos.photo_url: origins=1 rejected=2 may_hide_origin=0
+  ```
+
+- **Mutation checks** (mutated copies in the session scratchpad, via `E3_SQL_FILE`, 200 fuzz values per field):
+  - M-E3-1 (credentials check removed): fails on the fixtures. The counts move to `host_invalid`/`port_invalid`, and no user name reaches the output, because the host and port checks also reject it.
+  - M-E3-2 (the app's ASCII classes replaced by `[[:alnum:]]`/`[[:digit:]]`): fixtures pass, fuzz fails (`relative` 19 against 23). The explicit ASCII classes are needed to match JavaScript.
+
+### 15.5 Observations (for Codex; no change made)
+
+- **O-E3-1, admin disputes shows job photos by path.** `job_photos.photo_url` holds a Storage path, written by both writers in source. Admin disputes renders it as `<img src>` without signing it, so the browser requests `/admin/<path>` from the site and no image loads. For CSP this is `'self'`. E-3's `relative` count for that field will show how many rows are affected. Pre-existing and outside S3.
+- **O-E3-2, the app's video classification is narrower than its intent.**
+  - Its Vimeo pattern needs digits straight after `vimeo.com/`. `https://player.vimeo.com/video/<id>`, `vimeo.com/channels/…` and similar are played as `<video src>`. That fails, and under enforcement it would also be a `media-src` report.
+  - YouTube `shorts/` links and `watch?…&v=` links are not embedded either.
+  - Both regexes are unanchored. Any URL containing `youtu.be/x`, for example in a query string, is embedded as YouTube, so nothing loads from its own host.
+
+  E-3 copies this behaviour exactly, so it shows what the app would load today. Q-S3-7 should consider restricting the field rather than only adding `media-src`.
+- **O-E3-3, stored signed URLs carry long-lived tokens.**
+  - Logo and gallery values are signed URLs with a 10-year TTL, token included.
+  - By design, every page that shows the image carries that token. It grants read of that one object only.
+  - So the stored values hold tokens. E-3's query drops everything after the authority inside the database, so its output holds none.
+  - Whether public vendor media should be stored as a path, or as a public URL, is outside S3.
+
+### 15.6 What E-3 will establish
+
+See the [E-3 draft](PHASE-8-S3-E3-AUTHORIZATION-DRAFT.md) §3. In short, it will give, at one instant:
+- the hosts the stored image URLs and direct videos would load from, set against the deployed `img-src 'self' data: blob: https://<ref>.supabase.co` and the absent `media-src`;
+- whether any stored URL points at another Supabase project;
+- how many values cannot be resolved to a host.
+
+It does not prove that the URLs work, which values a page shows, browser behaviour, or anything about origins written later.
+
+### 15.7 Remaining before an enforcing CSP (S3c)
+
+| Item | State | Needs |
+|---|---|---|
+| E-3 | Prepared: query, checker, synthetic evidence, [draft](PHASE-8-S3-E3-AUTHORIZATION-DRAFT.md) | Codex review of §15 and the draft; then the owner's dated authorization of one read |
+| E-5 | Not prepared. Production console on: a provider profile with gallery and video; the home spotlight; each portal with live Realtime (notifications bell, messages); checkout review; sign-in; analytics opted in. Also covers the E-6 hosted part, the coverage gaps in §12.4 (5–8), and any `may_hide_origin` values from E-3 | Q-S3-3 (DevTools by the owner, or a report endpoint, which would be a code change); owner authorization; the owner's own accounts only, no customer session; a dated window |
+| E-6 (hosted) | Local part done (§12.3) | E-5. O-1: whether the hosted recovery template matches the repository is unverified |
+| E-7 | Open | Q-S3-1: `'unsafe-inline'`, nonces or SRI |
+| E-8 | Not written | S3c unit test: the build fails on a missing or malformed Supabase URL (Q-S3-5) |
+| E-9 | Not written | Rollback statement in the S3c PR |
+| Policy decisions | Open | Q-S3-7 (`media-src`, informed by E-3 and O-E3-2); the `img-src` additions or data clean-up from E-3; Q-S3-8 (`wss`); F-2 (list Vercel Web Analytics) |
+| Other headers | Open | Q-S3-2 and OC-1 (external framing, still unknown, with `DENY` live); Q-S3-4 and OC-2 (HSTS: Vercel sends `max-age=63072000`; `includeSubDomains` waits on OC-2) |
+| Review | Open | Codex review of S3a/S3b (#310 and #312 merged with no review recorded on GitHub) and of this E-3 preparation |
+
+CSP stays report-only. Nothing in this section changes a header.
+
+### 15.8 Questions for Codex
+
+| # | Question |
+|---|---|
+| Q-E3-1 | The output has no per-field totals, per the owner's "only origins and aggregate counts for rejected or malformed inputs". Accepted values therefore cannot be reconciled with row counts. Add one `total_non_null` count per field? |
+| Q-E3-2 | Values counted under labels that may hide a host (`userinfo`, `host_invalid`, `scheme_relative`, etc.): leave them to E-5, or prepare a second reviewed query that resolves them? Resolving them would, for example, punycode IDN hosts, or print the host of `userinfo` values without the credentials. |
+| Q-E3-3 | O-E3-1 (admin dispute photos by path) and O-E3-2 (video classification): schedule as separate fixes outside S3? |
+| Q-E3-4 | Is `contractors.website` in scope? It is a link (`<a href>`), not an embed, so CSP does not govern it. Excluded here. |
+
+**Not done:** no production or other hosted read; no Supabase, Vercel, PostHog or Sentry read; no database reset (the throwaway container was created and removed by the harness; no existing stack was touched); no merge, deployment, activation or paid service; CSP report-only and the policy unchanged.
