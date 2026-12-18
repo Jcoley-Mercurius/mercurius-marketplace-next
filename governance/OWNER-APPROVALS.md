@@ -45,6 +45,12 @@ Asked on 2026-12-17 "what other improvements are next?", Josh was offered, first
 
 Recorded as [DEC-2026-093](DECISION-LOG.md). It approves building that email. The wording had not been shown when this was said and is not approved by it. It authorizes no reminder, switch, hosted change or merge.
 
+Josh was then shown the full text of the completion email on 2026-12-17 (subject "Please confirm your completed Mercurius service" and the body in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`, kind `completion_confirm`), told that its 72-hour sentence matches the in-app notice and that it says nothing about payout, and asked "Do you approve the completion email wording as written?". The answer, verbatim:
+
+> Approve completion email
+
+This approves that wording for the `completion_confirm` email. A change to the text needs a new approval. It authorizes no switch, hosted change or merge.
+
 ## Plan-ready notice and homeowner emails — 2026-12-17
 
 Josh was told on 2026-12-17 (America/New_York) that a proposed "plan is ready" email and reminder conflicted with recorded decisions (DEC-2026-010: email and reminder timing inactive; DEC-2026-078: homeowner notices in-app, reminders none) and that no homeowner service email exists, and was asked whether to build the in-app notice only or to open a homeowner email channel as well. Recorded as [DEC-2026-090](DECISION-LOG.md). The instruction, verbatim:

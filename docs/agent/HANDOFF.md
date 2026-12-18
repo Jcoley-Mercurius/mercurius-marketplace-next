@@ -1,7 +1,7 @@
 # Homeowner completion email (TRACE-182) — 2026-12-17 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb` on top of `3b424eb` (main `bd1849b` merged in); PR #311. Not merged.
-- **Owner decision:** DEC-2026-093 — "Completion email". Wording not yet approved.
+- **Owner decision:** DEC-2026-093 — "Completion email"; wording approved ("Approve completion email").
 - **Done:** migration `20261225001000` — `vendor_completed` queues one `completion_confirm` outbox row per completion; claim skips it when the completion no longer waits; wording in `homeownerEmailMessage`; SQL 152.
 - **For Codex:** new trigger on `service_requests` (failure swallowed); `homeowner_email_claim` replaced. **Not verified:** skip after a real homeowner confirmation.
 - **Still off:** both email switches; no reminder exists.

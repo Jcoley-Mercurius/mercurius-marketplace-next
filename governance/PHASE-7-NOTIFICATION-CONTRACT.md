@@ -202,7 +202,7 @@ Source references are rechecked at `11c05b0` (database references are byte-ident
 | N-APT-02 | Reschedule request recorded | Homeowner; provider; admins | INCOMPLETE |
 | N-APT-03 | Homeowner answers provider's proposed time | Provider; admins | INCOMPLETE |
 | N-FUL-01 | Work started | Homeowner | INCOMPLETE (untested title) |
-| N-FUL-02 | Vendor marked complete | Homeowner | ALIGNED in-app. Email (TRACE-182, DEC-2026-093): INCOMPLETE — queued once per completion and sent by the homeowner email dispatcher (SQL 152); both switches off; wording pending owner approval; no delivery evidence |
+| N-FUL-02 | Vendor marked complete | Homeowner | ALIGNED in-app. Email (TRACE-182, DEC-2026-093): INCOMPLETE — queued once per completion and sent by the homeowner email dispatcher (SQL 152); both switches off; wording approved by the owner; no delivery evidence |
 | N-FUL-03 | Homeowner confirmed | Provider | INCOMPLETE |
 | N-FUL-04 | Job closed out | Homeowner; provider | INCOMPLETE |
 | N-FUL-05 | Confirmation reminder (batch) | Homeowner | INCOMPLETE (scheduler inactive) |
