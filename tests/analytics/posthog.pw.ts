@@ -5,9 +5,44 @@ import { gunzipSync } from "node:zlib";
 import { CONSENT_COOKIE } from "../../src/lib/analytics/policy";
 import { PROFILE_SCENARIOS } from "../../src/components/mds/profiles/profileFixtures";
 import { syntheticSession } from "../fixtures/browser-session";
+import { expectOnlyAllowedCsp, watchCsp, type CspAllowance, type CspWatcher } from "../fixtures/csp-watcher";
+import { contentSecurityPolicy } from "../../src/lib/security/securityHeaders";
 
 type Event = { event: string; properties: Record<string, unknown> };
 const host = "http://127.0.0.1:3104";
+
+// TRACE-170 (Phase 8 S3b, evidence E-4): every test in this lane also watches the report-only
+// Content Security Policy (tests/fixtures/csp-watcher.ts) while the real PostHog SDK runs: remote
+// config, the lazily loaded replay recorder and its blob: worker, event batches, and the sign-in,
+// profile and request flows below. This lane runs `next dev`, so its policy also allows eval.
+//
+// Vercel Web Analytics (src/components/providers/SiteAnalytics.tsx) loads its script from
+// https://va.vercel-scripts.com only under `next dev`; a production build loads
+// /_vercel/insights/script.js from the site's own origin (@vercel/analytics getScriptSrc), which
+// 'self' covers. Every page of this lane therefore reports that one dev-only script, and nothing else.
+const VERCEL_ANALYTICS_DEV: CspAllowance = {
+  directive: "script-src-elem", blocked: "https://va.vercel-scripts.com/v1/script.debug.js", console: /va\.vercel-scripts\.com\/v1\/script\.debug\.js/,
+  why: "S3b F-2: Vercel Web Analytics' development script (production loads it from the site's own origin)",
+};
+let csp: CspWatcher;
+test.beforeEach(async ({ page }) => {
+  csp = await watchCsp(page.context());
+  csp.allowed.push(VERCEL_ANALYTICS_DEV);
+});
+test.afterEach(async ({ page }) => {
+  await page.waitForLoadState("networkidle").catch(() => undefined);
+  await expectOnlyAllowedCsp(csp);
+});
+
+test("the report-only policy names the PostHog API and assets hosts this lane configures", async ({ page }) => {
+  await isolate(page);
+  const response = (await page.goto("/faq"))!;
+  expect(response.headers()["content-security-policy-report-only"]).toBe(contentSecurityPolicy({
+    supabaseUrl: "http://127.0.0.1:55832", posthogEnabled: "1", posthogToken: "phc_synthetic", posthogHost: "https://us.i.posthog.com",
+    sentryDsn: undefined, development: true,
+  }));
+  expect(response.headers()["content-security-policy"]).toBeUndefined();
+});
 
 async function isolate(page: Page, options: { outage?: boolean } = {}) {
   // This synthetic lane exercises visitor collection, not the SDK's automation filter.

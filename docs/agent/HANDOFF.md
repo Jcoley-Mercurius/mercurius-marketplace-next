@@ -1,3 +1,13 @@
+# Phase 8 S3b: CSP checks across lanes for review; S3a merge recorded; E-1 drafted (TRACE-170) — 2026-12-17 ET
+
+- **Base:** `main` `dbed387` (#310, S3a merged 2026-12-16T18:44:52Z; tree = `dd9d42b`). Merge-commit CI success: CI 49875624107 (six jobs), Analytics 49875624367, Error reporting 49875624355 ([S3 record](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §11). Branch `claude/phase8-s3b-csp-lanes`, worktree `../mm-phase8-s3b`.
+- **S3b (§12):** shared `tests/fixtures/csp-watcher.ts` in the analytics and error-reporting lanes, the provider profile spec and the S3a spec (Realtime real sockets, Auth returns); workflow path filters updated. No `src/` change; the policy is unchanged.
+- **Evidence (local, synthetic):** S3a/S3b spec 32/32; provider profile 64/64; analytics 29/29 (needs full Chromium locally); error-reporting 4/4; mutations M-3c and M-4 caught.
+- **Findings:** F-1 direct `<video>` is `media-src` (Q-S3-7); F-2 Vercel Web Analytics missing from the inventory; F-3 routed sockets bypass CSP, and http(s) sources match ws(s) in Chromium (Q-S3-8); O-1 PKCE `?code=` recovery return shows "expired" (reviewed template uses `token_hash`; hosted template not verified).
+- **E-1 run 2026-12-17 ET** (owner authorization of four GETs only; S3 record §14): all four responses carry the S3a headers; CSP equals the source policy; HSTS `max-age=63072000` from Vercel; OC-1 recorded unknown.
+- **CI filters:** `next.config.ts` added to the analytics, error-reporting and gallery-management path filters.
+- **Next:** Codex reviews S3b, Q-S3-1..8 and the E-1 result; the owner answers OC-1/OC-2; E-3 and E-5 need their own authorization.
+
 # Phase 8 S3: security headers inventory and S3a report-only CSP for review; S2b merge recorded (TRACE-170) — 2026-12-15 ET
 
 - **Base:** `main` `bf8ec44` (#309 merge). Branch `claude/phase8-s3-security-headers`, worktree `../mm-phase8-s3`. The main checkout's two uncommitted edits (`POSTHOG-ANALYTICS.md`, `TRACEABILITY.md`) were not touched.

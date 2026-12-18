@@ -10,6 +10,8 @@ on:
       - 'tests/e2e/photo-service-assignment.spec.ts'
       - 'tests/e2e/provider-profile-route.spec.ts'
       - 'tests/e2e/request.spec.ts'
+      - 'tests/fixtures/csp-watcher.ts'
+      - 'next.config.ts'
       - '.github/workflows/gallery-management.yml'
   push:
     paths:
@@ -20,6 +22,8 @@ on:
       - 'tests/e2e/photo-service-assignment.spec.ts'
       - 'tests/e2e/provider-profile-route.spec.ts'
       - 'tests/e2e/request.spec.ts'
+      - 'tests/fixtures/csp-watcher.ts'
+      - 'next.config.ts'
       - '.github/workflows/gallery-management.yml'
 
 permissions:
