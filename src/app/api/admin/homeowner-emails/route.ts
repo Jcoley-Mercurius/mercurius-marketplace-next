@@ -1,6 +1,7 @@
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { getHomeownerEmailEnvironment, getServiceSupabaseEnvironment } from "@/lib/env/server";
+import { checkHomeownerEmailDelivery } from "@/lib/homeownerEmailDelivery";
 import { deliverHomeownerEmails } from "@/lib/homeownerEmails";
 import {
   createCorrelationId,
@@ -42,7 +43,15 @@ export async function POST() {
       auth: { autoRefreshToken: false, persistSession: false },
     });
     const run = await deliverHomeownerEmails(service, undefined, trace);
-    return NextResponse.json({ state: "completed", run });
+    // TRACE-183: then ask Resend what it last reported for recently sent emails. A failure here
+    // does not change what was sent, so it is reported as "not checked" rather than failing the run.
+    let delivery = null;
+    try {
+      delivery = await checkHomeownerEmailDelivery(service, undefined, trace);
+    } catch (error) {
+      logOperationalEvent({ ...trace, event: "homeowner_email.failed", outcome: "failed", error, durationMs: elapsedSince(startedAt) });
+    }
+    return NextResponse.json({ state: "completed", run, delivery });
   } catch (error) {
     logOperationalEvent({
       ...trace,

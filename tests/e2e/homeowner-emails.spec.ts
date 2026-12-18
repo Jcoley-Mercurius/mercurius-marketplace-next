@@ -10,7 +10,7 @@ const tags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 const cors = { "access-control-allow-origin": "http://127.0.0.1:3103", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" };
 const ATTENTION = { id: "aaaaaaaa-0000-4000-8000-000000000001", kind: "plan_ready", state: "unknown", attempts: 3, created_at: "2026-12-17T15:00:00+00:00", last_error: "timeout homeowner@example.invalid" };
 
-type Overview = { enabled: boolean; instant?: boolean; waiting: number; counts: Record<string, number>; needs_attention: unknown[] };
+type Overview = { enabled: boolean; instant?: boolean; waiting: number; counts: Record<string, number>; needs_attention: unknown[]; delivery?: Record<string, number>; checkable?: number; undelivered?: unknown[] };
 
 async function open(page: Page, state: { overview: Overview; runs: number; reply: { status: number; body: unknown } }, options: { theme?: string; width?: number } = {}) {
   await page.route("**/*", (route) => {
@@ -92,4 +92,45 @@ test("a refused run shows the server's message and sends nothing more", async ({
   await expect(page.getByText("Homeowner emails are switched off. Nothing was sent.")).toBeVisible();
   await expect(count(page, "Waiting to send")).toHaveText("1");
   expect(state.runs).toBe(1);
+});
+
+// TRACE-183 (DEC-2026-094): Resend's last report for sent emails.
+for (const [theme, width] of [["light", 1440], ["dark", 320]] as const) {
+  test(`delivery status (${theme}, ${width}px): counts, the undelivered list, and a check started by the admin`, async ({ page }) => {
+    const state = {
+      overview: {
+        enabled: true, waiting: 0, counts: { sent: 4 }, needs_attention: [],
+        delivery: { delivered: 2, bounced: 1, not_checked: 1 }, checkable: 1,
+        undelivered: [{ id: "c0000000-0000-4000-8000-000000000001", kind: "completion_confirm", delivery_state: "bounced", sent_at: "2026-12-01T15:00:00Z", checked_at: "2026-12-01T15:20:00Z" }],
+      },
+      runs: 0,
+      reply: { status: 200, body: { state: "completed", run: { offered: 0, sent: 0, failed: 0, unknown: 0, unrecorded: 0, notSent: 0 }, delivery: { offered: 1, updated: 1, unavailable: 0 } } },
+    };
+    await open(page, state, { theme, width });
+    await expect(page.getByText("Delivery, as last reported by Resend")).toBeVisible();
+    await expect(page.getByText("is not proof it reached the inbox or was read")).toBeVisible();
+    await expect(count(page, "Delivered to the mail server")).toHaveText("2");
+    await expect(count(page, "Bounced")).toHaveText("1");
+    await expect(count(page, "Not checked yet")).toHaveText("1");
+    await expect(page.getByText("Confirm completion · Bounced")).toBeVisible();
+    // Nothing is waiting to send, so only the delivery check can be started.
+    await expect(sendButton(page)).toBeDisabled();
+    await accessible(page);
+    await page.getByRole("button", { name: "Check delivery status" }).click();
+    await expect(page.getByText("No emails were waiting. Delivery status: 1 updated.")).toBeVisible();
+    expect(state.runs).toBe(1);
+  });
+}
+
+test("delivery status: nothing to check disables the button, and a failed check is said plainly", async ({ page }) => {
+  const state = {
+    overview: { enabled: true, waiting: 1, counts: { pending: 1 }, needs_attention: [], delivery: {}, checkable: 0, undelivered: [] },
+    runs: 0,
+    reply: { status: 200, body: { state: "completed", run: { offered: 1, sent: 1, failed: 0, unknown: 0, unrecorded: 0, notSent: 0 }, delivery: null } },
+  };
+  await open(page, state);
+  await expect(page.getByRole("button", { name: "Check delivery status" })).toBeDisabled();
+  await expect(page.getByText("Reported as not delivered")).toHaveCount(0);
+  await sendButton(page).click();
+  await expect(page.getByText("1 accepted by Resend. Delivery status could not be checked.")).toBeVisible();
 });
