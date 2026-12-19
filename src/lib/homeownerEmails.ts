@@ -43,6 +43,14 @@ export type HomeownerEmailRun = {
 const DEFAULT_SITE_URL = "https://mercuriusmarketplace.com";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const HOMEOWNER_EMAIL_BATCH = 20;
+/**
+ * TRACE-184 (DEC-2026-095): how long a run waits before its one further try. The database offers
+ * a refused email again at once and an unknown result after 30 seconds (migration 20261227001000),
+ * so 40 seconds covers both and fits the route's 60-second limit.
+ */
+export const HOMEOWNER_EMAIL_RETRY_WAIT_MS = 40_000;
+/** A run that started longer ago than this does not wait: the further try would not fit. */
+export const HOMEOWNER_EMAIL_RETRY_LATEST_START_MS = 10_000;
 
 /**
  * Fixed wording per kind. Like the in-app notice it names no provider, service, amount or time,
@@ -178,4 +186,31 @@ export async function deliverHomeownerEmails(
     }
   }
   return run;
+}
+
+/** True when a run left an email the database will offer again shortly. */
+export function homeownerEmailRunNeedsRetry(run: HomeownerEmailRun): boolean {
+  return run.failed + run.unknown > 0;
+}
+
+/**
+ * TRACE-184 (DEC-2026-095): one further try, a fixed wait after a run that left a refused or
+ * unknown result. It is an ordinary run: the database decides what is offered and counts the
+ * attempt, and each email keeps its idempotency key. It never throws; the caller has already
+ * answered.
+ */
+export async function retryHomeownerEmailsOnce(
+  serviceClient: SupabaseClient,
+  trace: HomeownerEmailTrace,
+  send: typeof sendNotificationEmail = sendNotificationEmail,
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+): Promise<HomeownerEmailRun | null> {
+  try {
+    await sleep(HOMEOWNER_EMAIL_RETRY_WAIT_MS);
+    // Each attempt logs its own result with this trace's correlation ID.
+    return await deliverHomeownerEmails(serviceClient, send, trace);
+  } catch (caught) {
+    logOperationalEvent({ ...trace, event: "homeowner_email.failed", outcome: "failed", error: caught });
+    return null;
+  }
 }

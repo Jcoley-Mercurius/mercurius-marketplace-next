@@ -57,6 +57,12 @@ On 2026-12-18 Josh asked for delivery tracking ("Start delivery tracking"). He w
 
 Recorded as [DEC-2026-094](DECISION-LOG.md). It authorizes no change to the receipt system, no arming, no switch, hosted change or merge.
 
+Asked on 2026-12-19 "What other improvements are next?", Josh was offered, first, a "faster retry for a failed email": that today a failed email waits for the next event, the daily run or the admin button; that "a retry a few minutes later, with a cap on attempts" would close that gap; and that it needed his approval because DEC-2026-010 forbids any other scheduler, with the statement that it would use "the same database trigger mechanism, not a new one". The answer, verbatim:
+
+> Retry failed emails
+
+Recorded as [DEC-2026-095](DECISION-LOG.md), which also states where the build differs from that description (about 40 seconds, one quick retry, no trigger). It authorizes no scheduler, reminder, switch, hosted change or merge.
+
 Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
 
 > Plan-ready edge case
