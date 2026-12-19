@@ -273,7 +273,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 ### DEC-2026-096 — Three more homeowner emails: provider confirmed, quote ready, service cancelled
 
-**Status:** **APPROVED** by the owner (Josh), 2026-12-19 (America/New_York), to build. **The wording of each email is not yet approved**; until it is, this is not complete. **Date:** 2026-12-19.
+**Status:** **APPROVED** by the owner (Josh), 2026-12-19 (America/New_York), to build; wording approved the same day ("Yes approved"). **Date:** 2026-12-19.
 
 **Source of approval.** "Let's handle 1-3 for the next improvement", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
 
@@ -285,7 +285,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 Each is sent only while it is still true when it goes out, to the account's confirmed address, through the existing outbox (DEC-2026-090 to -095). Each names no provider, service, amount or time and points to the dashboard.
 
-**Wording choices, for the owner's approval and Codex review.**
+**Wording choices (approved by the owner 2026-12-19; for Codex review).**
 
 - *Provider confirmed* does not say an appointment is scheduled or ask the homeowner to review appointment details. The in-app notice N-REQ-03 does, and the notification contract records that as a conflict, because no appointment may be recorded yet. The email does not repeat it. The in-app notice is unchanged.
 - *Quote ready* says "review", not "approve": a quote cannot be approved while tax is pending (DEC-2026-015 §4; N-QTE-03, N-QTE-08). It repeats "A quote is not a payment" and does not state the 24-hour expiry (DEC-2026-008); the dashboard shows it.

@@ -67,7 +67,13 @@ Asked again on 2026-12-19 "What other improvements are next?", Josh was offered 
 
 > Let's handle 1-3 for the next improvement
 
-Recorded as [DEC-2026-096](DECISION-LOG.md). The wording of the three emails has not been approved yet. It authorizes no reminder, switch, hosted change or merge.
+Recorded as [DEC-2026-096](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge.
+
+Josh was then shown, on 2026-12-19, the full text of the three emails (subjects "A provider confirmed your Mercurius service", "A quote is ready for you to review" and "Your Mercurius service was cancelled", and the bodies in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`, kinds `provider_confirmed`, `quote_ready` and `service_cancelled`). He was told that the first does not mention an appointment, the second says "review" and not "approve" and omits the 24-hour expiry, the third states no refund or fee and is sent whoever cancelled, that a plan of several services sends one provider-confirmed email per provider, and that a provider withdrawal with a replacement sought sends none. He was asked "Do you approve the wording of the three emails as written?". The answer, verbatim:
+
+> Yes approved
+
+This approves that wording for the three emails. A change to the text needs a new approval. It authorizes no switch, hosted change or merge.
 
 ## Plan-ready notice and homeowner emails — 2026-12-17
 
