@@ -1,3 +1,11 @@
+# Request visual baselines refreshed (TRACE-171 evidence; TRACE-106) — 2026-12-19 ET
+
+- **Base:** branch `claude/booking-display-fixes` from `main` `f0bca40`. Test files only; no product code.
+- **Found:** the two light `request` `@visual` baselines dated from PR #235 and failed on unchanged `main` (page is taller: invitation banner, service photo, "Open this request"). The two dark ones compared a light page with a dark picture, because the launch is light only (DEC-2026-026).
+- **Done:** light baselines regenerated; the dark `@visual` tests skip while `LIGHT_ONLY_LAUNCH` is true and run again when it is false. Dark baseline files are unchanged and are due for review with TRACE-106.
+- **Already fixed, no change:** the "Price confirmed before booking" line beside a local status (`f1b0910`; `request.spec.ts` asserts it). The "Known gap" line in the TRACE-171 entry below is out of date.
+- **Limits:** regenerated with this container's Chromium (revision 1243; Playwright pins 1234). No CI job runs `@visual`. `mds` and `brand` baselines are `win32` files and were not run.
+
 # Homeowner email delivery status (TRACE-183) — 2026-12-18 ET
 
 - **Base:** branch `claude/homeowner-email-delivery-status`, on top of `3f5a8b6`; PR #311 merged to `main` as `bea7d95`, and PR #314 targets `main`.

@@ -1,6 +1,7 @@
 import { test, expect, type Page, type Route } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { syntheticSession } from "../fixtures/browser-session";
+import { LIGHT_ONLY_LAUNCH } from "../../src/components/theme/themeMode";
 
 // TRACE-095/098: homeowner intake. Synthetic session and scripted Supabase responses only; the
 // database contracts are proven by SQL 063–066 and scripts/phase6-request-submission.mjs.
@@ -1161,12 +1162,18 @@ test.describe("accessibility matrix (I7)", () => {
 
 test.describe("visual baselines @visual", () => {
   for (const theme of ["light", "dark"]) {
+    // DEC-2026-026: the launch renders light only, so a "dark" run would compare a light page with
+    // a dark picture. The dark baselines are kept as they were and are due for review with the
+    // dark-mode repair (TRACE-106), when LIGHT_ONLY_LAUNCH becomes false and these run again.
+    const darkIsOff = theme === "dark" && LIGHT_ONLY_LAUNCH;
     test(`review ${theme} 390px @visual`, async ({ page }) => {
+      test.skip(darkIsOff, "Dark mode is off for launch (DEC-2026-026, TRACE-106)");
       await intake(page, { theme, draft: { preferredDate: "2099-01-05", preferredEndDate: "2099-01-08" } });
       await expect(page.locator("#availability-lawn-mowing")).toContainText("$100.00");
       await expect(page.locator("main")).toHaveScreenshot(`request-review-${theme}-390.png`, { maxDiffPixelRatio: 0.01 });
     });
     test(`confirmation ${theme} 390px @visual`, async ({ page }) => {
+      test.skip(darkIsOff, "Dark mode is off for launch (DEC-2026-026, TRACE-106)");
       await intake(page, { theme, draft: { preferredDate: "2099-01-05", preferredEndDate: "2099-01-08" } });
       await submitButton(page).click();
       await expect(page.getByText("Synthetic checkout is unavailable.")).toBeVisible();
