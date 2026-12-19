@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw, Send } from "lucide-react";
+import { MailCheck, RefreshCw, Send } from "lucide-react";
 import { AdminError, AdminLoading } from "@/components/admin/AdminPageState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,12 @@ import { createClient } from "@/lib/supabase/client";
 // scheduled run sweeps once a day (TRACE-180), and an admin can also start one.
 
 type Attention = { id: string; kind: string; state: string; attempts: number; created_at: string; last_error: string | null };
-type Overview = { enabled: boolean; instant?: boolean; waiting: number; counts: Record<string, number>; needs_attention: Attention[] };
+type Undelivered = { id: string; kind: string; delivery_state: string; sent_at: string | null; checked_at: string | null };
+type Overview = {
+  enabled: boolean; instant?: boolean; waiting: number; counts: Record<string, number>; needs_attention: Attention[];
+  delivery?: Record<string, number>; checkable?: number; undelivered?: Undelivered[];
+};
+type Delivery = { offered: number; updated: number; unavailable: number };
 type Run = { offered: number; sent: number; failed: number; unknown: number; unrecorded: number; notSent: number };
 
 const STATES: Array<[state: string, label: string]> = [
@@ -25,6 +30,26 @@ const STATES: Array<[state: string, label: string]> = [
   ["sending", "Being sent"],
   ["skipped", "Not sent (no longer true, or no address)"],
 ];
+// TRACE-183: Resend's last report for each accepted email. A readback, not proof of receipt.
+const DELIVERY: Array<[state: string, label: string]> = [
+  ["delivered", "Delivered to the mail server"],
+  ["in_transit", "On its way"],
+  ["delayed", "Delayed"],
+  ["bounced", "Bounced"],
+  ["complained", "Marked as spam"],
+  ["failed", "Failed at Resend"],
+  ["suppressed", "Suppressed by Resend"],
+  ["other", "Other report"],
+  ["not_checked", "Not checked yet"],
+];
+const DELIVERY_LABEL: Record<string, string> = Object.fromEntries(DELIVERY);
+
+function deliverySummary(delivery: Delivery | null | undefined) {
+  if (delivery === null) return " Delivery status could not be checked.";
+  if (!delivery || delivery.offered === 0) return "";
+  return ` Delivery status: ${delivery.updated} updated${delivery.unavailable ? `, ${delivery.unavailable} with no answer from Resend` : ""}.`;
+}
+
 const KIND_LABEL: Record<string, string> = { plan_ready: "Plan ready", completion_confirm: "Confirm completion" };
 const STATE_LABEL: Record<string, string> = { failed: "Refused", unknown: "Result unknown", sending: "Interrupted" };
 
@@ -63,8 +88,8 @@ export default function HomeownerEmailsPage() {
     setResult("");
     try {
       const response = await fetch("/api/admin/homeowner-emails", { method: "POST" });
-      const body = (await response.json().catch(() => null)) as { run?: Run; message?: string; error?: string } | null;
-      setResult(body?.run ? runSummary(body.run) : body?.message ?? body?.error ?? "The run could not be completed.");
+      const body = (await response.json().catch(() => null)) as { run?: Run; delivery?: Delivery | null; message?: string; error?: string } | null;
+      setResult(body?.run ? `${runSummary(body.run)}${deliverySummary(body.delivery)}` : body?.message ?? body?.error ?? "The run could not be completed.");
     } catch {
       setResult("The run could not be completed. Refresh to see what was sent.");
     } finally {
@@ -105,9 +130,14 @@ export default function HomeownerEmailsPage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm"><span className="font-semibold tabular-nums">{overview.waiting}</span> waiting to send</p>
-          <Button className="min-h-11" disabled={!overview.enabled || overview.waiting === 0 || sending} onClick={() => void send()}>
-            <Send />{sending ? "Sending..." : "Send waiting emails"}
-          </Button>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button variant="outline" className="min-h-11" disabled={!overview.enabled || !overview.checkable || sending} onClick={() => void send()}>
+              <MailCheck />Check delivery status
+            </Button>
+            <Button className="min-h-11" disabled={!overview.enabled || overview.waiting === 0 || sending} onClick={() => void send()}>
+              <Send />{sending ? "Sending..." : "Send waiting emails"}
+            </Button>
+          </div>
         </CardContent>
         <CardContent aria-live="polite" className="pt-0 text-sm text-muted-foreground">{result}</CardContent>
       </Card>
@@ -123,6 +153,40 @@ export default function HomeownerEmailsPage() {
               </div>
             ))}
           </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Delivery, as last reported by Resend</CardTitle>
+          <CardDescription>
+            For emails Resend accepted. Checked when emails are sent and when you ask, for 7 days after sending. “Delivered to the mail server” is not proof it reached the inbox or was read.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {DELIVERY.map(([state, label]) => (
+              <div key={state} className="rounded-lg border p-3">
+                <dt className="text-sm text-muted-foreground">{label}</dt>
+                <dd className="text-2xl font-semibold tabular-nums">{overview.delivery?.[state] ?? 0}</dd>
+              </div>
+            ))}
+          </dl>
+          {overview.undelivered?.length ? (
+            <div>
+              <h3 className="text-sm font-semibold">Reported as not delivered</h3>
+              <ul className="divide-y">
+                {overview.undelivered.map((item) => (
+                  <li key={item.id} className="flex flex-col gap-1 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                    <span className="font-medium">{KIND_LABEL[item.kind] ?? "Email"} · {DELIVERY_LABEL[item.delivery_state] ?? "Other report"}</span>
+                    <span className="text-muted-foreground">
+                      {item.sent_at ? `sent ${new Date(item.sent_at).toLocaleString()} · ` : ""}reference {item.id.slice(0, 8)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
 

@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 
 const deliver = vi.fn(async () => ({ offered: 1, sent: 1, failed: 0, unknown: 0, unrecorded: 0, notSent: 0 }));
 const createServiceClient = vi.fn(() => ({ marker: "service" }));
+const check = vi.fn(async () => ({ offered: 1, updated: 1, unavailable: 0 }));
 vi.mock("../../src/lib/homeownerEmails", () => ({ deliverHomeownerEmails: deliver }));
+vi.mock("../../src/lib/homeownerEmailDelivery", () => ({ checkHomeownerEmailDelivery: check }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: createServiceClient }));
 
 const SECRET = "synthetic-cron-secret-0001";
@@ -32,6 +34,14 @@ describe("scheduled homeowner email run", () => {
     expect(deliver).not.toHaveBeenCalled();
   });
 
+  // TRACE-183: a delivery check that fails does not fail the run or hide what was sent.
+  it("still reports what was sent when the delivery check fails", async () => {
+    check.mockRejectedValueOnce(new Error("synthetic lookup failure"));
+    const response = await call(`Bearer ${SECRET}`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ state: "completed", run: { sent: 1 }, delivery: null });
+  });
+
   it("refuses every call when no secret, or a short one, is configured", async () => {
     for (const configured of ["", "short"]) {
       vi.stubEnv("CRON_SECRET", configured);
@@ -55,7 +65,13 @@ describe("scheduled homeowner email run", () => {
     const response = await call(`Bearer ${SECRET}`);
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(await response.json()).toEqual({ state: "completed", run: { offered: 1, sent: 1, failed: 0, unknown: 0, unrecorded: 0, notSent: 0 } });
+    expect(await response.json()).toEqual({
+      state: "completed",
+      run: { offered: 1, sent: 1, failed: 0, unknown: 0, unrecorded: 0, notSent: 0 },
+      delivery: { offered: 1, updated: 1, unavailable: 0 },
+    });
+    expect(check).toHaveBeenCalledTimes(1);
+
     expect(deliver).toHaveBeenCalledTimes(1);
     expect(deliver.mock.calls[0]?.[2]).toMatchObject({ route: "homeowner_email_dispatch" });
   });
