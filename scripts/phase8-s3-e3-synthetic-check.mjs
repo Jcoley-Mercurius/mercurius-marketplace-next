@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // TRACE-170, Phase 8 S3 evidence E-3: run scripts/phase8-s3-e3-url-origins.sql against synthetic rows in a
-// throwaway Postgres container, through the same client as the hosted run (Supabase CLI `db query -o csv`),
-// and compare its output byte for byte with the reference model in scripts/phase8-s3-e3-check.mjs.
+// throwaway Postgres container, with the same CLI and output option as the hosted run (Supabase CLI 2.116.0
+// `db query -o csv`) but over a direct connection (`--db-url`); the hosted run (`--linked`) goes through the
+// Management API instead. Compare the output byte for byte with the reference model in
+// scripts/phase8-s3-e3-check.mjs.
 //
 //   node scripts/phase8-s3-e3-synthetic-check.mjs
 //
@@ -14,7 +16,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { FIELDS, Refusal, checkOutput, expectedCsv, main as checkMain } from "./phase8-s3-e3-check.mjs";
-import { FIXTURES, FORBIDDEN_IN_OUTPUT, SYNTHETIC_REF } from "./phase8-s3-e3-fixtures.mjs";
+import { FIXTURES, FORBIDDEN_IN_OUTPUT, OTHER_REFS, SYNTHETIC_REF } from "./phase8-s3-e3-fixtures.mjs";
 
 const IMAGE = process.env.E3_PG_IMAGE ?? "public.ecr.aws/supabase/postgres:17.6.1.155";
 const CONTAINER = "mm-phase8-s3-e3-synthetic";
@@ -112,7 +114,12 @@ try {
   compare("fixtures", FIXTURES, (out) => {
     for (const s of FORBIDDEN_IN_OUTPUT) if (out.includes(s)) fail(`fixtures: output contains a forbidden substring (${JSON.stringify(s)})`);
     const printed = checkMain(["--project-ref", SYNTHETIC_REF], out);
-    if (!printed.includes("https://<ref>.supabase.co") || !printed.includes("<other-supabase-ref-1>")) fail("fixtures: redaction not applied");
+    for (const form of ["https://<ref>.supabase.co,", "https://<ref>.storage.supabase.co,", "http://<ref>.supabase.co:54321,",
+      "https://<other-supabase-ref-1>.storage.supabase.co,", "https://<other-supabase-ref-2>.functions.supabase.co,",
+      "https://<other-supabase-ref-2>.supabase.co,", "https://<other-supabase-ref-2>.supabase.in,"]) {
+      if (!printed.includes(form)) fail(`fixtures: redaction not applied (${form})`);
+    }
+    for (const ref of [SYNTHETIC_REF, ...OTHER_REFS]) if (printed.includes(ref)) fail("fixtures: a Supabase reference survived redaction");
     process.stdout.write(printed.split("\n").map((l) => `  | ${l}`).join("\n").replace(/ {2}\| $/, ""));
   });
   compare("empty tables", []);

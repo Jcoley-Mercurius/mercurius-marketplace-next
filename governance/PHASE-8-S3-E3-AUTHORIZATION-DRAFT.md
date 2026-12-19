@@ -1,23 +1,45 @@
 # Phase 8 S3 E-3: one read-only production query of stored URL origins — DRAFT authorization (TRACE-170)
 
-**Status: draft for Codex review. Not given; nothing has run on production.** This is the text the owner would give, in their own words or by reference, to authorize one hosted read: evidence **E-3** of the [S3 record](PHASE-8-S3-SECURITY-HEADERS.md) §7. The query, its output check and the synthetic evidence are in S3 record §15.
+**Status: draft for Codex re-review, revised after Codex review of `c219a76`. Not given; nothing has run on production.** This is the text the owner would give, in their own words or by reference, to authorize one hosted read: evidence **E-3** of the [S3 record](PHASE-8-S3-SECURITY-HEADERS.md) §7. The query, its output check and the synthetic evidence are in S3 record §15.
 **Prepared by:** Claude, 2026-12-17 ET, on branch `claude/phase8-s3-e3-prep` from `main` `bd1849b` (#312 merge). The owner's instruction for this branch authorizes preparation, synthetic tests and this draft only: "Do not run any production read."
+**Revised by:** Claude, 2026-12-18 ET, on branch `claude/phase8-s3-e3-review-fixes` from `main` `bea7d95` (#311 merge), with the corrections and dispositions in S3 record §16. The owner's instruction for the revision: "No hosted checks, reset, merge, deploy, paid setup, or activation. Keep CSP report-only."
 **Why:** S3c (an enforcing CSP) would block any image or direct video whose host the policy does not name. Production rows can name hosts the repository cannot see, among them signed Storage URLs from a project other than today's, and the admin's free-text "Promotional video URL" (S3b F-1). E-3 lists those hosts without reading anything else.
 
 ## 1. What would be authorized
 
-One run, by one session, on one ET date, of one `SELECT` against the linked production Supabase project, followed by an offline check of its saved output:
+One run, by one session, on one ET date, of one `SELECT` against the linked production Supabase project. Its saved output is checked offline only if the query exits 0.
 
-From the main checkout, as for the S1 reads, with `W` the worktree checked out at the reviewed commit:
+Run it from the main checkout, as for the S1 reads, as one block in one shell. Set `W` to the worktree checked out at the reviewed commit:
 
 ```
+mkdir -p .phase5-local/phase8-s3
+rc=0
 npx supabase db query --linked -o csv -f "$W/scripts/phase8-s3-e3-url-origins.sql" \
-  > .phase5-local/phase8-s3/e3-origins.csv 2> .phase5-local/phase8-s3/e3-origins.err
-node "$W/scripts/phase8-s3-e3-check.mjs" --project-ref "$(cat supabase/.temp/project-ref)" \
-  < .phase5-local/phase8-s3/e3-origins.csv
+  > .phase5-local/phase8-s3/e3-origins.csv 2> .phase5-local/phase8-s3/e3-origins.err || rc=$?
+if [ "$rc" -eq 0 ]; then
+  node "$W/scripts/phase8-s3-e3-check.mjs" --project-ref "$(cat supabase/.temp/project-ref)" \
+    < .phase5-local/phase8-s3/e3-origins.csv
+else
+  node "$W/scripts/phase8-s3-e3-check.mjs" --query-failed "$rc" < .phase5-local/phase8-s3/e3-origins.err
+fi
+echo "exit=$?"
 ```
 
 `supabase/.temp/project-ref` is tracked in the repository, so every checkout is linked. `--linked` is used only here, and the synthetic check never uses it.
+
+- **The gate.** The checker reads the CSV only if the query exits 0.
+  - On a non-zero exit, nobody opens the CSV or the `.err` file. The checker's `--query-failed` form reads `.err` and prints one line: `query failed: exit=<n> class=<class>`.
+  - The class comes from a fixed list: `no_stderr`, `auth`, `forbidden`, `not_linked`, `rate_limited`, `timeout`, `network`, `permission`, `sql`, `server`, `unrecognized`. The error text itself is never printed.
+  - The final `exit=<n>` line is the exit status of whichever step ran: 0 the checker passed, 2 the checker refused, 3 the query failed.
+  - Rehearsed against a stubbed `npx` only: S3 record §16.4.
+- **Transport (corrected; S3 record §16.3).**
+  - `--linked` sends the query to the Supabase Management API's query endpoint over HTTPS, authenticated by the CLI's access token. The CLI's help says: "Queries the linked project's database via Management API". It opens no database connection.
+  - The synthetic check (S3 record §15.4) used `--db-url`, a direct Postgres connection to a throwaway container. It therefore tested the SQL's results, the checker, and the CLI's `-o csv` rendering of rows read directly. It did not exercise the Management API path.
+  - Three things support the expected format of the hosted output:
+    - the same CLI, 2.116.0, renders both;
+    - every output column is `text` in the SQL, so no number or NULL needs rendering;
+    - the earlier S1 hosted reads through `--linked -o csv` (git-ignored outputs, inspected for shape only) had one header line, LF endings, no CR and one trailing LF. The checker requires exactly that.
+  - If the format still differs, the checker refuses. No data is shown, but the one authorized read is spent.
 
 - **The query** (`scripts/phase8-s3-e3-url-origins.sql`, reviewed commit and blob in §4) is one statement. It names no writing command, and a test pins that. It reads four columns and nothing else:
   - `contractors.logo_url` (`img-src`);
@@ -26,7 +48,7 @@ node "$W/scripts/phase8-s3-e3-check.mjs" --project-ref "$(cat supabase/.temp/pro
   - `contractors.video_url` (`media-src`), only for values the app does not embed as YouTube or Vimeo. It uses the app's own regexes from `ProfileBusinessFacts.tsx`.
 - **It returns** one row per distinct origin and field, `scheme://host[:port]` with no count, and 44 fixed rows: 11 rejection labels × 4 fields, each with a count. It never returns a path, query string, fragment, user name, password, row id or raw value. A value becomes an origin only if every check passes. Anything else is counted under a label and not shown.
 - **Load:** three sequential scans of small tables under an `ACCESS SHARE` lock. Nothing is written, and no lock blocks writers.
-- The output files go in the git-ignored `.phase5-local/` folder. The `.err` file is read for the exit status and error text only.
+- The output files go in the git-ignored `.phase5-local/` folder. No person opens either file. The checker reads the CSV only after exit 0, and the classifier reads the `.err` file only after a non-zero exit.
 
 **Not authorized by this draft:**
 - any other query, table, column or project;
@@ -38,9 +60,13 @@ node "$W/scripts/phase8-s3-e3-check.mjs" --project-ref "$(cat supabase/.temp/pro
 
 ## 2. What is recorded, and how
 
-- **If the checker passes (exit 0):** its printed output is recorded in full. That is the header; the origin rows, with every `*.supabase.co` label replaced by `<ref>` for the linked project or `<other-supabase-ref-N>` for any other project; the 44 label counts; and four summary lines (`origins`, `rejected`, `may_hide_origin` per field).
-- **If the query exits non-zero:** record the exit code and the first error line. If that line contains a value, record only the error class. Stop.
-- **If the checker refuses (exit 2):** record its one line (`refused: <check> lines=<n> [line=<k>]`, never a value). Stop. Do not open the CSV, edit the query or rerun.
+- **If the checker passes (exit 0):** its printed output is recorded in full:
+  - the header;
+  - the origin rows, with every Supabase project reference replaced: `<ref>` for the linked project, `<other-supabase-ref-N>` for any other. One project keeps the same `N` in every host form and field. Service labels and ports are kept, for example `https://<ref>.storage.supabase.co` and `http://<other-supabase-ref-1>.supabase.co:54321`;
+  - the 44 label counts;
+  - four summary lines: `origins`, `rejected` and `may_hide_origin` per field, plus `data_or_blob_outside_policy` on the `contractors.video_url` line.
+- **If the query exits non-zero:** record only the classifier's line, `query failed: exit=<n> class=<class>`. Do not open the CSV or the `.err` file. Stop.
+- **If the checker refuses (exit 2):** record only its line, `refused: <check>`. It names the failed check and nothing else: no line number, line count or value. Stop. Do not open the CSV, edit the query or rerun.
 - Also recorded: start and end time (UTC), CLI version, `main` commit, and the blobs checked in §4.
 
 **Checks applied to the record (S3 record §15.4):**
@@ -49,6 +75,11 @@ node "$W/scripts/phase8-s3-e3-check.mjs" --project-ref "$(cat supabase/.temp/pro
 3. Any `<other-supabase-ref-N>` is an observation: stored URLs from another Supabase project.
 4. Non-zero `may_hide_origin` counts (`scheme_relative`, `nonstandard_slashes`, `userinfo`, `host_invalid`, `port_invalid`, `control_char`) mean E-3 is incomplete for that field. Those values can only be checked by E-5 or by a further reviewed query.
 5. `relative` counts load from the site itself (`'self'`). For `job_photos.photo_url`, a non-zero count confirms observation O-E3-1.
+6. A non-zero `data_or_blob_outside_policy` on the `contractors.video_url` line is an observation that matters for the CSP. It is the sum of that field's `scheme_data` and `scheme_blob` counts.
+   - The app plays those values through `<video src>`. With no `media-src`, the policy falls back to `default-src 'self'`, which allows neither `data:` nor `blob:`.
+   - Today each such load is a report-only violation. Under S3c it would be blocked.
+   - It feeds Q-S3-7: add `media-src`, or restrict the field.
+   - For the three image fields, `img-src` already lists `data:` and `blob:`, so their counts are not flagged.
 
 ## 3. What E-3 establishes, and what it does not
 
@@ -75,15 +106,19 @@ E-5 (a production console observation) remains necessary.
    - `scripts/phase8-s3-e3-url-origins.sql`: `<blob>`;
    - `scripts/phase8-s3-e3-check.mjs`: `<blob>`.
 
-   At prepare time (`git hash-object`): SQL `d6f763a0…`, checker `931a4d7b…`, fixtures `70ac343c…`. They are recomputed on the final commit.
-3. `npx vitest run scripts/phase8-s3-e3-check.test.mjs` passes offline (97 tests at prepare time).
-4. No migration after `20261218001000` changes `contractors.logo_url`, `contractors.video_url`, `contractor_gallery.image_url` or `job_photos.photo_url`. No change to `ProfileBusinessFacts.tsx`'s video classification either; the test pins it.
+   At revision time (`git hash-object`; S3 record §16.5): SQL `d6f763a0…`, unchanged since `c219a76`; checker `a18ea454…`; fixtures `8ad03824…`. They are recomputed on the final commit.
+3. `npx vitest run scripts/phase8-s3-e3-check.test.mjs` passes offline (122 tests at revision time; 97 at prepare time).
+4. No migration after `20261226001000` changes `contractors.logo_url`, `contractors.video_url`, `contractor_gallery.image_url` or `job_photos.photo_url`. That is the latest migration on `main` `f0bca40`, file 261. The six migrations #311 added (`20261220001000`–`20261225001000`) and the one #314 added (`20261226001000`) were checked at revision time and touch none of them (S3 record §16.2). `ProfileBusinessFacts.tsx`'s video classification must not change either; the test pins it.
 5. The CLI is the repository's Supabase CLI 2.116.0. The linked project is production, verified the same way as the S1 runs: `supabase/.temp/project-ref` matches the owner-confirmed production reference, without printing it.
 6. One session, one ET date, one recorded UTC start time. If any check fails, stop and record which check failed.
 
 ## 5. Text for the owner to give (fill in the date)
 
-> I authorize E-3 for TRACE-170 Phase 8 S3, on ____-__-__ ET, once, by one session: run `scripts/phase8-s3-e3-url-origins.sql` from reviewed commit `<reviewed-commit>` against the linked production Supabase project with Supabase CLI 2.116.0 and `supabase db query --linked -o csv`, after the §4 checks pass. Save the output only to the git-ignored `.phase5-local/phase8-s3/` folder and pass it through `scripts/phase8-s3-e3-check.mjs` before anyone reads it. Record only what the draft §2 allows. If the query or the checker fails, record the failure and stop. No retry, no edited SQL, no other query, no request to any stored URL, and no write, migration, merge, deployment or configuration change.
+> I authorize E-3 for TRACE-170 Phase 8 S3, on ____-__-__ ET, once, by one session. Run `scripts/phase8-s3-e3-url-origins.sql` (blob `<blob>`) from reviewed commit `<reviewed-commit>` against the linked production Supabase project, through the Management API, with Supabase CLI 2.116.0 and `supabase db query --linked -o csv`. Use the draft §1 command block as written, after the §4 checks pass. Save the output only to the git-ignored `.phase5-local/phase8-s3/` folder.
+>
+> Only if the query exits 0, pass the saved CSV through `scripts/phase8-s3-e3-check.mjs` (blob `<blob>`) before anyone reads it. If the query exits non-zero, record only its exit status and the checker's error class, and do not open the output or error files. If the checker refuses, record only its exit status and the name of the failed check. Record only what the draft §2 allows.
+>
+> After any failure, stop. No retry, no edited SQL, no other query, no request to any stored URL, and no write, migration, merge, deployment or configuration change. CSP stays report-only.
 
 ## 6. Where the result goes
 
