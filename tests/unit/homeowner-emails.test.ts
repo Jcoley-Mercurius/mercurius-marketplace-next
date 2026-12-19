@@ -88,6 +88,50 @@ describe("the completion email", () => {
   });
 });
 
+describe("the event emails (TRACE-186)", () => {
+  const site = "https://example.test/";
+  const confirmed = homeownerEmailMessage("provider_confirmed", site)!;
+  const quote = homeownerEmailMessage("quote_ready", site)!;
+  const cancelled = homeownerEmailMessage("service_cancelled", site)!;
+  const all = [confirmed, quote, cancelled];
+
+  it("provider confirmed: says a provider confirmed, and claims no appointment", () => {
+    expect(confirmed.subject).toBe("A provider confirmed your Mercurius service");
+    expect(confirmed.text).toContain("A provider has confirmed one of your Mercurius service requests.");
+    expect(`${confirmed.subject}\n${confirmed.text}`).not.toMatch(/scheduled|appointment|booked/i);
+  });
+
+  it("quote ready: says review, not approve, and that a quote is not a payment", () => {
+    expect(quote.subject).toBe("A quote is ready for you to review");
+    expect(quote.text).toContain("A quote for one of your Mercurius service requests is ready for you to review.");
+    expect(quote.text).toContain("A quote is not a payment.");
+    expect(`${quote.subject}\n${quote.text}`).not.toMatch(/approve|accept|24 hours|tax/i);
+  });
+
+  it("service cancelled: says it was cancelled, points to support, and states no refund or fee", () => {
+    expect(cancelled.subject).toBe("Your Mercurius service was cancelled");
+    expect(cancelled.text).toContain("One of your Mercurius service requests was cancelled.");
+    expect(cancelled.text).toContain("If you did not expect this, contact support: https://example.test/support");
+    expect(`${cancelled.subject}\n${cancelled.text}`).not.toMatch(/refund|fee|charge|credit|rebook/i);
+  });
+
+  it("each links the dashboard, names no amount or time, offers nothing, and shares the footer", () => {
+    const tail = (text: string) => text.split("\n").slice(-3).join("\n");
+    const footer = tail(homeownerEmailMessage("plan_ready", site)!.text);
+    for (const message of all) {
+      expect(message.text).toContain("https://example.test/dashboard");
+      expect(message.text).toContain("Your dashboard always shows the current status.");
+      expect(message.text).not.toMatch(/\$\d|\d{1,2}:\d{2}|\b(am|pm)\b/i);
+      expect(`${message.subject}\n${message.text}`).not.toMatch(/payout|discount|offer|upgrade|remind/i);
+      expect(tail(message.text)).toBe(footer);
+    }
+  });
+
+  it("an unknown kind still has no wording", () => {
+    expect(homeownerEmailMessage("newsletter", site)).toBeNull();
+  });
+});
+
 describe("idempotency key", () => {
   it("is one key per notice, whatever the attempt", () => {
     expect(homeownerEmailKey(first)).toBe(`homeowner-email:v1:${first}`);

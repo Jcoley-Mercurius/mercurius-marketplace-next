@@ -63,6 +63,12 @@ Asked on 2026-12-19 "What other improvements are next?", Josh was offered, first
 
 Recorded as [DEC-2026-095](DECISION-LOG.md), which also states where the build differs from that description (about 40 seconds, one quick retry, no trigger). It authorizes no scheduler, reminder, switch, hosted change or merge.
 
+Asked again on 2026-12-19 "What other improvements are next?", Josh was offered three homeowner emails, numbered 1 to 3: (1) "Provider confirmed", one email when a provider accepts the homeowner's request; (2) "Quote ready to review", one email when a quote needs the homeowner's answer; (3) "Service cancelled", one email when a booked service is cancelled. He was told each is a single event email and not a reminder, and that the exact wording would be shown for approval before any of them counts as done. The answer, verbatim:
+
+> Let's handle 1-3 for the next improvement
+
+Recorded as [DEC-2026-096](DECISION-LOG.md). The wording of the three emails has not been approved yet. It authorizes no reminder, switch, hosted change or merge.
+
 ## Plan-ready notice and homeowner emails — 2026-12-17
 
 Josh was told on 2026-12-17 (America/New_York) that a proposed "plan is ready" email and reminder conflicted with recorded decisions (DEC-2026-010: email and reminder timing inactive; DEC-2026-078: homeowner notices in-app, reminders none) and that no homeowner service email exists, and was asked whether to build the in-app notice only or to open a homeowner email channel as well. Recorded as [DEC-2026-090](DECISION-LOG.md). The instruction, verbatim:
