@@ -1,3 +1,11 @@
+# Plan-ready notice when a separate checkout closes (TRACE-185) — 2026-12-19 ET
+
+- **Base:** branch `claude/plan-ready-expiry` from `main` `f0bca40`. Independent of PRs #316 and #317.
+- **Owner instruction:** "Plan-ready edge case"; built under DEC-2026-090, no new decision.
+- **Done:** migration `20261228001000` — one row trigger on `money_checkout_attempts` queues the existing plan-ready check when a service's own checkout leaves its open states; SQL 155.
+- **For Codex:** a trigger on a money table (137 Z repinned; it writes to no money table); 149's function count 4 → 5.
+- **Still not announced:** payable only through time passing, or through the gate opening.
+
 # Homeowner email delivery status (TRACE-183) — 2026-12-18 ET
 
 - **Base:** branch `claude/homeowner-email-delivery-status`, on top of `3f5a8b6`; PR #311 merged to `main` as `bea7d95`, and PR #314 targets `main`.
