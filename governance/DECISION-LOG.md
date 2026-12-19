@@ -271,6 +271,22 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-094 — Homeowner emails show Resend's last reported status
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-18 (America/New_York). **Date:** 2026-12-18.
+
+**Source of approval.** "Start delivery tracking", then "Simple status check" over extending the TRACE-155 receipt system, both recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
+
+**Decision.** For each homeowner email Resend accepted, the operator can see what Resend last reported (delivered to the mail server, bounced, marked as spam, delayed, failed, suppressed). The status is read from Resend on request; it is not pushed.
+
+**As implemented.** After each dispatcher run (scheduled, on the event, or started by an admin) the server asks Resend `GET /emails/{id}` for emails sent in the last 7 days that have no settled status, at most once every 10 minutes each, and stores one short label on the outbox row. Only `last_event` is read from the reply; nothing else is stored, logged or returned.
+
+**What it is not.** Not delivery evidence in the sense of the [evidence plan](PHASE-7-EMAIL-DELIVERY-EVIDENCE-PLAN.md): it is not signed, keeps no history, and is not a coverage claim. It does not arm, change or read the TRACE-155 receiver, tables or functions, and does not settle EO-1 to EO-8. Not a retry, a second email or a suppression rule: a bounce is shown, and nothing is sent or withheld because of it (EO-4 stays open). Not activation.
+
+**For review.** A lookup needs a Resend API key that may read emails; with a send-only key every lookup returns nothing and the page shows "not checked". Whether the Production key allows it was not checked. Resend's reply to a lookup contains the email's recipient and text, which this code discards unread apart from one field.
+
+**Implementation:** TRACE-183.
+
 ### DEC-2026-093 — Homeowner is emailed when a provider marks a service complete
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-17 (America/New_York), for the email and its wording. **Date:** 2026-12-17.
