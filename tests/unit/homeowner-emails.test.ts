@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   HOMEOWNER_EMAIL_NOT_SENT,
+  HOMEOWNER_EMAIL_RETRY_WAIT_MS,
   deliverHomeownerEmails,
+  homeownerEmailRunNeedsRetry,
+  retryHomeownerEmailsOnce,
   homeownerEmailKey,
   homeownerEmailMessage,
 } from "../../src/lib/homeownerEmails";
@@ -188,5 +191,48 @@ describe("a run", () => {
     const { client } = fakeClient([first, "x", 5, null], { [first]: claimed(first) });
     const send = vi.fn(async () => ({ ok: true as const, id: "msg_1" }));
     expect(await deliverHomeownerEmails(client, send, trace)).toMatchObject({ offered: 1, sent: 1 });
+  });
+});
+
+// TRACE-184 (DEC-2026-095).
+describe("one further try", () => {
+  const base = { offered: 1, sent: 0, failed: 0, unknown: 0, unrecorded: 0, notSent: 0 };
+
+  it("is wanted only when an email was refused or its result is unknown", () => {
+    expect(homeownerEmailRunNeedsRetry({ ...base, failed: 1 })).toBe(true);
+    expect(homeownerEmailRunNeedsRetry({ ...base, unknown: 1 })).toBe(true);
+    for (const run of [base, { ...base, sent: 1 }, { ...base, unrecorded: 1 }, { ...base, notSent: 1 }]) {
+      expect(homeownerEmailRunNeedsRetry(run)).toBe(false);
+    }
+  });
+
+  it("waits 40 seconds, then runs the outbox once on the same notice and key", async () => {
+    const { client, calls } = fakeClient([first], { [first]: claimed(first, { attempt: 2 }) }, { data: { state: "sent" } });
+    const order: string[] = [];
+    const sleep = vi.fn(async (ms: number) => { order.push(`sleep:${ms}`); });
+    const send = vi.fn(async () => { order.push("send"); return { ok: true as const, id: "msg_retry" }; });
+    const run = await retryHomeownerEmailsOnce(client, trace, send, sleep);
+    expect(HOMEOWNER_EMAIL_RETRY_WAIT_MS).toBe(40_000);
+    expect(order).toEqual(["sleep:40000", "send"]);
+    expect(run).toMatchObject({ offered: 1, sent: 1 });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0]).toMatchObject({ idempotencyKey: `homeowner-email:v1:${first}` });
+    expect(calls.filter((c) => c.name === "homeowner_email_pending")).toHaveLength(1);
+  });
+
+  it("sends nothing when the database offers nothing", async () => {
+    const { client } = fakeClient([], {});
+    const send = vi.fn(async () => ({ ok: true as const, id: "x" }));
+    expect(await retryHomeownerEmailsOnce(client, trace, send, async () => {})).toMatchObject({ offered: 0, sent: 0 });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("never throws, and logs no address, when the run fails", async () => {
+    const client = { rpc: vi.fn(async () => ({ data: null, error: { code: "XX000", message: "boom homeowner@example.invalid" } })) } as unknown as SupabaseClient;
+    const lines: string[] = [];
+    for (const method of ["log", "info", "warn", "error"] as const) vi.spyOn(console, method).mockImplementation((line: unknown) => void lines.push(String(line)));
+    expect(await retryHomeownerEmailsOnce(client, trace, vi.fn(), async () => {})).toBeNull();
+    expect(lines.join("\n")).toContain("homeowner_email.failed");
+    expect(lines.join("\n")).not.toContain("example.invalid");
   });
 });

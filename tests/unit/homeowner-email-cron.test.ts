@@ -5,7 +5,18 @@ import { readFileSync } from "node:fs";
 const deliver = vi.fn(async () => ({ offered: 1, sent: 1, failed: 0, unknown: 0, unrecorded: 0, notSent: 0 }));
 const createServiceClient = vi.fn(() => ({ marker: "service" }));
 const check = vi.fn(async () => ({ offered: 1, updated: 1, unavailable: 0 }));
-vi.mock("../../src/lib/homeownerEmails", () => ({ deliverHomeownerEmails: deliver }));
+const retryOnce = vi.fn(async () => null);
+const afterCallbacks: Array<() => unknown> = [];
+vi.mock("../../src/lib/homeownerEmails", () => ({
+  deliverHomeownerEmails: deliver,
+  retryHomeownerEmailsOnce: retryOnce,
+  homeownerEmailRunNeedsRetry: (run: { failed: number; unknown: number }) => run.failed + run.unknown > 0,
+  HOMEOWNER_EMAIL_RETRY_LATEST_START_MS: 10_000,
+}));
+vi.mock("next/server", async (original) => ({
+  ...(await original<typeof import("next/server")>()),
+  after: (callback: () => unknown) => { afterCallbacks.push(callback); },
+}));
 vi.mock("../../src/lib/homeownerEmailDelivery", () => ({ checkHomeownerEmailDelivery: check }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: createServiceClient }));
 
@@ -22,7 +33,7 @@ beforeEach(() => {
   vi.stubEnv("CRON_SECRET", SECRET);
   vi.stubEnv("HOMEOWNER_EMAILS_ENABLED", "true");
 });
-afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); });
+afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); afterCallbacks.length = 0; vi.useRealTimers(); });
 
 describe("scheduled homeowner email run", () => {
   it("refuses a call without the secret, with a wrong one, or in another scheme", async () => {
@@ -69,11 +80,50 @@ describe("scheduled homeowner email run", () => {
       state: "completed",
       run: { offered: 1, sent: 1, failed: 0, unknown: 0, unrecorded: 0, notSent: 0 },
       delivery: { offered: 1, updated: 1, unavailable: 0 },
+      retry: false,
     });
+    expect(afterCallbacks).toHaveLength(0);
     expect(check).toHaveBeenCalledTimes(1);
 
     expect(deliver).toHaveBeenCalledTimes(1);
     expect(deliver.mock.calls[0]?.[2]).toMatchObject({ route: "homeowner_email_dispatch" });
+  });
+
+  // TRACE-184 (DEC-2026-095).
+  it("arranges one further try, after the response, when an email was refused or is unknown", async () => {
+    for (const left of [{ failed: 1, unknown: 0 }, { failed: 0, unknown: 1 }]) {
+      afterCallbacks.length = 0;
+      deliver.mockResolvedValueOnce({ offered: 1, sent: 0, unrecorded: 0, notSent: 0, ...left });
+      const response = await call(`Bearer ${SECRET}`);
+      expect(await response.json()).toMatchObject({ state: "completed", retry: true });
+      expect(retryOnce).not.toHaveBeenCalled();
+      expect(afterCallbacks).toHaveLength(1);
+      await afterCallbacks[0]?.();
+      expect(retryOnce).toHaveBeenCalledTimes(1);
+      expect(retryOnce.mock.calls[0]).toEqual([{ marker: "service" }, expect.objectContaining({ route: "homeowner_email_dispatch" })]);
+      retryOnce.mockClear();
+    }
+  });
+
+  it("arranges no further try for results that will not be offered again soon", async () => {
+    deliver.mockResolvedValueOnce({ offered: 3, sent: 1, failed: 0, unknown: 0, unrecorded: 1, notSent: 1 });
+    expect(await (await call(`Bearer ${SECRET}`)).json()).toMatchObject({ retry: false });
+    expect(afterCallbacks).toHaveLength(0);
+  });
+
+  it("arranges no further try when the run already took too long to leave room", async () => {
+    vi.useFakeTimers();
+    deliver.mockImplementationOnce(async () => {
+      vi.advanceTimersByTime(10_001);
+      return { offered: 1, sent: 0, failed: 1, unknown: 0, unrecorded: 0, notSent: 0 };
+    });
+    expect(await (await call(`Bearer ${SECRET}`)).json()).toMatchObject({ retry: false });
+    expect(afterCallbacks).toHaveLength(0);
+  });
+
+  it("allows the route the time the further try needs", async () => {
+    const route = await import("../../src/app/api/cron/homeowner-emails/route");
+    expect(route.maxDuration).toBe(60);
   });
 
   it("answers 500 without detail when the run throws", async () => {

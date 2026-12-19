@@ -271,6 +271,24 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-095 — A homeowner email that did not go out is tried once more within a minute
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-19 (America/New_York). **Date:** 2026-12-19.
+
+**Source of approval.** "Retry failed emails", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
+
+**Decision.** When a run of the homeowner email outbox leaves an email refused or with an unknown result, that email is tried again shortly afterwards without waiting for the next event, the daily run or an operator. The limit of three attempts stays.
+
+**As implemented.** The run started by the database or by the daily schedule (`/api/cron/homeowner-emails`) answers its caller and then, about 40 seconds later, runs the outbox once more. The database offers an `unknown` result again after 30 seconds instead of 15 minutes; a claim whose result never came back still waits 15 minutes. Every attempt on an email carries the same idempotency key. The further try is skipped when the first run took longer than 10 seconds, and the route is allowed 60 seconds.
+
+**Differs from what was offered.** The owner was offered "a retry a few minutes later" built "with the same database trigger mechanism". It is sooner (about 40 seconds), there is one quick retry and not a series, and no trigger was added: the wait happens inside the request that saw the failure. An admin-started run does not retry by itself; the admin sees the counts and can run again.
+
+**What it is not.** Not a scheduler, a timer or a queue of future work (DEC-2026-010 stands): nothing happens unless a run has just seen a failure. Not a reminder or a second email (DEC-2026-078). Not a retry of an email that bounced after Resend accepted it (DEC-2026-094: shown, not acted on). Not activation.
+
+**For review.** A provider outage longer than a minute still uses two attempts quickly and leaves the third for the next event, the daily run or an operator. If the host ends the request early, the further try does not happen and the email waits as before. The 30-second rule relies on Resend's idempotency key (kept 24 hours; attempts stop at 23).
+
+**Implementation:** TRACE-184.
+
 ### DEC-2026-094 — Homeowner emails show Resend's last reported status
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-18 (America/New_York). **Date:** 2026-12-18.
