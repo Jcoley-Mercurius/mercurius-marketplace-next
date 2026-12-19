@@ -6,6 +6,14 @@
 - **For Codex:** the 30-second rule rests on the idempotency key; `after` holding a request open for 40 seconds. **Not verified:** that Vercel lets it run that long on production; any real send.
 - **Still off:** both email switches.
 
+# Plan-ready notice when a separate checkout closes (TRACE-185) — 2026-12-19 ET
+
+- **Base:** branch `claude/plan-ready-expiry` from `main` `f0bca40`. Independent of PRs #316 and #317.
+- **Owner instruction:** "Plan-ready edge case"; built under DEC-2026-090, no new decision.
+- **Done:** migration `20261228001000` — one row trigger on `money_checkout_attempts` queues the existing plan-ready check when a service's own checkout leaves its open states; SQL 155.
+- **For Codex:** a trigger on a money table (137 Z repinned; it writes to no money table); 149's function count 4 → 5.
+- **Still not announced:** payable only through time passing, or through the gate opening.
+
 # Request visual baselines refreshed (TRACE-171 evidence; TRACE-106) — 2026-12-19 ET
 
 - **Base:** branch `claude/booking-display-fixes` from `main` `f0bca40`. Test files only; no product code.

@@ -837,13 +837,16 @@ select is((select array_agg(p.oid::regprocedure::text || '=' || md5(pg_get_funct
 -- TRACE-178 (20261222001000) changed this value again: one trigger on money_obligations
 -- (plan_ready_queue_obligation), which only queues a plan-ready check while the plan_checkout gate
 -- is open and writes to no money table. No policy or grant changed.
+-- TRACE-185 (20261228001000) changed this value again: one trigger on money_checkout_attempts
+-- (plan_ready_queue_attempt), which does the same and nothing else when a service's own checkout
+-- stops being open. No policy or grant changed.
 select is(md5(coalesce((select string_agg(tgrelid::regclass || ' ' || tgname || ' ' || pg_get_triggerdef(t.oid), E'\n' order by tgrelid::regclass::text, tgname) from pg_trigger t join pg_class c on c.oid = t.tgrelid
     where not t.tgisinternal and c.relnamespace = 'public'::regnamespace and c.relname like 'money\_%'), '') || '|' ||
   coalesce((select string_agg(polrelid::regclass || ' ' || polname, E'\n' order by polrelid::regclass::text, polname) from pg_policy p join pg_class c on c.oid = p.polrelid
     where c.relnamespace = 'public'::regnamespace and c.relname like 'money\_%'), '') || '|' ||
   coalesce((select string_agg(relname || ' ' || coalesce(relacl::text, ''), E'\n' order by relname) from pg_class
     where relnamespace = 'public'::regnamespace and relname like 'money\_%' and relkind = 'r'), '')),
-  'e0749534b8914f83fc7dabd7bdde579f', 'Z: no trigger, policy or grant is added to any money table');
+  'd406a7054b16e358668bb289f82bc37b', 'Z: no trigger, policy or grant is added to any money table');
 select is((select count(*)::int from pg_trigger t join pg_class c on c.oid = t.tgrelid where not t.tgisinternal and c.relnamespace = 'private'::regnamespace
     and c.relname like 'operations\_sla\_%' and t.tgfoid <> 'private.operations_sla_guard()'::regprocedure), 1,
   'Z: the only trigger added to a 7.5F table is the alert producer');
