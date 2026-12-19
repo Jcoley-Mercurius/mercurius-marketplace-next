@@ -68,7 +68,7 @@ select is((select count(*) from pg_trigger where not tgisinternal and tgdeferrab
  'No deferred trigger sits on the request or obligation table');
 select is((select count(*) from pg_trigger where tgname in ('plan_ready_queue_request','plan_ready_queue_obligation') and tgenabled='O'),2::bigint,'Both queueing triggers are present');
 select ok((select bool_and(prosecdef and proconfig @> array['search_path=""']) from pg_proc where pronamespace='private'::regnamespace and proname like 'plan_ready%'),'The notice functions are security definer with an empty search path');
-select is((select count(*) from pg_proc where pronamespace='private'::regnamespace and proname like 'plan_ready%'),4::bigint,'Four notice functions');
+select is((select count(*) from pg_proc where pronamespace='private'::regnamespace and proname like 'plan_ready%'),5::bigint,'Five notice functions (the fifth is TRACE-185, SQL 155)');
 select ok(not has_function_privilege('authenticated','private.plan_ready_notify(uuid)','EXECUTE') and not has_function_privilege('anon','private.plan_ready_notify(uuid)','EXECUTE')
  and not has_function_privilege('service_role','private.plan_ready_notify(uuid)','EXECUTE'),'No client role can raise the notice');
 select ok((select bool_and(not has_table_privilege(r,t,'SELECT') and not has_table_privilege(r,t,'INSERT')) from unnest(array['anon','authenticated','service_role']) r,

@@ -375,7 +375,7 @@ The offline tests check:
 
 ### 15.5 Observations (for Codex; no change made)
 
-- **O-E3-1, admin disputes shows job photos by path.** `job_photos.photo_url` holds a Storage path, written by both writers in source. Admin disputes renders it as `<img src>` without signing it, so the browser requests `/admin/<path>` from the site and no image loads. For CSP this is `'self'`. E-3's `relative` count for that field will show how many rows are affected. Pre-existing and outside S3.
+- **O-E3-1, admin disputes shows job photos by path.** `job_photos.photo_url` holds a Storage path, written by both writers in source. Admin disputes renders it as `<img src>` without signing it, so the browser requests `/admin/<path>` from the site and no image loads. For CSP this is `'self'`. E-3's `relative` count for that field is inventory evidence only: how many stored values are relative at that instant. It is consistent with this observation but does not confirm it, or show how many disputes render one. *Corrected 2026-12-19 (§17): this read "will show how many rows are affected".* Pre-existing and outside S3.
 - **O-E3-2, the app's video classification is narrower than its intent.**
   - Its Vimeo pattern needs digits straight after `vimeo.com/`. `https://player.vimeo.com/video/<id>`, `vimeo.com/channels/…` and similar are played as `<video src>`. That fails, and under enforcement it would also be a `media-src` report.
   - YouTube `shorts/` links and `watch?…&v=` links are not embedded either.
@@ -392,7 +392,7 @@ The offline tests check:
 
 See the [E-3 draft](PHASE-8-S3-E3-AUTHORIZATION-DRAFT.md) §3. In short, it will give, at one instant:
 - the hosts the stored image URLs and direct videos would load from, set against the deployed `img-src 'self' data: blob: https://<ref>.supabase.co` and the absent `media-src`;
-- whether any stored URL points at another Supabase project;
+- whether any stored URL names a candidate Supabase project reference other than the linked one. *Corrected 2026-12-19 (§17): this read "points at another Supabase project"; a redacted alias is a candidate, not a confirmed project;*
 - how many values cannot be resolved to a host.
 
 It does not prove that the URLs work, which values a page shows, browser behaviour, or anything about origins written later.
@@ -546,3 +546,63 @@ The commit is given in the handoff, since a file cannot name its own commit. The
 | Q-E3-1..4 | Q-E3-1 and Q-E3-2 are answered for this run by "keep the existing query scope". Q-E3-3 and Q-E3-4 stay open. |
 
 **Not done:** no production or other hosted read; no Supabase, Vercel, PostHog or Sentry read; no database reset (one throwaway container, created and removed by the harness; the running `mercurius-hoa` local stack was not touched); no merge, push, deployment, activation or paid service; CSP report-only and the policy unchanged.
+
+## 17. E-3 runbook follow-up (2026-12-19 ET)
+
+**Authority:** the owner's instruction of 2026-12-19 ET: "#315 merged as 33208e1 before the final runbook corrections landed. Open a small follow-up PR from current main in a separate worktree. Make the E-3 command block preserve exit status after printing it. Rehearse 0 (pass), 2 (checker refusal), and 3 (query failure) against the stub. Treat redacted Supabase aliases as candidate project references and relative photo counts as inventory evidence only. Record the existing Q-E3-5 through Q-E3-7 rulings. Keep the SQL and checker unchanged if the runbook edits suffice. … Leave the authorization undated, preserve unrelated edits, and keep CSP report-only. No production reads, merge, deployment, or activation."
+**Base:** `main` `33208e1`, branch `claude/phase8-s3-e3-runbook-followup`, worktree `../mm-phase8-s3-e3-followup`. **Nothing hosted was read.** The SQL, the checker, its tests and fixtures, the synthetic harness, the policy, `next.config.ts` and `src/` are unchanged. The [E-3 draft](PHASE-8-S3-E3-AUTHORIZATION-DRAFT.md) stays undated and not given.
+
+### 17.1 #315 merged
+
+#315 (E-3 review corrections, §16) was merged by the owner 2026-12-19T15:09:10Z as `main` `33208e1`, from head `bae1dd1`. The merge commit's tree equals the head's (`6045d60…`). GitHub records no review. CI on `33208e1` (push, attempt 1): run 50503027062, success: six jobs (backend, lifecycle, application, browser 1/3, 2/3, 3/3), 15:09:21–15:39:59Z. No other workflow ran on it.
+
+### 17.2 Changes (runbook text only)
+
+| Item | Before | After |
+|---|---|---|
+| Command block's own exit status (draft §1) | It ended with `echo "exit=$?"`, so the block's status was always the `echo`'s, 0, even after a refusal (2) or a failed query (3). A wrapper or the recording session reading `$?` would see success | `st=$?`, `echo "exit=$st"`, `(exit "$st")`. The printed line is unchanged, and the block's status is the same number. The subshell sets `$?` without closing the operator's shell. Any status other than 0, 2 or 3 counts as a failure |
+| Redacted aliases (draft §2, check 3, §3; §15.6) | "`<other-supabase-ref-N>` … stored URLs from another Supabase project" | A **candidate** project reference. The checker replaces the first label of any `*.supabase.co`/`.in` host, and later reference-shaped labels, without knowing whether such a project exists. E-3 does not establish that the candidate is a project, which project, or whose |
+| `relative` counts (draft §2, check 5; §15.5 O-E3-1) | "For `job_photos.photo_url`, a non-zero count confirms observation O-E3-1"; "will show how many rows are affected" | Inventory evidence only: how many stored values have no scheme and no host at that instant. Consistent with O-E3-1, not a confirmation; it says nothing about rendering, load success or the number of disputes |
+| Q-E3-5 ruling | Open (§16.6) | Draft §1 "Transport" and a new §4 check 7: E-3 does not run until a separate, separately authorized hosted read has shown the `--linked -o csv` format the checker requires |
+| Q-E3-7 ruling | Open (§16.6) | Draft §1 "The gate": the fixed class list is kept |
+
+### 17.3 Rehearsal of the corrected block (2026-12-19 ET; offline, stubbed `npx`)
+
+The draft §1 block was extracted verbatim from the draft (the first fenced block after `## 1.`) and run with `bash -c` in a scratch directory. A shell function replaced `npx`, so there was no network and no CLI. `W` pointed at this worktree, and the scratch `supabase/.temp/project-ref` held the synthetic reference. The stub's CSV is the reference model's output for the fixtures (`expectedCsv(FIXTURES)`), with one origin given a path and a token for the refusal case. Each case records both the printed `exit=` line and the block's own status.
+
+| Case | Stub | First printed line | Printed | Block status | Same block from `33208e1` (control) |
+|---|---|---|---|---|---|
+| 0, pass | exits 0 with the fixture CSV; stderr the CLI's update notice | `field,directive,kind,value,count` (then `# check passed`) | `exit=0` | 0 | 0 / 0 |
+| 2, checker refusal | exits 0 with an origin carrying a path and a token | `refused: origin row` | `exit=2` | 2 | `exit=2` / **0** |
+| 3, query failure | exits 1; stderr an `ERROR:` line with a URL and a token | `query failed: exit=1 class=sql` | `exit=3` | 3 | `exit=3` / **0** |
+| 3, query failure after partial output | exits 1 after 200 bytes of CSV; stderr `502 Bad Gateway` | `query failed: exit=1 class=server` | `exit=3` | 3 | `exit=3` / **0** |
+
+- In no case did the path, the token or the stderr URL appear in any printed line.
+- Run in the same shell with a following command, a failure stub left that shell running with `$?` 3 (`class=unrecognized` for the stub's `boom` stderr).
+- The control shows the defect: the `33208e1` block printed the right number but returned 0 in every case.
+
+**Offline checks on this branch:** `vitest run scripts/phase8-s3-e3-check.test.mjs` 122/122, using the worktree's own `npm ci` (688 packages); `eslint scripts/phase8-s3-e3-*.mjs` clean. The synthetic container check was not rerun: no script changed (§17.4).
+
+### 17.4 Pinned files (blobs, `git hash-object`; equal to §16.5)
+
+| File | Blob |
+|---|---|
+| `scripts/phase8-s3-e3-url-origins.sql` | `d6f763a0f8579e89e190c84b9b706ee18b4d6a30` |
+| `scripts/phase8-s3-e3-check.mjs` | `a18ea454cadb39d9e202c8227791a0d092692e21` |
+| `scripts/phase8-s3-e3-fixtures.mjs` | `8ad038246f6b1b5d3ce458f847c7b181749852d2` |
+| `scripts/phase8-s3-e3-check.test.mjs` | `9247cc4d13b658aaabd87f70511f302cda929e12` |
+| `scripts/phase8-s3-e3-synthetic-check.mjs` | `a9784da8a5e245b1cf175bd143b1bce3946304df` |
+
+The commit is given in the handoff. The draft's `<reviewed-commit>` and `<blob>` placeholders stay unfilled until Codex clears it.
+
+### 17.5 Rulings on Q-E3-5..7 (relayed by the owner 2026-12-19 ET)
+
+| # | Ruling | Effect |
+|---|---|---|
+| Q-E3-5 (transport format untested) | Rehearse the format first, by a separate hosted read under its own authorization | New draft §4 check 7. That rehearsal is neither drafted nor authorized here, and E-3 cannot run before it |
+| Q-E3-6 (over-redaction of the first label) | Accepted; aliases are candidate project references | Checker unchanged; wording in draft §2 and §3, §15.6 |
+| Q-E3-7 (pattern-based error classes) | Keep the fixed class list | Checker unchanged; noted in draft §1 |
+
+Still open: Q-E3-3 and Q-E3-4; O-E3-1..3.
+
+**Not done:** no production or other hosted read; no Supabase, Vercel, PostHog or Sentry read; no container, database or reset; no merge, deployment or activation; the E-3 authorization undated and not given; the Q-E3-5 format rehearsal not drafted or run; CSP report-only and the policy unchanged.

@@ -58,6 +58,10 @@ found by reading §2 and corrected before any pin was changed.
 - Pin changed: SQL 137 Z (triggers, policies and grants on `money_*` tables) for the one new trigger
   on `money_obligations`. No function in the money fingerprint changed.
 
+TRACE-185 (migration `20261228001000`) adds a third source of these checks: a row trigger on
+`money_checkout_attempts` that queues one when a service's own checkout leaves its open states. It
+takes no lock of its own; the check it queues is the same deferred check, with the same lock, last.
+
 ## 2. Pinned functions that changed, and why
 
 | Pin | Function | Change |

@@ -75,6 +75,12 @@ Josh was then shown, on 2026-12-19, the full text of the three emails (subjects 
 
 This approves that wording for the three emails. A change to the text needs a new approval. It authorizes no switch, hosted change or merge.
 
+Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
+
+> Plan-ready edge case
+
+Built as TRACE-185 under [DEC-2026-090](DECISION-LOG.md) (one notice when a plan is ready). No new decision: the notice, its wording and its once-per-plan rule are unchanged. It authorizes no gate opening, hosted change or merge.
+
 ## Plan-ready notice and homeowner emails — 2026-12-17
 
 Josh was told on 2026-12-17 (America/New_York) that a proposed "plan is ready" email and reminder conflicted with recorded decisions (DEC-2026-010: email and reminder timing inactive; DEC-2026-078: homeowner notices in-app, reminders none) and that no homeowner service email exists, and was asked whether to build the in-app notice only or to open a homeowner email channel as well. Recorded as [DEC-2026-090](DECISION-LOG.md). The instruction, verbatim:
