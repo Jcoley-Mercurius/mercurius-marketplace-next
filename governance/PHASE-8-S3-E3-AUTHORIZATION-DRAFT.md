@@ -108,7 +108,7 @@ E-5 (a production console observation) remains necessary.
 
    At revision time (`git hash-object`; S3 record §16.5): SQL `d6f763a0…`, unchanged since `c219a76`; checker `a18ea454…`; fixtures `8ad03824…`. They are recomputed on the final commit.
 3. `npx vitest run scripts/phase8-s3-e3-check.test.mjs` passes offline (122 tests at revision time; 97 at prepare time).
-4. No migration after `20261225001000` changes `contractors.logo_url`, `contractors.video_url`, `contractor_gallery.image_url` or `job_photos.photo_url`. That is the latest migration on `main` `bea7d95`, file 260. The six migrations #311 added (`20261220001000`–`20261225001000`) were checked at revision time and touch none of them (S3 record §16.2). `ProfileBusinessFacts.tsx`'s video classification must not change either; the test pins it.
+4. No migration after `20261226001000` changes `contractors.logo_url`, `contractors.video_url`, `contractor_gallery.image_url` or `job_photos.photo_url`. That is the latest migration on `main` `f0bca40`, file 261. The six migrations #311 added (`20261220001000`–`20261225001000`) and the one #314 added (`20261226001000`) were checked at revision time and touch none of them (S3 record §16.2). `ProfileBusinessFacts.tsx`'s video classification must not change either; the test pins it.
 5. The CLI is the repository's Supabase CLI 2.116.0. The linked project is production, verified the same way as the S1 runs: `supabase/.temp/project-ref` matches the owner-confirmed production reference, without printing it.
 6. One session, one ET date, one recorded UTC start time. If any check fails, stop and record which check failed.
 

@@ -441,6 +441,14 @@ CSP stays report-only. Nothing in this section changes a header.
   | Gallery management | 50307645060 | success |
   | CI | 50307645116 | success: six jobs (backend, lifecycle, application, browser 1/3, 2/3, 3/3), 13:43:35–14:12:18Z |
 
+- **#314 (homeowner email delivery status)** was merged by the owner 2026-12-19T12:43:05Z as `main` `f0bca40`, from head `57578f2`. GitHub records no review. `main` was merged into this branch on 2026-12-19 ET, without conflict, before the push. Workflows on `f0bca40` (push, attempt 1):
+
+  | Workflow | Run | Result |
+  |---|---|---|
+  | Error reporting privacy | 50488797965 | success |
+  | Analytics privacy | 50488798002 | success |
+  | CI | 50488797970 | success: six jobs, 12:43:14–13:11:29Z |
+
 ### 16.2 #311 against the four E-3 fields and the video classification
 
 - **Migrations.** #311 adds six: `20261220001000_plan_checkout`, `20261221001000_homeowner_suggestion_declines`, `20261222001000_plan_ready_notice`, `20261223001000_homeowner_email_outbox`, `20261224001000_homeowner_email_instant` and `20261225001000_homeowner_email_completion`. None of them names `contractors`, `contractor_gallery`, `job_photos`, any of the four columns or `r0_public_providers`. The latest migration is now `20261225001000`, file 260.
@@ -449,6 +457,7 @@ CSP stays report-only. Nothing in this section changes a header.
   - `ChosenProviderCard` renders `<img src={photo.image_url}>`. The values are `contractor_gallery` rows read by `useChosenProviders`.
   - `useChosenProviders` passes `logo_url` from `r0_public_providers`, as stored, to the existing `ProviderLogo`. An empty string becomes `null`; the value is not trimmed, as E-3 assumes.
 - **Other images and `vercel.json`.** `ServicePhoto` and the new service images are local files. `vercel.json` adds a cron only.
+- **#314**, checked 2026-12-19 ET, adds one migration, `20261226001000_homeowner_email_delivery_status`, now file 261. It names none of the three tables, four columns or `r0_public_providers`. Its `src/` changes are in the homeowner email admin page, its API and cron routes, and `homeownerEmailDelivery.ts`, and render no stored URL.
 - **Conclusion:** no new stored-URL field and no change to the video classification. The query scope stays as it is.
 
 ### 16.3 Codex dispositions and changes
@@ -510,6 +519,10 @@ The dispositions below are as relayed in the owner's instruction. Items with no 
   - `vitest run` (`--maxWorkers=2`) passes: **117/117 files, 2,206/2,206 tests**, using the worktree's own `npm ci` (688 packages).
   - A first run against the main checkout's older `node_modules` failed to load five error-reporting files (`@sentry/core` missing). That environment did not match the branch; nothing in the branch was wrong.
   - The synthetic check and the gate rehearsal above were rerun on the final files.
+- **After merging `main` `f0bca40` (2026-12-19 ET):** no E-3 script changed, and the blobs in §16.5 are unchanged.
+  - E-3 tests: 122/122.
+  - Full unit suite (`--maxWorkers=2`, dependencies unchanged): 118/118 files, 2,218/2,218 tests.
+  - Synthetic container check: pass, with the same counts as above (fixtures 74/68/24, empty 44, fuzz 2,400/83/39); write refused; container removed.
 
 ### 16.5 Revised files (blobs, `git hash-object`)
 
