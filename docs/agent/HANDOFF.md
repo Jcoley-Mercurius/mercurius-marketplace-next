@@ -1,3 +1,10 @@
+# Homeowner email quick retry (TRACE-184) — 2026-12-19 ET
+
+- **Base:** branch `claude/intelligent-turing-67q7tb`, restarted from `main` `f0bca40` (PRs #311 and #314 merged).
+- **Owner decision:** DEC-2026-095 — "Retry failed emails". The build differs from what was offered (40 seconds, one quick retry, no trigger); the decision entry says how.
+- **Done:** migration `20261227001000` (`unknown` offered again after 30 seconds; unfinished claims still 15 minutes); the cron route runs the outbox once more 40 seconds after a run that left a failure, via `after`, `maxDuration = 60`; SQL 154.
+- **For Codex:** the 30-second rule rests on the idempotency key; `after` holding a request open for 40 seconds. **Not verified:** that Vercel lets it run that long on production; any real send.
+- **Still off:** both email switches.
 # Request visual baselines refreshed (TRACE-171 evidence; TRACE-106) — 2026-12-19 ET
 
 - **Base:** branch `claude/booking-display-fixes` from `main` `f0bca40`. Test files only; no product code.
