@@ -123,7 +123,7 @@ export default function HomeownerEmailsPage() {
           <CardDescription>
             {overview.enabled
               ? overview.instant
-                ? "Emails are sent as soon as their event is recorded. A daily run retries any that did not go out, and you can start a run here."
+                ? "Emails are sent as soon as their event is recorded. One that does not go out is tried once more about 40 seconds later, and again at the next event or the daily run, up to three times. You can also start a run here."
                 : "Emails are queued when their event is recorded and sent automatically once a day. Sending as soon as the event is recorded is not set up. To send sooner, start a run here."
               : "No email is queued or sent while this is off. Turning it on is an owner decision made in the database and the server settings."}
           </CardDescription>

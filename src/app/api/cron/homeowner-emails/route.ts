@@ -1,9 +1,14 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getCronSecret, getHomeownerEmailEnvironment, getServiceSupabaseEnvironment } from "@/lib/env/server";
 import { checkHomeownerEmailDelivery } from "@/lib/homeownerEmailDelivery";
-import { deliverHomeownerEmails } from "@/lib/homeownerEmails";
+import {
+  deliverHomeownerEmails,
+  HOMEOWNER_EMAIL_RETRY_LATEST_START_MS,
+  homeownerEmailRunNeedsRetry,
+  retryHomeownerEmailsOnce,
+} from "@/lib/homeownerEmails";
 import {
   createCorrelationId,
   elapsedSince,
@@ -12,6 +17,8 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// TRACE-184: room for the one further try, which starts 40 seconds after a run that left a failure.
+export const maxDuration = 60;
 
 // TRACE-180 (DEC-2026-091), TRACE-181 (DEC-2026-092): the run of the homeowner email outbox that needs no
 // admin. The database calls it when an email is queued (pg_net, same bearer secret) and Vercel Cron calls
@@ -53,7 +60,12 @@ export async function GET(request: Request) {
     } catch (error) {
       logOperationalEvent({ ...trace, event: "homeowner_email.failed", outcome: "failed", error, durationMs: elapsedSince(startedAt) });
     }
-    return NextResponse.json({ state: "completed", run, delivery }, { headers: noStore });
+    // TRACE-184 (DEC-2026-095): if an email was refused or its result is unknown, try once more
+    // about 40 seconds later, after this response has gone. No schedule is involved; the work
+    // belongs to this request. Skipped when this run already took too long to leave room.
+    const retry = homeownerEmailRunNeedsRetry(run) && elapsedSince(startedAt) <= HOMEOWNER_EMAIL_RETRY_LATEST_START_MS;
+    if (retry) after(() => retryHomeownerEmailsOnce(service, trace).then(() => undefined));
+    return NextResponse.json({ state: "completed", run, delivery, retry }, { headers: noStore });
   } catch (error) {
     logOperationalEvent({
       ...trace,
