@@ -1,3 +1,11 @@
+# Fewer plan emails (TRACE-189) — 2026-12-20 ET
+
+- **Base:** branch `claude/fewer-plan-emails`, started on `claude/provider-withdrew-email`; PR #323 has since merged and `main` is merged in.
+- **Owner decision:** DEC-2026-098 — the "Fewer emails for plans" option, sent back in full.
+- **Done:** migration `20261231001000` — the provider-confirmed email is not queued for a one-time service inside a plan while plan checkout is open and the plan-ready notice is unwritten; SQL 159; SQL 157 plan journey updated.
+- **For Codex:** the four-part definition of "a plan" in DEC-2026-098; the limits (a plan that never becomes ready; a partner cancelled after confirmation).
+- **No effect today:** `plan_checkout` is closed. **Still off:** both email switches.
+
 # Phase 8 S3 Q-E3-5: format rehearsal drafted for review (TRACE-170) — 2026-12-19 ET
 
 - **Base:** `main` `7a69459` (#320 merge); CI 50571532452, Analytics privacy and Error reporting privacy success on it. Branch `claude/phase8-s3-q-e3-5-rehearsal`, worktree `../mm-phase8-q-e3-5`. Pushed for Codex review; the head commit is given in the PR.

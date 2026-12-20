@@ -271,6 +271,36 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-098 — Fewer emails for a plan: the plan-ready email replaces the per-provider emails
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York). **Date:** 2026-12-20.
+
+**Source of approval.** The owner answered "What other improvements are next?" by sending back the first option in full ("Fewer emails for plans (recommended). …"), recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
+
+**Decision.** A homeowner who books several one-time services together gets the plan-ready email (DEC-2026-090) and no provider-confirmed email (DEC-2026-096 item 1) for the services it covers. A single service keeps its provider-confirmed email.
+
+**How "a plan" is decided (implementation choice, for Codex review).** The provider-confirmed email is left out only when, at the moment the provider is confirmed, all of these hold:
+
+1. the `plan_checkout` gate is open;
+2. the service is one-time;
+3. it was booked in one submission with at least one other one-time service that is not cancelled;
+4. the plan-ready notice for that submission has not been written yet.
+
+Reasons: the plan-ready email exists only while `plan_checkout` is open and only counts one-time services (`money_plan_payment_state`), so in any other case leaving the provider-confirmed email out would leave the homeowner with no email at all.
+
+**Consequences the owner was told.**
+
+- **Nothing changes today.** `plan_checkout` is closed pending the money review, so every service still sends its own email until that gate opens.
+- A plan that never becomes ready (one service never gets a provider, or a price is never confirmed) produces no email for the providers that did confirm; the in-app notices are still written.
+- If the other service is cancelled *after* a provider was confirmed, the email left out earlier is not sent later.
+- A recurring service booked alongside one-time services keeps its own email.
+
+**Not decided here.** No change to the plan-ready email, its wording, any other email, any in-app notice or any command. No reminder (DEC-2026-010, -078). Both email switches and the `plan_checkout` gate stay as they are.
+
+**MPS impact:** §10 email coverage for N-REQ-03 inside a plan. **MDS impact:** none. **MTS impact:** migration `20261231001000` (one function replaced). **Data/payment/security impact:** additive; reads the gate and the plan-ready record; no money function changed.
+
+**Required evidence:** SQL `159_homeowner_email_fewer_plan_emails`; SQL 157 updated for the plan journey. **Supersedes:** DEC-2026-096's "a plan of several services sends one provider-confirmed email per provider", while plan checkout is open.
+
 ### DEC-2026-097 — Homeowner email when a provider withdraws and the request stays open
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build; wording approved the same day ("Approve withdrew wording"). **Date:** 2026-12-20.
