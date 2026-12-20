@@ -180,6 +180,30 @@ describe("the not-available email (TRACE-191)", () => {
   });
 });
 
+describe("the provider-choice email (TRACE-192)", () => {
+  const message = homeownerEmailMessage("provider_choice", "https://example.test/")!;
+
+  it("says the choice is needed and points to the dashboard", () => {
+    expect(message.subject).toBe("Your choice is needed on a Mercurius request");
+    expect(message.text).toContain("Your preferred provider can't take one of your Mercurius service requests. It will not be offered to another provider without your consent, and nothing is scheduled for it.");
+    expect(message.text).toContain("Open your dashboard to allow other eligible providers or to cancel the request: https://example.test/dashboard");
+    expect(message.text).toContain("If you have questions, contact support: https://example.test/support");
+  });
+
+  it("promises no provider, time, price or payment outcome, and does not push", () => {
+    const all = `${message.subject}\n${message.text}`;
+    expect(all).not.toMatch(/search|looking|sourcing|we will|soon|within|hours|waitlist|guarantee/i);
+    expect(all).not.toMatch(/refund|charge|credit|fee|paid|payment/i);
+    expect(message.text).not.toMatch(/\$\d|\d{1,2}:\d{2}|\b(am|pm)\b/i);
+    expect(all).not.toMatch(/payout|discount|upgrade|remind|urgent|expire|deadline/i);
+  });
+
+  it("ends with the same footer as the other emails", () => {
+    const tail = (text: string) => text.split("\n").slice(-3).join("\n");
+    expect(tail(message.text)).toBe(tail(homeownerEmailMessage("plan_ready", "https://example.test/")!.text));
+  });
+});
+
 describe("idempotency key", () => {
   it("is one key per notice, whatever the attempt", () => {
     expect(homeownerEmailKey(first)).toBe(`homeowner-email:v1:${first}`);

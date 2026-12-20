@@ -1,3 +1,11 @@
+# Provider-choice email (TRACE-192) — 2026-12-20 ET
+
+- **Base:** branch `claude/provider-choice-email`, stacked on `claude/no-provider-email` (PR #326), `claude/email-test-recipients` (PR #325) and `claude/fewer-plan-emails` (PR #324), all open; their migrations must land first.
+- **Owner decision:** DEC-2026-101 — "Provider choice email". Wording shown; approval pending.
+- **Done:** migration `20270103001000` — `provider_choice` queued by a trigger on `private.matching_runs` (`consent_needed`, not a plan visit); claim skips it once the request no longer waits for the choice; wording in `homeownerEmailMessage`; SQL 162.
+- **For Codex:** sent in addition to the provider-withdrew email when a withdrawal caused it (unlike `no_provider`); `homeowner_email_claim` replaced again; with the `offer_terms` gate closed a fixed-price one-time request cannot reach this state.
+- **Not verified:** any real send; the state reached by offer expiry. **Still off:** both email switches.
+
 # Not-available email (TRACE-191) — 2026-12-20 ET
 
 - **Base:** branch `claude/no-provider-email`, stacked on `claude/email-test-recipients` (PR #325) and `claude/fewer-plan-emails` (PR #324), both open; their migrations `20261231001000` and `20270101001000` must land first.

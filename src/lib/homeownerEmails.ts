@@ -27,7 +27,8 @@ export type HomeownerEmailKind =
   | "quote_ready"
   | "service_cancelled"
   | "provider_withdrew"
-  | "no_provider";
+  | "no_provider"
+  | "provider_choice";
 
 type Claim =
   | { claimed: true; claim_id: string; attempt: number; notice_id: string; kind: string; recipient: string }
@@ -178,6 +179,27 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
         "No eligible provider accepted one of your Mercurius service requests, so it is not available yet in your area. Nothing is scheduled for it.",
         "",
         `Open your dashboard to see its current status or to cancel the request: ${base}/dashboard`,
+        "",
+        `If you have questions, contact support: ${base}/support`,
+        "",
+        "Requests can change after an email is sent. Your dashboard always shows the current status.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-192 (DEC-2026-101). One email when the matcher records that the homeowner's preferred
+  // provider can't take the request and other eligible providers need the homeowner's consent
+  // (MPS 6.2). It names no provider and promises no provider, time or price.
+  if (kind === "provider_choice") {
+    return {
+      subject: "Your choice is needed on a Mercurius request",
+      text: [
+        "Hello,",
+        "",
+        "Your preferred provider can't take one of your Mercurius service requests. It will not be offered to another provider without your consent, and nothing is scheduled for it.",
+        "",
+        `Open your dashboard to allow other eligible providers or to cancel the request: ${base}/dashboard`,
         "",
         `If you have questions, contact support: ${base}/support`,
         "",

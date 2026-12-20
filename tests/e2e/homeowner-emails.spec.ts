@@ -154,8 +154,8 @@ test("the provider-confirmed, quote-ready and cancellation emails are named when
   const row = (n: number, kind: string, state: string) => ({ ...ATTENTION, id: `bbbbbbbb-0000-4000-8000-00000000000${n}`, kind, state });
   const state = {
     overview: {
-      enabled: true, waiting: 0, counts: { failed: 3, unknown: 2 },
-      needs_attention: [row(1, "provider_confirmed", "failed"), row(2, "quote_ready", "unknown"), row(3, "service_cancelled", "failed"), row(4, "provider_withdrew", "unknown"), row(5, "no_provider", "failed")],
+      enabled: true, waiting: 0, counts: { failed: 3, unknown: 3 },
+      needs_attention: [row(1, "provider_confirmed", "failed"), row(2, "quote_ready", "unknown"), row(3, "service_cancelled", "failed"), row(4, "provider_withdrew", "unknown"), row(5, "no_provider", "failed"), row(6, "provider_choice", "unknown")],
     },
     runs: 0,
     reply: { status: 200, body: {} },
@@ -168,6 +168,8 @@ test("the provider-confirmed, quote-ready and cancellation emails are named when
   await expect(page.getByText("Provider withdrew · Result unknown")).toBeVisible();
   // TRACE-191 (DEC-2026-100).
   await expect(page.getByText("Not available yet · Refused")).toBeVisible();
+  // TRACE-192 (DEC-2026-101).
+  await expect(page.getByText("Provider choice needed · Result unknown")).toBeVisible();
   await expect(page.getByText("homeowner@example.invalid")).toHaveCount(0);
   await accessible(page);
 });
