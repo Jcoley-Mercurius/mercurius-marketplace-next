@@ -273,7 +273,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 ### DEC-2026-097 — Homeowner email when a provider withdraws and the request stays open
 
-**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build. **Wording not yet approved:** it is shown to the owner for approval and this entry is updated with the answer. **Date:** 2026-12-20.
+**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build; wording approved the same day ("Approve withdrew wording"). **Date:** 2026-12-20.
 
 **Source of approval.** "Provider withdrew email", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
 
@@ -281,7 +281,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Where the build differs from what was offered (for the owner and Codex).**
 
-- The option was described as "one email saying a new provider is being found". The email does not say that. It says the provider "is no longer assigned" and that "Mercurius is arranging what happens next". Reason: CFG-007 decides a withdrawal's outcome case by case, and the request can end `exhausted` with no provider left to offer it to; a promise of a replacement would be a product commitment no authority makes. The owner may choose stronger wording when approving it.
+- The option was described as "one email saying a new provider is being found". The email does not say that. It says the provider "is no longer assigned" and that "Mercurius is arranging what happens next". Reason: CFG-007 decides a withdrawal's outcome case by case, and the request can end `exhausted` with no provider left to offer it to; a promise of a replacement would be a product commitment no authority makes. The owner was told this and offered the stronger line when shown the wording, and approved it as written.
 - A no-show **reported by the homeowner** sends no email. They reported it themselves, and the report alone does not establish a withdrawal. A no-show recorded by an operator does.
 - A withdrawal while terms are still being agreed (`awaiting_terms`) sends no email: the homeowner has not been told a provider was confirmed.
 - No refund, credit or fee is stated (CFG-006/CFG-007; G2-03 stays open).
