@@ -45,7 +45,7 @@ echo "exit=$st"
     - every output column is `text` in the SQL, so no number or NULL needs rendering;
     - the earlier S1 hosted reads through `--linked -o csv` (git-ignored outputs, inspected for shape only) had one header line, LF endings, no CR and one trailing LF. The checker requires exactly that.
   - If the format still differs, the checker refuses. No data is shown, but the one authorized read is spent.
-  - **Q-E3-5 ruling (relayed 2026-12-19 ET): rehearse the format first.** The Management API's `-o csv` output is to be checked by a separate hosted read, under its own authorization, before E-3 runs (§4 check 7). That rehearsal is not drafted here and not authorized by this draft.
+  - **Q-E3-5 ruling (relayed 2026-12-19 ET): rehearse the format first.** The Management API's `-o csv` output is to be checked by a separate hosted read, under its own authorization, before E-3 runs (§4 check 7). That rehearsal is drafted separately, with its own authorization text, in the [Q-E3-5 rehearsal draft](PHASE-8-S3-Q-E3-5-REHEARSAL-DRAFT.md) (S3 record §18). This draft does not authorize it, and it does not authorize E-3.
 
 - **The query** (`scripts/phase8-s3-e3-url-origins.sql`, reviewed commit and blob in §4) is one statement. It names no writing command, and a test pins that. It reads four columns and nothing else:
   - `contractors.logo_url` (`img-src`);
@@ -119,7 +119,7 @@ E-5 (a production console observation) remains necessary.
 4. No migration after `20261226001000` changes `contractors.logo_url`, `contractors.video_url`, `contractor_gallery.image_url` or `job_photos.photo_url`. That is the latest migration on `main` `f0bca40`, file 261. The six migrations #311 added (`20261220001000`–`20261225001000`) and the one #314 added (`20261226001000`) were checked at revision time and touch none of them (S3 record §16.2). `ProfileBusinessFacts.tsx`'s video classification must not change either; the test pins it.
 5. The CLI is the repository's Supabase CLI 2.116.0. The linked project is production, verified the same way as the S1 runs: `supabase/.temp/project-ref` matches the owner-confirmed production reference, without printing it.
 6. One session, one ET date, one recorded UTC start time. If any check fails, stop and record which check failed.
-7. The Q-E3-5 format rehearsal has run under its own authorization, and its result shows the `--linked -o csv` format the checker requires (one header line, LF endings, no CR, one trailing LF). Until then, E-3 does not run.
+7. The Q-E3-5 format rehearsal has run under its own authorization, and its result shows the `--linked -o csv` format the checker requires (one header line, LF endings, no CR, one trailing LF). Until then, E-3 does not run. The rehearsal and its pass criteria: [Q-E3-5 rehearsal draft](PHASE-8-S3-Q-E3-5-REHEARSAL-DRAFT.md) §4 (`exit=0`: output byte-identical to `scripts/phase8-s3-q-e3-5-expected.csv`, and this checker passes).
 
 ## 5. Text for the owner to give (fill in the date)
 
