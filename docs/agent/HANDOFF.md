@@ -1,6 +1,6 @@
 # Fewer plan emails (TRACE-189) — 2026-12-20 ET
 
-- **Base:** branch `claude/fewer-plan-emails`, stacked on `claude/provider-withdrew-email` (PR #323, open; it holds migration `20261230001000`, which must land first or together).
+- **Base:** branch `claude/fewer-plan-emails`, started on `claude/provider-withdrew-email`; PR #323 has since merged and `main` is merged in.
 - **Owner decision:** DEC-2026-098 — the "Fewer emails for plans" option, sent back in full.
 - **Done:** migration `20261231001000` — the provider-confirmed email is not queued for a one-time service inside a plan while plan checkout is open and the plan-ready notice is unwritten; SQL 159; SQL 157 plan journey updated.
 - **For Codex:** the four-part definition of "a plan" in DEC-2026-098; the limits (a plan that never becomes ready; a partner cancelled after confirmation).
