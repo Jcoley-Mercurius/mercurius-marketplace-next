@@ -25,7 +25,8 @@ export type HomeownerEmailKind =
   | "completion_confirm"
   | "provider_confirmed"
   | "quote_ready"
-  | "service_cancelled";
+  | "service_cancelled"
+  | "provider_withdrew";
 
 type Claim =
   | { claimed: true; claim_id: string; attempt: number; notice_id: string; kind: string; recipient: string }
@@ -139,6 +140,26 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
         `If you did not expect this, contact support: ${base}/support`,
         "",
         "Your dashboard always shows the current status.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-188 (DEC-2026-097). One email per recorded provider withdrawal. It promises neither a
+  // replacement nor a refund: which follows is decided per case (CFG-007, DEC-2026-053 E5/E7).
+  if (kind === "provider_withdrew") {
+    return {
+      subject: "An update on your Mercurius service provider",
+      text: [
+        "Hello,",
+        "",
+        "The provider for one of your Mercurius services is no longer assigned to it.",
+        "",
+        `Mercurius is arranging what happens next. Open your dashboard to see the current status: ${base}/dashboard`,
+        "",
+        `If you have questions, contact support: ${base}/support`,
+        "",
+        "Services can change after an email is sent. Your dashboard always shows the current status.",
         "",
         ...footer,
       ].join("\n"),
