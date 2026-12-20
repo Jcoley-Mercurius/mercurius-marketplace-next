@@ -8,7 +8,7 @@
 
 # Not-available email (TRACE-191) — 2026-12-20 ET
 
-- **Base:** branch `claude/no-provider-email`, stacked on `claude/email-test-recipients` (PR #325, open; migration `20270101001000` must land first). PR #324 has merged and `main` is merged in.
+- **Base:** branch `claude/no-provider-email`, started on `claude/email-test-recipients`; PRs #324 and #325 have since merged and `main` is merged in.
 - **Owner decision:** DEC-2026-100 — "No provider found notice". Wording approved ("Approve email wording").
 - **Done:** migration `20270102001000` — `no_provider` queued by a trigger on `private.matching_runs` (`exhausted`, not a plan visit); claim skips it when no longer unavailable or when a provider withdrawal is open; wording in `homeownerEmailMessage`; SQL 161.
 - **Correction:** the in-app notice for this event already existed (M2); only the email is new. The N-REQ-04 rows in the notification contract still read ABSENT and should be corrected by Codex.
