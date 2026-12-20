@@ -1,3 +1,12 @@
+# Homeowner email go-live rehearsal (TRACE-187) — 2026-12-19 ET
+
+- **Base:** branch `claude/email-go-live-test`, from `main` `7a69459` (PRs #317, #319, #320 merged).
+- **Owner instruction:** "Email go-live test". Local rehearsal and a checklist only.
+- **Done:** SQL 157 drives all five emails through the real commands (harness as SQL 109); `governance/HOMEOWNER-EMAIL-GO-LIVE.md` holds the switch-on checklist and what is still unproven. No product code or migration changed.
+- **Finding:** none against the build; every email queued once and stale ones were refused.
+- **Not verified:** a real send; pg_net to the site; the 40-second retry on Vercel; Resend read permission.
+- **Still off:** both email switches; `plan_checkout` gate.
+
 # Homeowner event emails (TRACE-186) — 2026-12-19 ET
 
 - **Base:** branch `claude/homeowner-event-emails`, from `main` `a4f4680` (PR #316 merged). PRs #317 and #319 are open and independent; #319 holds migration `20261228001000`.
