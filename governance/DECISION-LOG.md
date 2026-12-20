@@ -271,6 +271,28 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-099 — Test-recipient mode for the homeowner emails
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York). **Date:** 2026-12-20.
+
+**Source of approval.** "Test-recipient mode", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
+
+**Decision.** The homeowner email settings gain a list of test addresses. While the list is not empty, a homeowner email is sent only when the account's confirmed address is on it. The list is empty by default, which is the behavior before this decision. The owner sets and clears it in the database, as with the switch itself (DEC-2026-090).
+
+**Implementation choices (for the owner and Codex).**
+
+- **An email held back is closed, not parked.** It is recorded as "Not sent: test mode is on and this address is not on the test list" and is never sent later. Clearing the list starts normal sending from that moment and cannot release a backlog of old emails to real homeowners.
+- **Emails are still queued for everyone** during test mode, so the operator page shows how many would have gone out.
+- **One place.** The check is in `homeowner_email_claim`, which every send path uses (the event trigger, the daily run, the admin button). It runs after the "still true?" checks, so a stale email is refused for its real reason.
+- **The operator page shows that test mode is on and how many addresses are listed, not the addresses.**
+- Matching ignores case and surrounding spaces. It compares the account's confirmed sign-in address.
+
+**Not decided here.** No screen to edit the list (database only). No change to the owner alert emails, in-app notices, wording, queueing or any command. Switching on remains the owner's act; this entry authorizes no switch or hosted change.
+
+**MPS impact:** none (operational control). **MDS impact:** a "Test mode" badge and one sentence on the operator email status page. **MTS impact:** migration `20270101001000` (one column; `homeowner_email_claim` and `admin_homeowner_emails` replaced). **Data/payment/security impact:** additive; the list holds email addresses in a private table no client role can read; no money function changed.
+
+**Required evidence:** SQL `160_homeowner_email_test_recipients`; browser `homeowner-emails`. **Supersedes:** the go-live checklist's "There is no test-recipient mode".
+
 ### DEC-2026-098 — Fewer emails for a plan: the plan-ready email replaces the per-provider emails
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York). **Date:** 2026-12-20.
