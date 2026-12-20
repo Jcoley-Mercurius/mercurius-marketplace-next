@@ -9,7 +9,7 @@
 
 # Email test-recipient mode (TRACE-190) — 2026-12-20 ET
 
-- **Base:** branch `claude/email-test-recipients`, stacked on `claude/fewer-plan-emails` (PR #324, open; migration `20261231001000` must land first or together).
+- **Base:** branch `claude/email-test-recipients`, started on `claude/fewer-plan-emails`; PR #324 has since merged and `main` is merged in.
 - **Owner decision:** DEC-2026-099 — "Test-recipient mode".
 - **Done:** migration `20270101001000` — `test_recipients` on the settings row; the claim sends only to a listed confirmed address while the list is not empty and closes the rest for good; operator page shows "Test mode" and the count; go-live checklist now switches on in test mode (step 4) and ends it at step 7; SQL 160.
 - **For Codex:** held-back emails are closed, not parked (no backlog on exit); `homeowner_email_claim` and `admin_homeowner_emails` replaced; the list is database-only.
