@@ -134,3 +134,22 @@ test("delivery status: nothing to check disables the button, and a failed check 
   await sendButton(page).click();
   await expect(page.getByText("1 accepted by Resend. Delivery status could not be checked.")).toBeVisible();
 });
+
+// TRACE-186 (DEC-2026-096): the three event emails are named on the operator page.
+test("the provider-confirmed, quote-ready and cancellation emails are named when they need attention", async ({ page }) => {
+  const row = (n: number, kind: string, state: string) => ({ ...ATTENTION, id: `bbbbbbbb-0000-4000-8000-00000000000${n}`, kind, state });
+  const state = {
+    overview: {
+      enabled: true, waiting: 0, counts: { failed: 2, unknown: 1 },
+      needs_attention: [row(1, "provider_confirmed", "failed"), row(2, "quote_ready", "unknown"), row(3, "service_cancelled", "failed")],
+    },
+    runs: 0,
+    reply: { status: 200, body: {} },
+  };
+  await open(page, state);
+  await expect(page.getByText("Provider confirmed · Refused")).toBeVisible();
+  await expect(page.getByText("Quote ready · Result unknown")).toBeVisible();
+  await expect(page.getByText("Service cancelled · Refused")).toBeVisible();
+  await expect(page.getByText("homeowner@example.invalid")).toHaveCount(0);
+  await accessible(page);
+});

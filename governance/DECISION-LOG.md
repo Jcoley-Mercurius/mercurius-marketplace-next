@@ -271,6 +271,32 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-096 — Three more homeowner emails: provider confirmed, quote ready, service cancelled
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-19 (America/New_York), to build; wording approved the same day ("Yes approved"). **Date:** 2026-12-19.
+
+**Source of approval.** "Let's handle 1-3 for the next improvement", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
+
+**Decision.** A homeowner gets one email, alongside the in-app notice that already exists, when:
+
+1. **Provider confirmed.** One of their requests becomes scheduled with a provider. One email per request and provider.
+2. **Quote ready.** A quote that needs their answer is attached to one of their requests. One email per quote; a revised quote is a new quote.
+3. **Service cancelled.** One of their requests is cancelled, whoever cancelled it. One email per cancellation.
+
+Each is sent only while it is still true when it goes out, to the account's confirmed address, through the existing outbox (DEC-2026-090 to -095). Each names no provider, service, amount or time and points to the dashboard.
+
+**Wording choices (approved by the owner 2026-12-19; for Codex review).**
+
+- *Provider confirmed* does not say an appointment is scheduled or ask the homeowner to review appointment details. The in-app notice N-REQ-03 does, and the notification contract records that as a conflict, because no appointment may be recorded yet. The email does not repeat it. The in-app notice is unchanged.
+- *Quote ready* says "review", not "approve": a quote cannot be approved while tax is pending (DEC-2026-015 §4; N-QTE-03, N-QTE-08). It repeats "A quote is not a payment" and does not state the 24-hour expiry (DEC-2026-008); the dashboard shows it.
+- *Service cancelled* states no refund, fee or credit outcome: CFG-006 decides that per cancellation, and a fixed sentence could be wrong. It points to support.
+
+**What it is not.** Not a reminder and not a follow-up (DEC-2026-010, DEC-2026-078): no email is sent because time passed, including when a quote is about to expire. Not marketing (CFG-014). No change to any existing command, in-app notice, cancellation rule or quote rule. Not activation: both email switches stay off.
+
+**Not covered, for a later decision.** A provider who withdraws when a replacement is being sought (N-CXL-02) does not cancel the request, so no cancellation email is sent. A provider accepting at other terms (N-QTE-09, gate off) or as a replacement awaiting the homeowner's acceptance (N-CXL-03) sends no email until the request is scheduled. In a plan of several services, each provider's confirmation is its own email, and the plan-ready email (DEC-2026-090) may follow.
+
+**Implementation:** TRACE-186.
+
 ### DEC-2026-095 — A homeowner email that did not go out is tried once more within a minute
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-19 (America/New_York). **Date:** 2026-12-19.

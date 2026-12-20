@@ -50,7 +50,13 @@ function deliverySummary(delivery: Delivery | null | undefined) {
   return ` Delivery status: ${delivery.updated} updated${delivery.unavailable ? `, ${delivery.unavailable} with no answer from Resend` : ""}.`;
 }
 
-const KIND_LABEL: Record<string, string> = { plan_ready: "Plan ready", completion_confirm: "Confirm completion" };
+const KIND_LABEL: Record<string, string> = {
+  plan_ready: "Plan ready",
+  completion_confirm: "Confirm completion",
+  provider_confirmed: "Provider confirmed",
+  quote_ready: "Quote ready",
+  service_cancelled: "Service cancelled",
+};
 const STATE_LABEL: Record<string, string> = { failed: "Refused", unknown: "Result unknown", sending: "Interrupted" };
 
 function runSummary(run: Run) {

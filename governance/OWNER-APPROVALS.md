@@ -63,6 +63,18 @@ Asked on 2026-12-19 "What other improvements are next?", Josh was offered, first
 
 Recorded as [DEC-2026-095](DECISION-LOG.md), which also states where the build differs from that description (about 40 seconds, one quick retry, no trigger). It authorizes no scheduler, reminder, switch, hosted change or merge.
 
+Asked again on 2026-12-19 "What other improvements are next?", Josh was offered three homeowner emails, numbered 1 to 3: (1) "Provider confirmed", one email when a provider accepts the homeowner's request; (2) "Quote ready to review", one email when a quote needs the homeowner's answer; (3) "Service cancelled", one email when a booked service is cancelled. He was told each is a single event email and not a reminder, and that the exact wording would be shown for approval before any of them counts as done. The answer, verbatim:
+
+> Let's handle 1-3 for the next improvement
+
+Recorded as [DEC-2026-096](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge.
+
+Josh was then shown, on 2026-12-19, the full text of the three emails (subjects "A provider confirmed your Mercurius service", "A quote is ready for you to review" and "Your Mercurius service was cancelled", and the bodies in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`, kinds `provider_confirmed`, `quote_ready` and `service_cancelled`). He was told that the first does not mention an appointment, the second says "review" and not "approve" and omits the 24-hour expiry, the third states no refund or fee and is sent whoever cancelled, that a plan of several services sends one provider-confirmed email per provider, and that a provider withdrawal with a replacement sought sends none. He was asked "Do you approve the wording of the three emails as written?". The answer, verbatim:
+
+> Yes approved
+
+This approves that wording for the three emails. A change to the text needs a new approval. It authorizes no switch, hosted change or merge.
+
 Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
 
 > Plan-ready edge case

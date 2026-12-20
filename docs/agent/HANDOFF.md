@@ -1,3 +1,12 @@
+# Homeowner event emails (TRACE-186) — 2026-12-19 ET
+
+- **Base:** branch `claude/homeowner-event-emails`, from `main` `a4f4680` (PR #316 merged). PRs #317 and #319 are open and independent; #319 holds migration `20261228001000`.
+- **Owner decision:** DEC-2026-096 — "Let's handle 1-3 for the next improvement". Wording approved ("Yes approved").
+- **Done:** migration `20261229001000` — `provider_confirmed`, `quote_ready`, `service_cancelled` queued by triggers on `service_requests`; claim skips each when no longer true; wording in `homeownerEmailMessage`; SQL 156.
+- **For Codex:** three new triggers on `service_requests` (failures swallowed; `vendor_accept_job` is in the money fingerprint and is not changed); `homeowner_email_claim` replaced; the provider-confirmed email deliberately does not repeat the N-REQ-03 "appointment details" copy.
+- **Not verified:** the real commands end to end (the SQL fixture writes status and quote columns directly); any real send. **Not covered:** provider withdrawal with rematch (N-CXL-02), terms and replacement acceptances before scheduling.
+- **Still off:** both email switches.
+
 # Homeowner email quick retry (TRACE-184) — 2026-12-19 ET
 
 - **Base:** branch `claude/intelligent-turing-67q7tb`, restarted from `main` `f0bca40` (PRs #311 and #314 merged).

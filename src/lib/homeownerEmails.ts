@@ -20,7 +20,12 @@ import {
 // Transactional only (CFG-014 keeps marketing consent separate): each email reports one recorded
 // event on the homeowner's own request and offers nothing.
 
-export type HomeownerEmailKind = "plan_ready" | "completion_confirm";
+export type HomeownerEmailKind =
+  | "plan_ready"
+  | "completion_confirm"
+  | "provider_confirmed"
+  | "quote_ready"
+  | "service_cancelled";
 
 type Claim =
   | { claimed: true; claim_id: string; attempt: number; notice_id: string; kind: string; recipient: string }
@@ -78,6 +83,62 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
         "If you do not respond within 72 hours, Mercurius will review the job. Silence does not confirm completion.",
         "",
         "Services can change after an email is sent. Your dashboard always shows the current status.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-186 (DEC-2026-096). One email when a request is scheduled with a provider. It does not
+  // say an appointment exists: none may be recorded yet (the N-REQ-03 copy conflict).
+  if (kind === "provider_confirmed") {
+    return {
+      subject: "A provider confirmed your Mercurius service",
+      text: [
+        "Hello,",
+        "",
+        "A provider has confirmed one of your Mercurius service requests.",
+        "",
+        `Open your dashboard to see the details and what happens next: ${base}/dashboard`,
+        "",
+        "Services can change after an email is sent. Your dashboard always shows the current status.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-186. One email per quote that needs an answer. It says "review", not "approve": a
+  // quote cannot be approved while tax is pending (N-QTE-03, N-QTE-08), and the dashboard says so.
+  if (kind === "quote_ready") {
+    return {
+      subject: "A quote is ready for you to review",
+      text: [
+        "Hello,",
+        "",
+        "A quote for one of your Mercurius service requests is ready for you to review.",
+        "",
+        `Open your dashboard to see it: ${base}/dashboard`,
+        "",
+        "A quote is not a payment. Quotes can change or expire after an email is sent. Your dashboard always shows the current status.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-186. One email per cancellation, whoever cancelled. It states no refund or fee outcome:
+  // that is decided and shown per cancellation (CFG-006), not by a fixed sentence.
+  if (kind === "service_cancelled") {
+    return {
+      subject: "Your Mercurius service was cancelled",
+      text: [
+        "Hello,",
+        "",
+        "One of your Mercurius service requests was cancelled.",
+        "",
+        `Open your dashboard to see the details: ${base}/dashboard`,
+        "",
+        `If you did not expect this, contact support: ${base}/support`,
+        "",
+        "Your dashboard always shows the current status.",
         "",
         ...footer,
       ].join("\n"),
