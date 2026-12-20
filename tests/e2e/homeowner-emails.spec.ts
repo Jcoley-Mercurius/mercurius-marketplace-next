@@ -10,7 +10,7 @@ const tags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 const cors = { "access-control-allow-origin": "http://127.0.0.1:3103", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" };
 const ATTENTION = { id: "aaaaaaaa-0000-4000-8000-000000000001", kind: "plan_ready", state: "unknown", attempts: 3, created_at: "2026-12-17T15:00:00+00:00", last_error: "timeout homeowner@example.invalid" };
 
-type Overview = { enabled: boolean; instant?: boolean; waiting: number; counts: Record<string, number>; needs_attention: unknown[]; delivery?: Record<string, number>; checkable?: number; undelivered?: unknown[] };
+type Overview = { enabled: boolean; instant?: boolean; test_recipients?: number; waiting: number; counts: Record<string, number>; needs_attention: unknown[]; delivery?: Record<string, number>; checkable?: number; undelivered?: unknown[] };
 
 async function open(page: Page, state: { overview: Overview; runs: number; reply: { status: number; body: unknown } }, options: { theme?: string; width?: number } = {}) {
   await page.route("**/*", (route) => {
@@ -92,6 +92,20 @@ test("a refused run shows the server's message and sends nothing more", async ({
   await expect(page.getByText("Homeowner emails are switched off. Nothing was sent.")).toBeVisible();
   await expect(count(page, "Waiting to send")).toHaveText("1");
   expect(state.runs).toBe(1);
+});
+
+// TRACE-190 (DEC-2026-099): test-recipient mode is visible to the operator, without the addresses.
+test("test mode is shown only while test addresses are listed", async ({ page }) => {
+  const state = {
+    overview: { enabled: true, instant: true, test_recipients: 2, waiting: 0, counts: { skipped: 3 }, needs_attention: [] },
+    runs: 0, reply: { status: 200, body: {} },
+  };
+  await open(page, state);
+  await expect(page.getByText("Test mode", { exact: true })).toBeVisible();
+  await expect(page.getByText("Test mode: emails go only to the 2 listed test addresses.", { exact: false })).toBeVisible();
+  state.overview = { ...state.overview, test_recipients: 0 };
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page.getByText("Test mode", { exact: true })).toHaveCount(0);
 });
 
 // TRACE-183 (DEC-2026-094): Resend's last report for sent emails.

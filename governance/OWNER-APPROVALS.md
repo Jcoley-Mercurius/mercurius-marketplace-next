@@ -93,6 +93,12 @@ Asked again on 2026-12-20 "What other improvements are next?", Josh was offered 
 
 Recorded as [DEC-2026-098](DECISION-LOG.md), which states how "a plan" is decided in the build and that nothing changes while plan checkout is closed. It authorizes no gate, switch, hosted change or merge.
 
+Asked again on 2026-12-20 "What other improvements are next?", Josh was offered, first, a "Test-recipient mode for switch-on": that "today the email switch is all-or-nothing: turning it on emails every homeowner with a qualifying event", and that this "adds a setting that sends only to addresses you list, so you can run the go-live checklist on production without emailing a real homeowner". The answer, verbatim:
+
+> Test-recipient mode
+
+Recorded as [DEC-2026-099](DECISION-LOG.md), which states that an email held back in test mode is closed and never sent later. It authorizes no switch, hosted change or merge.
+
 Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
 
 > Plan-ready edge case

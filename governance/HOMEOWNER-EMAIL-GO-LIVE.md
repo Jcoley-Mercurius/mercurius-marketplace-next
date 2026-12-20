@@ -1,6 +1,6 @@
 # Homeowner emails: go-live rehearsal and switch-on checklist
 
-TRACE-187; sixth email added by TRACE-188. Status: **rehearsed locally; nothing is switched on.** Every step in section 3 changes
+TRACE-187; sixth email added by TRACE-188; test mode added by TRACE-190. Status: **rehearsed locally; nothing is switched on.** Every step in section 3 changes
 production and needs the owner's authorization for that step (AGENTS.md). This file records no
 secret and no customer data.
 
@@ -55,7 +55,7 @@ In this order. Steps 1 to 3 change nothing a homeowner can see.
    `select version from supabase_migrations.schema_migrations where version >= '20261223001000' order by 1;`
    Expected: `20261223001000`, `20261224001000`, `20261225001000`, `20261226001000`,
    `20261227001000`, `20261228001000`, `20261229001000`, `20261230001000`,
-   `20261231001000`.
+   `20261231001000`, `20270101001000`.
    And `select to_regproc('net.http_get') is not null;` must be true.
 2. **Vercel, Production environment only:** set `CRON_SECRET` (a new random value of 16 or more
    characters) and `HOMEOWNER_EMAILS_ENABLED=true`; redeploy. `RESEND_API_KEY` and
@@ -65,17 +65,23 @@ In this order. Steps 1 to 3 change nothing a homeowner can see.
    committed or pasted into chat):
    `update private.homeowner_email_dispatch set url = 'https://<production domain>/api/cron/homeowner-emails', secret = '<CRON_SECRET>', updated_at = now();`
    Skipping this step keeps emails to the once-a-day run and the admin button.
-4. **Turn the database switch on:**
-   `update private.homeowner_email_settings set enabled = true;`
-   From this moment every real event queues an email for every homeowner. There is no
-   test-recipient mode.
-5. **One real test, on the owner's own homeowner account:** submit a request and cancel it from
-   the dashboard. Expected within about a minute: one email, "Your Mercurius service was
-   cancelled". The request is offered to a real provider while it is open, so cancel promptly or
-   choose a service with no provider.
+4. **Turn the database switch on in test mode** (TRACE-190), in one statement, with the confirmed
+   address of the owner's own homeowner account (typed in the SQL editor, never committed):
+   `update private.homeowner_email_settings set enabled = true, test_recipients = array['<owner test address>'];`
+   From this moment every real event queues an email, but only an account whose confirmed address
+   is on the list is sent one. Every other email is closed as "Not sent: test mode is on and this
+   address is not on the test list" and is never sent later. `/admin/homeowner-emails` shows
+   "Test mode" and how many addresses are listed.
+5. **One real test, on that homeowner account:** submit a request and cancel it from the
+   dashboard. Expected within about a minute: one email, "Your Mercurius service was cancelled".
+   The request is offered to a real provider while it is open, so cancel promptly or choose a
+   service with no provider.
 6. **Read the result** on `/admin/homeowner-emails`: one email accepted by Resend, nothing under
    "needs attention", and, after "Check delivery status", one delivered. If delivery stays "not
    checked", the Resend key cannot read emails (item 4 above); sending is unaffected.
+7. **End test mode** when the owner decides to email every homeowner:
+   `update private.homeowner_email_settings set test_recipients = '{}';`
+   Normal sending starts from that moment. Emails closed during test mode stay unsent.
 
 ## 4. Turning it off again
 
@@ -85,7 +91,9 @@ sending. Neither undoes an email already sent.
 
 ## 5. Known limits at switch-on
 
-- A plan of several services sends one provider-confirmed email per provider.
-- A provider who withdraws while a replacement is sought sends no email.
+- While plan checkout is closed, a plan of several services sends one provider-confirmed email
+  per provider (TRACE-189 changes that only once plan checkout is open).
+- Test mode compares against the account's confirmed sign-in address. It holds back emails to
+  homeowners only; the owner alerts and every in-app notice are unaffected.
 - Events from before the switch was turned on are never emailed.
 - Vercel Hobby runs the scheduled sweep once a day (14:00 UTC); the within-seconds path is step 3.
