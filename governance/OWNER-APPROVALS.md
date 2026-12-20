@@ -87,6 +87,12 @@ Josh was then shown, on 2026-12-20, the full text of the email (subject "An upda
 
 It approves the wording only. It authorizes no switch, hosted change or merge.
 
+Asked again on 2026-12-20 "What other improvements are next?", Josh was offered five options, the first being fewer emails for plans. He answered by sending that option back in full, verbatim:
+
+> Fewer emails for plans (recommended). A five-service plan can send up to six emails: one per confirmed provider, then "plan ready". This would send only the plan-ready email for plans and keep the per-provider email for single services. It is worth doing before switch-on, given your concern about email volume and cost.
+
+Recorded as [DEC-2026-098](DECISION-LOG.md), which states how "a plan" is decided in the build and that nothing changes while plan checkout is closed. It authorizes no gate, switch, hosted change or merge.
+
 Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
 
 > Plan-ready edge case

@@ -10,7 +10,7 @@ Six emails to homeowners, each one email for one recorded event, alongside the i
 
 | Email | Sent when | Real command rehearsed |
 |---|---|---|
-| Provider confirmed | a request becomes scheduled with a provider | `vendor_accept_job` |
+| Provider confirmed | a request becomes scheduled with a provider; not for a one-time service inside a plan while plan checkout is open (TRACE-189) | `vendor_accept_job` |
 | Quote ready | an operator sends a quote that needs an answer | `admin_send_itemized_quote` |
 | Please confirm your completed service | a provider marks a service complete | `vendor_complete_job` |
 | Service cancelled | a request is cancelled | `record_job_operation` (`customer_cancel`) |
@@ -54,7 +54,8 @@ In this order. Steps 1 to 3 change nothing a homeowner can see.
 1. **Confirm the migrations are on the hosted database** (read-only):
    `select version from supabase_migrations.schema_migrations where version >= '20261223001000' order by 1;`
    Expected: `20261223001000`, `20261224001000`, `20261225001000`, `20261226001000`,
-   `20261227001000`, `20261228001000`, `20261229001000`, `20261230001000`.
+   `20261227001000`, `20261228001000`, `20261229001000`, `20261230001000`,
+   `20261231001000`.
    And `select to_regproc('net.http_get') is not null;` must be true.
 2. **Vercel, Production environment only:** set `CRON_SECRET` (a new random value of 16 or more
    characters) and `HOMEOWNER_EMAILS_ENABLED=true`; redeploy. `RESEND_API_KEY` and
