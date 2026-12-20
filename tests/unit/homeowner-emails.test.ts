@@ -132,6 +132,30 @@ describe("the event emails (TRACE-186)", () => {
   });
 });
 
+describe("the provider-withdrew email (TRACE-188)", () => {
+  const message = homeownerEmailMessage("provider_withdrew", "https://example.test/")!;
+
+  it("says the provider is no longer assigned and that Mercurius is arranging the next step", () => {
+    expect(message.subject).toBe("An update on your Mercurius service provider");
+    expect(message.text).toContain("The provider for one of your Mercurius services is no longer assigned to it.");
+    expect(message.text).toContain("Mercurius is arranging what happens next. Open your dashboard to see the current status: https://example.test/dashboard");
+    expect(message.text).toContain("If you have questions, contact support: https://example.test/support");
+    expect(message.text).toContain("Your dashboard always shows the current status.");
+  });
+
+  it("promises no replacement, refund or time, gives no reason, and offers nothing", () => {
+    const all = `${message.subject}\n${message.text}`;
+    expect(all).not.toMatch(/replace|refund|credit|fee|cancel|no.show|reschedul|within|hours|soon/i);
+    expect(message.text).not.toMatch(/\$\d|\d{1,2}:\d{2}|\b(am|pm)\b/i);
+    expect(all).not.toMatch(/payout|discount|offer|upgrade|remind/i);
+  });
+
+  it("ends with the same footer as the other emails", () => {
+    const tail = (text: string) => text.split("\n").slice(-3).join("\n");
+    expect(tail(message.text)).toBe(tail(homeownerEmailMessage("plan_ready", "https://example.test/")!.text));
+  });
+});
+
 describe("idempotency key", () => {
   it("is one key per notice, whatever the attempt", () => {
     expect(homeownerEmailKey(first)).toBe(`homeowner-email:v1:${first}`);

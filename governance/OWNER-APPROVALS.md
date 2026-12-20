@@ -75,6 +75,18 @@ Josh was then shown, on 2026-12-19, the full text of the three emails (subjects 
 
 This approves that wording for the three emails. A change to the text needs a new approval. It authorizes no switch, hosted change or merge.
 
+Asked on 2026-12-20 "What other improvements are next?", Josh was offered, first, a "Provider withdrew email": that "if a provider backs out and a replacement is being sought, the homeowner gets no email today, because the request isn't cancelled", and that this "adds one email saying a new provider is being found", following the same pattern as the last three. The answer, verbatim:
+
+> Provider withdrew email
+
+Recorded as [DEC-2026-097](DECISION-LOG.md), which also states where the build differs from that description (the email does not promise that a new provider is being found). It authorizes no reminder, switch, hosted change or merge.
+
+Josh was then shown, on 2026-12-20, the full text of the email (subject "An update on your Mercurius service provider" and the body in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`, kind `provider_withdrew`). He was told that it does not say a new provider is being found, though the option had been described that way, and that he could ask for the stronger line; that it is sent for a provider's own cancellation or an operator-recorded no-show, not for a no-show the homeowner reports or a withdrawal before a provider was confirmed; that it is skipped once the request is cancelled, a replacement is settled or a later withdrawal replaced it; and that it gives no reason, names no provider and states no refund or fee. The answer, verbatim:
+
+> Approve withdrew wording
+
+It approves the wording only. It authorizes no switch, hosted change or merge.
+
 Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
 
 > Plan-ready edge case

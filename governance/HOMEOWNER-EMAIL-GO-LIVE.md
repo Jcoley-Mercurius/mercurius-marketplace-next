@@ -1,12 +1,12 @@
 # Homeowner emails: go-live rehearsal and switch-on checklist
 
-TRACE-187. Status: **rehearsed locally; nothing is switched on.** Every step in section 3 changes
+TRACE-187; sixth email added by TRACE-188. Status: **rehearsed locally; nothing is switched on.** Every step in section 3 changes
 production and needs the owner's authorization for that step (AGENTS.md). This file records no
 secret and no customer data.
 
 ## 1. What exists
 
-Five emails to homeowners, each one email for one recorded event, alongside the in-app notice:
+Six emails to homeowners, each one email for one recorded event, alongside the in-app notice:
 
 | Email | Sent when | Real command rehearsed |
 |---|---|---|
@@ -15,8 +15,9 @@ Five emails to homeowners, each one email for one recorded event, alongside the 
 | Please confirm your completed service | a provider marks a service complete | `vendor_complete_job` |
 | Service cancelled | a request is cancelled | `record_job_operation` (`customer_cancel`) |
 | Plan ready | every service in a plan of two or more has a confirmed price | `submit_service_requests`, `vendor_accept_job`, `money_publish_snapshot` |
+| Provider withdrew | the assigned provider withdraws and the request stays open | `record_job_operation` (`provider_cancel`, operator `no_show`), in SQL 158 |
 
-Decisions: DEC-2026-090 to -096. Wording: approved by the owner for all five (OWNER-APPROVALS).
+Decisions: DEC-2026-090 to -097. Wording: approved by the owner for all six (OWNER-APPROVALS).
 
 ## 2. What the rehearsal proved, and what it did not
 
@@ -31,6 +32,11 @@ local database, as the signed-in homeowner, provider and operator:
   replaced. A retried cancellation queues nothing more.
 - No email is queued for a provider or an operator.
 
+The provider-withdrew email has its own rehearsal, SQL `158_homeowner_email_provider_withdrew`
+(42 checks), through the same real command: one email per withdrawal, none for a homeowner-reported
+no-show or a withdrawal during `awaiting_terms`, and none once the request is cancelled or a later
+withdrawal replaced it.
+
 **Not proven by any test, and only the steps below can prove it:**
 
 1. A real email leaving through Resend and arriving.
@@ -39,7 +45,7 @@ local database, as the signed-in homeowner, provider and operator:
 4. The Production Resend key being allowed to read email status (TRACE-183); without it, sending
    works and the delivery counts stay empty.
 5. Plan ready on production: it also needs the `plan_checkout` gate, which stays closed pending the
-   money review. The other four emails do not depend on it.
+   money review. The other five emails do not depend on it.
 
 ## 3. Switch-on checklist
 
@@ -48,7 +54,7 @@ In this order. Steps 1 to 3 change nothing a homeowner can see.
 1. **Confirm the migrations are on the hosted database** (read-only):
    `select version from supabase_migrations.schema_migrations where version >= '20261223001000' order by 1;`
    Expected: `20261223001000`, `20261224001000`, `20261225001000`, `20261226001000`,
-   `20261227001000`, `20261228001000`, `20261229001000`.
+   `20261227001000`, `20261228001000`, `20261229001000`, `20261230001000`.
    And `select to_regproc('net.http_get') is not null;` must be true.
 2. **Vercel, Production environment only:** set `CRON_SECRET` (a new random value of 16 or more
    characters) and `HOMEOWNER_EMAILS_ENABLED=true`; redeploy. `RESEND_API_KEY` and
