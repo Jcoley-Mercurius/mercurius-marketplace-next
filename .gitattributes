@@ -1,1 +1,2 @@
 *.sh text eol=lf
+scripts/phase8-s3-q-e3-5-expected.csv text eol=lf
