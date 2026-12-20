@@ -23,6 +23,14 @@
 - **For Codex:** the four-part definition of "a plan" in DEC-2026-098; the limits (a plan that never becomes ready; a partner cancelled after confirmation).
 - **No effect today:** `plan_checkout` is closed. **Still off:** both email switches.
 
+# Phase 8 S3 Q-E3-5: format rehearsal drafted for review (TRACE-170) — 2026-12-19 ET
+
+- **Base:** `main` `7a69459` (#320 merge); CI 50571532452, Analytics privacy and Error reporting privacy success on it. Branch `claude/phase8-s3-q-e3-5-rehearsal`, worktree `../mm-phase8-q-e3-5`. Pushed for Codex review; the head commit is given in the PR.
+- **Done:** `scripts/phase8-s3-q-e3-5-format-rehearsal.sql` (one `SELECT` of 53 constant rows, no table; E-3's columns, text types, row shape and order), `scripts/phase8-s3-q-e3-5-expected.csv` (SHA-256 `15b49e44…`, LF pinned in `.gitattributes`), 23 tests; [rehearsal draft](../../governance/PHASE-8-S3-Q-E3-5-REHEARSAL-DRAFT.md) with commands, permitted output, pass criteria, stop conditions and its own undated authorization text; E-3 draft §1 and §4 check 7 point to it. Record: [S3](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §18.
+- **Evidence:** 145/145 offline (23 new + 122 E-3); 8/8 mutations caught; CLI 2.116.0 `--db-url` output byte-identical to the fixture (throwaway container, removed); the §2 block rehearsed against a stubbed `npx` for exits 0, 2, 3 and 4, nothing injected leaked.
+- **For Codex:** Q-R-1..4 (rehearsal draft §9). The E-3 checker and SQL are unchanged.
+- **Not done:** hosted rehearsal, E-3, E-5; any hosted read; merge, deployment, migration, activation. CSP report-only.
+- **Next:** Codex reviews; then the owner dates and gives the rehearsal authorization separately.
 # Provider-withdrew email (TRACE-188) — 2026-12-20 ET
 
 - **Base:** branch `claude/provider-withdrew-email`, from `main` `7a69459` (PRs #317, #319, #320 merged). PR #321 (go-live rehearsal, SQL 157, checklist) merged afterwards and `main` is merged in.

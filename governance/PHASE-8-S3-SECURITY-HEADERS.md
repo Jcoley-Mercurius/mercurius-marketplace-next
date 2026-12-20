@@ -606,3 +606,73 @@ The commit is given in the handoff. The draft's `<reviewed-commit>` and `<blob>`
 Still open: Q-E3-3 and Q-E3-4; O-E3-1..3.
 
 **Not done:** no production or other hosted read; no Supabase, Vercel, PostHog or Sentry read; no container, database or reset; no merge, deployment or activation; the E-3 authorization undated and not given; the Q-E3-5 format rehearsal not drafted or run; CSP report-only and the policy unchanged.
+
+## 18. Q-E3-5 format rehearsal prepared (2026-12-19 ET)
+
+**Authority:** the owner's instruction of 2026-12-19 ET: "Continue Marketplace Phase 8 under TRACE-170. Prepare only the Q-E3-5 CSV format rehearsal required by the merged E-3 runbook §4 check 7. Use a single SELECT of fixed synthetic constants with no table references. Match the E-3 column order, text types, and row shape. Exercise the existing checker offline with the expected fixture. Draft the commands, permitted output, pass criteria, stop conditions, and a separate dated authorization for one linked rehearsal. Verify current main and its CI. Preserve unrelated edits. Return the draft for review. Do not run the hosted rehearsal, E-3, or E-5. Keep CSP report-only. No merge, deployment, migration, or activation."
+**Base:** `main` `7a69459` (#320 merge), branch `claude/phase8-s3-q-e3-5-rehearsal`, worktree `../mm-phase8-q-e3-5`. **Nothing hosted was read.** The E-3 SQL, the checker, its tests, fixtures and synthetic harness, the policy, `next.config.ts` and `src/` are unchanged. Draft: [Q-E3-5 rehearsal draft](PHASE-8-S3-Q-E3-5-REHEARSAL-DRAFT.md), undated and not given.
+
+### 18.1 Main and its CI
+
+`main` `7a69459` (#320, homeowner event emails), push runs on that commit, all attempt 1: CI 50571532452 success (02:40:02–03:08:10Z, 2026-12-20 UTC); Analytics privacy 50571532458 success; Error reporting privacy 50571532457 success. Since #318 (`c3696fb`, the E-3 runbook follow-up of §17) no E-3 file changed on `main`; the §17.4 blobs are current.
+
+### 18.2 Files
+
+| File | Role |
+|---|---|
+| `scripts/phase8-s3-q-e3-5-format-rehearsal.sql` | One `SELECT` of 53 constant rows from a `VALUES` list. It names no table, view, function or schema. Same five columns, order and `order by` as E-3; every column `text` (the first tuple casts all five); origin rows with count `-` and all 44 label rows. Every value is synthetic (RFC 2606 hosts, an RFC 5737 address, the E-3 fixtures' synthetic Supabase references); the counts are arbitrary |
+| `scripts/phase8-s3-q-e3-5-expected.csv` | The CLI output expected from it: 54 lines, 3,130 bytes, LF only, one trailing LF, SHA-256 `15b49e44…`. Pinned to LF in `.gitattributes` |
+| `scripts/phase8-s3-q-e3-5-rehearsal.test.mjs` | 23 offline tests (below) |
+| `.gitattributes` | One line: the fixture is `text eol=lf` |
+| [Q-E3-5 rehearsal draft](PHASE-8-S3-Q-E3-5-REHEARSAL-DRAFT.md) | Commands, permitted output, pass criteria, stop conditions, R0 checks and the separate authorization text |
+| [E-3 draft](PHASE-8-S3-E3-AUTHORIZATION-DRAFT.md) | §1 "Transport" and §4 check 7 point to the rehearsal draft; nothing else changed |
+
+The tests check: the query is one constants-only `SELECT` (one `from`, followed by `(values`; no join, `with`, union, schema-qualified name or function call outside string literals; no writing keyword); the five text casts; E-3's column list and `order by`, read from `scripts/phase8-s3-e3-url-origins.sql`; the row shape per field (directive, the 11 labels in order, `-` on origin rows); the constants, sorted as `collate "C"` sorts, equal the fixture byte for byte; the fixture's format and SHA-256; only synthetic hosts; the unchanged E-3 checker passes the fixture with the synthetic reference and prints the expected redacted rows and summary lines; and the checker's answer to each format difference the rehearsal looks for (columns in name order, CRLF, quoting, no or altered header, reordered or lost rows, a blank line, a decimal count, `-` as empty, a notice line, empty output). A missing trailing LF passes the checker; the byte comparison catches it.
+
+### 18.3 Results (2026-12-19 ET; offline and a throwaway container only)
+
+- **Offline:** `vitest run scripts/phase8-s3-q-e3-5-rehearsal.test.mjs scripts/phase8-s3-e3-check.test.mjs`: **145/145** (23 new, 122 E-3), using the worktree's own `npm ci` (688 packages). `eslint` on both test files and `scripts/phase8-s3-e3-*.mjs`: clean.
+- **Mutations** (applied in place one at a time, then restored; `cmp` confirmed both files byte-identical afterwards): all 8 caught — a table reference (`cross join public.contractors`), a count changed in the SQL only, the select list in name order, one text cast removed, one label row dropped, the fixture in CRLF, the `order by` without `collate "C"`, and a function call (`upper(…)`) around one literal.
+- **Direct connection:** container `public.ecr.aws/supabase/postgres:17.6.1.155` (`supabase/.temp/postgres-version`), bound to 127.0.0.1 on a free port. Supabase CLI **2.116.0** `db query --db-url … -o csv -f scripts/phase8-s3-q-e3-5-format-rehearsal.sql`:
+  - two runs, exit 0, each 3,130 bytes, 54 LF, 0 CR, SHA-256 `15b49e44…`: **byte-identical to the fixture**;
+  - with `default_transaction_read_only = on` set on the database: exit 0, identical;
+  - the E-3 checker passed the output with the synthetic reference;
+  - write control (`create table`): refused, exit 1;
+  - container removed. The running `mercurius-hoa` local stack was not touched. `--linked` was never passed.
+  So the hosted rehearsal differs from this check only in the transport: the Management API.
+- **Command block rehearsal:** the draft §2 block was extracted from the draft (the first fenced block after `## 2.`, 25 lines) and run with `bash -c` in a scratch directory, with `npx` replaced by an exported shell function: no network and no CLI. `W` pointed at this worktree. The stub always wrote the CLI's update notice to stderr.
+
+  | Stub | Printed (besides rows) | `exit=` / block status |
+  |---|---|---|
+  | exits 0 with the fixture | `bytes: identical`, checker output (9 origin rows, 44 label rows, `# check passed`, summaries) | 0 / 0 |
+  | exits 0, fixture in CRLF | `bytes: differ`; `shape: bytes=3184 lf=54 cr=54 quotes=0 header=different last_byte=0a`; `refused: carriage return` | 2 / 2 |
+  | exits 0, no trailing LF | `bytes: differ`; `shape: bytes=3129 lf=53 cr=0 quotes=0 header=same last_byte=30` | 4 / 4 |
+  | exits 0, columns in name order | `bytes: differ`; `shape: … header=different …`; `refused: header` | 2 / 2 |
+  | exits 0, every field quoted | `bytes: differ`; `shape: … quotes=540 header=different …`; `refused: header` | 2 / 2 |
+  | exits 0, a stdout line before the CSV naming an e-mail address and a 20-letter reference | `bytes: differ`; `shape: … lf=55 … header=different …`; `refused: header` | 2 / 2 |
+  | exits 1; stderr an `ERROR:` line with a URL and a token | `query failed: exit=1 class=sql` | 3 / 3 |
+  | exits 1 after 200 bytes of CSV; stderr `502 Bad Gateway` | `query failed: exit=1 class=server` | 3 / 3 |
+
+  In no case did the stub's e-mail address, reference, URL or token appear in any printed line. Followed by another command in the same shell, a failure left `$?` at 3.
+
+### 18.4 What the rehearsal would settle, and what stays open
+
+A pass satisfies E-3 draft §4 check 7 for CLI 2.116.0 on its date. It reads no table, so it says nothing about production data, E-3's access to its four tables, E-3's runtime, or output larger than 53 rows (rehearsal draft §6). E-3 still needs its own dated authorization and its own §4 checks.
+
+### 18.5 Pinned files (blobs, `git hash-object`)
+
+| File | Blob |
+|---|---|
+| `scripts/phase8-s3-q-e3-5-format-rehearsal.sql` | `8c870ada2555837a1e9c75d94a8c611dc7917d17` |
+| `scripts/phase8-s3-q-e3-5-expected.csv` | `e2742db5cec3bcf13f87b89db1e7de185caed6a9` (SHA-256 of the file `15b49e442ec7355d820f84376a743042af2c28f3a09d7d85198bd4dd5a58c5e4`) |
+| `scripts/phase8-s3-q-e3-5-rehearsal.test.mjs` | `b1d376ac991b10d2e8aa72525ceb054b5b4c92d9` |
+| `scripts/phase8-s3-e3-check.mjs` | `a18ea454cadb39d9e202c8227791a0d092692e21` (unchanged, §17.4) |
+| `scripts/phase8-s3-e3-url-origins.sql` | `d6f763a0f8579e89e190c84b9b706ee18b4d6a30` (unchanged, §17.4) |
+
+The commit is given in the PR, since a file cannot name its own commit. The rehearsal draft's `<reviewed-commit>` and `<blob>` placeholders stay unfilled until Codex clears it; the authorization date is the owner's to fill.
+
+### 18.6 Questions for Codex
+
+Q-R-1..4 in the rehearsal draft §9: whether 53 rows is enough; whether the owner may read `.err` after a failed rehearsal; whether E-3 should require a recent rehearsal with the same CLI; and whether `exit=4` (bytes differ, checker passes) may ever be accepted. Still open from earlier: Q-E3-3, Q-E3-4; O-E3-1..3.
+
+**Not done:** no hosted rehearsal, E-3 or E-5; no production or other hosted read; no Supabase, Vercel, PostHog or Sentry read; no database reset (one throwaway container, created and removed); no merge, deployment, migration or activation (the branch is pushed for review only); both authorizations undated and not given; CSP report-only and the policy unchanged.
