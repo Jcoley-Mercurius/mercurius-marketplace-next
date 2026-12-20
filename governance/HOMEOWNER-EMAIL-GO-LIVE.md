@@ -18,8 +18,7 @@ Seven emails to homeowners, each one email for one recorded event, alongside the
 | Provider withdrew | the assigned provider withdraws and the request stays open | `record_job_operation` (`provider_cancel`, operator `no_show`), in SQL 158 |
 | Not available yet | no eligible provider accepted the request; not after a provider withdrawal | `vendor_decline_job`, in SQL 161 |
 
-Decisions: DEC-2026-090 to -100. Wording: approved by the owner for the first six (OWNER-APPROVALS);
-the not-available email awaits approval.
+Decisions: DEC-2026-090 to -100. Wording: approved by the owner for all seven (OWNER-APPROVALS).
 
 ## 2. What the rehearsal proved, and what it did not
 

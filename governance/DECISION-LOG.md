@@ -273,7 +273,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 ### DEC-2026-100 — Homeowner email when no provider accepts a request
 
-**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build. **Wording not yet approved:** it is shown to the owner and this entry is updated with the answer. **Date:** 2026-12-20.
+**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build; wording approved the same day ("Approve email wording"). **Date:** 2026-12-20.
 
 **Source of approval.** "No provider found notice", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
 

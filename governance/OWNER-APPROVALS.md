@@ -103,7 +103,13 @@ Asked again on 2026-12-20 "What other improvements are next?", Josh was offered,
 
 > No provider found notice
 
-Recorded as [DEC-2026-100](DECISION-LOG.md). The description was wrong on one point, which the decision entry states: the in-app notice already existed, so only the email was built. It authorizes no reminder, switch, hosted change or merge. The wording is not approved until Josh has seen it.
+Recorded as [DEC-2026-100](DECISION-LOG.md). The description was wrong on one point, which the decision entry states: the in-app notice already existed, so only the email was built. It authorizes no reminder, switch, hosted change or merge.
+
+Josh was then shown, on 2026-12-20, the correction (the in-app notice already existed; only the email was built) and the full text of the email (subject "Your Mercurius request is not available yet in your area" and the body in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`, kind `no_provider`). He was told that it uses the approved phrase and does not say a search continues, that it says nothing about payment or refunds, that it is sent once when the last eligible provider declines or the offers run out, that it is skipped once the request is cancelled, offered again or matched, and that it is not sent after a provider withdrawal, where only the provider-withdrew email goes out. The answer, verbatim:
+
+> Approve email wording
+
+It approves the wording only. It authorizes no switch, hosted change or merge.
 
 Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
 
