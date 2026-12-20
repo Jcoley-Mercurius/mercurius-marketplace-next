@@ -75,6 +75,12 @@ Josh was then shown, on 2026-12-19, the full text of the three emails (subjects 
 
 This approves that wording for the three emails. A change to the text needs a new approval. It authorizes no switch, hosted change or merge.
 
+Asked on 2026-12-20 "What other improvements are next?", Josh was offered, first, a "Provider withdrew email": that "if a provider backs out and a replacement is being sought, the homeowner gets no email today, because the request isn't cancelled", and that this "adds one email saying a new provider is being found", following the same pattern as the last three. The answer, verbatim:
+
+> Provider withdrew email
+
+Recorded as [DEC-2026-097](DECISION-LOG.md), which also states where the build differs from that description (the email does not promise that a new provider is being found). It authorizes no reminder, switch, hosted change or merge. The wording is not approved until Josh has seen it.
+
 Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
 
 > Plan-ready edge case

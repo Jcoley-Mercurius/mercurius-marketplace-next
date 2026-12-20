@@ -271,6 +271,27 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-097 — Homeowner email when a provider withdraws and the request stays open
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build. **Wording not yet approved:** it is shown to the owner for approval and this entry is updated with the answer. **Date:** 2026-12-20.
+
+**Source of approval.** "Provider withdrew email", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
+
+**Decision.** A homeowner gets one email, alongside the in-app "Service update" notice that already exists (N-CXL-02), when the provider assigned to one of their requests withdraws and the request stays open: the provider's own cancellation, or a no-show recorded by an operator. One email per withdrawal. It is sent only while that withdrawal is still the open one when it goes out: not once the request is cancelled (the cancellation email covers that), not once a replacement is settled, and not for an earlier withdrawal that a later one replaced. It goes to the account's confirmed address through the existing outbox (DEC-2026-090 to -096), names no provider, service, amount, time or reason, and points to the dashboard.
+
+**Where the build differs from what was offered (for the owner and Codex).**
+
+- The option was described as "one email saying a new provider is being found". The email does not say that. It says the provider "is no longer assigned" and that "Mercurius is arranging what happens next". Reason: CFG-007 decides a withdrawal's outcome case by case, and the request can end `exhausted` with no provider left to offer it to; a promise of a replacement would be a product commitment no authority makes. The owner may choose stronger wording when approving it.
+- A no-show **reported by the homeowner** sends no email. They reported it themselves, and the report alone does not establish a withdrawal. A no-show recorded by an operator does.
+- A withdrawal while terms are still being agreed (`awaiting_terms`) sends no email: the homeowner has not been told a provider was confirmed.
+- No refund, credit or fee is stated (CFG-006/CFG-007; G2-03 stays open).
+
+**Not decided here.** No reminder or follow-up (DEC-2026-010, -078). No email when no provider can be found. No change to the in-app notice, to `record_job_operation`, or to any money behavior. Both email switches stay off.
+
+**MPS impact:** §10 notification coverage for N-CXL-02, email channel. **MDS impact:** one label on the operator email status page. **MTS impact:** migration `20261230001000` (kind, `operation_id` column, one trigger on `public.job_operations`, `homeowner_email_claim` replaced). **Data/payment/security impact:** additive; the trigger swallows its own failures so a withdrawal is never blocked; no money function is changed.
+
+**Required evidence:** SQL `158_homeowner_email_provider_withdrew`; unit `homeowner-emails`; browser `homeowner-emails`. **Supersedes:** the DEC-2026-096 note that a withdrawal with a replacement sought sends no email.
+
 ### DEC-2026-096 — Three more homeowner emails: provider confirmed, quote ready, service cancelled
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-19 (America/New_York), to build; wording approved the same day ("Yes approved"). **Date:** 2026-12-19.
