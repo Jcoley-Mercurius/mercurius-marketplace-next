@@ -1,11 +1,20 @@
 # Provider-withdrew email (TRACE-188) — 2026-12-20 ET
 
-- **Base:** branch `claude/provider-withdrew-email`, from `main` `7a69459` (PRs #317, #319, #320 merged). PR #321 (go-live rehearsal, SQL 157, checklist) is open and independent.
+- **Base:** branch `claude/provider-withdrew-email`, from `main` `7a69459` (PRs #317, #319, #320 merged). PR #321 (go-live rehearsal, SQL 157, checklist) merged afterwards and `main` is merged in.
 - **Owner decision:** DEC-2026-097 — "Provider withdrew email". Wording approved ("Approve withdrew wording").
 - **Done:** migration `20261230001000` — `provider_withdrew` queued by a trigger on `job_operations` (provider cancellation, or operator-recorded no-show; not during `awaiting_terms`); claim skips it once cancelled, settled or replaced by a later withdrawal; wording in `homeownerEmailMessage`; SQL 158 through the real `record_job_operation`.
 - **For Codex:** the email does not say a new provider is being found, though the option was described that way (CFG-007; the request can end `exhausted`); new trigger on `job_operations` (failures swallowed); `homeowner_email_claim` replaced again.
-- **Not verified:** any real send; this branch combined with SQL 157. **After both land:** add the sixth email and migration `20261230001000` to `governance/HOMEOWNER-EMAIL-GO-LIVE.md`.
+- **Not verified:** any real send. `governance/HOMEOWNER-EMAIL-GO-LIVE.md` now lists the sixth email and migration `20261230001000`.
 - **Still off:** both email switches.
+
+# Homeowner email go-live rehearsal (TRACE-187) — 2026-12-19 ET
+
+- **Base:** branch `claude/email-go-live-test`, from `main` `7a69459` (PRs #317, #319, #320 merged).
+- **Owner instruction:** "Email go-live test". Local rehearsal and a checklist only.
+- **Done:** SQL 157 drives all five emails through the real commands (harness as SQL 109); `governance/HOMEOWNER-EMAIL-GO-LIVE.md` holds the switch-on checklist and what is still unproven. No product code or migration changed.
+- **Finding:** none against the build; every email queued once and stale ones were refused.
+- **Not verified:** a real send; pg_net to the site; the 40-second retry on Vercel; Resend read permission.
+- **Still off:** both email switches; `plan_checkout` gate.
 
 # Homeowner event emails (TRACE-186) — 2026-12-19 ET
 

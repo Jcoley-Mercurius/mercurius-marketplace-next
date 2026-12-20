@@ -1,0 +1,90 @@
+# Homeowner emails: go-live rehearsal and switch-on checklist
+
+TRACE-187; sixth email added by TRACE-188. Status: **rehearsed locally; nothing is switched on.** Every step in section 3 changes
+production and needs the owner's authorization for that step (AGENTS.md). This file records no
+secret and no customer data.
+
+## 1. What exists
+
+Six emails to homeowners, each one email for one recorded event, alongside the in-app notice:
+
+| Email | Sent when | Real command rehearsed |
+|---|---|---|
+| Provider confirmed | a request becomes scheduled with a provider | `vendor_accept_job` |
+| Quote ready | an operator sends a quote that needs an answer | `admin_send_itemized_quote` |
+| Please confirm your completed service | a provider marks a service complete | `vendor_complete_job` |
+| Service cancelled | a request is cancelled | `record_job_operation` (`customer_cancel`) |
+| Plan ready | every service in a plan of two or more has a confirmed price | `submit_service_requests`, `vendor_accept_job`, `money_publish_snapshot` |
+| Provider withdrew | the assigned provider withdraws and the request stays open | `record_job_operation` (`provider_cancel`, operator `no_show`), in SQL 158 |
+
+Decisions: DEC-2026-090 to -097. Wording: approved by the owner for all six (OWNER-APPROVALS).
+
+## 2. What the rehearsal proved, and what it did not
+
+SQL `157_homeowner_email_go_live` (50 checks) runs each journey through the real commands on the
+local database, as the signed-in homeowner, provider and operator:
+
+- With the switch off (as shipped), the commands work and nothing is queued.
+- With it on, each command queues exactly one email for the homeowner, the in-app notice is still
+  written once, and the dispatcher's claim returns the account's confirmed address.
+- An email that is no longer true is not sent: provider confirmed after the work started or the
+  request was cancelled; completion after the homeowner already confirmed; a quote that was
+  replaced. A retried cancellation queues nothing more.
+- No email is queued for a provider or an operator.
+
+The provider-withdrew email has its own rehearsal, SQL `158_homeowner_email_provider_withdrew`
+(42 checks), through the same real command: one email per withdrawal, none for a homeowner-reported
+no-show or a withdrawal during `awaiting_terms`, and none once the request is cancelled or a later
+withdrawal replaced it.
+
+**Not proven by any test, and only the steps below can prove it:**
+
+1. A real email leaving through Resend and arriving.
+2. The database reaching the site within seconds (pg_net to `/api/cron/homeowner-emails`).
+3. The 40-second second try running on the production host (TRACE-184).
+4. The Production Resend key being allowed to read email status (TRACE-183); without it, sending
+   works and the delivery counts stay empty.
+5. Plan ready on production: it also needs the `plan_checkout` gate, which stays closed pending the
+   money review. The other five emails do not depend on it.
+
+## 3. Switch-on checklist
+
+In this order. Steps 1 to 3 change nothing a homeowner can see.
+
+1. **Confirm the migrations are on the hosted database** (read-only):
+   `select version from supabase_migrations.schema_migrations where version >= '20261223001000' order by 1;`
+   Expected: `20261223001000`, `20261224001000`, `20261225001000`, `20261226001000`,
+   `20261227001000`, `20261228001000`, `20261229001000`, `20261230001000`.
+   And `select to_regproc('net.http_get') is not null;` must be true.
+2. **Vercel, Production environment only:** set `CRON_SECRET` (a new random value of 16 or more
+   characters) and `HOMEOWNER_EMAILS_ENABLED=true`; redeploy. `RESEND_API_KEY` and
+   `RESEND_FROM_EMAIL` are already used by the owner emails. Nothing is sent yet: the database
+   switch is still off, so nothing is queued.
+3. **Tell the database where to ask** (the same secret as step 2, typed in the SQL editor, never
+   committed or pasted into chat):
+   `update private.homeowner_email_dispatch set url = 'https://<production domain>/api/cron/homeowner-emails', secret = '<CRON_SECRET>', updated_at = now();`
+   Skipping this step keeps emails to the once-a-day run and the admin button.
+4. **Turn the database switch on:**
+   `update private.homeowner_email_settings set enabled = true;`
+   From this moment every real event queues an email for every homeowner. There is no
+   test-recipient mode.
+5. **One real test, on the owner's own homeowner account:** submit a request and cancel it from
+   the dashboard. Expected within about a minute: one email, "Your Mercurius service was
+   cancelled". The request is offered to a real provider while it is open, so cancel promptly or
+   choose a service with no provider.
+6. **Read the result** on `/admin/homeowner-emails`: one email accepted by Resend, nothing under
+   "needs attention", and, after "Check delivery status", one delivered. If delivery stays "not
+   checked", the Resend key cannot read emails (item 4 above); sending is unaffected.
+
+## 4. Turning it off again
+
+`update private.homeowner_email_settings set enabled = false;` stops queueing and sending at once;
+emails already queued stay unsent. Removing `HOMEOWNER_EMAILS_ENABLED` in Vercel also stops
+sending. Neither undoes an email already sent.
+
+## 5. Known limits at switch-on
+
+- A plan of several services sends one provider-confirmed email per provider.
+- A provider who withdraws while a replacement is sought sends no email.
+- Events from before the switch was turned on are never emailed.
+- Vercel Hobby runs the scheduled sweep once a day (14:00 UTC); the within-seconds path is step 3.

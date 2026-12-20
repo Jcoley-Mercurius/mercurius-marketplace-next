@@ -93,6 +93,12 @@ Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix 
 
 Built as TRACE-185 under [DEC-2026-090](DECISION-LOG.md) (one notice when a plan is ready). No new decision: the notice, its wording and its once-per-plan rule are unchanged. It authorizes no gate opening, hosted change or merge.
 
+Asked on 2026-12-19 "What other improvements are next?" after the three emails, Josh was offered, first and as the recommendation, an "Email go-live test": run each of the five emails through the real accept, send-quote, cancel and complete commands on the local database, and write the exact switch-on checklist, including one real test email to his own address, with the statement "Nothing gets switched on without you." The answer, verbatim:
+
+> Email go-live test
+
+Recorded under TRACE-187 ([HOMEOWNER-EMAIL-GO-LIVE](HOMEOWNER-EMAIL-GO-LIVE.md)). It authorizes a local rehearsal and a written checklist. It authorizes no switch, environment variable, hosted change, real send or merge.
+
 ## Plan-ready notice and homeowner emails — 2026-12-17
 
 Josh was told on 2026-12-17 (America/New_York) that a proposed "plan is ready" email and reminder conflicted with recorded decisions (DEC-2026-010: email and reminder timing inactive; DEC-2026-078: homeowner notices in-app, reminders none) and that no homeowner service email exists, and was asked whether to build the in-app notice only or to open a homeowner email channel as well. Recorded as [DEC-2026-090](DECISION-LOG.md). The instruction, verbatim:
