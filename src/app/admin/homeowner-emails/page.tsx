@@ -56,7 +56,7 @@ const KIND_LABEL: Record<string, string> = {
   provider_confirmed: "Provider confirmed",
   quote_ready: "Quote ready",
   service_cancelled: "Service cancelled",
-  provider_withdrew: "Provider withdrew",
+  provider_withdrew: "Provider withdrew", no_provider: "Not available yet",
 };
 const STATE_LABEL: Record<string, string> = { failed: "Refused", unknown: "Result unknown", sending: "Interrupted" };
 
