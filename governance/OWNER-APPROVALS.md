@@ -131,7 +131,13 @@ Josh was then shown, on 2026-12-21, the full text of the email (subject "You hav
 
 > Yes approve wording
 
-It approves the wording; the every-visit behavior was left as built. It authorizes no switch, hosted change or merge.
+It approves the wording. It authorizes no switch, hosted change or merge.
+
+Asked next "Should I open the pull request for the provider job-offer email?", after being told that "a recurring service still emails its provider for every visit's offer, as built", the answer, verbatim:
+
+> Yes please email only the first offer
+
+Read as: open the pull request, and change the build so a recurring service emails its provider only for its first offer. The email is now not queued for the offer of a recurring service's visit; the in-app notice for each visit is unchanged. It authorizes no switch, hosted change or merge.
 
 It approves the wording only. It authorizes no switch, hosted change or merge.
 

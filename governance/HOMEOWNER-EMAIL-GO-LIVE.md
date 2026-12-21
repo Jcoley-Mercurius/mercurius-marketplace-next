@@ -99,7 +99,8 @@ sending. Neither undoes an email already sent.
 - Test mode compares against the account's confirmed sign-in address. It holds back emails to
   homeowners only; the owner alerts and every in-app notice are unaffected.
 - Events from before the switch was turned on are never emailed.
-- Provider emails (TRACE-193, DEC-2026-102: one email to a provider per job offer) have their own
+- Provider emails (TRACE-193, DEC-2026-102: one email to a provider per job offer, none for a recurring
+  service's visits) have their own
   switch, `provider_enabled`, which this checklist leaves off. Step 4 does not turn it on. Turning
   it on is a separate owner-authorized step: `update private.homeowner_email_settings set
   provider_enabled = true;`, and off again with `false`. It works only while the email switch is

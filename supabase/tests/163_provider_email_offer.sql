@@ -268,6 +268,19 @@ select is(public.homeowner_email_claim(pg_temp.offer_mail(pg_temp.id('f'),3))->>
 select is(pg_temp.offer_why(pg_temp.id('f'),3),'Not sent: test mode is on and this address is not on the test list','and says why');
 update private.homeowner_email_settings set test_recipients='{}';
 
+-- A recurring service: the provider is emailed for the offer of the service itself, and not for
+-- the offer of each visit, which still writes its in-app notice.
+insert into fx values ('s', pg_temp.submit(1, 'po-s-0000000000001', pg_temp.lawn('weekly','16350000-0000-4000-8000-000000000001',40)));
+select pg_temp.offer(pg_temp.id('s'));
+select is(pg_temp.mails(pg_temp.id('s'),'provider_offer'),1::bigint,'Recurring service: its own offer queues one email');
+select isnt(pg_temp.accept(3, pg_temp.id('s')),null,'Recurring service: the provider accepts');
+insert into fx values ('v1', (pg_temp.call(5, format('select public.admin_create_recurring_visit(%L,%L,%L,%L,%L)',
+  pg_temp.id('s'), pg_temp.k(41), pg_temp.day(10) at time zone 'America/New_York', pg_temp.day(10), 'Synthetic first visit'))->>'occurrence_id')::uuid);
+select isnt(pg_temp.id('v1'),null,'Recurring service: an operator adds a visit');
+select is(pg_temp.offers(pg_temp.id('v1')),1::bigint,'Visit: an offer is made to the provider');
+select is(pg_temp.notes(pg_temp.id('v1'),3),1::bigint,'Visit: the in-app notice is written, as before');
+select is(pg_temp.mails(pg_temp.id('v1'),'provider_offer'),0::bigint,'Visit: no email is queued for a visit''s offer');
+
 -- The operator view reports the provider switch.
 select is(pg_temp.call(5,'select public.admin_homeowner_emails()')->>'provider_enabled','true','The operator view reports the provider switch as on');
 update private.homeowner_email_settings set provider_enabled=false;

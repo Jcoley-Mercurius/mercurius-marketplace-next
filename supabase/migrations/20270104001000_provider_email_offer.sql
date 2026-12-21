@@ -12,7 +12,8 @@
 -- email is queued and sent only while both that switch and the email switch are on, so switching
 -- the homeowner emails on does not start provider emails. Test mode (TRACE-190) applies to it.
 --
--- Not a reminder (DEC-2026-010): one email per offer, no expiry reminder. Queueing can never block
+-- Not a reminder (DEC-2026-010): one email per offer, no expiry reminder, and none for the offers
+-- of a recurring service's later visits. Queueing can never block
 -- or undo the matcher: any failure in it is swallowed.
 --
 -- Additive. The matcher, the offer and its in-app notice are not changed. Two existing functions
@@ -41,12 +42,16 @@ alter table private.homeowner_email_notices
 
 -- 3. Queue the email when an offer is made. The recipient is the offered provider's own account,
 -- read from the offer's provider; a provider with no account gets none, as with the in-app notice.
+-- Not for a visit of a recurring service (DEC-2026-102, owner): the provider is emailed for the
+-- offer of the recurring service itself, and each later visit's offer reaches them in the app only.
 create function private.provider_email_queue_offer() returns trigger
 language plpgsql security definer set search_path to '' as $function$
 declare provider_user uuid;
 begin
   begin
-    if private.provider_email_gate() then
+    if private.provider_email_gate()
+       and exists (select 1 from public.service_requests r
+                    where r.id = new.service_request_id and r.recurrence_parent_id is null) then
       select c.user_id into provider_user from public.contractors c where c.id = new.contractor_id;
       if provider_user is not null then
         insert into private.homeowner_email_notices(kind, event_key, user_id, request_id, offer_id, event_at)
