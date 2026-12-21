@@ -1,3 +1,10 @@
+# Phase 8 S3 Q-E3-5: format rehearsal run once, PASS (TRACE-170) — 2026-12-21 ET
+
+- **Base:** `main` `c7ac4eb` (#329 merge; CI 50896332059 success). Branch `claude/phase8-s3-q-e3-5-result`. Governance text only.
+- **Done:** the one authorized linked rehearsal ran from pinned commit `92c0e30`, 21:20:57–21:21:02Z: `bytes: identical`, checker passed, `exit=0`. E-3 draft §4 check 7 is satisfied. Record: [S3](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §20. The authorization is spent.
+- **Open:** Codex reviews the result and rules on Q-R-1..4. Q-R-3, if accepted, would limit how long this pass stays valid for E-3.
+- **Not done:** E-3, E-5; any second run; deployment, migration, activation. CSP report-only.
+
 # Phase 8 S3 Q-E3-5: final review handoff (TRACE-170) — 2026-12-20 ET
 
 - **Base:** `main` `92c0e30` (#322 merge, no GitHub review recorded). Branch `claude/phase8-s3-q-e3-5-handoff`, worktree `../mm-phase8-q-e3-5-handoff`. Governance text only.

@@ -715,3 +715,53 @@ In full in the rehearsal draft §9. In short: **Q-R-1** keep 53 rows, with size 
 The rehearsal draft §7 text is complete except the date (`____-__-__`), which is the owner's to fill. It is not given. E-3's own authorization stays undated and not given, and E-3 §4 check 7 stays unmet until a rehearsal passes. Still open: Q-R-1..4 (Codex), Q-E3-3, Q-E3-4; O-E3-1..3.
 
 **Not done:** no rehearsal, E-3 or E-5; no production or other hosted read; no Supabase, Vercel, PostHog or Sentry read; no merge, deployment, migration or activation; both authorizations undated and not given; CSP report-only and the policy unchanged.
+
+## 20. Q-E3-5 format rehearsal run once: PASS (2026-12-21 ET)
+
+**Authority:** the owner, 2026-12-21 ET: "I authorize one Q-E3-5 CSV format rehearsal for Marketplace Phase 8, TRACE-170, on [date] ET. Use the pinned files and follow §§2, 5 and 7 of the merged rehearsal draft. First confirm current main CI passed and all preflight checks are green. Run the constants-only query once against the verified linked Supabase project. Record only the permitted result and stop on any failure or mismatch. This authorization covers the rehearsal only. E-3, E-5, migrations, deployments and activation remain outside this approval." The date was left as a placeholder, so nothing ran until the owner supplied it: "Authorized for today, 2026-12-21 ET".
+
+### 20.1 Preflight (rehearsal draft §5), all passed before the query
+
+| Check | Result |
+|---|---|
+| 1. `main` and CI | `main` `c7ac4eb04d44e7f9bc5eb751c6b4886e97a69863` (#329 merge) contains `92c0e30`; its CI 50896332059 succeeded on attempt 1 |
+| 2. Pinned files | Clean detached worktree at `92c0e3032022b6cd279a726b570ca08d8b6d1503`. Working-file blobs: SQL `8c870ada2555837a1e9c75d94a8c611dc7917d17`, checker `a18ea454cadb39d9e202c8227791a0d092692e21`, fixture `e2742db5cec3bcf13f87b89db1e7de185caed6a9`; fixture SHA-256 `15b49e442ec7355d820f84376a743042af2c28f3a09d7d85198bd4dd5a58c5e4` |
+| 3. Offline tests | 145/145, run in the handoff worktree (it has the dependencies installed); its rehearsal and E-3 files are identical to the pinned ones |
+| 4. CLI and project | Supabase CLI 2.116.0. Linked project checked from local files only: `supabase/.temp/project-ref` equals the reference recorded earlier as production, `linked-project.json`'s `ref` and the Supabase host in `.env.local`. Not printed or recorded |
+| 5. One session, one date | 2026-12-21 ET; start time below |
+
+The §2 block was taken from the merged draft and run as written (25 lines, SHA-256 prefix `d0aa0df5a299`, the text rehearsed offline in §18.3; the same at `92c0e30` and `c7ac4eb`).
+
+### 20.2 Result
+
+**Start** 2026-12-21T21:20:57Z, **end** 2026-12-21T21:21:02Z. One run. Block status 0. It printed `bytes: identical`, the checker's output and `exit=0`. The checker's origin rows and summary (synthetic constants; `<ref>` is the synthetic reference, not production's):
+
+```
+contractor_gallery.image_url,img-src,origin,https://<ref>.storage.supabase.co,-
+contractor_gallery.image_url,img-src,origin,https://photos.example.com,-
+contractors.logo_url,img-src,origin,http://img.example.org:8080,-
+contractors.logo_url,img-src,origin,https://198.51.100.7,-
+contractors.logo_url,img-src,origin,https://<ref>.supabase.co,-
+contractors.logo_url,img-src,origin,https://<other-supabase-ref-1>.supabase.co,-
+contractors.video_url,media-src,origin,https://media.example.com,-
+contractors.video_url,media-src,origin,https://player.vimeo.com,-
+job_photos.photo_url,img-src,origin,http://<ref>.supabase.co:54321,-
+# check passed
+# contractor_gallery.image_url: origins=2 rejected=4 may_hide_origin=3
+# contractors.logo_url: origins=4 rejected=15 may_hide_origin=0
+# contractors.video_url: origins=2 rejected=6 may_hide_origin=0 data_or_blob_outside_policy=2
+# job_photos.photo_url: origins=1 rejected=1024 may_hide_origin=0
+```
+
+The other printed lines were the header and the 44 label rows, which are the fixture's own.
+
+**Verdict: PASS** on all four criteria of the rehearsal draft §4.
+
+### 20.3 What follows
+
+- E-3 draft §4 check 7 is satisfied. **E-3 is still not authorized**; it needs its own dated authorization and its own §4 checks, and Codex reviews this result first.
+- The pass covers CLI 2.116.0 on this date and what the rehearsal draft §6 lists. It says nothing about production data, access to the four tables, E-3's runtime, or larger output.
+- The rehearsal authorization is spent. Another run needs a new one.
+- Still open: Q-R-1..4 (Codex). Q-R-3, if accepted as recommended, would require E-3 within 7 ET days of this pass. Also Q-E3-3, Q-E3-4; O-E3-1..3.
+
+**Not done:** no second run; this session did not open the saved output or error file (only the block's own comparison and checker read the output), and both stay in the git-ignored folder; no E-3 or E-5; no table read; no migration, deployment, configuration change or activation; CSP report-only and the policy unchanged.
