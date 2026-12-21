@@ -26,7 +26,8 @@ export type HomeownerEmailKind =
   | "provider_confirmed"
   | "quote_ready"
   | "service_cancelled"
-  | "provider_withdrew";
+  | "provider_withdrew"
+  | "no_provider";
 
 type Claim =
   | { claimed: true; claim_id: string; attempt: number; notice_id: string; kind: string; recipient: string }
@@ -160,6 +161,27 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
         `If you have questions, contact support: ${base}/support`,
         "",
         "Services can change after an email is sent. Your dashboard always shows the current status.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-191 (DEC-2026-100). One email when the matcher records that no eligible provider
+  // accepted the request. CFG-009: the honest unavailable outcome, with no claim that a search
+  // continues. It says nothing about payment: a request can reach this state after a withdrawal.
+  if (kind === "no_provider") {
+    return {
+      subject: "Your Mercurius request is not available yet in your area",
+      text: [
+        "Hello,",
+        "",
+        "No eligible provider accepted one of your Mercurius service requests, so it is not available yet in your area. Nothing is scheduled for it.",
+        "",
+        `Open your dashboard to see its current status or to cancel the request: ${base}/dashboard`,
+        "",
+        `If you have questions, contact support: ${base}/support`,
+        "",
+        "Requests can change after an email is sent. Your dashboard always shows the current status.",
         "",
         ...footer,
       ].join("\n"),

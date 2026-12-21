@@ -87,6 +87,30 @@ Josh was then shown, on 2026-12-20, the full text of the email (subject "An upda
 
 It approves the wording only. It authorizes no switch, hosted change or merge.
 
+Asked again on 2026-12-20 "What other improvements are next?", Josh was offered five options, the first being fewer emails for plans. He answered by sending that option back in full, verbatim:
+
+> Fewer emails for plans (recommended). A five-service plan can send up to six emails: one per confirmed provider, then "plan ready". This would send only the plan-ready email for plans and keep the per-provider email for single services. It is worth doing before switch-on, given your concern about email volume and cost.
+
+Recorded as [DEC-2026-098](DECISION-LOG.md), which states how "a plan" is decided in the build and that nothing changes while plan checkout is closed. It authorizes no gate, switch, hosted change or merge.
+
+Asked again on 2026-12-20 "What other improvements are next?", Josh was offered, first, a "Test-recipient mode for switch-on": that "today the email switch is all-or-nothing: turning it on emails every homeowner with a qualifying event", and that this "adds a setting that sends only to addresses you list, so you can run the go-live checklist on production without emailing a real homeowner". The answer, verbatim:
+
+> Test-recipient mode
+
+Recorded as [DEC-2026-099](DECISION-LOG.md), which states that an email held back in test mode is closed and never sent later. It authorizes no switch, hosted change or merge.
+
+Asked again on 2026-12-20 "What other improvements are next?", Josh was offered, first, a "No provider found notice": that "when every provider declines or the offers expire, the homeowner sees it only on the dashboard: no in-app notice, no email", and that the build would be "both an in-app notice and an email", with the wording shown for approval. The answer, verbatim:
+
+> No provider found notice
+
+Recorded as [DEC-2026-100](DECISION-LOG.md). The description was wrong on one point, which the decision entry states: the in-app notice already existed, so only the email was built. It authorizes no reminder, switch, hosted change or merge.
+
+Josh was then shown, on 2026-12-20, the correction (the in-app notice already existed; only the email was built) and the full text of the email (subject "Your Mercurius request is not available yet in your area" and the body in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`, kind `no_provider`). He was told that it uses the approved phrase and does not say a search continues, that it says nothing about payment or refunds, that it is sent once when the last eligible provider declines or the offers run out, that it is skipped once the request is cancelled, offered again or matched, and that it is not sent after a provider withdrawal, where only the provider-withdrew email goes out. The answer, verbatim:
+
+> Approve email wording
+
+It approves the wording only. It authorizes no switch, hosted change or merge.
+
 Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
 
 > Plan-ready edge case

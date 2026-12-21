@@ -267,8 +267,8 @@ select pg_temp.offer(pg_temp.id('p1'));
 select pg_temp.accept(3, pg_temp.id('p1'));
 select pg_temp.offer(pg_temp.id('p2'));
 select pg_temp.accept(3, pg_temp.id('p2'));
-select is(pg_temp.mails(pg_temp.id('p1'),'provider_confirmed')+pg_temp.mails(pg_temp.id('p2'),'provider_confirmed'),2::bigint,
- 'Plan: each provider acceptance queues its own provider-confirmed email');
+select is(pg_temp.mails(pg_temp.id('p1'),'provider_confirmed')+pg_temp.mails(pg_temp.id('p2'),'provider_confirmed'),0::bigint,
+ 'Plan: a provider acceptance inside a plan queues no email of its own (TRACE-189); the plan-ready email covers it');
 select pg_temp.publish(pg_temp.id('p1'), 6000);
 select pg_temp.settle();
 select is((select count(*) from private.homeowner_email_notices where kind='plan_ready'),0::bigint,'Plan: one confirmed price of two queues nothing');
@@ -280,7 +280,7 @@ select is((select public.homeowner_email_claim(id)->>'claimed' from private.home
 
 -- 6. The whole outbox.
 select results_eq($$select kind, count(*) from private.homeowner_email_notices group by kind order by kind$$,
- $$values ('completion_confirm'::text,2::bigint),('plan_ready',1::bigint),('provider_confirmed',6::bigint),('quote_ready',2::bigint),('service_cancelled',1::bigint)$$,
+ $$values ('completion_confirm'::text,2::bigint),('plan_ready',1::bigint),('provider_confirmed',4::bigint),('quote_ready',2::bigint),('service_cancelled',1::bigint)$$,
  'Outbox: every email in this rehearsal came from a real command, one per event');
 select is((select count(*) from private.homeowner_email_notices where user_id<>pg_temp.u(1)),0::bigint,'Outbox: every email is for the homeowner; none for a provider or operator');
 select is((select count(*) from private.homeowner_email_notices where state='skipped' and last_error not like 'Not sent: %'),0::bigint,'Outbox: every email not sent says why');

@@ -6,6 +6,31 @@
 - **Open:** Codex rules on Q-R-1..4. The owner dates and gives the §7 authorization separately.
 - **Not done:** rehearsal, E-3, E-5; any hosted read; merge, deployment, migration, activation. CSP report-only.
 
+# Not-available email (TRACE-191) — 2026-12-20 ET
+
+- **Base:** branch `claude/no-provider-email`, started on `claude/email-test-recipients`; PRs #324 and #325 have since merged and `main` is merged in.
+- **Owner decision:** DEC-2026-100 — "No provider found notice". Wording approved ("Approve email wording").
+- **Done:** migration `20270102001000` — `no_provider` queued by a trigger on `private.matching_runs` (`exhausted`, not a plan visit); claim skips it when no longer unavailable or when a provider withdrawal is open; wording in `homeownerEmailMessage`; SQL 161.
+- **Correction:** the in-app notice for this event already existed (M2); only the email is new. The N-REQ-04 rows in the notification contract still read ABSENT and should be corrected by Codex.
+- **For Codex:** the withdrawal rule (both emails queued by one command, only provider-withdrew sent); `homeowner_email_claim` replaced again.
+- **Not verified:** any real send; exhaustion by expiry. **Still off:** both email switches.
+
+# Email test-recipient mode (TRACE-190) — 2026-12-20 ET
+
+- **Base:** branch `claude/email-test-recipients`, started on `claude/fewer-plan-emails`; PR #324 has since merged and `main` is merged in.
+- **Owner decision:** DEC-2026-099 — "Test-recipient mode".
+- **Done:** migration `20270101001000` — `test_recipients` on the settings row; the claim sends only to a listed confirmed address while the list is not empty and closes the rest for good; operator page shows "Test mode" and the count; go-live checklist now switches on in test mode (step 4) and ends it at step 7; SQL 160.
+- **For Codex:** held-back emails are closed, not parked (no backlog on exit); `homeowner_email_claim` and `admin_homeowner_emails` replaced; the list is database-only.
+- **Not verified:** any real send. **Still off:** both email switches.
+
+# Fewer plan emails (TRACE-189) — 2026-12-20 ET
+
+- **Base:** branch `claude/fewer-plan-emails`, started on `claude/provider-withdrew-email`; PR #323 has since merged and `main` is merged in.
+- **Owner decision:** DEC-2026-098 — the "Fewer emails for plans" option, sent back in full.
+- **Done:** migration `20261231001000` — the provider-confirmed email is not queued for a one-time service inside a plan while plan checkout is open and the plan-ready notice is unwritten; SQL 159; SQL 157 plan journey updated.
+- **For Codex:** the four-part definition of "a plan" in DEC-2026-098; the limits (a plan that never becomes ready; a partner cancelled after confirmation).
+- **No effect today:** `plan_checkout` is closed. **Still off:** both email switches.
+
 # Phase 8 S3 Q-E3-5: format rehearsal drafted for review (TRACE-170) — 2026-12-19 ET
 
 - **Base:** `main` `7a69459` (#320 merge); CI 50571532452, Analytics privacy and Error reporting privacy success on it. Branch `claude/phase8-s3-q-e3-5-rehearsal`, worktree `../mm-phase8-q-e3-5`. Pushed for Codex review; the head commit is given in the PR.

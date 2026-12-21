@@ -271,6 +271,78 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-100 — Homeowner email when no provider accepts a request
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build; wording approved the same day ("Approve email wording"). **Date:** 2026-12-20.
+
+**Source of approval.** "No provider found notice", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
+
+**Decision.** A homeowner gets one email when the matcher records that no eligible provider accepted one of their requests, alongside the in-app notice "Not available yet in your area" that already exists for that event (N-REQ-04, M2, DEC-2026-078). Same event and same rule as that notice: once per change into the state, to the request's homeowner, never for a plan visit. Sent only while the request is still open and unavailable when it goes out, through the existing outbox, to the account's confirmed address.
+
+**Where the build differs from what was offered (for the owner and Codex).**
+
+- **Only the email is new.** The option was described as "no in-app notice, no email", and an in-app notice and an email were proposed. That was wrong: the in-app notice has existed since M2 (migration `20261214001000`). The notification contract row N-REQ-04 still reads ABSENT and was the source of the error; it is not rewritten here, and a row for this email notes the notice exists.
+- **Wording follows CFG-009:** the honest unavailable outcome, "not available yet in your area", with no claim that a search continues. It says nothing is scheduled, as the dashboard does. It says nothing about payment, because a request can reach this state after a provider withdrew.
+- **After a provider withdrawal, this email is not sent.** A withdrawal with no other eligible provider puts the request in this state in the same transaction, so both emails are queued. The provider-withdrew email (DEC-2026-097) is sent and this one is closed as "Not sent: the provider-withdrew email covers this request", because what follows a withdrawal is decided per case (CFG-007). The in-app side still writes both notices, as before.
+
+**Not decided here.** No email for "Provider choice needed" (the other N-REQ-04 notice). No reminder or follow-up (DEC-2026-010, -078). No change to the matcher, its in-app notice or any command. Both email switches stay off.
+
+**MPS impact:** §10 match decline/exhaustion, email channel. **MDS impact:** one label on the operator email status page. **MTS impact:** migration `20270102001000` (kind, one trigger on `private.matching_runs`, `homeowner_email_claim` replaced). **Data/payment/security impact:** additive; the trigger swallows its own failures so matching is never blocked; no money function changed.
+
+**Required evidence:** SQL `161_homeowner_email_no_provider`; unit `homeowner-emails`; browser `homeowner-emails`.
+
+### DEC-2026-099 — Test-recipient mode for the homeowner emails
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York). **Date:** 2026-12-20.
+
+**Source of approval.** "Test-recipient mode", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
+
+**Decision.** The homeowner email settings gain a list of test addresses. While the list is not empty, a homeowner email is sent only when the account's confirmed address is on it. The list is empty by default, which is the behavior before this decision. The owner sets and clears it in the database, as with the switch itself (DEC-2026-090).
+
+**Implementation choices (for the owner and Codex).**
+
+- **An email held back is closed, not parked.** It is recorded as "Not sent: test mode is on and this address is not on the test list" and is never sent later. Clearing the list starts normal sending from that moment and cannot release a backlog of old emails to real homeowners.
+- **Emails are still queued for everyone** during test mode, so the operator page shows how many would have gone out.
+- **One place.** The check is in `homeowner_email_claim`, which every send path uses (the event trigger, the daily run, the admin button). It runs after the "still true?" checks, so a stale email is refused for its real reason.
+- **The operator page shows that test mode is on and how many addresses are listed, not the addresses.**
+- Matching ignores case and surrounding spaces. It compares the account's confirmed sign-in address.
+
+**Not decided here.** No screen to edit the list (database only). No change to the owner alert emails, in-app notices, wording, queueing or any command. Switching on remains the owner's act; this entry authorizes no switch or hosted change.
+
+**MPS impact:** none (operational control). **MDS impact:** a "Test mode" badge and one sentence on the operator email status page. **MTS impact:** migration `20270101001000` (one column; `homeowner_email_claim` and `admin_homeowner_emails` replaced). **Data/payment/security impact:** additive; the list holds email addresses in a private table no client role can read; no money function changed.
+
+**Required evidence:** SQL `160_homeowner_email_test_recipients`; browser `homeowner-emails`. **Supersedes:** the go-live checklist's "There is no test-recipient mode".
+
+### DEC-2026-098 — Fewer emails for a plan: the plan-ready email replaces the per-provider emails
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York). **Date:** 2026-12-20.
+
+**Source of approval.** The owner answered "What other improvements are next?" by sending back the first option in full ("Fewer emails for plans (recommended). …"), recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md).
+
+**Decision.** A homeowner who books several one-time services together gets the plan-ready email (DEC-2026-090) and no provider-confirmed email (DEC-2026-096 item 1) for the services it covers. A single service keeps its provider-confirmed email.
+
+**How "a plan" is decided (implementation choice, for Codex review).** The provider-confirmed email is left out only when, at the moment the provider is confirmed, all of these hold:
+
+1. the `plan_checkout` gate is open;
+2. the service is one-time;
+3. it was booked in one submission with at least one other one-time service that is not cancelled;
+4. the plan-ready notice for that submission has not been written yet.
+
+Reasons: the plan-ready email exists only while `plan_checkout` is open and only counts one-time services (`money_plan_payment_state`), so in any other case leaving the provider-confirmed email out would leave the homeowner with no email at all.
+
+**Consequences the owner was told.**
+
+- **Nothing changes today.** `plan_checkout` is closed pending the money review, so every service still sends its own email until that gate opens.
+- A plan that never becomes ready (one service never gets a provider, or a price is never confirmed) produces no email for the providers that did confirm; the in-app notices are still written.
+- If the other service is cancelled *after* a provider was confirmed, the email left out earlier is not sent later.
+- A recurring service booked alongside one-time services keeps its own email.
+
+**Not decided here.** No change to the plan-ready email, its wording, any other email, any in-app notice or any command. No reminder (DEC-2026-010, -078). Both email switches and the `plan_checkout` gate stay as they are.
+
+**MPS impact:** §10 email coverage for N-REQ-03 inside a plan. **MDS impact:** none. **MTS impact:** migration `20261231001000` (one function replaced). **Data/payment/security impact:** additive; reads the gate and the plan-ready record; no money function changed.
+
+**Required evidence:** SQL `159_homeowner_email_fewer_plan_emails`; SQL 157 updated for the plan journey. **Supersedes:** DEC-2026-096's "a plan of several services sends one provider-confirmed email per provider", while plan checkout is open.
+
 ### DEC-2026-097 — Homeowner email when a provider withdraws and the request stays open
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build; wording approved the same day ("Approve withdrew wording"). **Date:** 2026-12-20.

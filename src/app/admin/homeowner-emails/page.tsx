@@ -16,7 +16,7 @@ import { createClient } from "@/lib/supabase/client";
 type Attention = { id: string; kind: string; state: string; attempts: number; created_at: string; last_error: string | null };
 type Undelivered = { id: string; kind: string; delivery_state: string; sent_at: string | null; checked_at: string | null };
 type Overview = {
-  enabled: boolean; instant?: boolean; waiting: number; counts: Record<string, number>; needs_attention: Attention[];
+  enabled: boolean; instant?: boolean; test_recipients?: number; waiting: number; counts: Record<string, number>; needs_attention: Attention[];
   delivery?: Record<string, number>; checkable?: number; undelivered?: Undelivered[];
 };
 type Delivery = { offered: number; updated: number; unavailable: number };
@@ -56,7 +56,7 @@ const KIND_LABEL: Record<string, string> = {
   provider_confirmed: "Provider confirmed",
   quote_ready: "Quote ready",
   service_cancelled: "Service cancelled",
-  provider_withdrew: "Provider withdrew",
+  provider_withdrew: "Provider withdrew", no_provider: "Not available yet",
 };
 const STATE_LABEL: Record<string, string> = { failed: "Refused", unknown: "Result unknown", sending: "Interrupted" };
 
@@ -126,6 +126,7 @@ export default function HomeownerEmailsPage() {
           <CardTitle className="flex flex-wrap items-center gap-3 text-lg">
             Sending
             <Badge variant={overview.enabled ? "default" : "outline"}>{overview.enabled ? "Switched on" : "Switched off"}</Badge>
+            {(overview.test_recipients ?? 0) > 0 && <Badge variant="secondary">Test mode</Badge>}
           </CardTitle>
           <CardDescription>
             {overview.enabled
@@ -134,6 +135,11 @@ export default function HomeownerEmailsPage() {
                 : "Emails are queued when their event is recorded and sent automatically once a day. Sending as soon as the event is recorded is not set up. To send sooner, start a run here."
               : "No email is queued or sent while this is off. Turning it on is an owner decision made in the database and the server settings."}
           </CardDescription>
+          {(overview.test_recipients ?? 0) > 0 && (
+            <CardDescription>
+              Test mode: emails go only to the {overview.test_recipients === 1 ? "1 listed test address" : `${overview.test_recipients} listed test addresses`}. Every other email is recorded as not sent and is not sent later. The owner ends test mode in the database.
+            </CardDescription>
+          )}
         </CardHeader>
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm"><span className="font-semibold tabular-nums">{overview.waiting}</span> waiting to send</p>

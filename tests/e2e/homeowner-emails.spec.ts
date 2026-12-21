@@ -10,7 +10,7 @@ const tags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 const cors = { "access-control-allow-origin": "http://127.0.0.1:3103", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" };
 const ATTENTION = { id: "aaaaaaaa-0000-4000-8000-000000000001", kind: "plan_ready", state: "unknown", attempts: 3, created_at: "2026-12-17T15:00:00+00:00", last_error: "timeout homeowner@example.invalid" };
 
-type Overview = { enabled: boolean; instant?: boolean; waiting: number; counts: Record<string, number>; needs_attention: unknown[]; delivery?: Record<string, number>; checkable?: number; undelivered?: unknown[] };
+type Overview = { enabled: boolean; instant?: boolean; test_recipients?: number; waiting: number; counts: Record<string, number>; needs_attention: unknown[]; delivery?: Record<string, number>; checkable?: number; undelivered?: unknown[] };
 
 async function open(page: Page, state: { overview: Overview; runs: number; reply: { status: number; body: unknown } }, options: { theme?: string; width?: number } = {}) {
   await page.route("**/*", (route) => {
@@ -94,6 +94,20 @@ test("a refused run shows the server's message and sends nothing more", async ({
   expect(state.runs).toBe(1);
 });
 
+// TRACE-190 (DEC-2026-099): test-recipient mode is visible to the operator, without the addresses.
+test("test mode is shown only while test addresses are listed", async ({ page }) => {
+  const state = {
+    overview: { enabled: true, instant: true, test_recipients: 2, waiting: 0, counts: { skipped: 3 }, needs_attention: [] },
+    runs: 0, reply: { status: 200, body: {} },
+  };
+  await open(page, state);
+  await expect(page.getByText("Test mode", { exact: true })).toBeVisible();
+  await expect(page.getByText("Test mode: emails go only to the 2 listed test addresses.", { exact: false })).toBeVisible();
+  state.overview = { ...state.overview, test_recipients: 0 };
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page.getByText("Test mode", { exact: true })).toHaveCount(0);
+});
+
 // TRACE-183 (DEC-2026-094): Resend's last report for sent emails.
 for (const [theme, width] of [["light", 1440], ["dark", 320]] as const) {
   test(`delivery status (${theme}, ${width}px): counts, the undelivered list, and a check started by the admin`, async ({ page }) => {
@@ -140,8 +154,8 @@ test("the provider-confirmed, quote-ready and cancellation emails are named when
   const row = (n: number, kind: string, state: string) => ({ ...ATTENTION, id: `bbbbbbbb-0000-4000-8000-00000000000${n}`, kind, state });
   const state = {
     overview: {
-      enabled: true, waiting: 0, counts: { failed: 2, unknown: 2 },
-      needs_attention: [row(1, "provider_confirmed", "failed"), row(2, "quote_ready", "unknown"), row(3, "service_cancelled", "failed"), row(4, "provider_withdrew", "unknown")],
+      enabled: true, waiting: 0, counts: { failed: 3, unknown: 2 },
+      needs_attention: [row(1, "provider_confirmed", "failed"), row(2, "quote_ready", "unknown"), row(3, "service_cancelled", "failed"), row(4, "provider_withdrew", "unknown"), row(5, "no_provider", "failed")],
     },
     runs: 0,
     reply: { status: 200, body: {} },
@@ -152,6 +166,8 @@ test("the provider-confirmed, quote-ready and cancellation emails are named when
   await expect(page.getByText("Service cancelled · Refused")).toBeVisible();
   // TRACE-188 (DEC-2026-097).
   await expect(page.getByText("Provider withdrew · Result unknown")).toBeVisible();
+  // TRACE-191 (DEC-2026-100).
+  await expect(page.getByText("Not available yet · Refused")).toBeVisible();
   await expect(page.getByText("homeowner@example.invalid")).toHaveCount(0);
   await accessible(page);
 });
