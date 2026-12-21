@@ -676,3 +676,42 @@ The commit is given in the PR, since a file cannot name its own commit. The rehe
 Q-R-1..4 in the rehearsal draft §9: whether 53 rows is enough; whether the owner may read `.err` after a failed rehearsal; whether E-3 should require a recent rehearsal with the same CLI; and whether `exit=4` (bytes differ, checker passes) may ever be accepted. Still open from earlier: Q-E3-3, Q-E3-4; O-E3-1..3.
 
 **Not done:** no hosted rehearsal, E-3 or E-5; no production or other hosted read; no Supabase, Vercel, PostHog or Sentry read; no database reset (one throwaway container, created and removed); no merge, deployment, migration or activation (the branch is pushed for review only); both authorizations undated and not given; CSP report-only and the policy unchanged.
+
+## 19. Q-E3-5 final review handoff (2026-12-20 ET)
+
+**Authority:** the owner's instruction of 2026-12-20 ET: "Prepare the final Q-E3-5 review handoff for Marketplace Phase 8, TRACE-170. PR #322 is already merged. Verify current main and exact-commit CI, pin the reviewed SQL, fixture and checker, and record the Q-R-1 through Q-R-4 recommendations from this review. Return the one-run authorization wording with the date blank for Josh. Repository and offline checks only. Do not run the rehearsal, E-3 or E-5. Preserve unrelated edits and keep CSP report-only."
+**Base:** `main` `92c0e30` (#322 merge), branch `claude/phase8-s3-q-e3-5-handoff`, worktree `../mm-phase8-q-e3-5-handoff`. **Nothing hosted was read.** Only governance text and the handoff changed; no script, fixture, test, policy, `next.config.ts` or `src/` file did.
+
+### 19.1 #322 merged; main and its CI
+
+- #322 merged at 2026-12-20T15:27:07Z as `92c0e3032022b6cd279a726b570ca08d8b6d1503`. Its head was `4a1f438`: the reviewed commit `e9f1d8e` plus two merges of `main` (`196a2b5`, `4a1f438`) that touched no rehearsal or E-3 file. No GitHub review is recorded on the PR; the Supabase and CodeRabbit bots only posted that they skipped it.
+- PR-head CI on `4a1f438`: pull_request run 50625467865 success; push run 50625464147 success.
+- `main` `92c0e30` (origin/main at handoff): push CI 50643801706 **success**, attempt 1 (15:27:09–15:56:38Z, 2026-12-20 UTC; backend, lifecycle, application and browser 1–3 all success). Analytics privacy and Error reporting privacy did not trigger on this commit; their last `main` runs (on `403c88e`, #323) succeeded: 50582378975 and 50582378894.
+
+### 19.2 Pinned files (blobs at `92c0e30`; identical at `e9f1d8e` and `4a1f438`)
+
+| File | Blob | SHA-256 of the working file |
+|---|---|---|
+| `scripts/phase8-s3-q-e3-5-format-rehearsal.sql` | `8c870ada2555837a1e9c75d94a8c611dc7917d17` | `29a1d4f7dc3a6328c57a0990896c93a51493485c71a5238d235ba753d36bfa08` |
+| `scripts/phase8-s3-q-e3-5-expected.csv` | `e2742db5cec3bcf13f87b89db1e7de185caed6a9` | `15b49e442ec7355d820f84376a743042af2c28f3a09d7d85198bd4dd5a58c5e4` |
+| `scripts/phase8-s3-e3-check.mjs` | `a18ea454cadb39d9e202c8227791a0d092692e21` | `c3cbb1a20a62e01e19c0d8b508b113a9b161ca655cac5f21101634d4c3eeb662` |
+| `scripts/phase8-s3-q-e3-5-rehearsal.test.mjs` | `b1d376ac991b10d2e8aa72525ceb054b5b4c92d9` | — |
+| `scripts/phase8-s3-e3-url-origins.sql` (E-3, unchanged) | `d6f763a0f8579e89e190c84b9b706ee18b4d6a30` | — |
+
+`.gitattributes` gives the fixture `eol: lf` and `text: set` (`git check-attr`). The rehearsal draft §5 and §7 now name these blobs and the reviewed commit `92c0e30`, in place of the placeholders.
+
+### 19.3 Offline checks on `92c0e30` (2026-12-20 ET)
+
+- `npm ci` (688 packages); `npx vitest run scripts/phase8-s3-q-e3-5-rehearsal.test.mjs scripts/phase8-s3-e3-check.test.mjs`: **145/145** (2 files).
+- The checker on the fixture (`--project-ref abcdefghijklmnopqrst`): exit 0, 59 lines. Its nine origin rows, `# check passed` and four summary lines are identical (`diff`) to the text in the rehearsal draft §3.
+- `npx supabase --version`: `2.116.0` on stdout. The CLI's update notice (v3.7.0 available) goes to **stderr** only, so in the §2 block it lands in `.err` and cannot change the saved CSV (§16 rehearsed the same case for E-3).
+
+### 19.4 Q-R-1..4 recommendations (for Codex to rule)
+
+In full in the rehearsal draft §9. In short: **Q-R-1** keep 53 rows, with size listed under "does not establish"; **Q-R-2** keep the class only and nobody opens `.err` in this run, and any later reading by the owner is a separate decision; **Q-R-3** yes: E-3 §4 check 7 to require the same CLI 2.116.0 and the same linked project, and E-3 within 7 ET days of the pass; not applied, since it changes the E-3 draft; **Q-R-4** agree that `exit=4` fails and the `shape:` line alone cannot clear it. None changes the rehearsal's §2 block, §3, §4 or §7.
+
+### 19.5 Authorization status
+
+The rehearsal draft §7 text is complete except the date (`____-__-__`), which is the owner's to fill. It is not given. E-3's own authorization stays undated and not given, and E-3 §4 check 7 stays unmet until a rehearsal passes. Still open: Q-R-1..4 (Codex), Q-E3-3, Q-E3-4; O-E3-1..3.
+
+**Not done:** no rehearsal, E-3 or E-5; no production or other hosted read; no Supabase, Vercel, PostHog or Sentry read; no merge, deployment, migration or activation; both authorizations undated and not given; CSP report-only and the policy unchanged.
