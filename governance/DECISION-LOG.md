@@ -273,7 +273,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 ### DEC-2026-104 — Emails for a proposed replacement, a support reply and a dispute update
 
-**Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; **wording pending owner approval**. **Date:** 2026-12-21.
+**Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; wording approved the same day ("Approve wording"). **Date:** 2026-12-21.
 
 **Source of approval.** "Let's continue the plumbing, and please do 1 through 3, please.", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with the three options as offered.
 

@@ -23,8 +23,8 @@ Twelve emails to homeowners, each one email for one recorded event, alongside th
 | Support reply | Mercurius replies on a support request the homeowner opened (TRACE-195) | `post_support_message`, in SQL 165 |
 | Dispute update | an operator updates or decides a dispute (TRACE-195) | `admin_decide_dispute`, in SQL 165 |
 
-Decisions: DEC-2026-090 to -101, -103 and -104. Wording: approved by the owner for the first nine
-(OWNER-APPROVALS); pending for the three of TRACE-195.
+Decisions: DEC-2026-090 to -101, -103 and -104. Wording: approved by the owner for all twelve
+(OWNER-APPROVALS).
 
 ## 2. What the rehearsal proved, and what it did not
 
