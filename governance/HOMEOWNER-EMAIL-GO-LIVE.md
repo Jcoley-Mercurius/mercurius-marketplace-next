@@ -58,7 +58,7 @@ In this order. Steps 1 to 3 change nothing a homeowner can see.
    `select version from supabase_migrations.schema_migrations where version >= '20261223001000' order by 1;`
    Expected: `20261223001000`, `20261224001000`, `20261225001000`, `20261226001000`,
    `20261227001000`, `20261228001000`, `20261229001000`, `20261230001000`,
-   `20261231001000`, `20270101001000`, `20270102001000`, `20270103001000`.
+   `20261231001000`, `20270101001000`, `20270102001000`, `20270103001000`, `20270104001000`.
    And `select to_regproc('net.http_get') is not null;` must be true.
 2. **Vercel, Production environment only:** set `CRON_SECRET` (a new random value of 16 or more
    characters) and `HOMEOWNER_EMAILS_ENABLED=true`; redeploy. `RESEND_API_KEY` and
@@ -99,4 +99,9 @@ sending. Neither undoes an email already sent.
 - Test mode compares against the account's confirmed sign-in address. It holds back emails to
   homeowners only; the owner alerts and every in-app notice are unaffected.
 - Events from before the switch was turned on are never emailed.
+- Provider emails (TRACE-193, DEC-2026-102: one email to a provider per job offer) have their own
+  switch, `provider_enabled`, which this checklist leaves off. Step 4 does not turn it on. Turning
+  it on is a separate owner-authorized step: `update private.homeowner_email_settings set
+  provider_enabled = true;`, and off again with `false`. It works only while the email switch is
+  also on. Test mode holds provider emails back too. Wording: approval pending.
 - Vercel Hobby runs the scheduled sweep once a day (14:00 UTC); the within-seconds path is step 3.

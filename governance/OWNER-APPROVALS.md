@@ -121,6 +121,12 @@ Josh was then shown, on 2026-12-20, the full text of the email (subject "Your ch
 
 It approves the wording and asks for the pull request. It authorizes no switch, hosted change or merge.
 
+Asked on 2026-12-21 "What other improvements are next?", Josh was offered a "Provider notices page" and chose it. That option was wrong: the page already exists (`/vendor/notifications`, TRACE-153), and nothing was built. He was told so, and was offered instead a "Provider offer email": that providers get no email at all, that a job offer reaches them only as an in-app notice with a four-hour window, that it would be built on the same outbox pattern as the homeowner emails "with its own switch left off and wording for you to approve first", and that "it needs your decision because emailing providers is new". The answer, verbatim:
+
+> Provider offer email
+
+Recorded as [DEC-2026-102](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge. The wording was shown after the build; its approval is recorded below once given.
+
 It approves the wording only. It authorizes no switch, hosted change or merge.
 
 Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
