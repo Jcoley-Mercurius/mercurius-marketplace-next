@@ -1,6 +1,6 @@
 # Provider job-offer email (TRACE-193) — 2026-12-21
 
-- **Base:** branch `claude/provider-offer-email`, stacked on `claude/provider-choice-email` (PR #327, open; migration `20270103001000` must land first).
+- **Base:** branch `claude/provider-offer-email`, started on `claude/provider-choice-email`; PR #327 has since merged and `main` is merged in.
 - **Owner decision:** DEC-2026-102 — "Provider offer email". Wording approved ("Yes approve wording").
 - **Done:** migration `20270104001000` — provider switch `provider_enabled` (off) and `private.provider_email_gate`; `provider_offer` queued by a trigger on `public.job_match_attempts` for the offered provider's account; claim skips it once the offer is closed or the provider switch is off; provider wording and footer in `homeownerEmailMessage`; operator page shows the switch; SQL 163.
 - **Correction:** the option first chosen, a provider notices page, already existed (TRACE-153); nothing was built for it.
