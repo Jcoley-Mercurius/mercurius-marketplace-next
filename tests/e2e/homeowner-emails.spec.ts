@@ -108,6 +108,26 @@ test("test mode is shown only while test addresses are listed", async ({ page })
   await expect(page.getByText("Test mode", { exact: true })).toHaveCount(0);
 });
 
+// TRACE-193 (DEC-2026-102): the provider switch is shown separately from the email switch.
+test("the provider email switch is shown, and a provider job-offer email is named", async ({ page }) => {
+  const state = {
+    overview: {
+      enabled: true, instant: true, provider_enabled: false, waiting: 0, counts: { unknown: 1 },
+      needs_attention: [{ ...ATTENTION, id: "dddddddd-0000-4000-8000-000000000001", kind: "provider_offer", state: "unknown" }],
+    },
+    runs: 0, reply: { status: 200, body: {} },
+  };
+  await open(page, state);
+  await expect(page.getByText("Provider emails are off: providers are not emailed about job offers.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Provider emails on", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Job offer (provider) · Result unknown")).toBeVisible();
+  state.overview = { ...state.overview, provider_enabled: true };
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page.getByText("Provider emails on", { exact: true })).toBeVisible();
+  await expect(page.getByText("Provider emails are on: a provider is emailed when a job offer is made to them.")).toBeVisible();
+  await accessible(page);
+});
+
 // TRACE-183 (DEC-2026-094): Resend's last report for sent emails.
 for (const [theme, width] of [["light", 1440], ["dark", 320]] as const) {
   test(`delivery status (${theme}, ${width}px): counts, the undelivered list, and a check started by the admin`, async ({ page }) => {

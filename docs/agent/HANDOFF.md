@@ -1,3 +1,12 @@
+# Provider job-offer email (TRACE-193) — 2026-12-21
+
+- **Base:** branch `claude/provider-offer-email`, started on `claude/provider-choice-email`; PR #327 has since merged and `main` is merged in.
+- **Owner decision:** DEC-2026-102 — "Provider offer email". Wording approved ("Yes approve wording").
+- **Done:** migration `20270104001000` — provider switch `provider_enabled` (off) and `private.provider_email_gate`; `provider_offer` queued by a trigger on `public.job_match_attempts` for the offered provider's account; claim skips it once the offer is closed or the provider switch is off; provider wording and footer in `homeownerEmailMessage`; operator page shows the switch; SQL 163.
+- **Correction:** the option first chosen, a provider notices page, already existed (TRACE-153); nothing was built for it.
+- **For Codex:** provider emails share the homeowner outbox, dispatcher and operator page; one email per offer but none for a recurring service's visits (owner's change; a visit's offer is in-app only); no expiry reminder though MPS §10 lists one; `homeowner_email_claim` and `admin_homeowner_emails` replaced again.
+- **Not verified:** any real send. **Still off:** every email switch.
+
 # Provider-choice email (TRACE-192) — 2026-12-20 ET
 
 - **Base:** branch `claude/provider-choice-email`, started on `claude/no-provider-email`; PRs #324, #325 and #326 have since merged and `main` is merged in.

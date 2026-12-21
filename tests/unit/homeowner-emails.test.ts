@@ -204,6 +204,31 @@ describe("the provider-choice email (TRACE-192)", () => {
   });
 });
 
+describe("the provider job-offer email (TRACE-193)", () => {
+  const message = homeownerEmailMessage("provider_offer", "https://example.test/")!;
+
+  it("says an offer was made and points to the provider's jobs page", () => {
+    expect(message.subject).toBe("You have a new job offer on Mercurius");
+    expect(message.text).toContain("Mercurius offered you a job. The offer is yours alone until its response deadline, which is up to four hours after it was made.");
+    expect(message.text).toContain("Open your jobs to review it and accept or decline: https://example.test/vendor/jobs");
+    expect(message.text).toContain("Your jobs page always shows whether this one is still open.");
+  });
+
+  it("names no homeowner, address, amount or clock time, and promises no earnings", () => {
+    const all = `${message.subject}\n${message.text}`;
+    expect(all).not.toMatch(/homeowner|customer|address|street|zip/i);
+    expect(message.text).not.toMatch(/\$\d|\d{1,2}:\d{2}|\b(am|pm)\b/i);
+    expect(all).not.toMatch(/payout|earn|paid|payment|fee|guarantee|remind/i);
+  });
+
+  it("uses the provider footer, not the homeowner one", () => {
+    expect(message.text).toContain("You are receiving this because you are a provider on Mercurius.");
+    expect(message.text).toContain("for help, open https://example.test/vendor/support");
+    expect(message.text).not.toContain("you have a service request with Mercurius");
+    expect(message.text.split("\n").at(-1)).toBe("Mercurius Marketplace");
+  });
+});
+
 describe("idempotency key", () => {
   it("is one key per notice, whatever the attempt", () => {
     expect(homeownerEmailKey(first)).toBe(`homeowner-email:v1:${first}`);

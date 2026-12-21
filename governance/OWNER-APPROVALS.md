@@ -121,6 +121,24 @@ Josh was then shown, on 2026-12-20, the full text of the email (subject "Your ch
 
 It approves the wording and asks for the pull request. It authorizes no switch, hosted change or merge.
 
+Asked on 2026-12-21 "What other improvements are next?", Josh was offered a "Provider notices page" and chose it. That option was wrong: the page already exists (`/vendor/notifications`, TRACE-153), and nothing was built. He was told so, and was offered instead a "Provider offer email": that providers get no email at all, that a job offer reaches them only as an in-app notice with a four-hour window, that it would be built on the same outbox pattern as the homeowner emails "with its own switch left off and wording for you to approve first", and that "it needs your decision because emailing providers is new". The answer, verbatim:
+
+> Provider offer email
+
+Recorded as [DEC-2026-102](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge.
+
+Josh was then shown, on 2026-12-21, the full text of the email (subject "You have a new job offer on Mercurius" and the body in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`, kind `provider_offer`). He was told that it is sent once per offer to the provider it was made to, that it is skipped once the offer is answered, expired or released, that it leaves out the homeowner, address, service, price and any clock time, that provider emails need their own switch as well as the homeowner one and both are off, that test mode covers it, that there is no reminder, that a recurring service emails its provider for every visit ("If you'd rather email only the first offer of a recurring service, say so and I'll change it"), and that it shares the homeowner outbox and operator page. Asked "Do you approve this wording for the provider job-offer email?", the answer, verbatim:
+
+> Yes approve wording
+
+It approves the wording. It authorizes no switch, hosted change or merge.
+
+Asked next "Should I open the pull request for the provider job-offer email?", after being told that "a recurring service still emails its provider for every visit's offer, as built", the answer, verbatim:
+
+> Yes please email only the first offer
+
+Read as: open the pull request, and change the build so a recurring service emails its provider only for its first offer. The email is now not queued for the offer of a recurring service's visit; the in-app notice for each visit is unchanged. It authorizes no switch, hosted change or merge.
+
 It approves the wording only. It authorizes no switch, hosted change or merge.
 
 Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
