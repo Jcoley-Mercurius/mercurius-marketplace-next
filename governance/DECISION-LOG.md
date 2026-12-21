@@ -271,6 +271,49 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-102 — Provider email when a job offer is made to them
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; wording approved the same day ("Yes approve wording"). **Date:** 2026-12-21.
+
+**Source of approval.** "Provider offer email", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
+
+**Decision.** A provider gets one email when an exclusive job offer is made to them, alongside the in-app notice that already exists for that event (N-REQ-01; MPS §10 "provider offer"). One email per offer row, except the offers of a recurring service's visits, to the offered provider's own account, sent only while that offer is still open when it goes out, through the existing outbox and dispatcher (TRACE-179), to the account's confirmed address. It is the first email to a provider.
+
+**Points for the owner and Codex.**
+
+- **Its own switch, off.** `private.homeowner_email_settings.provider_enabled`, default false. A provider email is queued and sent only while both it and the homeowner email switch are on, so switching the homeowner emails on does not start provider emails. Turning it on is a separate owner decision made in the database. The server switch `HOMEOWNER_EMAILS_ENABLED` and the dispatcher are shared.
+- **Wording.** It says an offer was made, that it is the provider's alone until its response deadline, "up to four hours after it was made" (CFG-009; the in-app notice says "respond within four hours"), and where to accept or decline. It names no homeowner, address, service or amount, gives no clock time, and promises no earnings. Its footer is a provider footer and points to provider support.
+- **No reminder.** MPS §10 also lists an expiry reminder; none is built (DEC-2026-010, DEC-2026-078).
+- **A recurring service emails only its first offer (owner, 2026-12-21: "Yes please email only the first offer").** A provider accepts each visit of a recurring service separately, and each visit's offer writes its own in-app notice. The email is sent for the offer of the recurring service itself and not for the offers of its visits (a request with a `recurrence_parent_id`). Consequence: a visit's offer, which also has a four-hour window, reaches the provider in the app only. As first built, every visit's offer was emailed; the owner changed it after seeing that.
+- **Shared outbox.** The email is stored in `private.homeowner_email_notices` (kind `provider_offer`, new column `offer_id`) and appears on the operator page under the homeowner emails, labelled "Job offer (provider)". The table and page keep their names. Test mode (DEC-2026-099) holds provider emails back as well.
+
+**Not decided here.** No other provider email (homeowner answers, quote results, payouts). No reminder. No change to the matcher, the offer, its window or its in-app notice. Every switch stays off.
+
+**MPS impact:** §10 provider offer, email channel. **MDS impact:** one label, one badge and one sentence on the operator email status page. **MTS impact:** migration `20270104001000` (switch column and gate, `offer_id`, kind, one trigger on `public.job_match_attempts`, `homeowner_email_claim` and `admin_homeowner_emails` replaced). **Data/payment/security impact:** additive; recipient derived server-side from the offer's provider, never client-supplied; the trigger swallows its own failures so matching is never blocked; no money function changed.
+
+**Required evidence:** SQL `163_provider_email_offer`; unit `homeowner-emails`; browser `homeowner-emails`.
+
+### DEC-2026-101 — Homeowner email when their provider choice is needed
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build; wording approved 2026-12-21 ("Yes approved. Open a PR"). **Date:** 2026-12-20.
+
+**Source of approval.** "Provider choice email", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
+
+**Decision.** A homeowner gets one email when the matcher records that their preferred provider can't take a request and offering it to another eligible provider needs their consent (MPS §6.2), alongside the in-app notice "Provider choice needed" that already exists for that event (N-REQ-04, M2, DEC-2026-078). Same event and same rule as that notice: once per change into the state, to the request's homeowner, never for a plan visit. Sent only while the request still waits for the choice when it goes out, through the existing outbox, to the account's confirmed address.
+
+**Points for the owner and Codex.**
+
+- **Wording.** It says the preferred provider can't take the request, that it will not be offered to another provider without consent, that nothing is scheduled, and where to allow other providers or cancel. It names no provider, service, amount or time (DEC-2026-076 rows 6–7), promises no provider, and sets no deadline: none exists.
+- **One email, no reminder.** The choice can stay open indefinitely; no second email is sent (DEC-2026-010, -078).
+- **After a provider withdrawal, both emails are sent.** A confirmed preferred provider who withdraws, with another provider eligible, puts the request in this state in the same transaction. The provider-withdrew email (DEC-2026-097) says the provider is gone; this one asks for the decision only the homeowner can make. This differs from the not-available email (DEC-2026-100), which is not sent on top of a withdrawal, because here nothing proceeds until the homeowner acts.
+- **How often it can happen today.** For a fixed-price one-time request, another provider is offerable only through offers at other terms (O-10, DEC-2026-063), whose gate is closed in production; until it opens such a request runs out ("not available yet") instead of asking for a choice. Quote and recurring requests reach this state today.
+
+**Not decided here.** No reminder or follow-up. No change to the matcher, its in-app notice, the consent command or the dashboard. Both email switches stay off.
+
+**MPS impact:** §6.2 fallback consent, §10 email channel. **MDS impact:** one label on the operator email status page. **MTS impact:** migration `20270103001000` (kind, one trigger on `private.matching_runs`, `homeowner_email_claim` replaced). **Data/payment/security impact:** additive; the trigger swallows its own failures so matching is never blocked; no money function changed.
+
+**Required evidence:** SQL `162_homeowner_email_provider_choice`; unit `homeowner-emails`; browser `homeowner-emails`.
+
 ### DEC-2026-100 — Homeowner email when no provider accepts a request
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build; wording approved the same day ("Approve email wording"). **Date:** 2026-12-20.

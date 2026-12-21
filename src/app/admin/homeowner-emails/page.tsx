@@ -16,7 +16,7 @@ import { createClient } from "@/lib/supabase/client";
 type Attention = { id: string; kind: string; state: string; attempts: number; created_at: string; last_error: string | null };
 type Undelivered = { id: string; kind: string; delivery_state: string; sent_at: string | null; checked_at: string | null };
 type Overview = {
-  enabled: boolean; instant?: boolean; test_recipients?: number; waiting: number; counts: Record<string, number>; needs_attention: Attention[];
+  enabled: boolean; instant?: boolean; provider_enabled?: boolean; test_recipients?: number; waiting: number; counts: Record<string, number>; needs_attention: Attention[];
   delivery?: Record<string, number>; checkable?: number; undelivered?: Undelivered[];
 };
 type Delivery = { offered: number; updated: number; unavailable: number };
@@ -56,7 +56,7 @@ const KIND_LABEL: Record<string, string> = {
   provider_confirmed: "Provider confirmed",
   quote_ready: "Quote ready",
   service_cancelled: "Service cancelled",
-  provider_withdrew: "Provider withdrew", no_provider: "Not available yet",
+  provider_withdrew: "Provider withdrew", no_provider: "Not available yet", provider_choice: "Provider choice needed", provider_offer: "Job offer (provider)",
 };
 const STATE_LABEL: Record<string, string> = { failed: "Refused", unknown: "Result unknown", sending: "Interrupted" };
 
@@ -127,6 +127,7 @@ export default function HomeownerEmailsPage() {
             Sending
             <Badge variant={overview.enabled ? "default" : "outline"}>{overview.enabled ? "Switched on" : "Switched off"}</Badge>
             {(overview.test_recipients ?? 0) > 0 && <Badge variant="secondary">Test mode</Badge>}
+            {overview.provider_enabled && <Badge variant="secondary">Provider emails on</Badge>}
           </CardTitle>
           <CardDescription>
             {overview.enabled
@@ -134,6 +135,11 @@ export default function HomeownerEmailsPage() {
                 ? "Emails are sent as soon as their event is recorded. One that does not go out is tried once more about 40 seconds later, and again at the next event or the daily run, up to three times. You can also start a run here."
                 : "Emails are queued when their event is recorded and sent automatically once a day. Sending as soon as the event is recorded is not set up. To send sooner, start a run here."
               : "No email is queued or sent while this is off. Turning it on is an owner decision made in the database and the server settings."}
+          </CardDescription>
+          <CardDescription>
+            {overview.provider_enabled
+              ? "Provider emails are on: a provider is emailed when a job offer is made to them."
+              : "Provider emails are off: providers are not emailed about job offers. That switch is separate and is also an owner decision made in the database."}
           </CardDescription>
           {(overview.test_recipients ?? 0) > 0 && (
             <CardDescription>

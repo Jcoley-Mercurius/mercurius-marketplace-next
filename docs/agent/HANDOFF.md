@@ -5,6 +5,22 @@
 - **Evidence:** 145/145 offline on `92c0e30`; the checker on the fixture matches §3 exactly; the CLI 2.116.0 update notice goes to stderr only; main CI 50643801706 on `92c0e30` success.
 - **Open:** Codex rules on Q-R-1..4. The owner dates and gives the §7 authorization separately.
 - **Not done:** rehearsal, E-3, E-5; any hosted read; merge, deployment, migration, activation. CSP report-only.
+# Provider job-offer email (TRACE-193) — 2026-12-21
+
+- **Base:** branch `claude/provider-offer-email`, started on `claude/provider-choice-email`; PR #327 has since merged and `main` is merged in.
+- **Owner decision:** DEC-2026-102 — "Provider offer email". Wording approved ("Yes approve wording").
+- **Done:** migration `20270104001000` — provider switch `provider_enabled` (off) and `private.provider_email_gate`; `provider_offer` queued by a trigger on `public.job_match_attempts` for the offered provider's account; claim skips it once the offer is closed or the provider switch is off; provider wording and footer in `homeownerEmailMessage`; operator page shows the switch; SQL 163.
+- **Correction:** the option first chosen, a provider notices page, already existed (TRACE-153); nothing was built for it.
+- **For Codex:** provider emails share the homeowner outbox, dispatcher and operator page; one email per offer but none for a recurring service's visits (owner's change; a visit's offer is in-app only); no expiry reminder though MPS §10 lists one; `homeowner_email_claim` and `admin_homeowner_emails` replaced again.
+- **Not verified:** any real send. **Still off:** every email switch.
+
+# Provider-choice email (TRACE-192) — 2026-12-20 ET
+
+- **Base:** branch `claude/provider-choice-email`, started on `claude/no-provider-email`; PRs #324, #325 and #326 have since merged and `main` is merged in.
+- **Owner decision:** DEC-2026-101 — "Provider choice email". Wording approved ("Yes approved. Open a PR").
+- **Done:** migration `20270103001000` — `provider_choice` queued by a trigger on `private.matching_runs` (`consent_needed`, not a plan visit); claim skips it once the request no longer waits for the choice; wording in `homeownerEmailMessage`; SQL 162.
+- **For Codex:** sent in addition to the provider-withdrew email when a withdrawal caused it (unlike `no_provider`); `homeowner_email_claim` replaced again; with the `offer_terms` gate closed a fixed-price one-time request cannot reach this state.
+- **Not verified:** any real send; the state reached by offer expiry. **Still off:** both email switches.
 
 # Not-available email (TRACE-191) — 2026-12-20 ET
 

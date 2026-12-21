@@ -27,7 +27,9 @@ export type HomeownerEmailKind =
   | "quote_ready"
   | "service_cancelled"
   | "provider_withdrew"
-  | "no_provider";
+  | "no_provider"
+  | "provider_choice"
+  | "provider_offer";
 
 type Claim =
   | { claimed: true; claim_id: string; attempt: number; notice_id: string; kind: string; recipient: string }
@@ -184,6 +186,48 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
         "Requests can change after an email is sent. Your dashboard always shows the current status.",
         "",
         ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-192 (DEC-2026-101). One email when the matcher records that the homeowner's preferred
+  // provider can't take the request and other eligible providers need the homeowner's consent
+  // (MPS 6.2). It names no provider and promises no provider, time or price.
+  if (kind === "provider_choice") {
+    return {
+      subject: "Your choice is needed on a Mercurius request",
+      text: [
+        "Hello,",
+        "",
+        "Your preferred provider can't take one of your Mercurius service requests. It will not be offered to another provider without your consent, and nothing is scheduled for it.",
+        "",
+        `Open your dashboard to allow other eligible providers or to cancel the request: ${base}/dashboard`,
+        "",
+        `If you have questions, contact support: ${base}/support`,
+        "",
+        "Requests can change after an email is sent. Your dashboard always shows the current status.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-193 (DEC-2026-102). The one email to a provider: an exclusive offer was made to them
+  // (N-REQ-01). It names no homeowner, address, service or amount, and gives no clock time: the
+  // offer's own deadline is on the jobs page. Its footer is the provider's, not the homeowner's.
+  if (kind === "provider_offer") {
+    return {
+      subject: "You have a new job offer on Mercurius",
+      text: [
+        "Hello,",
+        "",
+        "Mercurius offered you a job. The offer is yours alone until its response deadline, which is up to four hours after it was made.",
+        "",
+        `Open your jobs to review it and accept or decline: ${base}/vendor/jobs`,
+        "",
+        "Offers can close or change after an email is sent. Your jobs page always shows whether this one is still open.",
+        "",
+        `You are receiving this because you are a provider on Mercurius. Replies to this email are not read; for help, open ${base}/vendor/support`,
+        "",
+        "Mercurius Marketplace",
       ].join("\n"),
     };
   }
