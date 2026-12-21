@@ -6,7 +6,7 @@ secret and no customer data.
 
 ## 1. What exists
 
-Six emails to homeowners, each one email for one recorded event, alongside the in-app notice:
+Seven emails to homeowners, each one email for one recorded event, alongside the in-app notice:
 
 | Email | Sent when | Real command rehearsed |
 |---|---|---|
@@ -16,8 +16,9 @@ Six emails to homeowners, each one email for one recorded event, alongside the i
 | Service cancelled | a request is cancelled | `record_job_operation` (`customer_cancel`) |
 | Plan ready | every service in a plan of two or more has a confirmed price | `submit_service_requests`, `vendor_accept_job`, `money_publish_snapshot` |
 | Provider withdrew | the assigned provider withdraws and the request stays open | `record_job_operation` (`provider_cancel`, operator `no_show`), in SQL 158 |
+| Not available yet | no eligible provider accepted the request; not after a provider withdrawal | `vendor_decline_job`, in SQL 161 |
 
-Decisions: DEC-2026-090 to -097. Wording: approved by the owner for all six (OWNER-APPROVALS).
+Decisions: DEC-2026-090 to -100. Wording: approved by the owner for all seven (OWNER-APPROVALS).
 
 ## 2. What the rehearsal proved, and what it did not
 
@@ -45,7 +46,7 @@ withdrawal replaced it.
 4. The Production Resend key being allowed to read email status (TRACE-183); without it, sending
    works and the delivery counts stay empty.
 5. Plan ready on production: it also needs the `plan_checkout` gate, which stays closed pending the
-   money review. The other five emails do not depend on it.
+   money review. The other six emails do not depend on it.
 
 ## 3. Switch-on checklist
 
@@ -55,7 +56,7 @@ In this order. Steps 1 to 3 change nothing a homeowner can see.
    `select version from supabase_migrations.schema_migrations where version >= '20261223001000' order by 1;`
    Expected: `20261223001000`, `20261224001000`, `20261225001000`, `20261226001000`,
    `20261227001000`, `20261228001000`, `20261229001000`, `20261230001000`,
-   `20261231001000`, `20270101001000`.
+   `20261231001000`, `20270101001000`, `20270102001000`.
    And `select to_regproc('net.http_get') is not null;` must be true.
 2. **Vercel, Production environment only:** set `CRON_SECRET` (a new random value of 16 or more
    characters) and `HOMEOWNER_EMAILS_ENABLED=true`; redeploy. `RESEND_API_KEY` and

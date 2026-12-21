@@ -271,6 +271,26 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-100 — Homeowner email when no provider accepts a request
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build; wording approved the same day ("Approve email wording"). **Date:** 2026-12-20.
+
+**Source of approval.** "No provider found notice", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
+
+**Decision.** A homeowner gets one email when the matcher records that no eligible provider accepted one of their requests, alongside the in-app notice "Not available yet in your area" that already exists for that event (N-REQ-04, M2, DEC-2026-078). Same event and same rule as that notice: once per change into the state, to the request's homeowner, never for a plan visit. Sent only while the request is still open and unavailable when it goes out, through the existing outbox, to the account's confirmed address.
+
+**Where the build differs from what was offered (for the owner and Codex).**
+
+- **Only the email is new.** The option was described as "no in-app notice, no email", and an in-app notice and an email were proposed. That was wrong: the in-app notice has existed since M2 (migration `20261214001000`). The notification contract row N-REQ-04 still reads ABSENT and was the source of the error; it is not rewritten here, and a row for this email notes the notice exists.
+- **Wording follows CFG-009:** the honest unavailable outcome, "not available yet in your area", with no claim that a search continues. It says nothing is scheduled, as the dashboard does. It says nothing about payment, because a request can reach this state after a provider withdrew.
+- **After a provider withdrawal, this email is not sent.** A withdrawal with no other eligible provider puts the request in this state in the same transaction, so both emails are queued. The provider-withdrew email (DEC-2026-097) is sent and this one is closed as "Not sent: the provider-withdrew email covers this request", because what follows a withdrawal is decided per case (CFG-007). The in-app side still writes both notices, as before.
+
+**Not decided here.** No email for "Provider choice needed" (the other N-REQ-04 notice). No reminder or follow-up (DEC-2026-010, -078). No change to the matcher, its in-app notice or any command. Both email switches stay off.
+
+**MPS impact:** §10 match decline/exhaustion, email channel. **MDS impact:** one label on the operator email status page. **MTS impact:** migration `20270102001000` (kind, one trigger on `private.matching_runs`, `homeowner_email_claim` replaced). **Data/payment/security impact:** additive; the trigger swallows its own failures so matching is never blocked; no money function changed.
+
+**Required evidence:** SQL `161_homeowner_email_no_provider`; unit `homeowner-emails`; browser `homeowner-emails`.
+
 ### DEC-2026-099 — Test-recipient mode for the homeowner emails
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York). **Date:** 2026-12-20.

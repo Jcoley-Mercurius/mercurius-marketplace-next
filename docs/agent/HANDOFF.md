@@ -1,6 +1,15 @@
+# Not-available email (TRACE-191) — 2026-12-20 ET
+
+- **Base:** branch `claude/no-provider-email`, started on `claude/email-test-recipients`; PRs #324 and #325 have since merged and `main` is merged in.
+- **Owner decision:** DEC-2026-100 — "No provider found notice". Wording approved ("Approve email wording").
+- **Done:** migration `20270102001000` — `no_provider` queued by a trigger on `private.matching_runs` (`exhausted`, not a plan visit); claim skips it when no longer unavailable or when a provider withdrawal is open; wording in `homeownerEmailMessage`; SQL 161.
+- **Correction:** the in-app notice for this event already existed (M2); only the email is new. The N-REQ-04 rows in the notification contract still read ABSENT and should be corrected by Codex.
+- **For Codex:** the withdrawal rule (both emails queued by one command, only provider-withdrew sent); `homeowner_email_claim` replaced again.
+- **Not verified:** any real send; exhaustion by expiry. **Still off:** both email switches.
+
 # Email test-recipient mode (TRACE-190) — 2026-12-20 ET
 
-- **Base:** branch `claude/email-test-recipients`, stacked on `claude/fewer-plan-emails` (PR #324, open; migration `20261231001000` must land first or together).
+- **Base:** branch `claude/email-test-recipients`, started on `claude/fewer-plan-emails`; PR #324 has since merged and `main` is merged in.
 - **Owner decision:** DEC-2026-099 — "Test-recipient mode".
 - **Done:** migration `20270101001000` — `test_recipients` on the settings row; the claim sends only to a listed confirmed address while the list is not empty and closes the rest for good; operator page shows "Test mode" and the count; go-live checklist now switches on in test mode (step 4) and ends it at step 7; SQL 160.
 - **For Codex:** held-back emails are closed, not parked (no backlog on exit); `homeowner_email_claim` and `admin_homeowner_emails` replaced; the list is database-only.
