@@ -6,7 +6,7 @@ secret and no customer data.
 
 ## 1. What exists
 
-Seven emails to homeowners, each one email for one recorded event, alongside the in-app notice:
+Eight emails to homeowners, each one email for one recorded event, alongside the in-app notice:
 
 | Email | Sent when | Real command rehearsed |
 |---|---|---|
@@ -17,8 +17,10 @@ Seven emails to homeowners, each one email for one recorded event, alongside the
 | Plan ready | every service in a plan of two or more has a confirmed price | `submit_service_requests`, `vendor_accept_job`, `money_publish_snapshot` |
 | Provider withdrew | the assigned provider withdraws and the request stays open | `record_job_operation` (`provider_cancel`, operator `no_show`), in SQL 158 |
 | Not available yet | no eligible provider accepted the request; not after a provider withdrawal | `vendor_decline_job`, in SQL 161 |
+| Your choice is needed | the preferred provider can't take the request and another eligible provider needs the homeowner's consent | `vendor_decline_job`, `consent_to_provider_fallback`, in SQL 162 |
 
-Decisions: DEC-2026-090 to -100. Wording: approved by the owner for all seven (OWNER-APPROVALS).
+Decisions: DEC-2026-090 to -101. Wording: approved by the owner for all eight
+(OWNER-APPROVALS).
 
 ## 2. What the rehearsal proved, and what it did not
 
@@ -56,7 +58,7 @@ In this order. Steps 1 to 3 change nothing a homeowner can see.
    `select version from supabase_migrations.schema_migrations where version >= '20261223001000' order by 1;`
    Expected: `20261223001000`, `20261224001000`, `20261225001000`, `20261226001000`,
    `20261227001000`, `20261228001000`, `20261229001000`, `20261230001000`,
-   `20261231001000`, `20270101001000`, `20270102001000`.
+   `20261231001000`, `20270101001000`, `20270102001000`, `20270103001000`.
    And `select to_regproc('net.http_get') is not null;` must be true.
 2. **Vercel, Production environment only:** set `CRON_SECRET` (a new random value of 16 or more
    characters) and `HOMEOWNER_EMAILS_ENABLED=true`; redeploy. `RESEND_API_KEY` and

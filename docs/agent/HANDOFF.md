@@ -1,3 +1,11 @@
+# Provider-choice email (TRACE-192) — 2026-12-20 ET
+
+- **Base:** branch `claude/provider-choice-email`, started on `claude/no-provider-email`; PRs #324, #325 and #326 have since merged and `main` is merged in.
+- **Owner decision:** DEC-2026-101 — "Provider choice email". Wording approved ("Yes approved. Open a PR").
+- **Done:** migration `20270103001000` — `provider_choice` queued by a trigger on `private.matching_runs` (`consent_needed`, not a plan visit); claim skips it once the request no longer waits for the choice; wording in `homeownerEmailMessage`; SQL 162.
+- **For Codex:** sent in addition to the provider-withdrew email when a withdrawal caused it (unlike `no_provider`); `homeowner_email_claim` replaced again; with the `offer_terms` gate closed a fixed-price one-time request cannot reach this state.
+- **Not verified:** any real send; the state reached by offer expiry. **Still off:** both email switches.
+
 # Not-available email (TRACE-191) — 2026-12-20 ET
 
 - **Base:** branch `claude/no-provider-email`, started on `claude/email-test-recipients`; PRs #324 and #325 have since merged and `main` is merged in.
