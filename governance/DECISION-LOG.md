@@ -271,6 +271,34 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-103 — Appointment email to the homeowner; work-confirmed and job-cancelled emails to the provider
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; **wording pending owner approval**. **Date:** 2026-12-21.
+
+**Source of approval.** "Yes lets do 1-3", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with the three options as offered.
+
+**Decision.** Three emails, each one email for one recorded event, alongside the in-app notice that already exists for it, through the existing outbox and dispatcher (TRACE-179), to the account's confirmed address:
+
+1. **Appointment set (homeowner).** When an operator records or changes the appointment (`admin_record_appointment`; N-APT-01). One per recorded operation; an operation that keeps the appointment as it was sends none. Sent only while the request is still scheduled at that time and the time has not passed.
+2. **Work confirmed (provider).** When the homeowner confirms the work is complete (N-FUL-03). One per confirmation, to the assigned provider's account. Sent only while that confirmation stands and the job is not flagged disputed.
+3. **Job cancelled (provider).** When a job the provider had accepted is cancelled (N-CXL-01). One per cancellation. Sent only while the job is cancelled and still that provider's.
+
+**Points for the owner and Codex.**
+
+- **Switches.** The appointment email follows the homeowner email switch. The two provider emails also need the provider switch of DEC-2026-102 (`provider_enabled`), so turning that one switch on now starts three provider emails, not one. Every switch stays off. Test mode (DEC-2026-099) holds all three back.
+- **No date or time in the appointment email (DEC-2026-076).** It says an appointment was set or changed and points to the dashboard. The in-app notice carries the Eastern time and the operator's reason; the email carries neither.
+- **The provider is not emailed about the appointment.** The option offered and chosen was the homeowner's email. The provider's in-app notice for N-APT-01 is unchanged.
+- **Payout wording.** The work-confirmed email says "Payout is handled separately", as the in-app notice does. It states no amount, no 48-hour eligibility and no payout day, although those are approved policy (payout eligible 48 hours after homeowner-confirmed completion; weekly ACH), because a dispute or hold can change them after the email is sent. The owner may ask for the rule to be stated.
+- **Only accepted jobs (found while building).** A provider holding an offer they have not answered is already on the request, and the existing in-app notice tells them "A job assigned to you was cancelled" if the homeowner cancels then. The email is not sent in that case: only when the job had left the offer stage. A provider who withdrew is no longer on the request and is not emailed.
+- **A confirmed job is closed out at once.** `homeowner_confirm_completion` moves the job through `homeowner_confirmed` to `completed` in one command; the email is queued on the first step and is still true after the second.
+- **Recurring visits.** `admin_record_appointment` refuses recurring visits, so no appointment email exists for them. Each visit's confirmation and each accepted visit's cancellation emails the provider.
+
+**Not decided here.** No reminder before an appointment (DEC-2026-010, -078). No email for reschedule requests (N-APT-02/03), quote results, payouts sent, or close-out (N-FUL-04). No change to the two in-app notice defects (N-REQ-03 copy; two notices per cancellation, G3-04): they remain in the money-reviewed package of K-4. No business or money function is changed.
+
+**MPS impact:** §10 email channel for appointment, completion confirmed and cancellation (provider). **MDS impact:** three labels and one reworded sentence on the operator email status page. **MTS impact:** migration `20270105001000` (three kinds; one trigger on `public.job_operations`, two on `public.service_requests`; the operation constraint widened; `homeowner_email_claim` replaced). **Data/payment/security impact:** additive; recipients derived server-side from the request, never client-supplied; each trigger swallows its own failures so the command is never blocked; no money function changed.
+
+**Required evidence:** SQL `164_appointment_and_provider_emails`; unit `homeowner-emails`; browser `homeowner-emails`.
+
 ### DEC-2026-102 — Provider email when a job offer is made to them
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; wording approved the same day ("Yes approve wording"). **Date:** 2026-12-21.

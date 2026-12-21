@@ -29,7 +29,10 @@ export type HomeownerEmailKind =
   | "provider_withdrew"
   | "no_provider"
   | "provider_choice"
-  | "provider_offer";
+  | "provider_offer"
+  | "appointment_set"
+  | "provider_work_confirmed"
+  | "provider_job_cancelled";
 
 type Claim =
   | { claimed: true; claim_id: string; attempt: number; notice_id: string; kind: string; recipient: string }
@@ -228,6 +231,66 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
         `You are receiving this because you are a provider on Mercurius. Replies to this email are not read; for help, open ${base}/vendor/support`,
         "",
         "Mercurius Marketplace",
+      ].join("\n"),
+    };
+  }
+  // TRACE-194 (DEC-2026-103). One email when an operator records or changes the appointment
+  // (N-APT-01). It gives no date or time (DEC-2026-076): an appointment can change before the email
+  // is read, and the dashboard shows the current one.
+  if (kind === "appointment_set") {
+    return {
+      subject: "Your Mercurius appointment is set",
+      text: [
+        "Hello,",
+        "",
+        "An appointment has been set or changed for one of your Mercurius services.",
+        "",
+        `Open your dashboard to see the date and time: ${base}/dashboard`,
+        "",
+        "Appointments can change after an email is sent. Your dashboard always shows the current appointment.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
+  const providerFooter = [
+    `You are receiving this because you are a provider on Mercurius. Replies to this email are not read; for help, open ${base}/vendor/support`,
+    "",
+    "Mercurius Marketplace",
+  ];
+  // TRACE-194. To the provider when the homeowner confirms the work (N-FUL-03). Like the in-app
+  // notice it says payout is handled separately; it names no amount, date or payout promise.
+  if (kind === "provider_work_confirmed") {
+    return {
+      subject: "A homeowner confirmed your completed job",
+      text: [
+        "Hello,",
+        "",
+        "The homeowner confirmed that one of your Mercurius jobs is complete.",
+        "",
+        `Open your earnings to see where it stands: ${base}/vendor/earnings`,
+        "",
+        "Payout is handled separately. Jobs can change after an email is sent, for example if an issue is reported. Your earnings page always shows the current status.",
+        "",
+        ...providerFooter,
+      ].join("\n"),
+    };
+  }
+  // TRACE-194. To the provider when a job they had accepted is cancelled (N-CXL-01). It names no
+  // homeowner, service, reason or amount.
+  if (kind === "provider_job_cancelled") {
+    return {
+      subject: "A Mercurius job you accepted was cancelled",
+      text: [
+        "Hello,",
+        "",
+        "A job you accepted on Mercurius has been cancelled.",
+        "",
+        `Open your jobs to see which one: ${base}/vendor/jobs`,
+        "",
+        "Your jobs page always shows your current jobs.",
+        "",
+        ...providerFooter,
       ].join("\n"),
     };
   }

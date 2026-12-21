@@ -139,6 +139,12 @@ Asked next "Should I open the pull request for the provider job-offer email?", a
 
 Read as: open the pull request, and change the build so a recurring service emails its provider only for its first offer. The email is now not queued for the offer of a recurring service's visit; the in-app notice for each visit is unchanged. It authorizes no switch, hosted change or merge.
 
+Asked on 2026-12-21 "What other improvements are next?", Josh was offered three options, each checked against the code and the notification contract first: (1) an "Appointment set email (recommended)": when an operator records or changes the appointment the homeowner gets an in-app notice but no email, and "under the standard wording rule the email would not state the time; it would point to the dashboard"; (2) a "Provider email when the homeowner confirms the work": in-app notice today, no email, "the event that starts the 48-hour payout clock", and "the email would name no amount"; (3) a "Provider email when a job is cancelled": in-app "Job cancelled" notice today, no email. He was told that options 2 and 3 "would sit behind the separate provider switch" and stack on the provider job-offer pull request, and that the two in-app notice fixes were withdrawn as something to build alone because they belong to a package that must be money-reviewed. The answer, verbatim:
+
+> Yes lets do 1-3
+
+Recorded as [DEC-2026-103](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge. The wording of the three emails is pending his approval.
+
 It approves the wording only. It authorizes no switch, hosted change or merge.
 
 Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
