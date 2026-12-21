@@ -19,8 +19,8 @@ Eight emails to homeowners, each one email for one recorded event, alongside the
 | Not available yet | no eligible provider accepted the request; not after a provider withdrawal | `vendor_decline_job`, in SQL 161 |
 | Your choice is needed | the preferred provider can't take the request and another eligible provider needs the homeowner's consent | `vendor_decline_job`, `consent_to_provider_fallback`, in SQL 162 |
 
-Decisions: DEC-2026-090 to -101. Wording: approved by the owner for the first seven
-(OWNER-APPROVALS); the eighth awaits approval.
+Decisions: DEC-2026-090 to -101. Wording: approved by the owner for all eight
+(OWNER-APPROVALS).
 
 ## 2. What the rehearsal proved, and what it did not
 

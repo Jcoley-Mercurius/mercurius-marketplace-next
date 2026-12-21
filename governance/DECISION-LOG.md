@@ -273,7 +273,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 ### DEC-2026-101 — Homeowner email when their provider choice is needed
 
-**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build. **Wording: shown to the owner, approval pending.** **Date:** 2026-12-20.
+**Status:** **APPROVED** by the owner (Josh), 2026-12-20 (America/New_York), to build; wording approved 2026-12-21 ("Yes approved. Open a PR"). **Date:** 2026-12-20.
 
 **Source of approval.** "Provider choice email", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
 

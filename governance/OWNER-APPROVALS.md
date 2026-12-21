@@ -113,7 +113,13 @@ Asked again on 2026-12-20 "What other improvements are next?", Josh was offered,
 
 > Provider choice email
 
-Recorded as [DEC-2026-101](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge. The wording was shown after the build; its approval is recorded below once given.
+Recorded as [DEC-2026-101](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge.
+
+Josh was then shown, on 2026-12-20, the full text of the email (subject "Your choice is needed on a Mercurius request" and the body in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`, kind `provider_choice`). He was told that it is sent once when the preferred provider declines or withdraws and another eligible provider could take the request, that it is skipped once the choice is made, the request is cancelled or it has moved on, that no reminder follows, that after a withdrawal it is sent in addition to the provider-withdrew email, and that it will be rare until offers at other terms are switched on. Asked "Do you approve this wording for the provider-choice email?", the answer on 2026-12-21, verbatim:
+
+> Yes approved. Open a PR
+
+It approves the wording and asks for the pull request. It authorizes no switch, hosted change or merge.
 
 It approves the wording only. It authorizes no switch, hosted change or merge.
 
