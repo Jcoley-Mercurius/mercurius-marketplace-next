@@ -408,6 +408,32 @@ test("a confirmed public listing turns on sharing in Profile and Marketing Tools
   await expect(page.getByRole("link", { name: "Review your public listing" })).toHaveAttribute("href", `/providers/${contractor}`);
 });
 
+// TRACE-196 / DEC-2026-105: the provider's own job email settings on the profile page.
+test("a provider can turn job update emails off; job offers and support replies are listed as always sent", async ({ page }) => {
+  const saves: Record<string, unknown>[] = [];
+  await vendor(page, { listed: true });
+  await page.route("**/rest/v1/rpc/set_my_email_preferences", route => {
+    const body = route.request().postDataJSON() as { p_job_updates: boolean };
+    saves.push(body);
+    return route.fulfill({ json: { booking_updates: true, job_updates: body.p_job_updates } });
+  });
+  await open(page, "/vendor/profile");
+  const card = page.locator("#service-emails");
+  await expect(card.getByText("Job emails", { exact: true })).toBeVisible();
+  const updates = card.getByRole("switch", { name: "Job updates" });
+  await expect(updates).toBeChecked();
+  await expect(card.getByRole("switch")).toHaveCount(1);
+  await expect(card.getByText("New job offers.")).toBeVisible();
+  await expect(card.getByText("Support.", { exact: true })).toBeVisible();
+  await expect(card.getByText("Booking updates")).toHaveCount(0);
+  await updates.focus();
+  await page.keyboard.press("Space");
+  await expect(card.getByText("Saved. You won’t get job update emails. Your notifications still show them.")).toBeVisible();
+  await expect(updates).not.toBeChecked();
+  expect(saves).toEqual([{ p_job_updates: false }]);
+  expect((await new AxeBuilder({ page }).withTags(tags).include("#service-emails").analyze()).violations).toEqual([]);
+});
+
 test("a failed listing readback withholds sharing everywhere instead of guessing", async ({ page }) => {
   await vendor(page, { listing: "fail" });
   await open(page, "/vendor/marketing");

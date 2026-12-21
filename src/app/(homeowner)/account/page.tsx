@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { defaultPathForRoles, fetchRoles } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/client";
+import { ServiceEmailSettings } from "@/components/account/ServiceEmailSettings";
 import { EmailPreferences } from "@/components/early-access/EmailPreferences";
 
 const PASSWORD_SET_BY_USER_KEY = "password_set_by_user";
@@ -484,6 +485,7 @@ export default function AccountPage() {
                   </form>
                 </CardContent>
               </Card>
+              <ServiceEmailSettings audience="homeowner" />
               <EmailPreferences />
             </div>
           )}

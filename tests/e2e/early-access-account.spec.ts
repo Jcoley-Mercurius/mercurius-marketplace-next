@@ -21,6 +21,8 @@ type Setup = {
   marketing?: boolean;
   history?: boolean;
   save?: (body: Record<string, unknown>) => { status?: number; json: unknown };
+  /** Routes registered after the catch-all, so they win over it. */
+  routes?: (page: Page) => Promise<void>;
 };
 
 async function portal(page: Page, path: string, setup: Setup = {}) {
@@ -67,6 +69,7 @@ async function portal(page: Page, path: string, setup: Setup = {}) {
     if (setup.history === false && request.method() === "GET" && ["/rest/v1/service_requests", "/rest/v1/invoices"].includes(path)) return route.fulfill({ json: [] });
     return route.continue();
   });
+  await setup.routes?.(page);
   await page.addInitScript((theme) => localStorage.setItem("theme", theme), setup.theme ?? "light");
   await page.goto(path);
   return calls;
@@ -196,6 +199,78 @@ test.describe("email preferences", () => {
     await expect(updates).toBeChecked();
     expect(calls.marketing).toEqual([{ p_opted_in: true }]);
   });
+});
+
+// TRACE-196 / DEC-2026-105: the homeowner's own service email settings on the account page.
+test.describe("service email settings", () => {
+  async function settings(page: Page, reply: { read?: number; save?: number; stored?: boolean } = {}) {
+    const saves: Record<string, unknown>[] = [];
+    let stored = reply.stored ?? true;
+    await portal(page, "/account", { routes: async (page) => {
+    await page.route("**/rest/v1/rpc/my_email_preferences", route => reply.read
+      ? route.fulfill({ status: reply.read, json: { message: "Synthetic outage" } })
+      : route.fulfill({ json: { booking_updates: stored, job_updates: true } }));
+    await page.route("**/rest/v1/rpc/set_my_email_preferences", route => {
+      const body = route.request().postDataJSON() as { p_booking_updates: boolean };
+      saves.push(body);
+      if (reply.save) return route.fulfill({ status: reply.save, json: { message: "Synthetic outage" } });
+      stored = body.p_booking_updates;
+      return route.fulfill({ json: { booking_updates: stored, job_updates: true } });
+    });
+    } });
+    return saves;
+  }
+  const card = (page: Page) => page.locator("#service-emails");
+
+  test("booking updates can be turned off and on; the always-sent emails are listed, not switchable", async ({ page }) => {
+    const saves = await settings(page);
+    await expect(card(page).getByText("Service emails", { exact: true })).toBeVisible();
+    const updates = card(page).getByRole("switch", { name: "Booking updates" });
+    await expect(updates).toBeChecked();
+    await expect(card(page).getByRole("switch")).toHaveCount(1);
+    await expect(card(page).getByRole("heading", { name: "Always sent" })).toBeVisible();
+    await expect(card(page).getByText("Emails that need your answer.")).toBeVisible();
+    await expect(card(page).getByText("Support and disputes.")).toBeVisible();
+
+    await updates.focus();
+    await page.keyboard.press("Space");
+    await expect(card(page).getByText("Saved. You won’t get booking update emails. Your notifications still show them.")).toBeVisible();
+    await expect(updates).not.toBeChecked();
+    await page.keyboard.press("Space");
+    await expect(card(page).getByText("Saved. You’ll get booking update emails.")).toBeVisible();
+    await expect(updates).toBeChecked();
+    // Only the homeowner's group is sent; the provider group is never touched from this page.
+    expect(saves).toEqual([{ p_booking_updates: false }, { p_booking_updates: true }]);
+    // The marketing choice is a separate card and a separate command.
+    await expect(page.locator("#email-preferences").getByRole("switch")).toHaveCount(1);
+  });
+
+  test("a stored choice is read back, and a failed save changes nothing on screen", async ({ page }) => {
+    const saves = await settings(page, { stored: false, save: 500 });
+    const updates = card(page).getByRole("switch", { name: "Booking updates" });
+    await expect(updates).not.toBeChecked();
+    await updates.click({ force: true });
+    await expect(card(page).getByText("Your email setting wasn’t saved. Please try again.")).toBeVisible();
+    await expect(updates).not.toBeChecked();
+    expect(saves).toEqual([{ p_booking_updates: true }]);
+  });
+
+  test("a failed read shows no switch and offers a retry", async ({ page }) => {
+    await settings(page, { read: 500 });
+    await expect(card(page).getByText("Your email settings couldn’t be loaded.")).toBeVisible();
+    await expect(card(page).getByRole("switch")).toHaveCount(0);
+    await expect(card(page).getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect(card(page).getByRole("heading", { name: "Always sent" })).toBeVisible();
+  });
+
+  for (const width of [320, 1440]) {
+    test(`account page ${width}px: axe and reflow with the settings card`, async ({ page }) => {
+      await settings(page);
+      await page.setViewportSize({ width, height: 900 });
+      await expect(card(page).getByRole("switch", { name: "Booking updates" })).toBeVisible();
+      await expectAccessible(page);
+    });
+  }
 });
 
 test.describe("accessibility matrix", () => {

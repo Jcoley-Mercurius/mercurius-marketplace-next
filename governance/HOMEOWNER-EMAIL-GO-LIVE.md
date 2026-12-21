@@ -23,7 +23,7 @@ Twelve emails to homeowners, each one email for one recorded event, alongside th
 | Support reply | Mercurius replies on a support request the homeowner opened (TRACE-195) | `post_support_message`, in SQL 165 |
 | Dispute update | an operator updates or decides a dispute (TRACE-195) | `admin_decide_dispute`, in SQL 165 |
 
-Decisions: DEC-2026-090 to -101, -103 and -104. Wording: approved by the owner for all twelve
+Decisions: DEC-2026-090 to -101, -103, -104 and -105 (personal settings). Wording: approved by the owner for all twelve
 (OWNER-APPROVALS).
 
 ## 2. What the rehearsal proved, and what it did not
@@ -62,7 +62,7 @@ In this order. Steps 1 to 3 change nothing a homeowner can see.
    `select version from supabase_migrations.schema_migrations where version >= '20261223001000' order by 1;`
    Expected: `20261223001000`, `20261224001000`, `20261225001000`, `20261226001000`,
    `20261227001000`, `20261228001000`, `20261229001000`, `20261230001000`,
-   `20261231001000`, `20270101001000`, `20270102001000`, `20270103001000`, `20270104001000`, `20270105001000`, `20270106001000`.
+   `20261231001000`, `20270101001000`, `20270102001000`, `20270103001000`, `20270104001000`, `20270105001000`, `20270106001000`, `20270107001000`.
    And `select to_regproc('net.http_get') is not null;` must be true.
 2. **Vercel, Production environment only:** set `CRON_SECRET` (a new random value of 16 or more
    characters) and `HOMEOWNER_EMAILS_ENABLED=true`; redeploy. `RESEND_API_KEY` and
@@ -112,4 +112,10 @@ sending. Neither undoes an email already sent.
 - The provider switch now covers four emails (TRACE-193, -194, -195): a new job offer, a
   completion the homeowner confirmed, the cancellation of a job the provider had accepted, and a
   reply to a support request the provider opened. Turning `provider_enabled` on starts all four.
+- Personal settings (TRACE-196, DEC-2026-105): a homeowner can turn off "Booking updates" on their
+  account page and a provider "Job updates" on their profile page; both are on by default and
+  every other email is always sent. A refused email shows on the operator page as not sent, with
+  "the recipient turned these emails off". The switches and test mode above still decide first:
+  a personal setting never turns email on. During a test-mode rehearsal, leave the tester's own
+  settings on, or the optional emails will be refused for that reason.
 - Vercel Hobby runs the scheduled sweep once a day (14:00 UTC); the within-seconds path is step 3.

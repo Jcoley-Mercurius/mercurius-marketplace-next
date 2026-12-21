@@ -1,3 +1,11 @@
+# Personal email settings (TRACE-196) — 2026-12-21
+
+- **Base:** branch `claude/email-preferences`, stacked on `claude/replacement-support-dispute-emails` (PR #334, open; migration `20270106001000` must land first, because the claim function is restated from it).
+- **Owner decision:** DEC-2026-105 — "Approve the grouping as drafted". Card wording shown to the owner; **not yet approved**.
+- **Done:** migration `20270107001000` — `private.email_preferences`, `private.email_preference_allows`, `public.my_email_preferences`, `public.set_my_email_preferences`, claim restated with the personal setting checked first; `ServiceEmailSettings` card on `/account` and `/vendor/profile`; grouping and copy in `src/lib/serviceEmailSettings.ts`; SQL 166.
+- **For Codex:** unlisted kinds are always sent, so a new kind needs a decision to become optional; the grouping lives in two places (SQL function and `serviceEmailSettings.ts`), tied by the unit test and SQL 166; the switch is not disabled while saving (a disabled control dropped keyboard focus) and ignores input until the save returns; the emails' footers do not mention the setting; `homeowner_email_claim` replaced again.
+- **Not verified:** any real send. **Still off:** every email switch.
+
 # Replacement, support-reply and dispute emails (TRACE-195) — 2026-12-21
 
 - **Base:** branch `claude/replacement-support-dispute-emails`, on `main` after PR #330 merged (migration `20270105001000` is on `main`).

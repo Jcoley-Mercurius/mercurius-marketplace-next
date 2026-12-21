@@ -271,6 +271,40 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-105 — Each person's own email settings
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-21, as drafted ("Approve the grouping as drafted"). The wording of the settings cards is **shown to the owner and not yet approved**. **Date:** 2026-12-21.
+
+**Source of approval.** The owner raised it ("I guess we could fix that by giving them options within their settings, I assume."), asked for a draft ("Draft the email settings grouping") and approved it ("Approve the grouping as drafted"); all recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with the grouping as offered.
+
+**Decision.** The sixteen emails are grouped. Each audience has one optional group, on by default, that a person can turn off for themselves. Every other email is always sent.
+
+| Audience | Group | Emails | Setting |
+| --- | --- | --- | --- |
+| Homeowner | Needs your answer | confirm completed service, quote ready, plan ready, your choice is needed, review replacement provider | Always on |
+| Homeowner | Booking updates | provider confirmed, appointment set or changed, provider withdrew, service cancelled, not available yet in your area | Optional, on by default |
+| Homeowner | Support and disputes | support reply, dispute update | Always on |
+| Provider | New job offers | new job offer | Always on |
+| Provider | Job updates | homeowner confirmed completion, accepted job cancelled | Optional, on by default |
+| Provider | Support | support reply | Always on |
+
+- **Email only.** In-app notices are unchanged whatever a person chooses.
+- **Checked when the email is about to be sent,** so a choice made after an email was queued still counts. An email refused this way is closed as "Not sent: the recipient turned these emails off".
+- **The operator switches stay above it.** A personal setting cannot turn on email that the email switch, the provider switch or test mode holds back.
+- **Where.** The homeowner's account page and the provider's profile page. Each page shows its audience's optional group as a switch and lists the always-sent groups with the reason.
+- **Separate from marketing consent** (CFG-014; TRACE-103's "Mercurius news, offers and product updates"), which keeps its own card and command.
+
+**Points for the owner and Codex.**
+
+- **A new kind is always-on until a decision puts it in a group.** The database function treats any kind it does not list as always sent.
+- **Provider withdrew is optional,** under booking updates, as drafted and approved; the draft flagged it as the one the owner might want always on.
+- **A person with both roles** has both settings, each changed from its own page.
+- **Operators cannot see or change a person's setting** from the operator page. A refused email appears there as not sent, with the reason.
+- **The emails themselves do not yet mention the setting.** Their approved footers are unchanged; adding a line to them would be a wording change for the owner.
+- **`homeowner_email_claim` is replaced again,** restated from `20270106001000` with the one new refusal placed first.
+
+**Not decided here.** No per-email switches, no "turn everything off", no unsubscribe link in an email, no change to any email's wording, no change to in-app notices, no operator view of settings. No business or money function is changed.
+
 ### DEC-2026-104 — Emails for a proposed replacement, a support reply and a dispute update
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; wording approved the same day ("Approve wording"). **Date:** 2026-12-21.
