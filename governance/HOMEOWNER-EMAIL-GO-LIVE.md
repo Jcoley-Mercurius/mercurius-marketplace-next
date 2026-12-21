@@ -6,7 +6,7 @@ secret and no customer data.
 
 ## 1. What exists
 
-Nine emails to homeowners, each one email for one recorded event, alongside the in-app notice:
+Twelve emails to homeowners, each one email for one recorded event, alongside the in-app notice:
 
 | Email | Sent when | Real command rehearsed |
 |---|---|---|
@@ -19,9 +19,12 @@ Nine emails to homeowners, each one email for one recorded event, alongside the 
 | Not available yet | no eligible provider accepted the request; not after a provider withdrawal | `vendor_decline_job`, in SQL 161 |
 | Your choice is needed | the preferred provider can't take the request and another eligible provider needs the homeowner's consent | `vendor_decline_job`, `consent_to_provider_fallback`, in SQL 162 |
 | Appointment set | an operator records or changes the appointment; no date or time in the email (TRACE-194) | `admin_record_appointment`, in SQL 164 |
+| Replacement proposed | an operator proposes a replacement provider and time after a withdrawal (TRACE-195) | `admin_propose_replacement`, in SQL 165 |
+| Support reply | Mercurius replies on a support request the homeowner opened (TRACE-195) | `post_support_message`, in SQL 165 |
+| Dispute update | an operator updates or decides a dispute (TRACE-195) | `admin_decide_dispute`, in SQL 165 |
 
-Decisions: DEC-2026-090 to -101, and -103 for the ninth. Wording: approved by the owner for all nine
-(OWNER-APPROVALS).
+Decisions: DEC-2026-090 to -101, -103 and -104. Wording: approved by the owner for the first nine
+(OWNER-APPROVALS); pending for the three of TRACE-195.
 
 ## 2. What the rehearsal proved, and what it did not
 
@@ -59,7 +62,7 @@ In this order. Steps 1 to 3 change nothing a homeowner can see.
    `select version from supabase_migrations.schema_migrations where version >= '20261223001000' order by 1;`
    Expected: `20261223001000`, `20261224001000`, `20261225001000`, `20261226001000`,
    `20261227001000`, `20261228001000`, `20261229001000`, `20261230001000`,
-   `20261231001000`, `20270101001000`, `20270102001000`, `20270103001000`, `20270104001000`, `20270105001000`.
+   `20261231001000`, `20270101001000`, `20270102001000`, `20270103001000`, `20270104001000`, `20270105001000`, `20270106001000`.
    And `select to_regproc('net.http_get') is not null;` must be true.
 2. **Vercel, Production environment only:** set `CRON_SECRET` (a new random value of 16 or more
    characters) and `HOMEOWNER_EMAILS_ENABLED=true`; redeploy. `RESEND_API_KEY` and
@@ -106,7 +109,7 @@ sending. Neither undoes an email already sent.
   it on is a separate owner-authorized step: `update private.homeowner_email_settings set
   provider_enabled = true;`, and off again with `false`. It works only while the email switch is
   also on. Test mode holds provider emails back too. Wording: approved by the owner.
-- The provider switch now covers three emails (TRACE-193, TRACE-194): a new job offer, a
-  completion the homeowner confirmed, and the cancellation of a job the provider had accepted.
-  Turning `provider_enabled` on starts all three.
+- The provider switch now covers four emails (TRACE-193, -194, -195): a new job offer, a
+  completion the homeowner confirmed, the cancellation of a job the provider had accepted, and a
+  reply to a support request the provider opened. Turning `provider_enabled` on starts all four.
 - Vercel Hobby runs the scheduled sweep once a day (14:00 UTC); the within-seconds path is step 3.

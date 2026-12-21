@@ -32,7 +32,11 @@ export type HomeownerEmailKind =
   | "provider_offer"
   | "appointment_set"
   | "provider_work_confirmed"
-  | "provider_job_cancelled";
+  | "provider_job_cancelled"
+  | "replacement_proposed"
+  | "support_reply"
+  | "provider_support_reply"
+  | "dispute_update";
 
 type Claim =
   | { claimed: true; claim_id: string; attempt: number; notice_id: string; kind: string; recipient: string }
@@ -291,6 +295,64 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
         "Your jobs page always shows your current jobs.",
         "",
         ...providerFooter,
+      ].join("\n"),
+    };
+  }
+  // TRACE-195 (DEC-2026-104). One email when an operator proposes a replacement provider and time
+  // (N-CXL-04). Like the in-app notice it says nothing is scheduled until the homeowner accepts; it
+  // names no provider and gives no time.
+  if (kind === "replacement_proposed") {
+    return {
+      subject: "Please review your replacement provider",
+      text: [
+        "Hello,",
+        "",
+        "Mercurius has proposed a replacement provider and an appointment time for one of your services. Nothing is scheduled until you accept.",
+        "",
+        `Open your dashboard to accept or decline: ${base}/dashboard`,
+        "",
+        "Proposals can change after an email is sent. Your dashboard always shows the current one.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-195. One email when Mercurius replies on a support request (N-SUP-03). It quotes neither
+  // the reply nor the request, and names no ticket.
+  if (kind === "support_reply" || kind === "provider_support_reply") {
+    const provider = kind === "provider_support_reply";
+    return {
+      subject: "Mercurius replied to your support request",
+      text: [
+        "Hello,",
+        "",
+        "Mercurius has replied to one of your support requests.",
+        "",
+        `Open Support to read the reply and answer: ${base}${provider ? "/vendor/support" : "/support"}`,
+        "",
+        provider
+          ? `You are receiving this because you contacted Mercurius support. Replies to this email are not read; for help, open ${base}/vendor/support`
+          : `You are receiving this because you contacted Mercurius support. Replies to this email are not read; to answer, open ${base}/support`,
+        "",
+        "Mercurius Marketplace",
+      ].join("\n"),
+    };
+  }
+  // TRACE-195. One email when an operator updates or decides a dispute (N-FUL-10). It does not say
+  // which, and carries no notes, outcome or amount: those are shown with the service.
+  if (kind === "dispute_update") {
+    return {
+      subject: "There is an update on your Mercurius dispute",
+      text: [
+        "Hello,",
+        "",
+        "Mercurius has recorded an update or a decision on a dispute you raised.",
+        "",
+        `Open your dashboard to read it with the service: ${base}/dashboard`,
+        "",
+        "Disputes can change after an email is sent. Your dashboard always shows the current status.",
+        "",
+        ...footer,
       ].join("\n"),
     };
   }

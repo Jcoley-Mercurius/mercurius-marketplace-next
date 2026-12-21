@@ -124,7 +124,7 @@ test("the provider email switch is shown, and a provider job-offer email is name
   state.overview = { ...state.overview, provider_enabled: true };
   await page.getByRole("button", { name: "Refresh" }).click();
   await expect(page.getByText("Provider emails on", { exact: true })).toBeVisible();
-  await expect(page.getByText("Provider emails are on: a provider is emailed about a new job offer, a completion the homeowner confirmed and a cancelled job.")).toBeVisible();
+  await expect(page.getByText("Provider emails are on: a provider is emailed about a new job offer, a completion the homeowner confirmed, a cancelled job and a reply to their support request.")).toBeVisible();
   await accessible(page);
 });
 
@@ -195,5 +195,24 @@ test("the provider-confirmed, quote-ready and cancellation emails are named when
   await expect(page.getByText("Work confirmed (provider) · Result unknown")).toBeVisible();
   await expect(page.getByText("Job cancelled (provider) · Refused")).toBeVisible();
   await expect(page.getByText("homeowner@example.invalid")).toHaveCount(0);
+  await accessible(page);
+});
+
+// TRACE-195 (DEC-2026-104): the replacement, support-reply and dispute emails are named.
+test("the replacement, support-reply and dispute emails are named when they need attention", async ({ page }) => {
+  const row = (n: number, kind: string, state: string) => ({ ...ATTENTION, id: `eeeeeeee-0000-4000-8000-00000000000${n}`, kind, state });
+  const state = {
+    overview: {
+      enabled: true, waiting: 0, counts: { failed: 2, unknown: 2 },
+      needs_attention: [row(1, "replacement_proposed", "unknown"), row(2, "support_reply", "failed"), row(3, "provider_support_reply", "unknown"), row(4, "dispute_update", "failed")],
+    },
+    runs: 0,
+    reply: { status: 200, body: {} },
+  };
+  await open(page, state);
+  await expect(page.getByText("Replacement proposed · Result unknown")).toBeVisible();
+  await expect(page.getByText("Support reply · Refused")).toBeVisible();
+  await expect(page.getByText("Support reply (provider) · Result unknown")).toBeVisible();
+  await expect(page.getByText("Dispute update · Refused")).toBeVisible();
   await accessible(page);
 });

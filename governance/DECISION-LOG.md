@@ -271,6 +271,34 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-104 — Emails for a proposed replacement, a support reply and a dispute update
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; **wording pending owner approval**. **Date:** 2026-12-21.
+
+**Source of approval.** "Let's continue the plumbing, and please do 1 through 3, please.", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with the three options as offered.
+
+**Decision.** Three emails, each one email for one recorded event, alongside the in-app notice that already exists for it, through the existing outbox and dispatcher (TRACE-179), to the account's confirmed address:
+
+1. **Replacement proposed (homeowner).** When an operator proposes a replacement provider and time after a withdrawal (`admin_propose_replacement`; N-CXL-04). One per proposal. Sent only while that proposal is the one waiting for the homeowner's answer and its time has not passed.
+2. **Support reply (the requester).** When Mercurius replies on a support request with a message the requester can see (`post_support_message`; N-SUP-03). One per reply, to the recipient the in-app notice uses. Not sent once the requester has written back or a later reply has been queued. Internal notes send nothing.
+3. **Dispute update (homeowner).** When an operator updates or decides a dispute (`admin_decide_dispute`; N-FUL-10). One per recorded change of the dispute's status. An earlier update's email is not sent once a later one exists.
+
+**Points for the owner and Codex.**
+
+- **A provider can open a support request too.** The reply email then goes to that provider, links to the provider support page, and needs the provider switch (DEC-2026-102) as well as the email switch. So the provider switch now covers four emails. A requester with a homeowner role gets the homeowner version. Every switch stays off.
+- **Nothing is quoted.** The replacement email names no provider and gives no time (the in-app notice does both). The support email quotes neither the reply nor the request and names no ticket. The dispute email does not say whether it is an update or a decision and carries no notes, outcome or amount: those are read with the service, behind sign-in.
+- **The provider is not emailed about a dispute,** as they are not notified in the app (DEC-2026-054).
+- **Support footer.** The support email's footer says "because you contacted Mercurius support", since the requester may have no service request.
+- **Ordering of support replies.** Support messages are append-only and carry their transaction's time, so "a later reply replaces an earlier one" is decided by the order in which the emails were queued, and "the requester wrote back" by a requester message later than the queueing time.
+- **Appeals.** A decision on an appeal that does not change the dispute's status sends no email; only a recorded status change does.
+- **After a replacement is accepted** the request becomes scheduled and the existing provider-confirmed email (DEC-2026-096) is sent, as before.
+
+**Not decided here.** No email for the acknowledgement of a new support request, for a dispute being raised (N-FUL-09), for the replacement provider or admins (N-CXL-03, N-CXL-05), or for reschedule requests. No reminder (DEC-2026-010, -078). No business or money function is changed.
+
+**MPS impact:** §10 email channel for replacement proposed, support response and dispute updated/resolved. **MDS impact:** four labels and one reworded sentence on the operator email status page. **MTS impact:** migration `20270106001000` (four kinds; columns `proposal_id`, `message_id`, `dispute_id`; triggers on `public.job_replacement_proposals`, `public.support_ticket_messages` and `public.disputes`; `homeowner_email_claim` replaced). **Data/payment/security impact:** additive; recipients derived server-side, never client-supplied; no free text leaves the database in an email; each trigger swallows its own failures so the command is never blocked; no money function changed.
+
+**Required evidence:** SQL `165_replacement_support_dispute_emails`; unit `homeowner-emails`; browser `homeowner-emails`.
+
 ### DEC-2026-103 — Appointment email to the homeowner; work-confirmed and job-cancelled emails to the provider
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; wording approved the same day ("Approve wording"). **Date:** 2026-12-21.

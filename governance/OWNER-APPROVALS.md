@@ -151,6 +151,12 @@ Josh was then shown, on 2026-12-21, the full text of the three emails (subjects 
 
 It approves the wording as shown, without the 48-hour rule stated. It authorizes no switch, hosted change, pull request or merge.
 
+Asked on 2026-12-21 "What other improvements are next?", Josh was offered three options, each checked against the code and the notification contract first and each described as an in-app notice today with no email: (1) a "Replacement provider email (recommended)": when a provider withdraws and an operator proposes a replacement provider and time, "the homeowner must accept before anything is scheduled"; (2) a "Support reply email": "an email would say a reply is waiting and link to the support page, without quoting the reply"; (3) a "Dispute update email": "the email would say there is an update and point to the dashboard, without the operator's notes or any amount". He was told each would be "one email per event, skipped if no longer true, behind the existing switch, with wording for you to approve first". The answer, verbatim:
+
+> Let's continue the plumbing, and please do 1 through 3, please.
+
+Recorded as [DEC-2026-104](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge. The wording of the three emails is pending his approval. Not said when the options were offered, and found while building: a provider can open a support request too, and that reply email is placed behind the provider switch.
+
 It approves the wording only. It authorizes no switch, hosted change or merge.
 
 Asked on 2026-12-19 "What other improvements are next?", Josh was offered a fix for the "plan-ready edge case": when a plan becomes payable because a separate checkout expired, the homeowner is told late; described as a small change to when the notice fires, needing a database migration and no decision from him. The answer, verbatim:
