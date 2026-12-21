@@ -1,6 +1,6 @@
 # Phase 8 S3 Q-E3-5: one linked format rehearsal before E-3 — DRAFT authorization (TRACE-170)
 
-**Status: draft for Codex review. Not given; nothing has run against any hosted project.** This is the text the owner would give, in their own words or by reference, to authorize the one hosted read that [E-3 draft](PHASE-8-S3-E3-AUTHORIZATION-DRAFT.md) §4 check 7 requires before E-3 can run. It authorizes nothing else: **not E-3 and not E-5.** Evidence and offline results: [S3 record](PHASE-8-S3-SECURITY-HEADERS.md) §18.
+**Status: merged in #322 as `92c0e30` (2026-12-20T15:27:07Z; no GitHub review recorded on the PR). Files pinned to that commit in §5 and §7; Q-R-1..4 recommendations in §9 await Codex's ruling. The authorization is not given and its date is blank; nothing has run against any hosted project.** Final handoff: [S3 record](PHASE-8-S3-SECURITY-HEADERS.md) §19. This is the text the owner would give, in their own words or by reference, to authorize the one hosted read that [E-3 draft](PHASE-8-S3-E3-AUTHORIZATION-DRAFT.md) §4 check 7 requires before E-3 can run. It authorizes nothing else: **not E-3 and not E-5.** Evidence and offline results: [S3 record](PHASE-8-S3-SECURITY-HEADERS.md) §18.
 **Prepared by:** Claude, 2026-12-19 ET, on branch `claude/phase8-s3-q-e3-5-rehearsal` from `main` `7a69459` (#320 merge). The owner's instruction for this branch: "Prepare only the Q-E3-5 CSV format rehearsal required by the merged E-3 runbook §4 check 7. … Return the draft for review. Do not run the hosted rehearsal, E-3, or E-5. Keep CSP report-only. No merge, deployment, migration, or activation."
 **Why:** Q-E3-5 ruling (relayed 2026-12-19 ET; S3 record §17.5): "rehearse the format first". E-3 goes through the Supabase Management API (`--linked`), and its checker refuses any output whose format differs from what it requires. A refusal shows no data but spends E-3's one authorized read. The direct-connection path (`--db-url`) is already tested; the Management API path is not.
 
@@ -120,13 +120,13 @@ A pass satisfies E-3 draft §4 check 7. It does not authorize E-3, which still n
 
 ## 5. Preconditions (R0) the session checks before the query
 
-1. `main` contains the reviewed commit of this branch (`<reviewed-commit>`, filled in after Codex review), and the latest `main` CI run succeeded.
-2. Files at the reviewed commit equal the files run:
-   - `scripts/phase8-s3-q-e3-5-format-rehearsal.sql`: blob `<blob>`;
-   - `scripts/phase8-s3-e3-check.mjs`: blob `<blob>` (the E-3 checker, unchanged by this branch: `a18ea454…` at prepare time);
-   - `scripts/phase8-s3-q-e3-5-expected.csv`: `sha256sum` of the working-tree file equals `15b49e442ec7355d820f84376a743042af2c28f3a09d7d85198bd4dd5a58c5e4`. The working file is checked, not only the blob, so a checkout that converted line endings is caught.
+1. `main` contains the reviewed commit `92c0e3032022b6cd279a726b570ca08d8b6d1503` (#322 merge; `git merge-base --is-ancestor 92c0e30 origin/main`), and the latest `main` CI run succeeded.
+2. Files in `W` (checked out at `92c0e30`) equal the pinned files:
+   - `scripts/phase8-s3-q-e3-5-format-rehearsal.sql`: blob `8c870ada2555837a1e9c75d94a8c611dc7917d17`;
+   - `scripts/phase8-s3-e3-check.mjs`: blob `a18ea454cadb39d9e202c8227791a0d092692e21` (the E-3 checker, unchanged by #322);
+   - `scripts/phase8-s3-q-e3-5-expected.csv`: blob `e2742db5cec3bcf13f87b89db1e7de185caed6a9`, and `sha256sum` of the working-tree file equals `15b49e442ec7355d820f84376a743042af2c28f3a09d7d85198bd4dd5a58c5e4`. The working file is checked, not only the blob, so a checkout that converted line endings is caught.
 
-   At prepare time (`git hash-object`; S3 record §18.5): SQL `8c870ada2555837a1e9c75d94a8c611dc7917d17`; checker `a18ea454cadb39d9e202c8227791a0d092692e21`; fixture `e2742db5cec3bcf13f87b89db1e7de185caed6a9`. They are recomputed on the final commit. `.gitattributes` pins the fixture to LF.
+   Check each with `git -C "$W" hash-object <file>` (the working file, not `HEAD:<file>`). These are the prepare-time blobs (S3 record §18.5), unchanged at the #322 head `4a1f438` and at `92c0e30` (S3 record §19.2). `.gitattributes` pins the fixture to LF.
 3. `npx vitest run scripts/phase8-s3-q-e3-5-rehearsal.test.mjs scripts/phase8-s3-e3-check.test.mjs` passes offline (145 tests at prepare time).
 4. The CLI is the repository's Supabase CLI 2.116.0, the version E-3 will use. The linked project is production, verified the same way as the S1 runs and E-3 §4 check 5: `supabase/.temp/project-ref` matches the owner-confirmed production reference, without printing it.
 5. One session, one ET date, one recorded UTC start time.
@@ -146,9 +146,9 @@ A pass satisfies E-3 draft §4 check 7. It does not authorize E-3, which still n
 
 ## 7. Text for the owner to give (fill in the date)
 
-> I authorize the Q-E3-5 format rehearsal for TRACE-170 Phase 8 S3, on ____-__-__ ET, once, by one session. Run `scripts/phase8-s3-q-e3-5-format-rehearsal.sql` (blob `<blob>`) from reviewed commit `<reviewed-commit>` against the linked production Supabase project, through the Management API, with Supabase CLI 2.116.0 and `supabase db query --linked -o csv`. The query selects fixed synthetic constants and names no table. Use the rehearsal draft §2 command block as written, after the §5 checks pass. Save the output only to the git-ignored `.phase5-local/phase8-s3/` folder.
+> I authorize the Q-E3-5 format rehearsal for TRACE-170 Phase 8 S3, on ____-__-__ ET, once, by one session. Run `scripts/phase8-s3-q-e3-5-format-rehearsal.sql` (blob `8c870ada2555837a1e9c75d94a8c611dc7917d17`) from reviewed commit `92c0e3032022b6cd279a726b570ca08d8b6d1503` against the linked production Supabase project, through the Management API, with Supabase CLI 2.116.0 and `supabase db query --linked -o csv`. The query selects fixed synthetic constants and names no table. Use the rehearsal draft §2 command block as written, after the §5 checks pass. Save the output only to the git-ignored `.phase5-local/phase8-s3/` folder.
 >
-> Compare the saved output with `scripts/phase8-s3-q-e3-5-expected.csv` (SHA-256 `15b49e442ec7355d820f84376a743042af2c28f3a09d7d85198bd4dd5a58c5e4`) and pass it through `scripts/phase8-s3-e3-check.mjs` (blob `<blob>`) with the synthetic reference, as the block does. Nobody opens the saved output or error file. Record only what the draft §3 allows.
+> Compare the saved output with `scripts/phase8-s3-q-e3-5-expected.csv` (SHA-256 `15b49e442ec7355d820f84376a743042af2c28f3a09d7d85198bd4dd5a58c5e4`) and pass it through `scripts/phase8-s3-e3-check.mjs` (blob `a18ea454cadb39d9e202c8227791a0d092692e21`) with the synthetic reference, as the block does. Nobody opens the saved output or error file. Record only what the draft §3 allows.
 >
 > Whether it passes or fails, stop after this one run. No retry, no edited SQL or fixture, no other query, and no write, migration, merge, deployment or configuration change. This does not authorize E-3 or E-5. CSP stays report-only.
 
@@ -164,3 +164,12 @@ S3 record, a new dated subsection; E-3 draft §4 check 7 (satisfied or not); the
 | Q-R-2 | Failure detail: on `exit=3` only the error class is recorded, as for E-3, although this query reads no stored data. Keep that, or may the owner (not the agent) read the `.err` file after a failed rehearsal? |
 | Q-R-3 | Interval: should E-3 §4 check 7 also require that the rehearsal ran with the same CLI version within a set number of days of E-3, so that a CLI or API change between the two is less likely? |
 | Q-R-4 | `exit=4` (bytes differ, checker passes): treated as a failed rehearsal. Agree, or should Codex be able to accept it from the `shape:` line alone (for example, a missing trailing LF)? |
+
+**Recommendations (Claude, 2026-12-20 ET, final review handoff; for Codex to rule; none is a ruling).** None changes the §2 block, §3, §4 or the §7 text. Only Q-R-3 would change another document, the E-3 draft, and only if accepted.
+
+| # | Recommendation | Why |
+|---|---|---|
+| Q-R-1 | **Keep 53 rows.** Record size as a limit, as §6 already does. | The rehearsal tests how rows are rendered, not how many fit. The 53 rows already cover every row form E-3 prints: origin rows with count `-`, label rows with counts from `0` to `1024`, a port, an IP address, the synthetic project reference and a second reference, and every label. More literal rows would add length but no new character or code path. E-3's own checker refuses above 200 origins per field, so its output is at most 844 rows (44 + 4 × 200). Testing size would need new SQL and a new fixture, so a new review, not an edit to this authorization. |
+| Q-R-2 | **Keep the class only, and nobody opens `.err` during this run.** | This is the E-3 rule. `.err` can hold CLI or Management API text that names the project or account, and nothing the record needs comes from it. If the rehearsal fails, E-3 stays blocked either way. Whether the owner then reads `.err` is a separate decision made afterwards, outside this authorization, so §7 stays as written. |
+| Q-R-3 | **Yes, and add it to E-3 §4 check 7 when E-3's authorization is prepared.** The rehearsal pass must have used the same CLI (2.116.0) and the same linked project, and E-3 must run within 7 ET days of the pass. Otherwise a new rehearsal needs its own authorization. | The CLI is pinned in the repository, but the Management API changes on Supabase's side, so a shorter gap makes it less likely the format changed in between. E-3 already needs its own dated authorization, so the window only limits how far apart the two dates can be. Not applied here: it changes the E-3 draft, not this one. |
+| Q-R-4 | **Agree: `exit=4` fails, and the `shape:` line alone cannot clear it.** | The `shape:` line prints counts only, by design, so it cannot show which bytes differ. A harmless missing trailing LF looks the same as changed values the checker cannot know about: it checks form and order, not the constants' counts. Telling them apart means reading the file, which this authorization forbids. After `exit=4`, E-3 stays blocked until Codex and the owner decide the next step (for example, a new rehearsal with a reviewed, wider `shape:` line). |
