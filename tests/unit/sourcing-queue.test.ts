@@ -32,6 +32,13 @@ describe("parseSourcingQueue", () => {
     ] });
   });
 
+  it("accepts a request awaiting its first offer, alone and beside the earlier kinds (DEC-2026-105)", () => {
+    const first = item({ request_id: B, kind: "awaiting_first_offer", related_event: "request_created", offer_terms_block: false });
+    const expected = { requestId: B, kind: "awaiting_first_offer", relatedEventAt: "2026-11-27T14:00:00+00:00", relatedEvent: "request_created", planVisit: false, offerTermsBlock: false };
+    expect(parseSourcingQueue(answer([first]))?.items).toEqual([expected]);
+    expect(parseSourcingQueue(answer([item(), first]))?.items.map((row) => row.kind)).toEqual(["exhausted", "awaiting_first_offer"]);
+  });
+
   it("accepts an empty queue", () => {
     expect(parseSourcingQueue(answer([]))).toEqual({ checkedAt: "2026-11-27T15:00:00+00:00", items: [] });
   });
@@ -43,6 +50,8 @@ describe("parseSourcingQueue", () => {
   it.each([
     ["an unknown kind", { kind: "sourcing" }],
     ["kind relabeled", { kind: "no_provider" }],
+    ["the stored matching state as a kind", { kind: "awaiting_match" }],
+    ["a near miss of the first-offer kind", { kind: "awaiting_offer" }],
     ["an unknown related event", { related_event: "since" }],
     ["revision 1's basis name", { related_event: "last_offer_closed" }],
     ["a missing time", { related_event_at: null }],
@@ -71,9 +80,9 @@ describe("wording", () => {
   it("labels every kind and every related event", () => {
     expect(Object.keys(KIND_LABEL).sort()).toEqual([...SOURCING_KINDS].sort());
     expect(Object.keys(RELATED_EVENT_LABEL).sort()).toEqual([...RELATED_EVENTS].sort());
-    expect(KIND_LABEL).toEqual({ exhausted: "No provider accepted", awaiting_consent: "Awaiting fallback consent", legacy_sourcing: "Legacy sourcing" });
+    expect(KIND_LABEL).toEqual({ exhausted: "No provider accepted", awaiting_consent: "Awaiting fallback consent", legacy_sourcing: "Legacy sourcing", awaiting_first_offer: "Awaiting first offer" });
     expect(RELATED_EVENT_LABEL).toEqual({ provider_operation: "Provider cancel or no-show recorded", offer_closed: "Offer last closed", request_created: "Request created" });
-    expect(new Set(Object.values(KIND_LABEL)).size).toBe(3);
+    expect(new Set(Object.values(KIND_LABEL)).size).toBe(4);
   });
 
   it("never presents the time as an entry time, a bound, an age or a deadline (SG-2, OD-6)", () => {
@@ -88,6 +97,12 @@ describe("wording", () => {
   it("never says or implies no provider is available for awaiting_consent (SG-8)", () => {
     expect(KIND_LABEL.awaiting_consent).not.toMatch(/no provider|unavailable|none|exhaust/i);
     expect(KIND_LABEL.awaiting_consent).not.toBe(KIND_LABEL.exhausted);
+  });
+
+  it("never says or implies that matching ran, that no provider is available or that a first offer is late (DEC-2026-105)", () => {
+    expect(KIND_LABEL.awaiting_first_offer).toBe("Awaiting first offer");
+    const row = [KIND_LABEL.awaiting_first_offer, relatedEventText({ relatedEvent: "request_created", relatedEventAt: "2026-11-27T14:00:00+00:00" })].join(" ");
+    expect(row).not.toMatch(/match|search|no provider|unavailable|not available|exhaust|\blate\b|overdue|delay|stuck/i);
   });
 
   it("names the event's basis beside its time", () => {
