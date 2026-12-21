@@ -229,6 +229,46 @@ describe("the provider job-offer email (TRACE-193)", () => {
   });
 });
 
+describe("the appointment and provider emails (TRACE-194)", () => {
+  const base = "https://example.test/";
+  const appointment = homeownerEmailMessage("appointment_set", base)!;
+  const confirmed = homeownerEmailMessage("provider_work_confirmed", base)!;
+  const cancelled = homeownerEmailMessage("provider_job_cancelled", base)!;
+
+  it("appointment: says one was set or changed, gives no date or time, and points to the dashboard", () => {
+    expect(appointment.subject).toBe("Your Mercurius appointment is set");
+    expect(appointment.text).toContain("An appointment has been set or changed for one of your Mercurius services.");
+    expect(appointment.text).toContain("Open your dashboard to see the date and time: https://example.test/dashboard");
+    expect(appointment.text).toContain("Your dashboard always shows the current appointment.");
+    expect(appointment.text).not.toMatch(/\d{1,2}:\d{2}|\b(am|pm|EDT|EST)\b|\$\d|remind/i);
+    expect(appointment.text).toContain("you have a service request with Mercurius");
+  });
+
+  it("work confirmed: tells the provider, points to earnings, and promises no payout", () => {
+    expect(confirmed.subject).toBe("A homeowner confirmed your completed job");
+    expect(confirmed.text).toContain("The homeowner confirmed that one of your Mercurius jobs is complete.");
+    expect(confirmed.text).toContain("Open your earnings to see where it stands: https://example.test/vendor/earnings");
+    expect(confirmed.text).toContain("Payout is handled separately.");
+    expect(confirmed.text).not.toMatch(/\$\d|\d+ ?(hours|days)|weekly|ACH|will be paid|guarantee|remind/i);
+  });
+
+  it("job cancelled: tells the provider and names no homeowner, reason or amount", () => {
+    expect(cancelled.subject).toBe("A Mercurius job you accepted was cancelled");
+    expect(cancelled.text).toContain("A job you accepted on Mercurius has been cancelled.");
+    expect(cancelled.text).toContain("Open your jobs to see which one: https://example.test/vendor/jobs");
+    expect(`${cancelled.subject}\n${cancelled.text}`).not.toMatch(/homeowner|customer|address|refund|fee|\$\d|reason|remind/i);
+  });
+
+  it("the two provider emails use the provider footer, the same as the job-offer email", () => {
+    const tail = (text: string) => text.split("\n").slice(-3).join("\n");
+    const offer = homeownerEmailMessage("provider_offer", base)!;
+    for (const message of [confirmed, cancelled]) {
+      expect(tail(message.text)).toBe(tail(offer.text));
+      expect(message.text).not.toContain("you have a service request with Mercurius");
+    }
+  });
+});
+
 describe("idempotency key", () => {
   it("is one key per notice, whatever the attempt", () => {
     expect(homeownerEmailKey(first)).toBe(`homeowner-email:v1:${first}`);
