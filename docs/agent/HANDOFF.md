@@ -6,6 +6,13 @@
 - **For Codex:** the cancellation email is limited to jobs past the offer stage (the in-app notice is wider); the work-confirmed email says "Payout is handled separately" and states no 48-hour rule; no appointment email to the provider; the `withdrawal_target` constraint is replaced by `operation_target`; `homeowner_email_claim` replaced again. The two in-app notice defects (N-REQ-03 copy, G3-04) were not touched: they belong to the K-4 money-reviewed package.
 - **Not verified:** any real send. **Still off:** every email switch.
 
+# Phase 8 S3 Q-E3-5: final review handoff (TRACE-170) — 2026-12-20 ET
+
+- **Base:** `main` `92c0e30` (#322 merge, no GitHub review recorded). Branch `claude/phase8-s3-q-e3-5-handoff`, worktree `../mm-phase8-q-e3-5-handoff`. Governance text only.
+- **Done:** the rehearsal SQL `8c870ada`, fixture `e2742db5` (SHA-256 `15b49e44…`) and checker `a18ea454` are pinned to `92c0e30` in the [rehearsal draft](../../governance/PHASE-8-S3-Q-E3-5-REHEARSAL-DRAFT.md) §5 and §7. Q-R-1..4 recommendations are in its §9. Record: [S3](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §19.
+- **Evidence:** 145/145 offline on `92c0e30`; the checker on the fixture matches §3 exactly; the CLI 2.116.0 update notice goes to stderr only; main CI 50643801706 on `92c0e30` success.
+- **Open:** Codex rules on Q-R-1..4. The owner dates and gives the §7 authorization separately.
+- **Not done:** rehearsal, E-3, E-5; any hosted read; merge, deployment, migration, activation. CSP report-only.
 # Provider job-offer email (TRACE-193) — 2026-12-21
 
 - **Base:** branch `claude/provider-offer-email`, started on `claude/provider-choice-email`; PR #327 has since merged and `main` is merged in.
