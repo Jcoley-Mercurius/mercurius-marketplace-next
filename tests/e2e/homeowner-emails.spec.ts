@@ -118,13 +118,13 @@ test("the provider email switch is shown, and a provider job-offer email is name
     runs: 0, reply: { status: 200, body: {} },
   };
   await open(page, state);
-  await expect(page.getByText("Provider emails are off: providers are not emailed about job offers.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Provider emails are off: providers are not emailed.", { exact: false })).toBeVisible();
   await expect(page.getByText("Provider emails on", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Job offer (provider) · Result unknown")).toBeVisible();
   state.overview = { ...state.overview, provider_enabled: true };
   await page.getByRole("button", { name: "Refresh" }).click();
   await expect(page.getByText("Provider emails on", { exact: true })).toBeVisible();
-  await expect(page.getByText("Provider emails are on: a provider is emailed when a job offer is made to them.")).toBeVisible();
+  await expect(page.getByText("Provider emails are on: a provider is emailed about a new job offer, a completion the homeowner confirmed and a cancelled job.")).toBeVisible();
   await accessible(page);
 });
 
@@ -174,8 +174,8 @@ test("the provider-confirmed, quote-ready and cancellation emails are named when
   const row = (n: number, kind: string, state: string) => ({ ...ATTENTION, id: `bbbbbbbb-0000-4000-8000-00000000000${n}`, kind, state });
   const state = {
     overview: {
-      enabled: true, waiting: 0, counts: { failed: 3, unknown: 3 },
-      needs_attention: [row(1, "provider_confirmed", "failed"), row(2, "quote_ready", "unknown"), row(3, "service_cancelled", "failed"), row(4, "provider_withdrew", "unknown"), row(5, "no_provider", "failed"), row(6, "provider_choice", "unknown")],
+      enabled: true, waiting: 0, counts: { failed: 5, unknown: 4 },
+      needs_attention: [row(1, "provider_confirmed", "failed"), row(2, "quote_ready", "unknown"), row(3, "service_cancelled", "failed"), row(4, "provider_withdrew", "unknown"), row(5, "no_provider", "failed"), row(6, "provider_choice", "unknown"), row(7, "appointment_set", "failed"), row(8, "provider_work_confirmed", "unknown"), row(9, "provider_job_cancelled", "failed")],
     },
     runs: 0,
     reply: { status: 200, body: {} },
@@ -190,6 +190,10 @@ test("the provider-confirmed, quote-ready and cancellation emails are named when
   await expect(page.getByText("Not available yet · Refused")).toBeVisible();
   // TRACE-192 (DEC-2026-101).
   await expect(page.getByText("Provider choice needed · Result unknown")).toBeVisible();
+  // TRACE-194 (DEC-2026-103).
+  await expect(page.getByText("Appointment set · Refused")).toBeVisible();
+  await expect(page.getByText("Work confirmed (provider) · Result unknown")).toBeVisible();
+  await expect(page.getByText("Job cancelled (provider) · Refused")).toBeVisible();
   await expect(page.getByText("homeowner@example.invalid")).toHaveCount(0);
   await accessible(page);
 });

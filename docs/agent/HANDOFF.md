@@ -1,3 +1,11 @@
+# Appointment and provider emails (TRACE-194) — 2026-12-21
+
+- **Base:** branch `claude/appointment-provider-emails`, started on `claude/provider-offer-email`; PRs #327 and #328 have since merged and `main` is merged in.
+- **Owner decision:** DEC-2026-103 — "Yes lets do 1-3". Wording approved ("Approve wording").
+- **Done:** migration `20270105001000` — `appointment_set` (homeowner; trigger on `job_operations`), `provider_work_confirmed` and `provider_job_cancelled` (provider; triggers on `service_requests`; behind the provider switch); claim skips each when no longer true; wording in `homeownerEmailMessage`; three operator page labels; SQL 164.
+- **For Codex:** the cancellation email is limited to jobs past the offer stage (the in-app notice is wider); the work-confirmed email says "Payout is handled separately" and states no 48-hour rule; no appointment email to the provider; the `withdrawal_target` constraint is replaced by `operation_target`; `homeowner_email_claim` replaced again. The two in-app notice defects (N-REQ-03 copy, G3-04) were not touched: they belong to the K-4 money-reviewed package.
+- **Not verified:** any real send. **Still off:** every email switch.
+
 # Phase 8 S3 Q-E3-5: final review handoff (TRACE-170) — 2026-12-20 ET
 
 - **Base:** `main` `92c0e30` (#322 merge, no GitHub review recorded). Branch `claude/phase8-s3-q-e3-5-handoff`, worktree `../mm-phase8-q-e3-5-handoff`. Governance text only.
