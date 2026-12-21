@@ -273,7 +273,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 ### DEC-2026-103 — Appointment email to the homeowner; work-confirmed and job-cancelled emails to the provider
 
-**Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; **wording pending owner approval**. **Date:** 2026-12-21.
+**Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; wording approved the same day ("Approve wording"). **Date:** 2026-12-21.
 
 **Source of approval.** "Yes lets do 1-3", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with the three options as offered.
 
@@ -288,7 +288,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 - **Switches.** The appointment email follows the homeowner email switch. The two provider emails also need the provider switch of DEC-2026-102 (`provider_enabled`), so turning that one switch on now starts three provider emails, not one. Every switch stays off. Test mode (DEC-2026-099) holds all three back.
 - **No date or time in the appointment email (DEC-2026-076).** It says an appointment was set or changed and points to the dashboard. The in-app notice carries the Eastern time and the operator's reason; the email carries neither.
 - **The provider is not emailed about the appointment.** The option offered and chosen was the homeowner's email. The provider's in-app notice for N-APT-01 is unchanged.
-- **Payout wording.** The work-confirmed email says "Payout is handled separately", as the in-app notice does. It states no amount, no 48-hour eligibility and no payout day, although those are approved policy (payout eligible 48 hours after homeowner-confirmed completion; weekly ACH), because a dispute or hold can change them after the email is sent. The owner may ask for the rule to be stated.
+- **Payout wording.** The work-confirmed email says "Payout is handled separately", as the in-app notice does. It states no amount, no 48-hour eligibility and no payout day, although those are approved policy (payout eligible 48 hours after homeowner-confirmed completion; weekly ACH), because a dispute or hold can change them after the email is sent. The owner was offered the rule stated instead and approved the wording without it.
 - **Only accepted jobs (found while building).** A provider holding an offer they have not answered is already on the request, and the existing in-app notice tells them "A job assigned to you was cancelled" if the homeowner cancels then. The email is not sent in that case: only when the job had left the offer stage. A provider who withdrew is no longer on the request and is not emailed.
 - **A confirmed job is closed out at once.** `homeowner_confirm_completion` moves the job through `homeowner_confirmed` to `completed` in one command; the email is queued on the first step and is still true after the second.
 - **Recurring visits.** `admin_record_appointment` refuses recurring visits, so no appointment email exists for them. Each visit's confirmation and each accepted visit's cancellation emails the provider.

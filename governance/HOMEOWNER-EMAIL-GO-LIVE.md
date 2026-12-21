@@ -20,8 +20,8 @@ Nine emails to homeowners, each one email for one recorded event, alongside the 
 | Your choice is needed | the preferred provider can't take the request and another eligible provider needs the homeowner's consent | `vendor_decline_job`, `consent_to_provider_fallback`, in SQL 162 |
 | Appointment set | an operator records or changes the appointment; no date or time in the email (TRACE-194) | `admin_record_appointment`, in SQL 164 |
 
-Decisions: DEC-2026-090 to -101, and -103 for the ninth. Wording: approved by the owner for the
-first eight (OWNER-APPROVALS); pending for "Appointment set".
+Decisions: DEC-2026-090 to -101, and -103 for the ninth. Wording: approved by the owner for all nine
+(OWNER-APPROVALS).
 
 ## 2. What the rehearsal proved, and what it did not
 

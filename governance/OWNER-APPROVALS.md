@@ -143,7 +143,13 @@ Asked on 2026-12-21 "What other improvements are next?", Josh was offered three 
 
 > Yes lets do 1-3
 
-Recorded as [DEC-2026-103](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge. The wording of the three emails is pending his approval.
+Recorded as [DEC-2026-103](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge.
+
+Josh was then shown, on 2026-12-21, the full text of the three emails (subjects "Your Mercurius appointment is set", "A homeowner confirmed your completed job" and "A Mercurius job you accepted was cancelled", and the bodies in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`, kinds `appointment_set`, `provider_work_confirmed` and `provider_job_cancelled`). He was told that the work-confirmed email says "Payout is handled separately" and does not state the 48-hour rule or weekly payout, and that "if you want the rule stated, say so and I'll add it"; that the cancellation email goes only for jobs the provider had accepted; that one provider switch now covers three emails; that the provider gets no appointment email; that an email no longer true is skipped; and that there are no reminders. Asked "Do you approve the wording of these three emails?", the answer, verbatim:
+
+> Approve wording
+
+It approves the wording as shown, without the 48-hour rule stated. It authorizes no switch, hosted change, pull request or merge.
 
 It approves the wording only. It authorizes no switch, hosted change or merge.
 
