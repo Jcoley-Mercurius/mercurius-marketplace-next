@@ -125,7 +125,13 @@ Asked on 2026-12-21 "What other improvements are next?", Josh was offered a "Pro
 
 > Provider offer email
 
-Recorded as [DEC-2026-102](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge. The wording was shown after the build; its approval is recorded below once given.
+Recorded as [DEC-2026-102](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge.
+
+Josh was then shown, on 2026-12-21, the full text of the email (subject "You have a new job offer on Mercurius" and the body in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`, kind `provider_offer`). He was told that it is sent once per offer to the provider it was made to, that it is skipped once the offer is answered, expired or released, that it leaves out the homeowner, address, service, price and any clock time, that provider emails need their own switch as well as the homeowner one and both are off, that test mode covers it, that there is no reminder, that a recurring service emails its provider for every visit ("If you'd rather email only the first offer of a recurring service, say so and I'll change it"), and that it shares the homeowner outbox and operator page. Asked "Do you approve this wording for the provider job-offer email?", the answer, verbatim:
+
+> Yes approve wording
+
+It approves the wording; the every-visit behavior was left as built. It authorizes no switch, hosted change or merge.
 
 It approves the wording only. It authorizes no switch, hosted change or merge.
 

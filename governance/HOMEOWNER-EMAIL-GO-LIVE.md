@@ -103,5 +103,5 @@ sending. Neither undoes an email already sent.
   switch, `provider_enabled`, which this checklist leaves off. Step 4 does not turn it on. Turning
   it on is a separate owner-authorized step: `update private.homeowner_email_settings set
   provider_enabled = true;`, and off again with `false`. It works only while the email switch is
-  also on. Test mode holds provider emails back too. Wording: approval pending.
+  also on. Test mode holds provider emails back too. Wording: approved by the owner.
 - Vercel Hobby runs the scheduled sweep once a day (14:00 UTC); the within-seconds path is step 3.

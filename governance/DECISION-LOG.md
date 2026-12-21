@@ -273,7 +273,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 ### DEC-2026-102 — Provider email when a job offer is made to them
 
-**Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build. **Wording: shown to the owner, approval pending.** **Date:** 2026-12-21.
+**Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; wording approved the same day ("Yes approve wording"). **Date:** 2026-12-21.
 
 **Source of approval.** "Provider offer email", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with what was offered.
 
