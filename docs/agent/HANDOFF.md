@@ -5,6 +5,14 @@
 - **Done:** migration `20270107001000` — `private.email_preferences`, `private.email_preference_allows`, `public.my_email_preferences`, `public.set_my_email_preferences`, claim restated with the personal setting checked first; `ServiceEmailSettings` card on `/account` and `/vendor/profile`; grouping and copy in `src/lib/serviceEmailSettings.ts`; SQL 166.
 - **For Codex:** unlisted kinds are always sent, so a new kind needs a decision to become optional; the grouping lives in two places (SQL function and `serviceEmailSettings.ts`), tied by the unit test and SQL 166; the switch is not disabled while saving (a disabled control dropped keyboard focus) and ignores input until the save returns; the emails' footers do not mention the setting; `homeowner_email_claim` replaced again.
 - **Not verified:** any real send. **Still off:** every email switch.
+# Phase 8 S3 E-3: stored URL origins run once, checker passed (TRACE-170) — 2026-12-22 ET
+
+- **Base:** `main` `e50bd9f` (#335 merge; CI 51091830920 success). Branch `claude/phase8-s3-e3-result`. Governance text only.
+- **Done:** the one authorized E-3 read ran 15:43:38–15:43:41Z with the owner's pins (`e50bd9f`, SQL `d6f763a0`, checker `a18ea454`): `# check passed`, `exit=0`. Record: [S3](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §21. The authorization is spent.
+- **Finding (four fields, this snapshot only):** the only stored origin is `https://<ref>.supabase.co` (gallery and logo), already in the report-only `img-src`; no direct-video or dispute-photo values; all label counts 0.
+- **Rehearsal acceptance:** given by Codex in chat before the December 22 authorization, as relayed by the owner; #335 has no GitHub review entry.
+- **Open:** Codex reviews the E-3 result; the text of the Codex dispositions (Q-R-1..4, Q-E3-3, Q-E3-4, O-E3-1..3) goes into §21.5; Q-S3-7 is not decided.
+- **Not done:** E-5; any second read; deployment, migration, activation. CSP report-only.
 
 # Phase 8 S3 Q-E3-5: format rehearsal run once, PASS (TRACE-170) — 2026-12-21 ET
 
