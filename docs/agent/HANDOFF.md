@@ -3,9 +3,17 @@
 - **Base:** branch `claude/phase9-first-offer-reader` from `main` `9a75b6b`. Phase 9 readiness; independent of Phase 8 closeout. DEC-2026-105.
 - **Done, live (#331, PR #333):** the client accepts the kind; verified on the production domain 2026-12-22 UTC.
 - **Built, not released (#332):** migration `20270108001000` replaces only `admin_sourcing_queue()`; SQL 167 new, SQL 134 and 108 changed on purpose. Restore text and rehearsal: [record](../../governance/PHASE-9-SOURCING-FIRST-OFFER.md) §4.
-- **Next:** Codex review. Hosted preflight, push, merge and readback each need the owner. Mind the order with #334 (`20270106001000`) and #336 (`20270107001000`).
+- **Next:** Codex review. Hosted preflight, push, merge and readback each need the owner. Release after #336 (`20270107001000`), or renumber.
 - **Restore the reader before any client rollback past #331.**
 - **Findings outside the slice:** an offer can hide an unrecorded deposit review (F-1); "Release match" looks unusable for operators (F-2).
+
+# Replacement, support-reply and dispute emails (TRACE-195) — 2026-12-21
+
+- **Base:** branch `claude/replacement-support-dispute-emails`, on `main` after PR #330 merged (migration `20270105001000` is on `main`).
+- **Owner decision:** DEC-2026-104 — "Let's continue the plumbing, and please do 1 through 3, please." Wording approved ("Approve wording").
+- **Done:** migration `20270106001000` — `replacement_proposed` (trigger on `job_replacement_proposals`), `support_reply` / `provider_support_reply` (trigger on `support_ticket_messages`), `dispute_update` (trigger on `disputes`); columns `proposal_id`, `message_id`, `dispute_id`; claim skips each when no longer true; wording in `homeownerEmailMessage`; four operator page labels; SQL 165.
+- **For Codex:** a provider's support reply is behind the provider switch (now four provider emails); support replies are ordered by queue time because messages are append-only and carry transaction time (SQL 165 shifts one fixture time with triggers off, in a rolled-back transaction); the dispute email does not distinguish update from decision; a decision on an appeal that changes no status sends nothing; `homeowner_email_claim` replaced again.
+- **Not verified:** any real send. **Still off:** every email switch.
 
 # Appointment and provider emails (TRACE-194) — 2026-12-21
 

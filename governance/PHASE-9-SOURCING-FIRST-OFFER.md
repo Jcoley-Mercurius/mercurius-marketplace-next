@@ -97,12 +97,12 @@ grant execute on function public.admin_sourcing_queue() to authenticated;
 
 - **Unchanged:** `admin_operations_summary()` `5d98e8493d8ccbf6bbd561f3db003710`, as recorded for 7.5G-2. The other 935 functions in `public` and `private` (matcher and 209 money functions included), relation grants, policies and triggers have the same fingerprints with the change applied and with the original restored.
 - **Full SQL suite:** 157 of 158 files passed on the first run (11,259 tests). The one failure, SQL 108's "every summarized count equals its queue", compared the Sourcing count with zero because the test did not map that queue; it now reads the queue, and passes 154/154 alone. The same test passes unmodified on the original reader.
-- **Clean replay:** the PR's CI (`Reconstruct database`, then the full suite). It was not repeated locally.
+- **Clean replay:** the PR's CI run 50963826859 on `0068270` replayed every migration from empty and passed the full suite: 158 files, 11,259 tests.
 
 ## 6. Release steps (each needs the owner's authorization at the time)
 
 1. Codex review.
-2. **Migration order.** Open PRs #334 and #336 hold `20270106001000` and `20270107001000`. If this one reaches hosted first, those become older than the last applied migration, and a plain `supabase db push` refuses them. Release this after them, or renumber.
+2. **Migration order.** Open PR #336 holds `20270107001000`. If this one reaches hosted first, that one becomes older than the last applied migration, and a plain `supabase db push` refuses it. Release this after #336, or renumber. (#334, `20270106001000`, is already on `main`.)
 3. Read-only hosted preflight: `20270108001000` is not applied; the reader's fingerprint is `195b245c…`; `supabase db push --linked --dry-run` lists only this migration.
 4. Push the migration, then merge (DEC-2026-037). A merge also applies pending migrations, because the Supabase integration deploys `main`; do not merge as a way to test.
 5. Read back: fingerprint `b4851f20…` and grants; `/admin/sourcing` loads; its count equals the overview's Sourcing count. Record counts only.
