@@ -291,7 +291,7 @@ The soft launch requires named queues:
 | Queue | Entry condition | Proposed owner outcome |
 |---|---|---|
 | Coverage interest | Unsupported ZIP/service demand | Aggregate demand; send no availability promise. |
-| Sourcing | No eligible provider or exhausted offers | Find supply or close transparently by deadline. |
+| Sourcing | No eligible provider or exhausted offers, or a pending request awaiting its first provider offer that meets X-2 ([7.5G-2 plan §3](../governance/PHASE-7-SOURCING-QUEUE-PLAN-7-5G-2.md); amended 2026-12-21, DEC-2026-105) | Find supply or close transparently by deadline. |
 | Quote aging | Quote not received/accepted by threshold (CFG-015: proposal 24 h, operator send 4 h, homeowner 12 h) | Prompt, reassign, extend, or close with notice; the queue item itself changes nothing. |
 | Schedule exception | Conflict, reschedule, no-show | Apply approved policy and restore a valid plan. |
 | Payment exception | Failure, mismatch, webhook/reconciliation issue (CFG-015: immediate; confirmed failure aged at 24 h) | Correct without duplicate charge or hidden balance. |

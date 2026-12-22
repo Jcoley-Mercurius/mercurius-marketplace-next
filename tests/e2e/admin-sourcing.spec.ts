@@ -4,7 +4,8 @@
 // labels and both markers, empty, error and access-denied states, no control other than Refresh and
 // no per-row link (SG-9), and that opening and refreshing send no Supabase data request other than
 // the reader and the shell's has_role check (no expire_stale_matches, no matcher, no table read).
-// The database contract is SQL 134.
+// The database contract is SQL 134. DEC-2026-105 (TRACE-196): "Awaiting first offer" is served here
+// from synthetic values only; no reader returns that kind until the database slice ships.
 import { test, expect, type Page, type Request } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { syntheticSession } from "../fixtures/browser-session";
@@ -79,6 +80,27 @@ for (const width of [1440, 320]) {
     await expect.poll(() => rows(page, width)).toEqual(EXPECTED);
     await expect(page.getByText(/\bsince\b|waiting since|longest|at least|lower bound|overdue|\bdue\b/i)).toHaveCount(0);
     await accessible(page);
+  });
+}
+
+for (const width of [1440, 320]) {
+  test(`shows a request awaiting its first offer beside the earlier kinds, read-only (${width}px)`, async ({ page }) => {
+    const first = { request_id: id(5), kind: "awaiting_first_offer", related_event_at: "2026-11-27T14:30:00+00:00", related_event: "request_created", plan_visit: false, offer_terms_block: false };
+    const { calls, data } = await open(page, [{ json: { checked_at: T, items: [...ITEMS, first] } }, { json: { checked_at: T, items: [first] } }], { width });
+    const shown = [id(5), "Awaiting first offer", "Request created · Nov 27, 2026, 9:30 AM Eastern", "—"];
+    await expect(page.getByRole("heading", { level: 2, name: "5 requests" })).toBeVisible();
+    await expect(page.getByText(DESCRIPTION, { exact: true })).toBeVisible();
+    await expect.poll(() => rows(page, width)).toEqual([...EXPECTED, shown]);
+    const main = page.getByRole("main");
+    await expect(main.getByRole("button")).toHaveText(["Refresh"]);
+    await expect(main.getByRole("link")).toHaveCount(0);
+    await accessible(page);
+    await main.getByRole("button", { name: "Refresh" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "1 request" })).toBeVisible();
+    await expect.poll(() => rows(page, width)).toEqual([shown]);
+    await expect(main.getByText(/no provider|unavailable|not available|overdue|\blate\b|\bsince\b/i)).toHaveCount(0);
+    expect(calls).toEqual(["POST", "POST"]);
+    expect([...new Set(data)].sort()).toEqual(["POST /rest/v1/rpc/admin_operations_alert_status", "POST /rest/v1/rpc/admin_sourcing_queue", "POST /rest/v1/rpc/has_role"]);
   });
 }
 
