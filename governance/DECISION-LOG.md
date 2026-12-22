@@ -271,6 +271,30 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-105 — Requests awaiting a first offer appear in the admin Sourcing queue
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-21 (America/New_York). **Date:** 2026-12-21.
+
+**Source of approval.** The owner's two instructions of 2026-12-21, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Sourcing: requests awaiting a first offer — 2026-12-21").
+
+**Decision.**
+
+1. The admin-only Sourcing queue also lists pending requests awaiting their first provider offer, quote and fixed-price, under the label "Awaiting first offer". MPS §9 and X-2 of the [7.5G-2 plan](PHASE-7-SOURCING-QUEUE-PLAN-7-5G-2.md) are amended.
+2. They appear immediately, including during the normal interval between saving a quote request and starting matching. An entry does not mean the request is late.
+3. A deposit quote may appear in both Sourcing and Quote Aging when each entry represents distinct work. Within Sourcing, each request has exactly one entry.
+4. The X-2 conditions decide entry, with **no provider eligibility check**.
+
+**Context.** A quote request is saved before the browser starts matching in a separate call; if that call never happens, the request waits unseen. A fixed-price request waits for an operator's offer. X-2 excluded both because "no search has finished". `awaiting_match` alone supplies no evidence about whether matching ran.
+
+**Alternatives considered.** Listing only requests with an eligible provider (not chosen: it would hide the requests with no supply). A grace period before a new request is listed (not chosen: a new timing rule).
+
+**What it is not.** No automatic matching, scheduler, notification, customer copy, deadline, aging or priority; no new operator command, link or control. The queue stays read-only, and its approved name and description stand (DEC-2026-070). OD-3, OD-4b and OD-6 stay open. `rematch_failed` stays in offers at other terms.
+
+**Release.** Client first ([#331](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/issues/331)); the reader change ([#332](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/issues/332)) waits until that client is verified live on the production domain. Until then the reader does not return the new kind.
+
+**MPS impact:** §9 Sourcing entry condition. **MDS impact:** one label on the admin Sourcing page. **MTS impact:** none in #331; one reader function restated in #332. **Data/payment/security impact:** none; reads only, admin only.
+
+**Required evidence:** unit `sourcing-queue`, browser `admin-sourcing` (#331); SQL 134 and a rehearsed reader restore (#332). **Supersedes:** X-2's original wording only.
 ### DEC-2026-103 — Appointment email to the homeowner; work-confirmed and job-cancelled emails to the provider
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; wording approved the same day ("Approve wording"). **Date:** 2026-12-21.
