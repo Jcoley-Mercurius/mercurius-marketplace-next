@@ -151,7 +151,13 @@ He was shown the grouping recorded in [DEC-2026-105](DECISION-LOG.md): for homeo
 
 > Approve the grouping as drafted
 
-It approves the grouping, the defaults and the placement of "Provider withdrew" as drafted. It authorizes no switch, hosted change, pull request or merge, and no change to any email's wording. The wording of the two settings cards has been shown to him and is not yet approved.
+It approves the grouping, the defaults and the placement of "Provider withdrew" as drafted. It authorizes no switch, hosted change, pull request or merge, and no change to any email's wording.
+
+Josh was then shown, on 2026-12-21, the full wording of the two settings cards as it stands in `src/lib/serviceEmailSettings.ts` and `src/components/account/ServiceEmailSettings.tsx`: titles "Service emails" and "Job emails", the switches "Booking updates" and "Job updates" with the sentence under each, the saved messages, the "Always sent" lists with their reasons, and the two error messages. He was told that the emails themselves do not mention the setting and that their approved footers are untouched, "so I've left it for you to decide". The answer, on 2026-12-22, verbatim:
+
+> Approve card wording
+
+It approves the card wording as shown. It authorizes no change to any email's wording, no switch, hosted change, pull request or merge.
 
 Asked on 2026-12-21 "What other improvements are next?", Josh was offered three options, each checked against the code and the notification contract first: (1) an "Appointment set email (recommended)": when an operator records or changes the appointment the homeowner gets an in-app notice but no email, and "under the standard wording rule the email would not state the time; it would point to the dashboard"; (2) a "Provider email when the homeowner confirms the work": in-app notice today, no email, "the event that starts the 48-hour payout clock", and "the email would name no amount"; (3) a "Provider email when a job is cancelled": in-app "Job cancelled" notice today, no email. He was told that options 2 and 3 "would sit behind the separate provider switch" and stack on the provider job-offer pull request, and that the two in-app notice fixes were withdrawn as something to build alone because they belong to a package that must be money-reviewed. The answer, verbatim:
 

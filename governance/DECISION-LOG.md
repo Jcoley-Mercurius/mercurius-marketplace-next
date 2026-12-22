@@ -273,7 +273,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 ### DEC-2026-105 — Each person's own email settings
 
-**Status:** **APPROVED** by the owner (Josh), 2026-12-21, as drafted ("Approve the grouping as drafted"). The wording of the settings cards is **shown to the owner and not yet approved**. **Date:** 2026-12-21.
+**Status:** **APPROVED** by the owner (Josh), 2026-12-21, as drafted ("Approve the grouping as drafted"). The wording of the settings cards was approved on 2026-12-22 ("Approve card wording"). **Date:** 2026-12-21.
 
 **Source of approval.** The owner raised it ("I guess we could fix that by giving them options within their settings, I assume."), asked for a draft ("Draft the email settings grouping") and approved it ("Approve the grouping as drafted"); all recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with the grouping as offered.
 
