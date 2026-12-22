@@ -1,3 +1,12 @@
+# Phase 8 S3 E-3: stored URL origins run once, checker passed (TRACE-170) — 2026-12-22 ET
+
+- **Base:** `main` `e50bd9f` (#335 merge; CI 51091830920 success). Branch `claude/phase8-s3-e3-result`. Governance text only.
+- **Done:** the one authorized E-3 read ran 15:43:38–15:43:41Z with the owner's pins (`e50bd9f`, SQL `d6f763a0`, checker `a18ea454`): `# check passed`, `exit=0`. Record: [S3](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §21. The authorization is spent.
+- **Finding (four fields, this snapshot only):** the only stored origin is `https://<ref>.supabase.co` (gallery and logo), already in the report-only `img-src`; no direct-video or dispute-photo values; all label counts 0.
+- **Rehearsal acceptance:** given by Codex in chat before the December 22 authorization, as relayed by the owner; #335 has no GitHub review entry.
+- **Open:** Codex reviews the E-3 result; the text of the Codex dispositions (Q-R-1..4, Q-E3-3, Q-E3-4, O-E3-1..3) goes into §21.5; Q-S3-7 is not decided.
+- **Not done:** E-5; any second read; deployment, migration, activation. CSP report-only.
+
 # Phase 8 S3 Q-E3-5: format rehearsal run once, PASS (TRACE-170) — 2026-12-21 ET
 
 - **Base:** `main` `c7ac4eb` (#329 merge; CI 50896332059 success). Branch `claude/phase8-s3-q-e3-5-result`. Governance text only.
