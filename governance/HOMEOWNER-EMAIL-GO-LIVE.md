@@ -112,7 +112,7 @@ sending. Neither undoes an email already sent.
 - The provider switch now covers four emails (TRACE-193, -194, -195): a new job offer, a
   completion the homeowner confirmed, the cancellation of a job the provider had accepted, and a
   reply to a support request the provider opened. Turning `provider_enabled` on starts all four.
-- Personal settings (TRACE-196, DEC-2026-105): a homeowner can turn off "Booking updates" on their
+- Personal settings (TRACE-197, DEC-2026-106): a homeowner can turn off "Booking updates" on their
   account page and a provider "Job updates" on their profile page; both are on by default and
   every other email is always sent. A refused email shows on the operator page as not sent, with
   "the recipient turned these emails off". The switches and test mode above still decide first:

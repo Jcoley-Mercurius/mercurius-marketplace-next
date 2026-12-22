@@ -147,7 +147,7 @@ He was told that no such setting exists (the only unsubscribe in the code is for
 
 > Draft the email settings grouping
 
-He was shown the grouping recorded in [DEC-2026-105](DECISION-LOG.md): for homeowners, "Needs your answer" (always on), "Booking updates" ("Can turn off, on by default") and "Support and disputes" (always on); for providers, "New job offers" (always on), "Job updates" ("Can turn off, on by default") and "Support" (always on); settings on the homeowner's account page and the provider's profile page; in-app notices unchanged; a send-time check; the operator switches above it. Three points were put to him: whether the three always-on groups should stay so, whether optional groups start on ("my recommendation") or off, and that "Provider withdrew" was placed under booking updates though "you may want it always on". The answer, verbatim:
+He was shown the grouping recorded in [DEC-2026-106](DECISION-LOG.md): for homeowners, "Needs your answer" (always on), "Booking updates" ("Can turn off, on by default") and "Support and disputes" (always on); for providers, "New job offers" (always on), "Job updates" ("Can turn off, on by default") and "Support" (always on); settings on the homeowner's account page and the provider's profile page; in-app notices unchanged; a send-time check; the operator switches above it. Three points were put to him: whether the three always-on groups should stay so, whether optional groups start on ("my recommendation") or off, and that "Provider withdrew" was placed under booking updates though "you may want it always on". The answer, verbatim:
 
 > Approve the grouping as drafted
 

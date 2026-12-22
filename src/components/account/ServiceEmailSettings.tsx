@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { createClient } from "@/lib/supabase/client";
 import { SERVICE_EMAIL_GROUPS, type ServiceEmailAudience } from "@/lib/serviceEmailSettings";
 
-// TRACE-196 / DEC-2026-105: a person's own choice about the service emails. One group per
+// TRACE-197 / DEC-2026-106: a person's own choice about the service emails. One group per
 // audience can be turned off; the rest are listed with the reason they stay on. The choice is
 // stored by public.set_my_email_preferences and checked when an email is about to be sent.
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; on: boolean };

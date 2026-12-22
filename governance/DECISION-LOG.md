@@ -271,7 +271,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
-### DEC-2026-105 — Each person's own email settings
+### DEC-2026-106 — Each person's own email settings
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-21, as drafted ("Approve the grouping as drafted"). The wording of the settings cards was approved on 2026-12-22 ("Approve card wording"). **Date:** 2026-12-21.
 

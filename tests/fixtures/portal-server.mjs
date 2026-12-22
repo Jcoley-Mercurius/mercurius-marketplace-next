@@ -87,7 +87,7 @@ const server = createServer(async (request, response) => {
   // TRACE-103 R0 readbacks: closed by default (no admission, no interest); specs override per case.
   if (url.pathname === "/rest/v1/rpc/r0_my_trial_access") return send({ homeowner: user.testRole === "homeowner", cells: [] });
   if (url.pathname === "/rest/v1/rpc/r0_my_interest") return send({ verified: true, interests: [], marketing_opted_in: false });
-  // TRACE-196 service email settings: both optional groups on by default; a change is echoed back.
+  // TRACE-197 service email settings: both optional groups on by default; a change is echoed back.
   if (url.pathname === "/rest/v1/rpc/my_email_preferences") return send({ booking_updates: true, job_updates: true });
   if (url.pathname === "/rest/v1/rpc/set_my_email_preferences") return send({ booking_updates: body.p_booking_updates ?? true, job_updates: body.p_job_updates ?? true });
   // TRACE-104 (R0.4) readbacks. Operator reads refuse non-admin sessions like the database.

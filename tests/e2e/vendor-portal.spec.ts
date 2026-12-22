@@ -408,7 +408,7 @@ test("a confirmed public listing turns on sharing in Profile and Marketing Tools
   await expect(page.getByRole("link", { name: "Review your public listing" })).toHaveAttribute("href", `/providers/${contractor}`);
 });
 
-// TRACE-196 / DEC-2026-105: the provider's own job email settings on the profile page.
+// TRACE-197 / DEC-2026-106: the provider's own job email settings on the profile page.
 test("a provider can turn job update emails off; job offers and support replies are listed as always sent", async ({ page }) => {
   const saves: Record<string, unknown>[] = [];
   await vendor(page, { listed: true });

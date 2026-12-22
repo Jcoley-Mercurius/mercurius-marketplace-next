@@ -1,4 +1,4 @@
-// TRACE-196 / DEC-2026-105: the owner-approved grouping of the service emails, as shown to the
+// TRACE-197 / DEC-2026-106: the owner-approved grouping of the service emails, as shown to the
 // person choosing. The same grouping is enforced in private.email_preference_allows (migration
 // 20270107001000); `kinds` here is checked against it by the SQL and unit tests.
 export type ServiceEmailAudience = "homeowner" | "provider";

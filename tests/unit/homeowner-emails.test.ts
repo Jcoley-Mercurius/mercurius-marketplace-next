@@ -458,7 +458,7 @@ describe("one further try", () => {
   });
 });
 
-describe("the service email settings grouping (TRACE-196)", () => {
+describe("the service email settings grouping (TRACE-197)", () => {
   const all = ["plan_ready", "completion_confirm", "provider_confirmed", "quote_ready", "service_cancelled", "provider_withdrew", "no_provider",
     "provider_choice", "provider_offer", "appointment_set", "provider_work_confirmed", "provider_job_cancelled", "replacement_proposed",
     "support_reply", "provider_support_reply", "dispute_update"];

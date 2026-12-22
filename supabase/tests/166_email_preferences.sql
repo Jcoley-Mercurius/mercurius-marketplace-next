@@ -1,4 +1,4 @@
--- TRACE-196 / DEC-2026-105: each person's own email settings, migration 20270107001000. A person
+-- TRACE-197 / DEC-2026-106: each person's own email settings, migration 20270107001000. A person
 -- reads and changes only their own; an optional email they turned off is refused at the claim; an
 -- always-on email is not affected. Harness as SQL 164. Rolled back. Synthetic data only.
 begin;
@@ -208,7 +208,7 @@ select ok(not has_table_privilege('authenticated','private.email_preferences','S
 select throws_ok($$select public.my_email_preferences()$$,'42501','Sign in required','Reading without a signed-in person is refused');
 select throws_ok($$select public.set_my_email_preferences(false, false)$$,'42501','Sign in required','Changing without a signed-in person is refused');
 
--- The grouping (DEC-2026-105). Only the two optional groups follow a setting.
+-- The grouping (DEC-2026-106). Only the two optional groups follow a setting.
 insert into private.email_preferences(user_id, booking_updates, job_updates) values (pg_temp.u(6), false, false);
 select results_eq($$select k from unnest(array['plan_ready','completion_confirm','provider_confirmed','quote_ready','service_cancelled','provider_withdrew',
    'no_provider','provider_choice','provider_offer','appointment_set','provider_work_confirmed','provider_job_cancelled','replacement_proposed',

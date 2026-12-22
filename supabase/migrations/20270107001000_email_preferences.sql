@@ -1,6 +1,6 @@
--- TRACE-196 / DEC-2026-105: each person's own email settings.
+-- TRACE-197 / DEC-2026-106: each person's own email settings.
 --
--- The emails fall into groups (owner-approved, DEC-2026-105). Two groups are optional, one per
+-- The emails fall into groups (owner-approved, DEC-2026-106). Two groups are optional, one per
 -- audience, and each person can turn theirs off:
 --   booking updates (homeowner): provider confirmed, appointment set or changed, provider withdrew,
 --                                service cancelled, not available yet in your area

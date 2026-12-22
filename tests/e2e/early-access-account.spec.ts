@@ -201,7 +201,7 @@ test.describe("email preferences", () => {
   });
 });
 
-// TRACE-196 / DEC-2026-105: the homeowner's own service email settings on the account page.
+// TRACE-197 / DEC-2026-106: the homeowner's own service email settings on the account page.
 test.describe("service email settings", () => {
   async function settings(page: Page, reply: { read?: number; save?: number; stored?: boolean } = {}) {
     const saves: Record<string, unknown>[] = [];
