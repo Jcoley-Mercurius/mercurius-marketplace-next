@@ -145,7 +145,7 @@ Worktree `../mm-phase8-s3` at commit `386ff7f`, `node_modules` hard-linked from 
 |---|---|---|---|
 | E-1 | Production response headers today: whether Vercel sends HSTS (value), and that S3a's headers arrive unchanged on a page, a proxy redirect, an API route and a static file | `curl -sI` of four production URLs after S3a deploys | Owner authorization (hosted read). **Met 2026-12-17 ET** (§14) |
 | E-2 | No violation in CI's browser suite on S3a (this spec), across all three shards | CI on the PR and on the merge commit | None. **Met** (§11): CI run 49875624107 on `dbed387`, three browser shards |
-| E-3 | The hosts named by stored image URLs (`vendors.logo_url`, gallery `image_url`, dispute `photo_url`, others in §3), **and of `vendors.video_url` values that are not YouTube or Vimeo** (S3b F-1: played by `<video>`, governed by `media-src`) | A SELECT of **distinct URL origins only** (no rows, no paths), or production console observation (E-5) | Owner authorization (hosted read). **Prepared 2026-12-17 ET (§15):** fields are `contractors.logo_url`, `contractor_gallery.image_url`, `job_photos.photo_url` and direct `contractors.video_url`; [draft authorization](PHASE-8-S3-E3-AUTHORIZATION-DRAFT.md); not run |
+| E-3 | The hosts named by stored image URLs (`vendors.logo_url`, gallery `image_url`, dispute `photo_url`, others in §3), **and of `vendors.video_url` values that are not YouTube or Vimeo** (S3b F-1: played by `<video>`, governed by `media-src`) | A SELECT of **distinct URL origins only** (no rows, no paths), or production console observation (E-5) | Owner authorization (hosted read). **Prepared 2026-12-17 ET (§15):** fields are `contractors.logo_url`, `contractor_gallery.image_url`, `job_photos.photo_url` and direct `contractors.video_url`; [draft authorization](PHASE-8-S3-E3-AUTHORIZATION-DRAFT.md). **Run once 2026-12-22 ET under the owner's authorization: checker passed (§21).** One stored origin, the linked project's own Supabase host, in the gallery and logo fields; none outside the report-only policy; every label count 0 |
 | E-4 | Analytics lane (`test:analytics`, PostHog with replay on, real SDK and recorder) and error-reporting lane (`test:error-reporting`, synthetic DSN) report no violation | Add the watcher of §6 to those lanes, or read their console output | S3b; none hosted. **Done locally in S3b** (§12.3), CI on the S3b PR to confirm |
 | E-5 | Production pages report no violation for real data and real configuration: provider profile with gallery and video, home spotlight, each portal with a live Realtime subscription (notifications bell, messages), checkout review, sign-in, analytics opted in | The owner (or an authorized session) opens each page with DevTools and records the console; or the S3b report endpoint over a dated window | Owner authorization; Q-S3-3 |
 | E-6 | Supabase Auth flows that leave and return (password reset, set password, invitation open) report nothing on return | Local synthetic plus E-5 | — **Local part done in S3b** (§12.3); E-5 remains |
@@ -765,3 +765,107 @@ The other printed lines were the header and the 44 label rows, which are the fix
 - Still open: Q-R-1..4 (Codex). Q-R-3, if accepted as recommended, would require E-3 within 7 ET days of this pass. Also Q-E3-3, Q-E3-4; O-E3-1..3.
 
 **Not done:** no second run; this session did not open the saved output or error file (only the block's own comparison and checker read the output), and both stay in the git-ignored folder; no E-3 or E-5; no table read; no migration, deployment, configuration change or activation; CSP report-only and the policy unchanged.
+
+## 21. E-3 run once: checker passed (2026-12-22 ET)
+
+**Authority:** the owner, 2026-12-22 ET. The pins were given in an authorization whose date was still a placeholder:
+
+> I authorize one read-only E-3 media-origin inventory for Marketplace Phase 8, TRACE-170, on [YYYY-MM-DD] ET, by one session. Use the merged E-3 runbook and these reviewed pins: Commit: e50bd9fafdec794a2f6b164d05dca904dddb023d; SQL blob: d6f763a0f8579e89e190c84b9b706ee18b4d6a30; Checker blob: a18ea454cadb39d9e202c8227791a0d092692e21. Before running, verify that current main contains the pinned commit, CI passed on current main, and all §4 preflight checks pass. Use Supabase CLI 2.116.0 and the same verified linked production project as the December 21 rehearsal. Record only the output permitted by the runbook. Stop on any failure without retrying. This authorizes E-3 only. No E-5, writes, migrations, deployments, or activation. Keep CSP report-only.
+
+The date followed: "I authorize one read-only E‑3 run on December 22, 2026 ET, using the reviewed e50bd9f pins, once current main CI passes and all §4 preflight checks are green." Nothing ran before that.
+
+**Codex gate:** E-3 draft §4 check 7 and the rehearsal draft §6 say Codex reviews the rehearsal result before any E-3 authorization is given. No Codex review was recorded on #335 or on the pins. Claude told the owner this twice before the run, and the owner authorized E-3 after that. Codex reviews both results now.
+
+### 21.1 Preflight (E-3 draft §4), all passed before the query (10:43 ET)
+
+| Check | Result |
+|---|---|
+| 1. Commit and CI | `main` `e50bd9fafdec794a2f6b164d05dca904dddb023d` (#335 merge) is the pinned commit; its CI 51091830920 succeeded on attempt 1 (all six jobs) |
+| 2. Pinned files | `W` was a clean detached worktree at `e50bd9f`. Working-file blobs: SQL `d6f763a0f8579e89e190c84b9b706ee18b4d6a30` (unchanged since `c219a76`), checker `a18ea454cadb39d9e202c8227791a0d092692e21` (unchanged since `0b37af5`) |
+| 3. Offline tests | `scripts/phase8-s3-e3-check.test.mjs` 122/122 at `e50bd9f` |
+| 4. Columns unchanged | The 12 migrations after `20261226001000` up to `20270106001000` (the latest on `main`) were read. None names `logo_url`, `video_url`, `image_url` or `photo_url`, or alters, writes or adds a trigger or policy on `contractors`, `contractor_gallery` or `job_photos`. Three read `public.contractors` (`user_id` lookups and joins) only. `ProfileBusinessFacts.tsx` unchanged since `f0bca40` |
+| 5. CLI and project | Supabase CLI 2.116.0. The linked project is the one the December 21 rehearsal used, checked from local files only: `supabase/.temp/project-ref` equals the reference recorded as production, `linked-project.json`'s `ref` and the Supabase host in `.env.local`. Not printed or recorded |
+| 6. One session, one date | 2026-12-22 ET; times below |
+| 7. Format rehearsal | Passed 2026-12-21 ET (§20) |
+
+The §1 block was taken from the draft at `e50bd9f` and run as written. It is 13 lines, SHA-256 prefix `1ab0bb23f77e`, identical to the block at `c3696fb` (#318 merge) that §17.3 rehearsed. No earlier `e3-origins.*` file existed.
+
+### 21.2 Result
+
+**Start** 2026-12-22T15:43:38Z, **end** 2026-12-22T15:43:41Z. One run. Block status 0. The checker's output in full, as §2 of the draft allows (`<ref>` is the linked project's reference):
+
+```
+field,directive,kind,value,count
+contractor_gallery.image_url,img-src,origin,https://<ref>.supabase.co,-
+contractor_gallery.image_url,img-src,rejected,blank,0
+contractor_gallery.image_url,img-src,rejected,control_char,0
+contractor_gallery.image_url,img-src,rejected,host_invalid,0
+contractor_gallery.image_url,img-src,rejected,nonstandard_slashes,0
+contractor_gallery.image_url,img-src,rejected,port_invalid,0
+contractor_gallery.image_url,img-src,rejected,relative,0
+contractor_gallery.image_url,img-src,rejected,scheme_blob,0
+contractor_gallery.image_url,img-src,rejected,scheme_data,0
+contractor_gallery.image_url,img-src,rejected,scheme_other,0
+contractor_gallery.image_url,img-src,rejected,scheme_relative,0
+contractor_gallery.image_url,img-src,rejected,userinfo,0
+contractors.logo_url,img-src,origin,https://<ref>.supabase.co,-
+contractors.logo_url,img-src,rejected,blank,0
+contractors.logo_url,img-src,rejected,control_char,0
+contractors.logo_url,img-src,rejected,host_invalid,0
+contractors.logo_url,img-src,rejected,nonstandard_slashes,0
+contractors.logo_url,img-src,rejected,port_invalid,0
+contractors.logo_url,img-src,rejected,relative,0
+contractors.logo_url,img-src,rejected,scheme_blob,0
+contractors.logo_url,img-src,rejected,scheme_data,0
+contractors.logo_url,img-src,rejected,scheme_other,0
+contractors.logo_url,img-src,rejected,scheme_relative,0
+contractors.logo_url,img-src,rejected,userinfo,0
+contractors.video_url,media-src,rejected,blank,0
+contractors.video_url,media-src,rejected,control_char,0
+contractors.video_url,media-src,rejected,host_invalid,0
+contractors.video_url,media-src,rejected,nonstandard_slashes,0
+contractors.video_url,media-src,rejected,port_invalid,0
+contractors.video_url,media-src,rejected,relative,0
+contractors.video_url,media-src,rejected,scheme_blob,0
+contractors.video_url,media-src,rejected,scheme_data,0
+contractors.video_url,media-src,rejected,scheme_other,0
+contractors.video_url,media-src,rejected,scheme_relative,0
+contractors.video_url,media-src,rejected,userinfo,0
+job_photos.photo_url,img-src,rejected,blank,0
+job_photos.photo_url,img-src,rejected,control_char,0
+job_photos.photo_url,img-src,rejected,host_invalid,0
+job_photos.photo_url,img-src,rejected,nonstandard_slashes,0
+job_photos.photo_url,img-src,rejected,port_invalid,0
+job_photos.photo_url,img-src,rejected,relative,0
+job_photos.photo_url,img-src,rejected,scheme_blob,0
+job_photos.photo_url,img-src,rejected,scheme_data,0
+job_photos.photo_url,img-src,rejected,scheme_other,0
+job_photos.photo_url,img-src,rejected,scheme_relative,0
+job_photos.photo_url,img-src,rejected,userinfo,0
+# check passed
+# contractor_gallery.image_url: origins=1 rejected=0 may_hide_origin=0
+# contractors.logo_url: origins=1 rejected=0 may_hide_origin=0
+# contractors.video_url: origins=0 rejected=0 may_hide_origin=0 data_or_blob_outside_policy=0
+# job_photos.photo_url: origins=0 rejected=0 may_hide_origin=0
+exit=0
+```
+
+### 21.3 Checks applied to the record (E-3 draft §2)
+
+1. **Policy.** The one origin, `https://<ref>.supabase.co`, in `contractor_gallery.image_url` and `contractors.logo_url`, is already in the deployed report-only `img-src 'self' data: blob: https://<ref>.supabase.co`.
+2. **Outside the policy:** none. Nothing stored would be blocked under S3c in these four fields at this instant.
+3. **Other candidate references:** none (`<other-supabase-ref-N>` does not appear).
+4. **`may_hide_origin`:** 0 in all four fields, so E-3 is complete for each of them.
+5. **`relative`:** 0 in all four fields.
+6. **`data_or_blob_outside_policy`:** 0.
+
+`contractors.video_url` and `job_photos.photo_url` returned no origin and no label count. The query counts only non-null values, and for video only those that are not YouTube or Vimeo links. So at this instant no stored value in those two fields reached the parser: no direct (non-YouTube/Vimeo) video URL, and no non-null dispute photo URL.
+
+### 21.4 What follows (proposals for Codex review; not decided by the run)
+
+- **Q-S3-7 (data half):** no stored direct video needs `media-src` today. The data supports restricting `video_url` to YouTube and Vimeo, or adding `media-src` only for the project's own Supabase host. E-3 cannot show which, because the admin field is free text and new hosts can appear (draft §3).
+- **S3c `img-src`:** the stored data needs no addition beyond the current `https://<ref>.supabase.co`.
+- E-3 says nothing about Storage objects, which values pages show, browser behaviour, or values added after 15:43:41Z (draft §3). **E-5** (production console observation) is still needed and is not prepared or authorized.
+- Still open: Codex review of §20 and §21; Q-R-1..4; Q-E3-3, Q-E3-4; O-E3-1..3. With dispute photos at 0 non-null values, O-E3-1 has nothing to observe at this instant.
+
+**Not done:** no second read; this session did not open the saved CSV or error file (only the block's checker read the CSV), and both stay in the git-ignored folder; no URL was requested; no E-5; no Storage, Auth, Vercel, PostHog or Sentry read; no write, migration, deployment, configuration change or activation; CSP report-only and the policy unchanged.
