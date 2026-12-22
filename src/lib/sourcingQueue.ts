@@ -7,23 +7,29 @@
 // basis. It is never presented as when the request entered the queue, when matching was exhausted,
 // a bound on either, or an age. `awaiting_consent` means a candidate exists, so nothing says or
 // implies that no provider is available. No deadline, due time or aged count exists.
+//
+// DEC-2026-105 (TRACE-196): `awaiting_first_offer` means only that no provider offer is recorded for
+// the request (X-2 as amended). It says nothing about whether matching ran, whether a provider is
+// eligible, or whether the request is late. This client knows the kind before any reader returns it,
+// because an unknown kind makes parseSourcingQueue refuse the whole answer.
 
 /** OD-4a, approved by the owner 2026-11-27 ET (DEC-2026-070). Admin pages only. */
 export const SOURCING_NAME = "Sourcing";
 export const SOURCING_DESCRIPTION =
   "Requests awaiting a provider or fallback consent. No sourcing deadline is set. Counts reflect stored matching state.";
 
-export const SOURCING_KINDS = ["exhausted", "awaiting_consent", "legacy_sourcing"] as const;
+export const SOURCING_KINDS = ["exhausted", "awaiting_consent", "legacy_sourcing", "awaiting_first_offer"] as const;
 export type SourcingKind = (typeof SOURCING_KINDS)[number];
 
 export const RELATED_EVENTS = ["provider_operation", "offer_closed", "request_created"] as const;
 export type RelatedEvent = (typeof RELATED_EVENTS)[number];
 
-/** Operator labels (plan §4; implementation proposals, not owner wording). */
+/** Operator labels (plan §4; implementation proposals, except "Awaiting first offer": owner, DEC-2026-105). */
 export const KIND_LABEL: Record<SourcingKind, string> = {
   exhausted: "No provider accepted",
   awaiting_consent: "Awaiting fallback consent",
   legacy_sourcing: "Legacy sourcing",
+  awaiting_first_offer: "Awaiting first offer",
 };
 
 /** Plan §5: each label names the stored event the time comes from. */

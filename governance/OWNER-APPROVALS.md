@@ -13,6 +13,26 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Sourcing: requests awaiting a first offer — 2026-12-21
+
+Josh reviewed a draft spec for listing never-offered requests in the admin Sourcing queue and approved it on 2026-12-21 (America/New_York), recorded as [DEC-2026-105](DECISION-LOG.md). The decisions, verbatim:
+
+> I approve the Phase 9 “Awaiting first offer” spec with these decisions.
+>
+> 1. Amend MPS §9 and X-2 to include eligible pending requests awaiting their first offer in the admin-only Sourcing queue.
+> 2. Show them immediately, including during the normal interval between saving a quote request and starting matching.
+> 3. Allow a deposit quote to appear in both Sourcing and Quote Aging when each entry represents distinct work. Require one entry per request within Sourcing.
+
+He was asked what "eligible" means there, and approved the tickets the same day, verbatim:
+
+> I approve both linked Phase 9 tickets. For MPS §9, use “a pending request awaiting its first provider offer that meets X-2.” Apply the X-2 queue conditions without a provider eligibility check.
+
+The second instruction also authorized publishing the two tickets (#331, #332) and a draft PR for the first, with this scope, verbatim:
+
+> This authorizes ticket creation and the Ticket 1 draft PR. Stop before merge, hosted verification, or migration work.
+
+It does not authorize a merge, a hosted query or check, a migration, a deployment, automatic matching, a notification or a customer-facing change.
+
 ## Homeowner emails sent automatically — 2026-12-17
 
 Josh was told on 2026-12-17 (America/New_York) that homeowner emails were built to be started by an admin because the recorded decisions did not allow a schedule, and was asked: "Should homeowner emails send automatically on a schedule, or stay admin-started?" Recorded as [DEC-2026-091](DECISION-LOG.md). The answer, verbatim:
