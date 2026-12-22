@@ -58,6 +58,7 @@ const KIND_LABEL: Record<string, string> = {
   service_cancelled: "Service cancelled",
   provider_withdrew: "Provider withdrew", no_provider: "Not available yet", provider_choice: "Provider choice needed", provider_offer: "Job offer (provider)",
   appointment_set: "Appointment set", provider_work_confirmed: "Work confirmed (provider)", provider_job_cancelled: "Job cancelled (provider)",
+  replacement_proposed: "Replacement proposed", support_reply: "Support reply", provider_support_reply: "Support reply (provider)", dispute_update: "Dispute update",
 };
 const STATE_LABEL: Record<string, string> = { failed: "Refused", unknown: "Result unknown", sending: "Interrupted" };
 
@@ -139,7 +140,7 @@ export default function HomeownerEmailsPage() {
           </CardDescription>
           <CardDescription>
             {overview.provider_enabled
-              ? "Provider emails are on: a provider is emailed about a new job offer, a completion the homeowner confirmed and a cancelled job."
+              ? "Provider emails are on: a provider is emailed about a new job offer, a completion the homeowner confirmed, a cancelled job and a reply to their support request."
               : "Provider emails are off: providers are not emailed. That switch is separate and is also an owner decision made in the database."}
           </CardDescription>
           {(overview.test_recipients ?? 0) > 0 && (
