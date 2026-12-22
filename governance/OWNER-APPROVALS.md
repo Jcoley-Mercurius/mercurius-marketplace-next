@@ -13,6 +13,26 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Sourcing: requests awaiting a first offer — 2026-12-21
+
+Josh reviewed a draft spec for listing never-offered requests in the admin Sourcing queue and approved it on 2026-12-21 (America/New_York), recorded as [DEC-2026-105](DECISION-LOG.md). The decisions, verbatim:
+
+> I approve the Phase 9 “Awaiting first offer” spec with these decisions.
+>
+> 1. Amend MPS §9 and X-2 to include eligible pending requests awaiting their first offer in the admin-only Sourcing queue.
+> 2. Show them immediately, including during the normal interval between saving a quote request and starting matching.
+> 3. Allow a deposit quote to appear in both Sourcing and Quote Aging when each entry represents distinct work. Require one entry per request within Sourcing.
+
+He was asked what "eligible" means there, and approved the tickets the same day, verbatim:
+
+> I approve both linked Phase 9 tickets. For MPS §9, use “a pending request awaiting its first provider offer that meets X-2.” Apply the X-2 queue conditions without a provider eligibility check.
+
+The second instruction also authorized publishing the two tickets (#331, #332) and a draft PR for the first, with this scope, verbatim:
+
+> This authorizes ticket creation and the Ticket 1 draft PR. Stop before merge, hosted verification, or migration work.
+
+It does not authorize a merge, a hosted query or check, a migration, a deployment, automatic matching, a notification or a customer-facing change.
+
 ## Homeowner emails sent automatically — 2026-12-17
 
 Josh was told on 2026-12-17 (America/New_York) that homeowner emails were built to be started by an admin because the recorded decisions did not allow a schedule, and was asked: "Should homeowner emails send automatically on a schedule, or stay admin-started?" Recorded as [DEC-2026-091](DECISION-LOG.md). The answer, verbatim:
@@ -150,6 +170,18 @@ Josh was then shown, on 2026-12-21, the full text of the three emails (subjects 
 > Approve wording
 
 It approves the wording as shown, without the 48-hour rule stated. It authorizes no switch, hosted change, pull request or merge.
+
+Asked on 2026-12-21 "What other improvements are next?", Josh was offered three options, each checked against the code and the notification contract first and each described as an in-app notice today with no email: (1) a "Replacement provider email (recommended)": when a provider withdraws and an operator proposes a replacement provider and time, "the homeowner must accept before anything is scheduled"; (2) a "Support reply email": "an email would say a reply is waiting and link to the support page, without quoting the reply"; (3) a "Dispute update email": "the email would say there is an update and point to the dashboard, without the operator's notes or any amount". He was told each would be "one email per event, skipped if no longer true, behind the existing switch, with wording for you to approve first". The answer, verbatim:
+
+> Let's continue the plumbing, and please do 1 through 3, please.
+
+Recorded as [DEC-2026-104](DECISION-LOG.md). It authorizes no reminder, switch, hosted change or merge. Not said when the options were offered, and found while building: a provider can open a support request too, and that reply email is placed behind the provider switch.
+
+Josh was then shown, on 2026-12-21, the full text of the three emails (subjects "Please review your replacement provider", "Mercurius replied to your support request" and "There is an update on your Mercurius dispute", and the bodies in `src/lib/homeownerEmails.ts`, `homeownerEmailMessage`, kinds `replacement_proposed`, `support_reply`, `provider_support_reply` and `dispute_update`). He was told that providers can open support requests too, that "I did not mention this when I offered the option", and that a provider's reply email uses the same words, links to the provider support page and sits behind the provider switch, which now covers four emails; that nothing is quoted; that the dispute email does not say whether it is an update or a final decision ("If you want a separate 'decision' email, say so"); that the provider is not emailed about a dispute; that stale emails are skipped; that internal support notes send nothing; and that there are no reminders. Asked "Do you approve the wording of these three emails?", the answer, verbatim:
+
+> Approve wording
+
+It approves the wording as shown, including one dispute email for both an update and a decision. It authorizes no switch, hosted change, pull request or merge.
 
 It approves the wording only. It authorizes no switch, hosted change or merge.
 

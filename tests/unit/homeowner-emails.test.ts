@@ -269,6 +269,45 @@ describe("the appointment and provider emails (TRACE-194)", () => {
   });
 });
 
+describe("the replacement, support-reply and dispute emails (TRACE-195)", () => {
+  const base = "https://example.test/";
+  const replacement = homeownerEmailMessage("replacement_proposed", base)!;
+  const support = homeownerEmailMessage("support_reply", base)!;
+  const providerSupport = homeownerEmailMessage("provider_support_reply", base)!;
+  const dispute = homeownerEmailMessage("dispute_update", base)!;
+
+  it("replacement: asks for an answer, says nothing is scheduled, names no provider or time", () => {
+    expect(replacement.subject).toBe("Please review your replacement provider");
+    expect(replacement.text).toContain("Mercurius has proposed a replacement provider and an appointment time for one of your services. Nothing is scheduled until you accept.");
+    expect(replacement.text).toContain("Open your dashboard to accept or decline: https://example.test/dashboard");
+    expect(replacement.text).not.toMatch(/\d{1,2}:\d{2}|\b(am|pm|EDT|EST)\b|\$\d|refund|remind/i);
+    expect(replacement.text).toContain("you have a service request with Mercurius");
+  });
+
+  it("support reply: says a reply is waiting and quotes nothing", () => {
+    expect(support.subject).toBe("Mercurius replied to your support request");
+    expect(support.text).toContain("Mercurius has replied to one of your support requests.");
+    expect(support.text).toContain("Open Support to read the reply and answer: https://example.test/support");
+    expect(support.text).toContain("You are receiving this because you contacted Mercurius support.");
+    expect(support.text).not.toMatch(/vendor|ticket|SUP-|remind/i);
+    expect(support.text.split("\n").at(-1)).toBe("Mercurius Marketplace");
+  });
+
+  it("support reply to a provider: same words, the provider's support page", () => {
+    expect(providerSupport.subject).toBe(support.subject);
+    expect(providerSupport.text).toContain("Open Support to read the reply and answer: https://example.test/vendor/support");
+    expect(providerSupport.text).not.toContain("https://example.test/support");
+    expect(providerSupport.text.split("\n").slice(0, 4)).toEqual(support.text.split("\n").slice(0, 4));
+  });
+
+  it("dispute: says there is an update or a decision and carries no outcome, notes or amount", () => {
+    expect(dispute.subject).toBe("There is an update on your Mercurius dispute");
+    expect(dispute.text).toContain("Mercurius has recorded an update or a decision on a dispute you raised.");
+    expect(dispute.text).toContain("Open your dashboard to read it with the service: https://example.test/dashboard");
+    expect(`${dispute.subject}\n${dispute.text}`).not.toMatch(/resolved|refund|\$\d|appeal|in your favou?r|provider|remind/i);
+  });
+});
+
 describe("idempotency key", () => {
   it("is one key per notice, whatever the attempt", () => {
     expect(homeownerEmailKey(first)).toBe(`homeowner-email:v1:${first}`);

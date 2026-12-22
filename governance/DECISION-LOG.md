@@ -271,6 +271,58 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Required evidence:** SQL 087; `scripts/pricing-concurrency.mjs`; unit `promotion-selection`; browser `request` (offers), `promotion-selection`, `pricing-approval`. **Supersedes:** PRICING-IMPROVEMENTS §5.2 (open question).
 
+### DEC-2026-104 — Emails for a proposed replacement, a support reply and a dispute update
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; wording approved the same day ("Approve wording"). **Date:** 2026-12-21.
+
+**Source of approval.** "Let's continue the plumbing, and please do 1 through 3, please.", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with the three options as offered.
+
+**Decision.** Three emails, each one email for one recorded event, alongside the in-app notice that already exists for it, through the existing outbox and dispatcher (TRACE-179), to the account's confirmed address:
+
+1. **Replacement proposed (homeowner).** When an operator proposes a replacement provider and time after a withdrawal (`admin_propose_replacement`; N-CXL-04). One per proposal. Sent only while that proposal is the one waiting for the homeowner's answer and its time has not passed.
+2. **Support reply (the requester).** When Mercurius replies on a support request with a message the requester can see (`post_support_message`; N-SUP-03). One per reply, to the recipient the in-app notice uses. Not sent once the requester has written back or a later reply has been queued. Internal notes send nothing.
+3. **Dispute update (homeowner).** When an operator updates or decides a dispute (`admin_decide_dispute`; N-FUL-10). One per recorded change of the dispute's status. An earlier update's email is not sent once a later one exists.
+
+**Points for the owner and Codex.**
+
+- **A provider can open a support request too.** The reply email then goes to that provider, links to the provider support page, and needs the provider switch (DEC-2026-102) as well as the email switch. So the provider switch now covers four emails. A requester with a homeowner role gets the homeowner version. Every switch stays off.
+- **Nothing is quoted.** The replacement email names no provider and gives no time (the in-app notice does both). The support email quotes neither the reply nor the request and names no ticket. The dispute email does not say whether it is an update or a decision and carries no notes, outcome or amount: those are read with the service, behind sign-in.
+- **The provider is not emailed about a dispute,** as they are not notified in the app (DEC-2026-054).
+- **Support footer.** The support email's footer says "because you contacted Mercurius support", since the requester may have no service request.
+- **Ordering of support replies.** Support messages are append-only and carry their transaction's time, so "a later reply replaces an earlier one" is decided by the order in which the emails were queued, and "the requester wrote back" by a requester message later than the queueing time.
+- **Appeals.** A decision on an appeal that does not change the dispute's status sends no email; only a recorded status change does.
+- **After a replacement is accepted** the request becomes scheduled and the existing provider-confirmed email (DEC-2026-096) is sent, as before.
+
+**Not decided here.** No email for the acknowledgement of a new support request, for a dispute being raised (N-FUL-09), for the replacement provider or admins (N-CXL-03, N-CXL-05), or for reschedule requests. No reminder (DEC-2026-010, -078). No business or money function is changed.
+
+**MPS impact:** §10 email channel for replacement proposed, support response and dispute updated/resolved. **MDS impact:** four labels and one reworded sentence on the operator email status page. **MTS impact:** migration `20270106001000` (four kinds; columns `proposal_id`, `message_id`, `dispute_id`; triggers on `public.job_replacement_proposals`, `public.support_ticket_messages` and `public.disputes`; `homeowner_email_claim` replaced). **Data/payment/security impact:** additive; recipients derived server-side, never client-supplied; no free text leaves the database in an email; each trigger swallows its own failures so the command is never blocked; no money function changed.
+
+**Required evidence:** SQL `165_replacement_support_dispute_emails`; unit `homeowner-emails`; browser `homeowner-emails`.
+
+### DEC-2026-105 — Requests awaiting a first offer appear in the admin Sourcing queue
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-21 (America/New_York). **Date:** 2026-12-21.
+
+**Source of approval.** The owner's two instructions of 2026-12-21, recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) ("Sourcing: requests awaiting a first offer — 2026-12-21").
+
+**Decision.**
+
+1. The admin-only Sourcing queue also lists pending requests awaiting their first provider offer, quote and fixed-price, under the label "Awaiting first offer". MPS §9 and X-2 of the [7.5G-2 plan](PHASE-7-SOURCING-QUEUE-PLAN-7-5G-2.md) are amended.
+2. They appear immediately, including during the normal interval between saving a quote request and starting matching. An entry does not mean the request is late.
+3. A deposit quote may appear in both Sourcing and Quote Aging when each entry represents distinct work. Within Sourcing, each request has exactly one entry.
+4. The X-2 conditions decide entry, with **no provider eligibility check**.
+
+**Context.** A quote request is saved before the browser starts matching in a separate call; if that call never happens, the request waits unseen. A fixed-price request waits for an operator's offer. X-2 excluded both because "no search has finished". `awaiting_match` alone supplies no evidence about whether matching ran.
+
+**Alternatives considered.** Listing only requests with an eligible provider (not chosen: it would hide the requests with no supply). A grace period before a new request is listed (not chosen: a new timing rule).
+
+**What it is not.** No automatic matching, scheduler, notification, customer copy, deadline, aging or priority; no new operator command, link or control. The queue stays read-only, and its approved name and description stand (DEC-2026-070). OD-3, OD-4b and OD-6 stay open. `rematch_failed` stays in offers at other terms.
+
+**Release.** Client first ([#331](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/issues/331)); the reader change ([#332](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/issues/332)) waits until that client is verified live on the production domain. Until then the reader does not return the new kind.
+
+**MPS impact:** §9 Sourcing entry condition. **MDS impact:** one label on the admin Sourcing page. **MTS impact:** none in #331; one reader function restated in #332. **Data/payment/security impact:** none; reads only, admin only.
+
+**Required evidence:** unit `sourcing-queue`, browser `admin-sourcing` (#331); SQL 134 and a rehearsed reader restore (#332). **Supersedes:** X-2's original wording only.
 ### DEC-2026-103 — Appointment email to the homeowner; work-confirmed and job-cancelled emails to the provider
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; wording approved the same day ("Approve wording"). **Date:** 2026-12-21.

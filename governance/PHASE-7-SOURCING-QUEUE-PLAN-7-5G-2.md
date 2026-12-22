@@ -48,14 +48,14 @@ Revision 1 described P-5 as plan visits only. The live body also sends a withdra
 
 ## 3. Entry and exclusion rules
 
-**Entry (E-1).** `service_requests.status = 'pending'` **and** `matching_status in ('exhausted', 'awaiting_consent', 'sourcing')`.
+**Entry (E-1).** `service_requests.status = 'pending'` **and** `matching_status in ('exhausted', 'awaiting_consent', 'sourcing')`. *Amended 2026-12-21 (DEC-2026-105): also a request awaiting its first offer, as X-2 defines it. Approved, not yet built in the reader (§14).*
 
 `needs_admin_review` is not required (SG-1, accepted). Every live producer sets it, so requiring it would change no current result. It would matter only for rows written another way (legacy or manual), and those should still be visible. SQL 134 asserts the invariant for every live producer.
 
 | ID | Excluded | Why |
 |---|---|---|
 | X-1 | Any `status` other than `pending` (cancelled, completed, and so on), even with `exhausted` and the flag still true | Cancellation leaves both. These requests no longer need a provider |
-| X-2 | `awaiting_match` | No search has finished. This includes `rematch_failed` requests (pending, `awaiting_match`), which offers at other terms already lists |
+| X-2 | `awaiting_match`, **except a request awaiting its first offer** *(amended 2026-12-21, DEC-2026-105; the original wording and the build status are in §14)* | **`awaiting_match` alone supplies no evidence about whether matching ran.** It is the state a request is saved in, and a failed rematch returns to it. A request is listed as `awaiting_first_offer` only when it is `pending` and `awaiting_match`, has no assigned provider, is not a plan visit, has no provider-offer record of any outcome, has an offer count of zero, and has no recorded rematch failure. No provider eligibility check is applied. Every other `awaiting_match` request stays excluded, including `rematch_failed`, which offers at other terms lists |
 | X-3 | `offered` with a pending offer, **including one past `expires_at` that nothing has settled** (SG-4) | It is still an offer. See §7 |
 | X-4 | `matched`, `awaiting_terms`, `awaiting_homeowner`, `quote_pending` | A provider or the quote path holds the request |
 
@@ -272,3 +272,32 @@ Codex review of this revision, then the owner's OD-4a decision, then implementat
 - `git diff --check`, relative-link existence, `npm run scan:secrets`, and a merge-tree check that #216's head still merges cleanly: results in the PR body.
 - No hosted read or write.
 - *Dated note (2026-11-27 ET, §11.4):* the decision update adds §11.4, the status line, a DEC-2026-070 entry, an OWNER-APPROVALS section and a handoff entry. #216 has merged (`d47b0f4`) and is merged into this branch. TRACEABILITY's TRACE-159 row is updated by the implementation PR.
+
+## 14. Amendment: requests awaiting a first offer (2026-12-21, DEC-2026-105)
+
+**Status: approved by the owner; client compatibility only is built (TRACE-196, [#331](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/issues/331)).** The reader still returns the three kinds in §4 and still excludes every `awaiting_match` request. The database change is [#332](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/issues/332), queued. The sections above describe the slice as built in 2026-11 and are kept as written, except E-1 and X-2.
+
+**X-2 before this amendment:** "`awaiting_match`: No search has finished. This includes `rematch_failed` requests (pending, `awaiting_match`), which offers at other terms already lists."
+
+**Why it changed.** A quote request is saved first, and the browser then starts matching in a separate call. If that call never happens or fails, the request stays `pending`/`awaiting_match`. A fixed-price request waits for an operator's offer by design. Neither was in any operations queue.
+
+**The conditions, and the stored evidence for each**
+
+| Condition | Stored evidence | Why it is needed |
+|---|---|---|
+| Pending, no search result | `status = 'pending'`, `matching_status = 'awaiting_match'` | An offer, an exhausted search and a cancellation each move the request out of this state |
+| Unassigned | `contractor_id is null` | A request a provider holds is not waiting for a first offer |
+| Not a plan visit | `recurrence_parent_id is null` | A visit is offered to the plan's provider when it is created (DEC-2026-049 item 8) |
+| No offer of any outcome | No `job_match_attempts` row | Main evidence: every live offer path writes one |
+| Offer count of zero | `coalesce(match_attempt_count, 0) = 0` | Deleting a provider can cascade to its attempts; the count stays on the request |
+| No recorded rematch failure | No `private.offer_terms_rematch_failures` row | Keeps `rematch_failed` in offers at other terms even without its attempts |
+
+**Not used as evidence:** `awaiting_match` alone (above); `private.matching_runs` (starts with M2, and its offer rows cascade with attempts); `needs_admin_review` (§2). **Provider eligibility is not checked** (owner, 2026-12-21): a request with no eligible provider is listed too.
+
+**Item.** `kind` `awaiting_first_offer`, label "Awaiting first offer" (owner wording), `related_event` `request_created`, both flags false. Shape, order, name and description (DEC-2026-070) are unchanged.
+
+- **Immediate.** Entries appear as soon as the request is saved, including the normal interval between saving a quote request and starting matching. An entry does not mean the request is late. No grace period, deadline, aging or priority (OD-6 stands).
+- **One entry per request in Sourcing.** The kind comes from the one stored matching state, so an exhausted search moves the request to `exhausted`.
+- **Overlap with quote aging is allowed** when each entry is distinct work: a deposit quote can need both its first offer (Sourcing) and a deposit review (`deposit_review`). As in §6, the queues are never summed as unique requests.
+
+**Release order.** `parseSourcingQueue` refuses the whole answer for an unknown kind, so the compatible client must be verified live on the production domain before the reader returns this kind. A tab opened before that keeps the old code and needs a full browser reload; the page's Refresh does not help. Recovery is a forward migration that restores the captured reader definition and permissions, applied **before** any client rollback past #331. #332 carries both.
