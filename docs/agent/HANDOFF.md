@@ -1,3 +1,11 @@
+# Services page category directory (TRACE-198) — 2026-12-22
+
+- **Base:** branch `claude/bold-newton-hwerqk` from `main` `4199313`. Presentation only; no migration.
+- **Owner instruction:** "Redesign the 'All home services' section"; hero and featured section kept.
+- **Done:** category panels, in-place category lists, fragment-driven state (`#category-<id>`, `#service-<id>`), no-script support, Back fixes. Record: [Option C](../../governance/SERVICES-PAGE-OPTION-C.md) §9.
+- **For Codex:** the pre-hydration `:target` CSS in `globals.css`; `replaceState` on a row's action; `service_categories.icon` added to the anonymous server read.
+- **Open:** D-6 (separate category pages) is the owner's; Safari, Firefox and screen reader not checked.
+
 # Replacement, support-reply and dispute emails (TRACE-195) — 2026-12-21
 
 - **Base:** branch `claude/replacement-support-dispute-emails`, on `main` after PR #330 merged (migration `20270105001000` is on `main`).

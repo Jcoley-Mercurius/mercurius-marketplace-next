@@ -19,16 +19,17 @@ export const dynamic = "force-dynamic";
 
 export default async function ServicesPage() {
   const catalog = await readPublicCatalog();
-  // Icons for every service the page can show: the server read and the browser read's fallback.
-  const icons = Object.fromEntries(
-    [...fallbackPublicCatalog().services, ...(catalog?.services ?? [])].map((service) => [service.id, <ServiceIcon key={service.id} name={service.icon} />]),
-  );
+  // Icons for everything the page can show: the server read and the browser read's fallback.
+  const fallback = fallbackPublicCatalog();
+  const iconsFor = (items: { id: string; icon: string }[]) => Object.fromEntries(items.map(({ id, icon }) => [id, <ServiceIcon key={id} name={icon} />]));
+  const icons = iconsFor([...fallback.services, ...(catalog?.services ?? [])]);
+  const categoryIcons = iconsFor([...fallback.categories, ...(catalog?.categories ?? [])]);
 
   return (
     <MarketingShell>
       <ServicesHero />
       <FeaturedServices services={featuredServices(catalog)} />
-      <ServicesCatalog initial={catalog} icons={icons} />
+      <ServicesCatalog initial={catalog} icons={icons} categoryIcons={categoryIcons} />
       <BookingOpensCta />
     </MarketingShell>
   );

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { syntheticSession } from "../fixtures/browser-session";
 
-// TRACE-161 synthetic browser evidence for the /services redesign. The page's server read gets the
+// TRACE-161, TRACE-198 synthetic browser evidence for the /services redesign and its category directory. The page's server read gets the
 // synthetic catalog from tests/fixtures/portal-server.mjs; the browser catalog read (names,
 // packages, tiers, listing) is mocked here. No production data.
 const app = "http://127.0.0.1:3103";
@@ -31,6 +31,8 @@ const packages = [
 const tiers = [{ id: "00000000-0000-4000-8000-0000000000c1", package_id: packages[0].id, name: "Standard", price: 140, frequency: "weekly", includes: ["Skim and brush"] }];
 
 type Setup = { width: number; height?: number; path?: string; packagesFail?: (attempt: number) => boolean;
+  /** Holds the pricing read until this settles. */
+  holdPackages?: Promise<void>;
   /** TRACE-171: a signed-in homeowner whose invitation covers these services; "fail" is an outage of the admission read. */
   invitedFor?: string[] | "fail" };
 
@@ -51,6 +53,7 @@ async function open(page: Page, setup: Setup) {
     if (url.pathname === "/rest/v1/services_catalog") return route.fulfill({ json: services });
     if (url.pathname === "/rest/v1/vendor_packages") {
       packageReads += 1;
+      await setup.holdPackages;
       if (setup.packagesFail?.(packageReads)) return route.fulfill({ status: 500, json: { message: "Synthetic outage" } });
       return route.fulfill({ json: packages });
     }
@@ -69,17 +72,40 @@ const row = (page: Page, id: string) => page.locator(`[data-service-row="${id}"]
 const featured = ["lawn-mowing", "house-cleaning", "pool-service", "handyman"] as const;
 const nameOf = (id: string) => fixture.services.find((service) => service.id === id)!.name;
 const card = (page: Page, id: string) => page.getByRole("link", { name: new RegExp(`^${nameOf(id)}\\s*,\\s*view in All home services$`) });
-const filters = (page: Page) => page.getByRole("group", { name: "Filter services by category" });
+const panel = (page: Page, name: string) => page.locator("[data-category-panel]").filter({ has: page.getByRole("heading", { name, exact: true }) });
+const switcher = (page: Page) => page.getByRole("navigation", { name: "Service categories" });
+const categoryTitle = (page: Page, name: string) => catalog(page).getByRole("heading", { level: 3, name, exact: true });
+const visibleRows = (page: Page) => page.locator("[data-service-row]").filter({ visible: true });
+
+/** Only this category's list shows, with the way back and the switcher marking it. */
+async function expectCategoryOpen(page: Page, name: string, count: number) {
+  await expect(page.locator("[data-catalog-directory]")).toBeHidden();
+  await expect(categoryTitle(page, name)).toBeVisible();
+  await expect(visibleRows(page)).toHaveCount(count);
+  await expect(switcher(page).getByRole("link", { name: "All categories" })).toBeVisible();
+  await expect(switcher(page).locator("[aria-current]")).toHaveText(name);
+}
+
+async function expectDirectory(page: Page) {
+  await expect(page.locator("[data-category-panel]").filter({ visible: true })).toHaveCount(5);
+  await expect(visibleRows(page)).toHaveCount(0);
+  await expect(switcher(page)).toBeHidden();
+}
+
+/** Below the sticky header by a clear margin. */
+async function expectClearOfHeader(page: Page, target: ReturnType<Page["locator"]>) {
+  await expect(target).toBeInViewport();
+  await expect.poll(async () => {
+    const header = (await page.getByRole("banner").boundingBox())!;
+    return (await target.boundingBox())!.y - (header.y + header.height);
+  }).toBeGreaterThanOrEqual(8);
+}
 
 /** The row is focused, in view and clear of the sticky header. */
 async function expectRevealed(page: Page, id: string) {
   await expect(page).toHaveURL(new RegExp(`/services#service-${id}$`));
   await expect(row(page, id)).toBeFocused();
-  await expect(row(page, id)).toBeInViewport();
-  await expect.poll(async () => {
-    const header = (await page.getByRole("banner").boundingBox())!;
-    return (await row(page, id).boundingBox())!.y - (header.y + header.height);
-  }).toBeGreaterThanOrEqual(8);
+  await expectClearOfHeader(page, row(page, id));
 }
 
 /** Moves keyboard focus to the element with Tab (or Shift+Tab), as a keyboard user would. */
@@ -147,8 +173,33 @@ test.describe("initial HTML", () => {
       expect(html).toContain(escaped(service.name));
       if (service.descriptor) expect(html).toContain(escaped(service.descriptor));
     }
+    // Every category has a panel link to its own section, and nothing is server-rendered as hidden.
+    for (const { id, name } of fixture.categories) {
+      expect(html).toContain(`href="#category-${id}"`);
+      expect(html).toMatch(new RegExp(`<section[^>]*id="category-${id}"`));
+      expect(html).toContain(escaped(name));
+    }
+    expect(html.slice(html.indexOf("data-services-catalog"), html.indexOf("Want to know when booking opens?"))).not.toContain(' hidden=""');
     expect(html).toContain("Representative photos");
     expect(html).not.toMatch(/href="\/request/);
+  });
+
+  test("works without scripts: panels, featured cards and shared links open the right list", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 }, baseURL: app });
+    const page = await context.newPage();
+    await page.goto("/services");
+    await expectDirectory(page);
+    await page.getByRole("link", { name: "Browse cleaning services" }).click();
+    await expect(visibleRows(page)).toHaveCount(2);
+    await expectClearOfHeader(page, categoryTitle(page, "Cleaning"));
+    await switcher(page).getByRole("link", { name: "All categories" }).click();
+    await expectDirectory(page);
+    await card(page, "pool-service").click();
+    await expect(visibleRows(page)).toHaveCount(1);
+    await expectClearOfHeader(page, row(page, "pool-service"));
+    await page.goto("/services#service-handyman");
+    await expectClearOfHeader(page, row(page, "handyman"));
+    await context.close();
   });
 });
 
@@ -177,17 +228,22 @@ for (const viewport of [{ name: "desktop", width: 1440, height: 900 }, { name: "
         const box = (await image.boundingBox())!;
         expect(Math.abs(box.width / box.height - 1.5)).toBeLessThan(0.02);
       }
-      await expect(row(page, "pool-service")).toContainText("Package pricing from $140/weekly visit");
-      await expect(row(page, "handyman")).toContainText("Quote available");
-      await expect(row(page, "lawn-mowing")).toContainText("Not available yet in your area");
-      await expect(catalog(page).getByText("Showing 6 services · 2 with live provider coverage")).toBeVisible();
+      await expect(catalog(page).getByText("Showing 6 services in 5 categories · 2 with live provider coverage")).toBeVisible();
+      await expectDirectory(page);
+      const panels = page.locator("[data-category-panel]");
+      expect(await panels.getByRole("heading").allTextContents()).toEqual(fixture.categories.map(({ name }) => name));
+      const panelBoxes = await Promise.all([0, 1, 2, 3, 4].map(async (index) => (await panels.nth(index).boundingBox())!));
+      expect(new Set(panelBoxes.map((box) => Math.round(box.x))).size).toBe(viewport.width >= 1024 ? 3 : 1);
+      await expect(panel(page, "Cleaning")).toContainText("2 services");
+      await expect(panel(page, "Cleaning").getByRole("listitem")).toHaveText(["House Cleaning", "Window Cleaning"]);
+      for (const one of await panels.all()) await expect(one.getByRole("link")).toHaveCount(1);
       expect(await layoutShift(page)).toBeLessThan(0.05);
       await expectAllPhotosLoaded(page);
       await expectNoHorizontalOverflow(page);
       await expectAccessible(page);
     });
 
-    test("a homeowner jumps to the full catalog and applies a filter", async ({ page }) => {
+    test("a homeowner jumps to the directory, opens a category and switches between them", async ({ page }) => {
       await open(page, viewport);
       await page.getByRole("link", { name: "Browse all services" }).click();
       await expect(page).toHaveURL(/\/services#all-services$/);
@@ -198,24 +254,82 @@ for (const viewport of [{ name: "desktop", width: 1440, height: 900 }, { name: "
         const header = (await page.getByRole("banner").boundingBox())!;
         return (await heading.boundingBox())!.y - (header.y + header.height);
       }).toBeGreaterThanOrEqual(8);
-      // Keyboard focus continues from the catalog, starting with the filters.
+      await expect(heading).toBeFocused();
+      // The next Tab is the first category panel.
       await page.keyboard.press("Tab");
-      await expect(page.getByRole("button", { name: "All services" })).toBeFocused();
+      await expect(page.getByRole("link", { name: "Browse lawn & landscape services" })).toBeFocused();
 
-      const filters = page.getByRole("group", { name: "Filter services by category" });
-      await filters.getByRole("button", { name: "Outdoor & Exterior" }).click();
-      await expect(filters.getByRole("button", { name: "Outdoor & Exterior" })).toHaveAttribute("aria-pressed", "true");
-      await expect(filters.getByRole("button", { name: "All services" })).toHaveAttribute("aria-pressed", "false");
-      await expect(catalog(page).locator("[data-service-row]")).toHaveCount(1);
-      await expect(row(page, "pool-service")).toBeVisible();
-      await expect(catalog(page).getByText("Showing 1 service · 1 with live provider coverage")).toBeVisible();
-
-      await filters.getByRole("button", { name: "Specialty" }).click();
-      await expect(catalog(page).getByText("No services are listed in this category yet.")).toBeVisible();
-      await catalog(page).getByRole("button", { name: "Show all services" }).click();
-      await expect(catalog(page).locator("[data-service-row]")).toHaveCount(6);
+      await page.getByRole("link", { name: "Browse outdoor & exterior services" }).click();
+      await expect(page).toHaveURL(/\/services#category-outdoor-exterior$/);
+      await expectCategoryOpen(page, "Outdoor & Exterior", 1);
+      await expect(categoryTitle(page, "Outdoor & Exterior")).toBeFocused();
+      await expectClearOfHeader(page, switcher(page));
+      await expect(catalog(page).getByText("1 service · 1 with live provider coverage").filter({ visible: true })).toHaveCount(1);
+      await expect(row(page, "pool-service")).toContainText("Package pricing from $140/weekly visit");
       await expectNoHorizontalOverflow(page);
       await expectAccessible(page);
+
+      await switcher(page).getByRole("link", { name: "Repairs & Trades" }).click();
+      await expectCategoryOpen(page, "Repairs & Trades", 1);
+      await expect(row(page, "handyman")).toContainText("Quote available");
+      await switcher(page).getByRole("link", { name: "Lawn & Landscape" }).click();
+      await expectCategoryOpen(page, "Lawn & Landscape", 2);
+      await expect(row(page, "lawn-mowing")).toContainText("Not available yet in your area");
+      // Two columns on a wide screen, one on a phone.
+      const [first, second] = await Promise.all(["lawn-mowing", "irrigation-maintenance"].map(async (id) => (await row(page, id).boundingBox())!));
+      expect(first.y === second.y).toBe(viewport.width >= 1024);
+
+      await switcher(page).getByRole("link", { name: "Specialty" }).click();
+      await expect(switcher(page).getByRole("link", { name: "Specialty" })).toBeInViewport({ ratio: 1 });
+      await expect(catalog(page).getByText("No services are listed in this category yet.")).toBeVisible();
+      await catalog(page).getByRole("link", { name: "Show all categories" }).click();
+      await expectDirectory(page);
+      await expect(heading).toBeFocused();
+      await expectClearOfHeader(page, heading);
+      await expectNoHorizontalOverflow(page);
+    });
+
+    test("Back and Forward move between the directory, a category and a service", async ({ page }) => {
+      await open(page, viewport);
+      await page.getByRole("link", { name: "Browse repairs & trades services" }).click();
+      await expectCategoryOpen(page, "Repairs & Trades", 1);
+      await switcher(page).getByRole("link", { name: "Cleaning" }).click();
+      await expectCategoryOpen(page, "Cleaning", 2);
+      await page.goBack();
+      await expectCategoryOpen(page, "Repairs & Trades", 1);
+      await expect(categoryTitle(page, "Repairs & Trades")).toBeFocused();
+      // Back to the directory returns to the panel that was opened.
+      await page.goBack();
+      await expect(page).toHaveURL(/\/services$/);
+      await expectDirectory(page);
+      await expect(page.getByRole("link", { name: "Browse repairs & trades services" })).toBeFocused();
+      await expectClearOfHeader(page, panel(page, "Repairs & Trades"));
+      await page.goForward();
+      await expectCategoryOpen(page, "Repairs & Trades", 1);
+    });
+
+    test("Back from early access returns to the service it was opened from", async ({ page }) => {
+      await open(page, viewport);
+      await page.getByRole("link", { name: "Browse all services" }).click();
+      await page.getByRole("link", { name: "Browse cleaning services" }).click();
+      await row(page, "window-cleaning").getByRole("link", { name: "Join early access for Window Cleaning" }).click();
+      await expect(page).toHaveURL(/\/early-access\?service=window-cleaning$/, { timeout: 15_000 });
+      await expect(page.getByRole("checkbox", { name: "Window Cleaning" })).toBeChecked();
+      await page.goBack();
+      await expectRevealed(page, "window-cleaning");
+      await expectCategoryOpen(page, "Cleaning", 2);
+      await page.goBack();
+      await expect(page).toHaveURL(/#all-services$/);
+      await expectDirectory(page);
+    });
+
+    test("the skip link leaves an open category alone", async ({ page }) => {
+      await open(page, { ...viewport, path: "/services#category-cleaning" });
+      await expectCategoryOpen(page, "Cleaning", 2);
+      await page.getByRole("link", { name: "Skip to main content" }).focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/#main-content$/);
+      await expectCategoryOpen(page, "Cleaning", 2);
     });
 
     test("each featured card jumps to its own catalog row", async ({ page }) => {
@@ -229,33 +343,38 @@ for (const viewport of [{ name: "desktop", width: 1440, height: 900 }, { name: "
         await expect(row(page, id).getByRole("link", { name: `Join early access for ${nameOf(id)}`, exact: true }))
           .toHaveAttribute("href", `/early-access?service=${id}`);
       }
-      // The same card again, after a filter has hidden its row: the filter returns to all services.
-      await filters(page).getByRole("button", { name: "Lawn & Landscape" }).click();
-      await expect(row(page, "handyman")).toHaveCount(0);
+      await expectCategoryOpen(page, "Repairs & Trades", 1);
+      // The same card again, after another category has hidden its row.
+      await switcher(page).getByRole("link", { name: "Lawn & Landscape" }).click();
+      await expect(row(page, "handyman")).toBeHidden();
       await page.evaluate(() => window.scrollTo(0, 0));
       await card(page, "handyman").click();
-      await expect(filters(page).getByRole("button", { name: "All services" })).toHaveAttribute("aria-pressed", "true");
-      await expect(catalog(page).locator("[data-service-row]")).toHaveCount(6);
+      await expectRevealed(page, "handyman");
+      await expectCategoryOpen(page, "Repairs & Trades", 1);
+      // And once more with the row already open: scrolls and focuses again.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await card(page, "handyman").click();
       await expectRevealed(page, "handyman");
       await expectNoHorizontalOverflow(page);
     });
 
-    test("by keyboard, Pool Service reaches its row through a hiding filter, and its action opens early access with it selected", async ({ page }) => {
+    test("by keyboard, Pool Service reaches its row from another open category, and its action opens early access with it selected", async ({ page }) => {
       await open(page, viewport);
-      // A filter that hides Pool Service.
-      const cleaning = filters(page).getByRole("button", { name: "Cleaning", exact: true });
+      // A category that hides Pool Service.
+      const cleaning = page.getByRole("link", { name: "Browse cleaning services" });
       await tabTo(page, cleaning);
+      expect(await cleaning.evaluate((element) => getComputedStyle(element, "::after").boxShadow)).not.toBe("none");
       await page.keyboard.press("Enter");
-      await expect(cleaning).toHaveAttribute("aria-pressed", "true");
-      await expect(row(page, "pool-service")).toHaveCount(0);
+      await expectCategoryOpen(page, "Cleaning", 2);
+      await expect(categoryTitle(page, "Cleaning")).toBeFocused();
+      expect(await categoryTitle(page, "Cleaning").evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe("none");
 
       // Back up to the featured card with Shift+Tab, then Enter.
       await tabTo(page, card(page, "pool-service"), "Shift+Tab");
       expect(await card(page, "pool-service").evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe("none");
       await page.keyboard.press("Enter");
-      await expect(filters(page).getByRole("button", { name: "All services" })).toHaveAttribute("aria-pressed", "true");
-      await expect(cleaning).toHaveAttribute("aria-pressed", "false");
       await expectRevealed(page, "pool-service");
+      await expectCategoryOpen(page, "Outdoor & Exterior", 1);
       // A visible focus indicator on the row.
       expect(await row(page, "pool-service").evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe("none");
       await expectAccessible(page);
@@ -282,40 +401,54 @@ for (const viewport of [{ name: "desktop", width: 1440, height: 900 }, { name: "
 test("a shared link to a catalog row opens with that row in view and focused", async ({ page }) => {
   await open(page, { width: 390, height: 844, path: "/services#service-house-cleaning" });
   await expectRevealed(page, "house-cleaning");
-  // Back to the page top, then forward to the row again through the browser history.
+  await expectCategoryOpen(page, "Cleaning", 2);
+  // Out to the directory, then back to the row through the browser history.
   await page.getByRole("link", { name: "Browse all services" }).click();
   await expect(page).toHaveURL(/\/services#all-services$/);
+  await expectDirectory(page);
   await page.goBack();
   await expectRevealed(page, "house-cleaning");
 });
 
+test("a linked service stays put when pricing arrives after it is shown", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await open(page, { width: 390, height: 844, path: "/services#service-window-cleaning", holdPackages: held });
+  await expectRevealed(page, "window-cleaning");
+  await expect(catalog(page).getByText("Checking current pricing and availability…").filter({ visible: true })).toHaveCount(1);
+  const before = (await row(page, "window-cleaning").boundingBox())!.y;
+  release();
+  await expect(row(page, "window-cleaning")).toContainText("Not available yet in your area");
+  expect(Math.abs((await row(page, "window-cleaning").boundingBox())!.y - before)).toBeLessThanOrEqual(2);
+});
+
 test("an invited homeowner goes straight to the request for the invited service only (TRACE-171)", async ({ page }) => {
-  await open(page, { width: 1440, invitedFor: ["pool-service"] });
+  await open(page, { width: 1440, invitedFor: ["pool-service"], path: "/services#service-pool-service" });
   const request = row(page, "pool-service").getByRole("link", { name: "Request service for Pool Service", exact: true });
   await expect(request).toHaveAttribute("href", "/request?service=pool-service");
   // A service outside the invitation keeps early access, as does every other row.
-  await expect(row(page, "handyman").getByRole("link", { name: "Join early access for Handyman", exact: true })).toHaveAttribute("href", "/early-access?service=handyman");
-  await expect(catalog(page).getByRole("link", { name: /^Request service for / })).toHaveCount(1);
+  await expect(row(page, "handyman").locator("a")).toHaveAttribute("href", "/early-access?service=handyman");
+  await expect(page.locator('[data-service-row] a[href^="/request"]')).toHaveCount(1);
   await expectAccessible(page);
   await request.click();
   await expect(page).toHaveURL(/\/request\?service=pool-service$/, { timeout: 15_000 });
 });
 
 test("a failed admission read keeps every row on early access (TRACE-171)", async ({ page }) => {
-  await open(page, { width: 1440, invitedFor: "fail" });
+  await open(page, { width: 1440, invitedFor: "fail", path: "/services#service-pool-service" });
   await expect(row(page, "pool-service")).toContainText("Package pricing from $140");
-  await expect(catalog(page).getByRole("link", { name: /^Request service for / })).toHaveCount(0);
+  await expect(page.locator('[data-service-row] a[href^="/request"]')).toHaveCount(0);
   await expect(row(page, "pool-service").getByRole("link", { name: "Join early access for Pool Service", exact: true })).toBeVisible();
 });
 
 test("a failed pricing read keeps the catalog, says so, and recovers on retry", async ({ page }) => {
-  await open(page, { width: 1440, packagesFail: (attempt) => attempt === 1 });
+  await open(page, { width: 1440, packagesFail: (attempt) => attempt === 1, path: "/services#category-outdoor-exterior" });
   const alert = catalog(page).getByRole("alert");
   await expect(alert).toContainText("We couldn’t load current pricing and availability.");
   // The server catalog stays, with no price or availability claim.
   await expect(catalog(page).locator("[data-service-row]")).toHaveCount(6);
   await expect(catalog(page).locator("[data-availability]")).toHaveCount(0);
-  await expect(catalog(page).getByText("Showing 6 services", { exact: true })).toBeVisible();
+  await expect(catalog(page).getByText("1 service", { exact: true }).filter({ visible: true })).toHaveCount(1);
   await expectAccessible(page);
   await alert.getByRole("button", { name: "Try again" }).click();
   await expect(alert).toHaveCount(0);
@@ -325,6 +458,10 @@ test("a failed pricing read keeps the catalog, says so, and recovers on retry", 
 for (const width of [320, 768]) {
   test(`${width}px: no horizontal overflow and axe passes`, async ({ page }) => {
     await open(page, { width });
+    await expectDirectory(page);
+    await expectNoHorizontalOverflow(page);
+    await expectAccessible(page);
+    await card(page, "pool-service").click();
     await expect(row(page, "pool-service")).toContainText("Package pricing from $140");
     await expectNoHorizontalOverflow(page);
     await expectAccessible(page);

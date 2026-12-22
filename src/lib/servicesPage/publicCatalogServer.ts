@@ -19,7 +19,7 @@ export async function readPublicCatalog(): Promise<PublicCatalog | null> {
     });
     const signal = AbortSignal.timeout(TIMEOUT_MS);
     const [categories, services] = await Promise.all([
-      supabase.from("service_categories").select("id, name").eq("is_active", true).order("sort_order").abortSignal(signal),
+      supabase.from("service_categories").select("id, name, icon").eq("is_active", true).order("sort_order").abortSignal(signal),
       supabase.from("services_catalog").select("id, name, category_id, descriptor, icon").eq("is_active", true).order("sort_order").abortSignal(signal),
     ]);
     if (categories.error || services.error) return null;

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { CatalogLink } from "@/components/services/CatalogLink";
 import { buttonVariants } from "@/components/ui/button";
 import { EARLY_ACCESS_CTA, EARLY_ACCESS_PATH } from "@/lib/earlyAccessExperience";
-import { ALL_SERVICES_ANCHOR } from "@/lib/servicesPage/catalog";
 import { SERVICES_HERO_IMAGE as hero } from "@/lib/servicesPage/imagery";
+import { ALL_SERVICES_HREF } from "@/lib/servicesPage/rowAnchor";
 import { cn } from "@/lib/utils";
 
 // TRACE-161: split hero. Below 1024 px the introduction and both actions come first and a short
@@ -24,12 +25,12 @@ export function ServicesHero() {
             <Link href={EARLY_ACCESS_PATH} className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "h-12 px-7 text-base")}>
               {EARLY_ACCESS_CTA}<ArrowRight aria-hidden="true" />
             </Link>
-            <a
-              href={`#${ALL_SERVICES_ANCHOR}`}
+            <CatalogLink
+              href={ALL_SERVICES_HREF}
               className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 border-2 border-commitment px-7 text-base text-commitment hover:text-commitment")}
             >
               Browse all services<ArrowDown aria-hidden="true" />
-            </a>
+            </CatalogLink>
           </div>
         </div>
         <div

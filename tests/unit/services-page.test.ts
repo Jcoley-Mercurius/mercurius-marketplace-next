@@ -5,8 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Service } from "@/lib/serviceData";
 import {
   FEATURED_SERVICE_IDS,
+  browseCategoryLabel,
   fallbackPublicCatalog,
   featuredServices,
+  groupByCategory,
   livePriceFor,
   parsePublicCatalog,
   serviceAction,
@@ -14,7 +16,7 @@ import {
   type PublicCatalog,
 } from "@/lib/servicesPage/catalog";
 import { FEATURED_PHOTO_KEYS, SERVICES_HERO_IMAGE, featuredPhoto, type ResponsiveImage } from "@/lib/servicesPage/imagery";
-import { REVEAL_SERVICE_ROW_EVENT, revealServiceRow, serviceIdFromHash, serviceRowAnchor, serviceRowHref } from "@/lib/servicesPage/rowAnchor";
+import { OPEN_CATALOG_EVENT, catalogTargetFromHash, categoryAnchor, categoryHref, openCatalogHref, serviceRowAnchor, serviceRowHref } from "@/lib/servicesPage/rowAnchor";
 
 const category = (id: string, name = id) => ({ id, name, icon: "Leaf", sort_order: 0 });
 const service = (id: string, extra: Record<string, unknown> = {}) => ({ id, name: `Name ${id}`, category_id: "lawn-landscape", descriptor: ` About ${id} `, icon: "Leaf", ...extra });
@@ -23,7 +25,7 @@ describe("parsePublicCatalog", () => {
   it("keeps well-formed rows in database order and trims text", () => {
     const parsed = parsePublicCatalog([category("lawn-landscape", " Lawn ")], [service("b-service"), service("a-service")]);
     expect(parsed).toEqual({
-      categories: [{ id: "lawn-landscape", name: "Lawn" }],
+      categories: [{ id: "lawn-landscape", name: "Lawn", icon: "Leaf" }],
       services: [
         { id: "b-service", name: "Name b-service", categoryId: "lawn-landscape", descriptor: "About b-service", icon: "Leaf" },
         { id: "a-service", name: "Name a-service", categoryId: "lawn-landscape", descriptor: "About a-service", icon: "Leaf" },
@@ -56,7 +58,7 @@ describe("parsePublicCatalog", () => {
 
 describe("featured services", () => {
   const catalog: PublicCatalog = {
-    categories: [{ id: "c", name: "C" }],
+    categories: [{ id: "c", name: "C", icon: "" }],
     services: [
       { id: "handyman", name: "Handyman Pro", categoryId: "c", descriptor: "", icon: "" },
       { id: "pool-service", name: "Pool Service", categoryId: "c", descriptor: "", icon: "" },
@@ -105,21 +107,49 @@ describe("row action by admission (TRACE-171)", () => {
   });
 });
 
-describe("catalog row anchors", () => {
+describe("category directory (TRACE-198)", () => {
+  const row = (id: string, categoryId: string) => ({ id, categoryId });
+
+  it("keeps category and service order, and keeps an empty category", () => {
+    expect(groupByCategory([{ id: "b", name: "B" }, { id: "a", name: "A" }, { id: "none", name: "None" }], [row("2", "a"), row("1", "b"), row("0", "a")])).toEqual([
+      { id: "b", name: "B", services: [row("1", "b")] },
+      { id: "a", name: "A", services: [row("2", "a"), row("0", "a")] },
+      { id: "none", name: "None", services: [] },
+    ]);
+  });
+
+  it("never drops a service whose category is not listed", () => {
+    expect(groupByCategory([{ id: "a", name: "A" }], [row("1", "a"), row("2", "gone")])[1]).toEqual({ id: "other-services", name: "Other services", services: [row("2", "gone")] });
+    const { categories, services } = fallbackPublicCatalog();
+    expect(groupByCategory(categories, services).flatMap((group) => group.services)).toHaveLength(services.length);
+  });
+
+  it("names each panel's action in sentence case", () => {
+    expect(["Cleaning", "Lawn & Landscape", "HVAC & Mechanical", "Other services", "TV/AV setup"].map(browseCategoryLabel)).toEqual([
+      "Browse cleaning services", "Browse lawn & landscape services", "Browse HVAC & mechanical services", "Browse other services", "Browse TV/AV setup services",
+    ]);
+  });
+});
+
+describe("catalog anchors", () => {
   it("are derived from the catalog id", () => {
     expect(serviceRowAnchor("pool-service")).toBe("service-pool-service");
     expect(serviceRowHref("pool-service")).toBe("#service-pool-service");
+    expect(categoryAnchor("cleaning")).toBe("category-cleaning");
+    expect(categoryHref("cleaning")).toBe("#category-cleaning");
   });
 
-  it("read back only a well-formed service fragment", () => {
-    expect(serviceIdFromHash("#service-pool-service")).toBe("pool-service");
-    expect(serviceIdFromHash("service-handyman")).toBe("handyman");
-    for (const hash of ["", "#", "#all-services", "#service-", "#service-Pool", "#service-a b", `#service-${"a".repeat(65)}`, "#services-pool"]) {
-      expect(serviceIdFromHash(hash)).toBeNull();
+  it("read back only a well-formed catalog fragment", () => {
+    expect(catalogTargetFromHash("#service-pool-service")).toEqual({ kind: "service", id: "pool-service" });
+    expect(catalogTargetFromHash("service-handyman")).toEqual({ kind: "service", id: "handyman" });
+    expect(catalogTargetFromHash("#category-outdoor-exterior")).toEqual({ kind: "category", id: "outdoor-exterior" });
+    for (const hash of ["", "#", "#all-services"]) expect(catalogTargetFromHash(hash)).toEqual({ kind: "directory" });
+    for (const hash of ["#main-content", "#service-", "#category-", "#service-Pool", "#service-a b", `#service-${"a".repeat(65)}`, "#services-pool"]) {
+      expect(catalogTargetFromHash(hash)).toBeNull();
     }
   });
 
-  describe("revealServiceRow", () => {
+  describe("openCatalogHref", () => {
     const pushState = vi.fn();
     const dispatchEvent = vi.fn();
     beforeEach(() => {
@@ -132,13 +162,13 @@ describe("catalog row anchors", () => {
       dispatchEvent.mockReset();
     });
 
-    it("records the fragment once and always asks the catalog to reveal the row", () => {
-      revealServiceRow("pool-service");
+    it("records the fragment once and always asks the catalog to open it", () => {
+      openCatalogHref("#service-pool-service");
       expect(pushState).toHaveBeenCalledWith(null, "", "#service-pool-service");
-      expect(dispatchEvent.mock.calls[0][0]).toMatchObject({ type: REVEAL_SERVICE_ROW_EVENT, init: { detail: "pool-service" } });
+      expect(dispatchEvent.mock.calls[0][0]).toMatchObject({ type: OPEN_CATALOG_EVENT, init: { detail: "#service-pool-service" } });
 
       (window as unknown as { location: { hash: string } }).location.hash = "#service-pool-service";
-      revealServiceRow("pool-service");
+      openCatalogHref("#service-pool-service");
       expect(pushState).toHaveBeenCalledTimes(1);
       expect(dispatchEvent).toHaveBeenCalledTimes(2);
     });

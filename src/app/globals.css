@@ -853,3 +853,26 @@
 @media (forced-colors: active) {
   :where(a, button, input, select, textarea, [tabindex]):focus-visible { outline-color: Highlight; }
 }
+
+/* /services catalog before its script runs, or without scripts (TRACE-198). Every category's
+   services are in the HTML; the URL fragment alone decides whether the directory or one category
+   shows. Once hydrated, the component uses the `hidden` attribute instead. */
+@layer utilities {
+  [data-services-catalog="static"] :is([data-catalog-category], [data-catalog-switcher]) {
+    display: none;
+  }
+
+  [data-services-catalog="static"] [data-catalog-category]:is(:target, :has(:target)) {
+    display: block;
+  }
+
+  [data-services-catalog="static"]:has([data-catalog-category]:target, [data-catalog-category] :target) {
+    & [data-catalog-directory] {
+      display: none;
+    }
+
+    & [data-catalog-switcher] {
+      display: flex;
+    }
+  }
+}

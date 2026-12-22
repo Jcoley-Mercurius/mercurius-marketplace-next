@@ -62,7 +62,7 @@ const server = createServer(async (request, response) => {
   // TRACE-161: the /services page reads the public catalog on the server, anonymously and with no
   // Origin header. Browser reads always carry an Origin and keep the 401 below.
   if (!user && request.method === "GET" && !request.headers.origin) {
-    if (url.pathname === "/rest/v1/service_categories") return send(publicCatalog.categories.map(({ id, name }) => ({ id, name })));
+    if (url.pathname === "/rest/v1/service_categories") return send(publicCatalog.categories.map(({ id, name, icon }) => ({ id, name, icon })));
     if (url.pathname === "/rest/v1/services_catalog") return send(publicCatalog.services);
   }
   // TRACE-156: the profile's metadata reads one public listing on the server the same way.
