@@ -6,6 +6,12 @@
 - **For Codex:** unlisted kinds are always sent, so a new kind needs a decision to become optional; the grouping lives in two places (SQL function and `serviceEmailSettings.ts`), tied by the unit test and SQL 166; the switch is not disabled while saving (a disabled control dropped keyboard focus) and ignores input until the save returns; the emails' footers do not mention the setting; `homeowner_email_claim` replaced again.
 - **Not verified:** any real send. **Still off:** every email switch.
 
+# Phase 8 S3 Q-E3-5: format rehearsal run once, PASS (TRACE-170) — 2026-12-21 ET
+
+- **Base:** `main` `c7ac4eb` (#329 merge; CI 50896332059 success). Branch `claude/phase8-s3-q-e3-5-result`. Governance text only.
+- **Done:** the one authorized linked rehearsal ran from pinned commit `92c0e30`, 21:20:57–21:21:02Z: `bytes: identical`, checker passed, `exit=0`. E-3 draft §4 check 7 is satisfied. Record: [S3](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §20. The authorization is spent.
+- **Open:** Codex reviews the result and rules on Q-R-1..4. Q-R-3, if accepted, would limit how long this pass stays valid for E-3.
+- **Not done:** E-3, E-5; any second run; deployment, migration, activation. CSP report-only.
 # Replacement, support-reply and dispute emails (TRACE-195) — 2026-12-21
 
 - **Base:** branch `claude/replacement-support-dispute-emails`, on `main` after PR #330 merged (migration `20270105001000` is on `main`).
