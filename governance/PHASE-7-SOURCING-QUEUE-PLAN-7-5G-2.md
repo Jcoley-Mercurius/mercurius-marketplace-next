@@ -48,7 +48,7 @@ Revision 1 described P-5 as plan visits only. The live body also sends a withdra
 
 ## 3. Entry and exclusion rules
 
-**Entry (E-1).** `service_requests.status = 'pending'` **and** `matching_status in ('exhausted', 'awaiting_consent', 'sourcing')`. *Amended 2026-12-21 (DEC-2026-105): also a request awaiting its first offer, as X-2 defines it. Approved, not yet built in the reader (§14).*
+**Entry (E-1).** `service_requests.status = 'pending'` **and** `matching_status in ('exhausted', 'awaiting_consent', 'sourcing')`. *Amended 2026-12-21 (DEC-2026-105): also a request awaiting its first offer, as X-2 defines it. Built in `20270108001000`; in force on hosted once released (§14).*
 
 `needs_admin_review` is not required (SG-1, accepted). Every live producer sets it, so requiring it would change no current result. It would matter only for rows written another way (legacy or manual), and those should still be visible. SQL 134 asserts the invariant for every live producer.
 
@@ -275,7 +275,7 @@ Codex review of this revision, then the owner's OD-4a decision, then implementat
 
 ## 14. Amendment: requests awaiting a first offer (2026-12-21, DEC-2026-105)
 
-**Status: approved by the owner; client compatibility only is built (TRACE-196, [#331](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/issues/331)).** The reader still returns the three kinds in §4 and still excludes every `awaiting_match` request. The database change is [#332](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/issues/332), queued. The sections above describe the slice as built in 2026-11 and are kept as written, except E-1 and X-2.
+**Status: approved by the owner (TRACE-196).** The client ([#331](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/issues/331)) is live. The reader ([#332](https://github.com/Jcoley-Mercurius/mercurius-marketplace-next/issues/332), `20270108001000`) is built for review and not on hosted; until it is released, the hosted reader returns the three kinds in §4. Record: [PHASE-9-SOURCING-FIRST-OFFER](PHASE-9-SOURCING-FIRST-OFFER.md). The sections above describe the slice as built in 2026-11 and are kept as written, except E-1 and X-2.
 
 **X-2 before this amendment:** "`awaiting_match`: No search has finished. This includes `rematch_failed` requests (pending, `awaiting_match`), which offers at other terms already lists."
 

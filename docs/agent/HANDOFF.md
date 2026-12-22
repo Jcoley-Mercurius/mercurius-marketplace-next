@@ -1,11 +1,12 @@
-# Sourcing "Awaiting first offer", client slice (TRACE-196) — 2026-12-21
+# Sourcing "Awaiting first offer" (TRACE-196) — 2026-12-21
 
-- **Base:** branch `claude/phase9-first-offer-client` from `main` `7f2d5c4`. Phase 9 readiness; independent of Phase 8 closeout.
-- **Owner decision:** DEC-2026-105. MPS §9 and X-2 amended ([7.5G-2 plan](../../governance/PHASE-7-SOURCING-QUEUE-PLAN-7-5G-2.md) §14). No provider eligibility check.
-- **Done (#331):** the Sourcing client accepts and labels `awaiting_first_offer`; unit and browser tests. No migration and no visible change: the reader does not return the kind yet.
-- **Next:** Codex review. Merge and the live check on the production domain each need the owner. #331 closes only after that check.
-- **Queued (#332):** the reader change, after #331 is verified live. It captures the reader's exact definition and permissions and rehearses their restore locally.
-- **Numbering:** DEC-2026-103/104, TRACE-194/195 and migrations `20270105001000`/`20270106001000` are held by the open email branches (#330 and `claude/replacement-support-dispute-emails`). Expect simple conflicts with them in this file, the decision log and TRACEABILITY.
+- **Base:** branch `claude/phase9-first-offer-reader` from `main` `9a75b6b`. Phase 9 readiness; independent of Phase 8 closeout. DEC-2026-105.
+- **Done, live (#331, PR #333):** the client accepts the kind; verified on the production domain 2026-12-22 UTC.
+- **Built, not released (#332):** migration `20270108001000` replaces only `admin_sourcing_queue()`; SQL 167 new, SQL 134 and 108 changed on purpose. Restore text and rehearsal: [record](../../governance/PHASE-9-SOURCING-FIRST-OFFER.md) §4.
+- **Next:** Codex review. Hosted preflight, push, merge and readback each need the owner. Mind the order with #334 (`20270106001000`) and #336 (`20270107001000`).
+- **Restore the reader before any client rollback past #331.**
+- **Findings outside the slice:** an offer can hide an unrecorded deposit review (F-1); "Release match" looks unusable for operators (F-2).
+
 # Appointment and provider emails (TRACE-194) — 2026-12-21
 
 - **Base:** branch `claude/appointment-provider-emails`, started on `claude/provider-offer-email`; PRs #327 and #328 have since merged and `main` is merged in.

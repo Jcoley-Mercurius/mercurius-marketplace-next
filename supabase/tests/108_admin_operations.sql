@@ -264,7 +264,9 @@ select is((select count(*)::int from jsonb_array_elements(public.admin_operation
     when 'quote' then public.admin_quote_queue()->'items' when 'recurring_payment' then public.admin_recurring_payment_queue()->'items'
     when 'fulfillment' then public.admin_fulfillment_queue()->'items' when 'cancellation' then public.admin_cancellation_queue()->'items'
     when 'support' then public.admin_support_queue(false)->'items' when 'compliance_renewal' then public.vendor_evidence_renewal_queue()->'entries'
-    when 'renewal_documents' then public.vendor_renewal_document_queue()->'entries' end, '[]'::jsonb))), 0, 'every summarized count equals its queue');
+    when 'renewal_documents' then public.vendor_renewal_document_queue()->'entries'
+    -- One fixture request was never offered to a provider: listed since 20270108001000 (DEC-2026-105).
+    when 'sourcing' then public.admin_sourcing_queue()->'items' end, '[]'::jsonb))), 0, 'every summarized count equals its queue');
 select is((select count(*)::int from jsonb_array_elements(public.admin_operations_summary()->'queues') q where q->>'state' = 'error'), 0, 'no summarized queue errors');
 -- Status change: version-bound, keyed replay of the complete intent, one history row.
 select lives_ok($q$select public.admin_transition_job_status_expected('c6132000-0000-4000-8000-000000000001',(select updated_at from pg_temp.v where id='c6132000-0000-4000-8000-000000000001'),'c6136000-0000-4000-8000-0000000000b1','matched','Synthetic: provider confirmed by phone')$q$, 'status change on the version read');
