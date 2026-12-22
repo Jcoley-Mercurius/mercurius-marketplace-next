@@ -52,6 +52,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { GalleryManager } from "@/components/provider-profile/GalleryManager";
+import { ServiceEmailSettings } from "@/components/account/ServiceEmailSettings";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import {
@@ -1058,6 +1059,8 @@ export default function VendorProfilePage() {
         <SharePanel context={portal} contractorId={profile.id} row={activeService} />
 
         <PerformancePanel context={portal} rows={serviceRows} />
+
+        <ServiceEmailSettings audience="provider" />
 
         <Card id="password" className="scroll-mt-24 overflow-hidden">
           <CardHeader className="border-b border-border bg-muted/20">

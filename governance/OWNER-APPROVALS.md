@@ -159,6 +159,26 @@ Asked next "Should I open the pull request for the provider job-offer email?", a
 
 Read as: open the pull request, and change the build so a recurring service emails its provider only for its first offer. The email is now not queued for the offer of a recurring service's visit; the in-app notice for each visit is unchanged. It authorizes no switch, hosted change or merge.
 
+Asked on 2026-12-21 "What other improvements are next?", Josh was offered four more emails. He asked instead, verbatim:
+
+> Okay, just tell me: are we just basically doing plumbing for email notifications, right? Are we worried about too many emails? I guess we could fix that by giving them options within their settings, I assume.
+
+He was told that no such setting exists (the only unsubscribe in the code is for the early-access list), and that if he wanted one it could be: "A small set of groups", "Some always on: emails that need an answer (confirm completion, accept a replacement, a quote to review) probably should not be switchable off", and "Checked at send time". The answer, verbatim:
+
+> Draft the email settings grouping
+
+He was shown the grouping recorded in [DEC-2026-106](DECISION-LOG.md): for homeowners, "Needs your answer" (always on), "Booking updates" ("Can turn off, on by default") and "Support and disputes" (always on); for providers, "New job offers" (always on), "Job updates" ("Can turn off, on by default") and "Support" (always on); settings on the homeowner's account page and the provider's profile page; in-app notices unchanged; a send-time check; the operator switches above it. Three points were put to him: whether the three always-on groups should stay so, whether optional groups start on ("my recommendation") or off, and that "Provider withdrew" was placed under booking updates though "you may want it always on". The answer, verbatim:
+
+> Approve the grouping as drafted
+
+It approves the grouping, the defaults and the placement of "Provider withdrew" as drafted. It authorizes no switch, hosted change, pull request or merge, and no change to any email's wording.
+
+Josh was then shown, on 2026-12-21, the full wording of the two settings cards as it stands in `src/lib/serviceEmailSettings.ts` and `src/components/account/ServiceEmailSettings.tsx`: titles "Service emails" and "Job emails", the switches "Booking updates" and "Job updates" with the sentence under each, the saved messages, the "Always sent" lists with their reasons, and the two error messages. He was told that the emails themselves do not mention the setting and that their approved footers are untouched, "so I've left it for you to decide". The answer, on 2026-12-22, verbatim:
+
+> Approve card wording
+
+It approves the card wording as shown. It authorizes no change to any email's wording, no switch, hosted change, pull request or merge.
+
 Asked on 2026-12-21 "What other improvements are next?", Josh was offered three options, each checked against the code and the notification contract first: (1) an "Appointment set email (recommended)": when an operator records or changes the appointment the homeowner gets an in-app notice but no email, and "under the standard wording rule the email would not state the time; it would point to the dashboard"; (2) a "Provider email when the homeowner confirms the work": in-app notice today, no email, "the event that starts the 48-hour payout clock", and "the email would name no amount"; (3) a "Provider email when a job is cancelled": in-app "Job cancelled" notice today, no email. He was told that options 2 and 3 "would sit behind the separate provider switch" and stack on the provider job-offer pull request, and that the two in-app notice fixes were withdrawn as something to build alone because they belong to a package that must be money-reviewed. The answer, verbatim:
 
 > Yes lets do 1-3
