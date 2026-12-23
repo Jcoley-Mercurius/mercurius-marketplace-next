@@ -1,3 +1,10 @@
+# Phase 8 S3 E-5: observation plan revised, not run (TRACE-170) — 2026-12-22 ET
+
+- **Base:** branch `claude/phase8-s3-e5-plan-review` from `main` `4d5c59f` (#340 merge). Governance text only.
+- **Finding:** sign-in normally keeps the browser document, but a failed in-app response loads a new one, and a single capture after landing then misses login-page violations. Shown locally for homeowner, vendor and admin.
+- **Done:** the [plan](../../governance/PHASE-8-S3-E5-OBSERVATION-PLAN.md) now takes separate login and landing captures and marks what was not observed (§3, §9).
+- **Next:** Codex review, then the owner's dated §7 text. The date and commit are blank. CSP stays report-only.
+
 # Services page category directory (TRACE-198) — 2026-12-22
 
 - **Base:** branch `claude/bold-newton-hwerqk` from `main` `4199313`. Presentation only; no migration.

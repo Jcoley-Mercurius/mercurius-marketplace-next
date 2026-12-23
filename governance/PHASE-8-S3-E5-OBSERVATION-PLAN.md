@@ -1,7 +1,7 @@
 # Phase 8 S3 E-5: production browser observation of the report-only CSP — DRAFT plan and authorization (TRACE-170)
 
-**Status: draft for Codex review. Not authorized; nothing has run.** It covers evidence **E-5** of the [S3 record](PHASE-8-S3-SECURITY-HEADERS.md) §7. It authorizes nothing by itself, and it does not enforce CSP.
-**Prepared by:** Claude, 2026-12-22 ET, on branch `claude/phase8-s3-e5-plan` from `main` `e50bd9f`. The owner's instruction: "Prepare the E-5 browser observation plan for separate review and dated founder authorization. Use only founder-controlled sessions and define the routes, expected behavior, sanitized evidence and stop conditions. … Do not repeat E-3, run E-5, enforce CSP, merge, deploy, or activate anything."
+**Status: merged in #340 as `4d5c59f` (no GitHub review entry), revised 2026-12-22 ET after a review of its sign-in steps (§9). Not authorized; nothing has run.** It covers evidence **E-5** of the [S3 record](PHASE-8-S3-SECURITY-HEADERS.md) §7. It authorizes nothing by itself, and it does not enforce CSP.
+**Prepared by:** Claude, 2026-12-22 ET, on branch `claude/phase8-s3-e5-plan` from `main` `e50bd9f`. The owner's instruction: "Prepare the E-5 browser observation plan for separate review and dated founder authorization. Use only founder-controlled sessions and define the routes, expected behavior, sanitized evidence and stop conditions. … Do not repeat E-3, run E-5, enforce CSP, merge, deploy, or activate anything." Revised on branch `claude/phase8-s3-e5-plan-review` from `main` `4d5c59f`.
 **Question it answers:** on these production pages, with real configuration and data, does Chrome report anything the policy would block?
 
 ## 1. Who runs it, and in which sessions
@@ -21,15 +21,15 @@ Site: `https://www.mercuriusmarketplace.com`. Load each route by typing its addr
 | 2 | Signed out | `/providers/[id]` | A public profile with gallery photos, and a video if one exists. Scroll through it. Do not press play | Stored images all loaded; `frames=1` if it has a YouTube or Vimeo video; Socket: yes |
 | 3 | Analytics on | `/` | New Guest window. Choose **Allow analytics**, then reload and scroll | PostHog runs with no report |
 | 4 | Analytics on | `/providers/[id]` | The same profile as #2 | As #2 |
-| 5 | H | `/login?redirect=/notifications` | Decline analytics, then sign in | Lands on `/notifications` |
+| 5 | H | `/login?redirect=/notifications` | **5a:** decline analytics and run the collector on the login page. **5b:** sign in and run it again on the page you land on | 5a: `route=/login`. 5b: lands on `/notifications` |
 | 6 | H | `/notifications` | Look only | Socket: yes |
 | 7 | H | `/messages` | Look only | Socket: yes |
 | 8 | H | `/checkout/[id]` | **Only if** this account already has a checkout link. Look only | Breakdown or its normal message. No Stripe page opens |
-| 9 | V | `/login/vendor?redirect=/vendor/notifications` | Decline analytics, then sign in | Lands on `/vendor/notifications` |
+| 9 | V | `/login/vendor?redirect=/vendor/notifications` | **9a, 9b:** as 5a and 5b | 9a: `route=/login/vendor`. 9b: lands on `/vendor/notifications` |
 | 10 | V | `/vendor/notifications` | Look only | Socket: yes |
 | 11 | V | `/vendor/messages` | Look only | Socket: yes |
-| 12 | V | `/vendor/profile` | Scroll. Do not save or upload | Logo and gallery images loaded |
-| 13 | A | `/login?redirect=/admin/notifications` | Decline analytics, then sign in | Lands on `/admin/notifications` |
+| 12 | V | `/vendor/profile` | Scroll. Do not save, upload or change an email setting | Logo and gallery images loaded |
+| 13 | A | `/login?redirect=/admin/notifications` | **13a, 13b:** as 5a and 5b | 13a: `route=/login`. 13b: lands on `/admin/notifications` |
 | 14 | A | `/admin/notifications` | Look only | Socket: yes |
 
 **"Look only" means** no form, button, menu item, notification or message is used. Opening a notification marks it read.
@@ -52,12 +52,23 @@ Site: `https://www.mercuriusmarketplace.com`. Load each route by typing its addr
 3. Check that the address bar shows the site and the expected route. In **Console**, paste the collector and press Enter. Chrome may first ask you to type `allow pasting`.
 4. After about three seconds it prints a block that starts with `E-5`. **Copy that block only.** Add the row number, the UTC time and the Socket answer.
 
-For the sign-in rows (5, 9, 13), run the collector after landing. That page is still the same document, so the block covers the sign-in page too. Then load the next row's address afresh.
+**Sign-in rows (5, 9, 13) need two captures**, because the browser may or may not keep the login page's document when it moves to the landing page (§9):
 
-**Collector** (reads the page's own violation reports; stores nothing, and sends nothing anywhere):
+1. On the login page, decline analytics, wait 15 seconds, then run the collector **before typing anything**. This is capture **a**.
+2. Sign in. After landing, wait 15 seconds and run the collector again. This is capture **b**. Do not reload in between.
+3. Read `document=` in capture b:
+   - `continued`: the document was kept. Capture b also covers the moment of signing in, and repeats anything capture a showed.
+   - `new`: the landing page loaded as a new document. Capture b covers the landing page only. Record **`sign-in moment: unobserved`**. Capture a still covers the login page itself. This is not a failure and not a reason to retry.
+4. If capture a was missed, record **`login page: unobserved`** for that row, whatever capture b shows. Do not sign out and start over.
+
+Then load the next row's address afresh.
+
+**Collector** (reads the page's own violation reports; leaves one yes/no flag in the open page, saves nothing, and sends nothing to any server):
 
 ```js
 (async () => {
+  const again = window.__e5seen === true;
+  window.__e5seen = true;
   const SEEN = [];
   new ReportingObserver((list) => SEEN.push(...list), { types: ["csp-violation"], buffered: true }).observe();
   const CONTROL = "https://csp-control.invalid";
@@ -86,7 +97,7 @@ For the sign-in rows (5, 9, 13), run the collector after landing. That page is s
   }
   const images = [...document.images].filter((i) => i.currentSrc && i.complete);
   const stored = images.filter((i) => where(i.currentSrc).endsWith("<supabase>"));
-  console.log(["E-5", "route=" + route, "control=" + control,
+  console.log(["E-5", "route=" + route, "document=" + (again ? "continued" : "new"), "control=" + control,
     "stored_images=" + stored.filter((i) => i.naturalWidth > 0).length + "/" + stored.length + " loaded",
     "frames=" + document.querySelectorAll("iframe").length, "videos=" + document.querySelectorAll("video").length,
     ...(Object.keys(counts).length ? Object.entries(counts).map(([k, n]) => "violation " + k + " reports=" + n) : ["violations=none"])].join("\n"));
@@ -95,13 +106,14 @@ For the sign-in rows (5, 9, 13), run the collector after landing. That page is s
 
 - **It sees violations from before it was pasted**, because Chrome buffers them (up to 100 reports per page).
 - **`control=`** proves the collector can see reports. It asks for an image at `csp-control.invalid`, a reserved name that cannot exist, so no server receives it. `report` means the policy is present and report-only. `enforce` or `MISSING` is a stop condition.
-- **Checked locally only** (Chromium 151, synthetic pages on `127.0.0.1`, 2026-12-22): it reported image, media, frame, fetch and WebSocket violations raised before it ran. It printed `control=report`, `enforce` and `MISSING` in the right cases, and no planted host, token, ID or name leaked.
+- **`document=`** says whether the collector already ran in this same document. It is `new` on every row except a sign-in's capture b, where either value is allowed.
+- **Checked locally only** (Chromium 151, `127.0.0.1`, 2026-12-22): it reported image, media, frame, fetch and WebSocket violations raised before it ran. It printed `control=report`, `enforce` and `MISSING` in the right cases, `document=` matched what the browser did in all six sign-in tests of §9, and no planted host, token, ID or name leaked.
 
 ## 4. Sanitized evidence
 
-**May be recorded:** the collector's block, row number, UTC time, `Socket: yes/no`, Chrome's major version, the `main` commit, and `not available` for a skipped row.
+**May be recorded:** the collector's block, row number, UTC time, `Socket: yes/no`, Chrome's major version, the `main` commit, `not available` for a skipped row, and the two `unobserved` notes of §3.
 
-The block holds only: a route pattern with every variable part shown as `[id]`; counts; the directive; and a location that is `self`, `inline`, `eval`, `data`, `blob`, `<supabase>`, one of four public hosts already named in the policy, or `OTHER-HOST`. An unlisted host is never named.
+The block holds only: `document=new` or `continued`; a route pattern with every variable part shown as `[id]`; counts; the directive; and a location that is `self`, `inline`, `eval`, `data`, `blob`, `<supabase>`, one of four public hosts already named in the policy, or `OTHER-HOST`. An unlisted host is never named.
 
 **Never recorded, pasted or sent to anyone:** screenshots or recordings; HAR files; the rest of the Console or Network panel; full addresses; the project reference; names, emails, phone numbers, message text or amounts; account or record IDs; cookies, tokens or passwords.
 
@@ -110,6 +122,10 @@ If a block contains anything outside the list above, do not send it. Stop, and s
 ## 5. Results and stop conditions
 
 **A row passes** if it shows `control=report`, `violations=none`, every stored image loaded, and `Socket: yes` where expected. An image or socket failure without a violation is recorded as an observation: it is not a CSP finding.
+
+**Two captures, two results:** for rows 5, 9 and 13, captures a and b are judged separately. `violations=none` in capture b says nothing about the login page when `document=new`.
+
+**If `OTHER-HOST` appears,** the run continues and the host stays unnamed. Afterwards the agent looks for it **in source first**: what that page and directive can load, set against the policy. Only if source does not explain it is another step proposed, and that step needs its own review and authorization.
 
 **A violation is a finding, not an emergency.** Nothing is blocked today. Record the block and continue. Do not investigate, reload or fix anything in the session.
 
@@ -124,14 +140,14 @@ If a block contains anything outside the list above, do not send it. Stop, and s
 
 After a stop, close the Guest window and report which condition was met.
 
-**What E-5 will not show:** Safari or Firefox behavior; pages not listed; violations inside workers; password reset and invitation returns in production; or anything saved after the run. It does not by itself make CSP ready to enforce: E-7, E-8, E-9 and Q-S3-7 are separate.
+**What E-5 will not show:** Safari or Firefox behavior; pages not listed; any part marked `unobserved`; violations inside workers; password reset and invitation returns in production; or anything saved after the run. It does not by itself make CSP ready to enforce: E-7, E-8, E-9 and Q-S3-7 are separate.
 
 ## 6. Checks before the first page (R0)
 
 1. Codex has reviewed this plan, and the owner has given the §7 text with a date.
 2. The latest `main` CI passed, and the founder has confirmed in Vercel that production runs that commit.
-3. `next.config.ts` and `src/lib/security/` are unchanged since `dbed387`, the policy E-1 observed (true at `e50bd9f`). If not, the expected policy is re-derived first.
-4. No listed route writes marketplace data on load. At `e50bd9f`, every database function reached from the listed pages was traced in source, including the functions they call; the ones that write run only from a button. The agent repeats the check at the reviewed commit.
+3. `next.config.ts` and `src/lib/security/` are unchanged since `dbed387`, the policy E-1 observed (true at `4d5c59f`). If not, the expected policy is re-derived first.
+4. No listed route writes marketplace data on load. At `4d5c59f`, every database function reached from the listed pages was traced in source, including the functions they call; the ones that write run only from a button. The agent repeats the check at the reviewed commit, and also checks that sign-in still uses the in-app redirect of §9.
 5. The founder has confirmed which of H, V and A exist and are theirs, and has chosen the public profile for #2. Neither accounts nor profile are named in the record.
 
 ## 7. Text for the owner to give (fill in the date and commit)
@@ -140,13 +156,33 @@ After a stop, close the Guest window and report which condition was met.
 >
 > This covers browser observation only. It does not authorize E-3 again, any other route or account, any form, message, upload, payment or password change, any agent access to my sessions, or any CSP enforcement, code change, migration, merge, deployment or activation. CSP stays report-only.
 
-The result goes in a new dated subsection of the S3 record, the §7 E-5 row and the TRACE-170 row, for Codex review. Those files are left unchanged here because #339 is editing them.
+The result goes in a new dated subsection of the S3 record, the §7 E-5 row and the TRACE-170 row, for Codex review.
 
-## 8. Questions for Codex
+## 8. Scope questions
 
-| # | Question | Recommendation |
+The owner's instruction of 2026-12-22 ET settles these for this run. No Codex ruling text is recorded for them.
+
+| # | Question | Settled for this run |
 |---|---|---|
-| Q-E5-1 | Is it enough to leave out the five routes that write on load? | Yes. They load data from the same Supabase, PostHog and site origins as the listed pages. Record them as not observed |
-| Q-E5-2 | The hosted half of E-6 (password reset and invitation returns) sends email and changes a credential. Include it? | No. Give it its own plan and authorization, using a founder-controlled account |
-| Q-E5-3 | Is desktop Chrome enough for this run? | Yes for E-5. The collector relies on Chrome's report buffer. Check Safari and Firefox separately, with Q-S3-8 |
-| Q-E5-4 | `OTHER-HOST` hides the host's name. If one appears, how is it identified? | From source first. If that fails, a separately reviewed step in which the founder reads out the host name only |
+| Q-E5-1 | Leave out routes that write on load? | Yes: the five in §2 stay out and are recorded as not observed |
+| Q-E5-2 | Include password-reset and invitation returns (the hosted half of E-6)? | No. They need their own plan and authorization |
+| Q-E5-3 | Is desktop Chrome enough? | Yes for E-5. Safari and Firefox stay open (Q-S3-8) |
+| Q-E5-4 | How is an `OTHER-HOST` identified? | Source first (§5) |
+
+## 9. Review of sign-in: does the document survive? (2026-12-22 ET)
+
+**Finding:** normally yes, but it is not guaranteed, so the merged plan's claim that one capture "covers the sign-in page too" was wrong to rely on.
+
+**Source at `4d5c59f`:** both login pages finish with `router.replace(destination)` and `router.refresh()`, which are in-app navigations. `/vendor/*` and `/admin/*` also pass through `src/proxy.ts`, which checks the role on the server. If the in-app request fails, Next.js falls back to loading the page as a new document.
+
+**Local test:** a production build served on `127.0.0.1` against the synthetic portal server, Chromium 151. A violation was planted on the login page, each role signed in, and the collector ran after landing.
+
+| Role | Redirect | Normal | In-app response forced to fail |
+|---|---|---|---|
+| Homeowner | `/login` → `/notifications` | Same document; planted violation reported | New document; **`violations=none`** |
+| Vendor | `/login/vendor` → `/vendor/notifications` | Same document; planted violation reported | New document; **`violations=none`** |
+| Admin | `/login` → `/admin/notifications` | Same document; planted violation reported | New document; **`violations=none`** |
+
+The right-hand column is the problem: a single capture after landing would look clean although the login page had a violation. With two captures, capture a reports it in both cases, and capture b says which case occurred.
+
+**Limits:** the build was made from `011a338`. Its login pages, proxy, auth code, layouts, `next.config.ts` and dependencies are identical to `4d5c59f`. Hosted behavior was not observed; for example, a deployment during sign-in could also cause a new document. That is why the plan records what happens instead of assuming it.
