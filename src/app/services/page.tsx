@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MarketingShell } from "@/components/marketing/MarketingShell";
-import { BookingOpensCta } from "@/components/services/BookingOpensCta";
+import { ServicesClosing } from "@/components/services/ServicesClosing";
 import { FeaturedServices } from "@/components/services/FeaturedServices";
 import { ServiceIcon } from "@/components/services/ServiceIcon";
 import { ServicesCatalog } from "@/components/services/ServicesCatalog";
@@ -30,7 +30,7 @@ export default async function ServicesPage() {
       <ServicesHero />
       <FeaturedServices services={featuredServices(catalog)} />
       <ServicesCatalog initial={catalog} icons={icons} categoryIcons={categoryIcons} />
-      <BookingOpensCta />
+      <ServicesClosing />
     </MarketingShell>
   );
 }

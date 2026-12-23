@@ -9,10 +9,10 @@ import type { FeaturedService } from "@/lib/servicesPage/catalog";
 export function FeaturedServices({ services }: { services: FeaturedService[] }) {
   if (services.length === 0) return null;
   return (
-    <section aria-labelledby="featured-services-title" className="pb-4 pt-10 md:pt-14">
+    <section aria-labelledby="featured-services-title" className="pt-12 md:pt-20">
       <div className="container-wide">
-        <h2 id="featured-services-title" className="text-2xl font-bold tracking-tight sm:text-3xl">Featured services</h2>
-        <ul className="mt-5 grid grid-cols-1 gap-x-4 gap-y-5 min-[360px]:grid-cols-2 sm:mt-6 lg:grid-cols-4 lg:gap-x-5">
+        <h2 id="featured-services-title" className="text-[1.75rem] font-bold leading-tight tracking-tight sm:text-4xl">Featured services</h2>
+        <ul className="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 min-[360px]:grid-cols-2 sm:mt-8 lg:grid-cols-4 lg:gap-x-5">
           {services.map((service) => (
             <li key={service.id}>
               <CatalogLink
@@ -42,7 +42,7 @@ export function FeaturedServices({ services }: { services: FeaturedService[] }) 
             </li>
           ))}
         </ul>
-        <p className="mt-4 px-1 text-sm italic text-muted-foreground">Representative photos</p>
+        <p className="mt-4 px-1 text-sm text-muted-foreground">Representative photos</p>
       </div>
     </section>
   );
