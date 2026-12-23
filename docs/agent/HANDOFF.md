@@ -6,6 +6,37 @@
 - **For Codex:** the pre-hydration `:target` CSS in `globals.css`; `replaceState` on a row's action; `service_categories.icon` added to the anonymous server read.
 - **Open:** D-6 (separate category pages) is the owner's; Safari, Firefox and screen reader not checked.
 
+# Sourcing "Awaiting first offer" (TRACE-196) — 2026-12-21
+
+- **Base:** branch `claude/phase9-first-offer-reader` from `main` `9a75b6b`. Phase 9 readiness; independent of Phase 8 closeout. DEC-2026-105.
+- **Done, live (#331, PR #333):** the client accepts the kind; verified on the production domain 2026-12-22 UTC.
+- **Built, not released (#332):** migration `20270108001000` replaces only `admin_sourcing_queue()`; SQL 167 new, SQL 134 and 108 changed on purpose. Restore text and rehearsal: [record](../../governance/PHASE-9-SOURCING-FIRST-OFFER.md) §4.
+- **Next:** Codex review. Hosted preflight, push, merge and readback each need the owner. Release after #336 (`20270107001000`), or renumber.
+- **Restore the reader before any client rollback past #331.**
+- **Findings outside the slice:** an offer can hide an unrecorded deposit review (F-1); "Release match" looks unusable for operators (F-2).
+
+# Personal email settings (TRACE-197) — 2026-12-21
+
+- **Base:** branch `claude/email-preferences`, on `main` after PR #334 merged (migration `20270106001000`, from which the claim function is restated, is on `main`).
+- **Owner decision:** DEC-2026-106 — "Approve the grouping as drafted". Card wording approved ("Approve card wording", 2026-12-22).
+- **Done:** migration `20270107001000` — `private.email_preferences`, `private.email_preference_allows`, `public.my_email_preferences`, `public.set_my_email_preferences`, claim restated with the personal setting checked first; `ServiceEmailSettings` card on `/account` and `/vendor/profile`; grouping and copy in `src/lib/serviceEmailSettings.ts`; SQL 166.
+- **For Codex:** unlisted kinds are always sent, so a new kind needs a decision to become optional; the grouping lives in two places (SQL function and `serviceEmailSettings.ts`), tied by the unit test and SQL 166; the switch is not disabled while saving (a disabled control dropped keyboard focus) and ignores input until the save returns; the emails' footers do not mention the setting; `homeowner_email_claim` replaced again.
+- **Not verified:** any real send. **Still off:** every email switch.
+# Phase 8 S3 E-3: stored URL origins run once, checker passed (TRACE-170) — 2026-12-22 ET
+
+- **Base:** `main` `e50bd9f` (#335 merge; CI 51091830920 success). Branch `claude/phase8-s3-e3-result`. Governance text only.
+- **Done:** the one authorized E-3 read ran 15:43:38–15:43:41Z with the owner's pins (`e50bd9f`, SQL `d6f763a0`, checker `a18ea454`): `# check passed`, `exit=0`. Record: [S3](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §21. The authorization is spent.
+- **Finding (four fields, this snapshot only):** the only stored origin is `https://<ref>.supabase.co` (gallery and logo), already in the report-only `img-src`; no direct-video or dispute-photo values; all label counts 0.
+- **Rehearsal acceptance:** given by Codex in chat before the December 22 authorization, as relayed by the owner; #335 has no GitHub review entry.
+- **Open:** Codex reviews the E-3 result; the text of the Codex dispositions (Q-R-1..4, Q-E3-3, Q-E3-4, O-E3-1..3) goes into §21.5; Q-S3-7 is not decided.
+- **Not done:** E-5; any second read; deployment, migration, activation. CSP report-only.
+
+# Phase 8 S3 Q-E3-5: format rehearsal run once, PASS (TRACE-170) — 2026-12-21 ET
+
+- **Base:** `main` `c7ac4eb` (#329 merge; CI 50896332059 success). Branch `claude/phase8-s3-q-e3-5-result`. Governance text only.
+- **Done:** the one authorized linked rehearsal ran from pinned commit `92c0e30`, 21:20:57–21:21:02Z: `bytes: identical`, checker passed, `exit=0`. E-3 draft §4 check 7 is satisfied. Record: [S3](../../governance/PHASE-8-S3-SECURITY-HEADERS.md) §20. The authorization is spent.
+- **Open:** Codex reviews the result and rules on Q-R-1..4. Q-R-3, if accepted, would limit how long this pass stays valid for E-3.
+- **Not done:** E-3, E-5; any second run; deployment, migration, activation. CSP report-only.
 # Replacement, support-reply and dispute emails (TRACE-195) — 2026-12-21
 
 - **Base:** branch `claude/replacement-support-dispute-emails`, on `main` after PR #330 merged (migration `20270105001000` is on `main`).
@@ -14,14 +45,6 @@
 - **For Codex:** a provider's support reply is behind the provider switch (now four provider emails); support replies are ordered by queue time because messages are append-only and carry transaction time (SQL 165 shifts one fixture time with triggers off, in a rolled-back transaction); the dispute email does not distinguish update from decision; a decision on an appeal that changes no status sends nothing; `homeowner_email_claim` replaced again.
 - **Not verified:** any real send. **Still off:** every email switch.
 
-# Sourcing "Awaiting first offer", client slice (TRACE-196) — 2026-12-21
-
-- **Base:** branch `claude/phase9-first-offer-client` from `main` `7f2d5c4`. Phase 9 readiness; independent of Phase 8 closeout.
-- **Owner decision:** DEC-2026-105. MPS §9 and X-2 amended ([7.5G-2 plan](../../governance/PHASE-7-SOURCING-QUEUE-PLAN-7-5G-2.md) §14). No provider eligibility check.
-- **Done (#331):** the Sourcing client accepts and labels `awaiting_first_offer`; unit and browser tests. No migration and no visible change: the reader does not return the kind yet.
-- **Next:** Codex review. Merge and the live check on the production domain each need the owner. #331 closes only after that check.
-- **Queued (#332):** the reader change, after #331 is verified live. It captures the reader's exact definition and permissions and rehearses their restore locally.
-- **Numbering:** DEC-2026-103/104, TRACE-194/195 and migrations `20270105001000`/`20270106001000` are held by the open email branches (#330 and `claude/replacement-support-dispute-emails`). Expect simple conflicts with them in this file, the decision log and TRACEABILITY.
 # Appointment and provider emails (TRACE-194) — 2026-12-21
 
 - **Base:** branch `claude/appointment-provider-emails`, started on `claude/provider-offer-email`; PRs #327 and #328 have since merged and `main` is merged in.

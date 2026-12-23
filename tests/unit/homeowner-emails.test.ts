@@ -11,6 +11,7 @@ import {
   homeownerEmailMessage,
 } from "../../src/lib/homeownerEmails";
 import { getHomeownerEmailEnvironment } from "../../src/lib/env/server";
+import { SERVICE_EMAIL_GROUPS } from "@/lib/serviceEmailSettings";
 
 const first = "33333333-3333-4333-8333-333333333333";
 const second = "44444444-4444-4444-8444-444444444444";
@@ -454,5 +455,34 @@ describe("one further try", () => {
     expect(await retryHomeownerEmailsOnce(client, trace, vi.fn(), async () => {})).toBeNull();
     expect(lines.join("\n")).toContain("homeowner_email.failed");
     expect(lines.join("\n")).not.toContain("example.invalid");
+  });
+});
+
+describe("the service email settings grouping (TRACE-197)", () => {
+  const all = ["plan_ready", "completion_confirm", "provider_confirmed", "quote_ready", "service_cancelled", "provider_withdrew", "no_provider",
+    "provider_choice", "provider_offer", "appointment_set", "provider_work_confirmed", "provider_job_cancelled", "replacement_proposed",
+    "support_reply", "provider_support_reply", "dispute_update"];
+  const kinds = (audience: "homeowner" | "provider") => {
+    const g = SERVICE_EMAIL_GROUPS[audience];
+    return [...g.optional.kinds, ...g.fixed.flatMap(f => f.kinds)];
+  };
+
+  it("puts every email in exactly one group, and every grouped kind is a real email", () => {
+    const grouped = [...kinds("homeowner"), ...kinds("provider")];
+    expect([...grouped].sort()).toEqual([...all].sort());
+    expect(new Set(grouped).size).toBe(grouped.length);
+    for (const kind of grouped) expect(homeownerEmailMessage(kind, "https://example.invalid")).not.toBeNull();
+  });
+
+  it("keeps the approved optional groups: five booking updates, two job updates", () => {
+    expect([...SERVICE_EMAIL_GROUPS.homeowner.optional.kinds].sort()).toEqual(["appointment_set", "no_provider", "provider_confirmed", "provider_withdrew", "service_cancelled"]);
+    expect([...SERVICE_EMAIL_GROUPS.provider.optional.kinds].sort()).toEqual(["provider_job_cancelled", "provider_work_confirmed"]);
+    expect(SERVICE_EMAIL_GROUPS.homeowner.optional.key).toBe("booking_updates");
+    expect(SERVICE_EMAIL_GROUPS.provider.optional.key).toBe("job_updates");
+  });
+
+  it("keeps a provider's emails off the homeowner's page and the other way round", () => {
+    expect(kinds("homeowner").filter(k => k.startsWith("provider_") && !["provider_confirmed", "provider_withdrew", "provider_choice"].includes(k))).toEqual([]);
+    expect(kinds("provider").every(k => k.startsWith("provider_"))).toBe(true);
   });
 });

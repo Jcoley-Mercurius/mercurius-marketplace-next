@@ -37,10 +37,12 @@
 
 ### Q-01 Sourcing (`/admin/sourcing`; work on `/admin/requests`)
 
-1. **Entry:** a `pending` request whose matching state is `exhausted`, `awaiting_consent` or legacy `sourcing` (`admin_sourcing_queue`, 7.5G-2). Cancelled requests, `awaiting_match` and offers past expiry are excluded.
+1. **Entry:** a `pending` request whose matching state is `exhausted`, `awaiting_consent` or legacy `sourcing` (`admin_sourcing_queue`, 7.5G-2). *From `20270108001000` (DEC-2026-105, 2026-12-21; applies once released):* also a request awaiting its first offer: saved, never offered to any provider, not a plan visit. Cancelled requests, offers past expiry and every other `awaiting_match` request are excluded; a failed rematch is in Q-02.
 2. **Where:** the overview row "Sourcing" opens `/admin/sourcing`. That page has **Refresh** only and no row links (DEC-2026-070; SG-9). Open the request from `/admin/requests`.
 3. **Statuses:**
-   - "No provider accepted", "Awaiting fallback consent", "Legacy sourcing".
+   - "No provider accepted", "Awaiting fallback consent", "Legacy sourcing", "Awaiting first offer".
+   - **"Awaiting first offer" does not mean late.** A new quote request shows here for the moment between saving it and matching. If it is still there after a refresh, matching may not have started: use **Offer next**. A fixed-price request waits for an operator's offer by design. The list does not check whether an eligible provider exists.
+   - A deposit quote can be here and in the quote queue at once: one needs an offer, the other a deposit review. Do not add the two counts together.
    - The time shown names the stored event it comes from: "Provider cancel or no-show recorded", "Offer last closed", "Request created".
    - A plan visit stays with the plan's provider (DEC-2026-049 item 8).
    - An offer-terms cross-reference means the request is also in Q-02.
@@ -56,6 +58,7 @@
 7. **Unknown outcome:** all three commands are **unkeyed**. Read back the request before pressing anything again. Each confirmed call can make or withdraw an offer.
 8. **Stop:**
    - When the request shows "Not available yet in your area. No eligible providers remain…", stop and do not imply active sourcing to the homeowner (CFG-009).
+   - **"The sourcing queue's answer couldn't be read."** A tab opened before 2026-12-22 UTC runs the older page, and its Refresh does not help. Reload the whole browser page. No data is affected. If it remains after a full reload, escalate.
    - The homeowner exhaustion message is ABSENT (N-REQ-04; FD-C OPEN), so escalate rather than write one.
 
 ### Q-02 Offers at other terms (`/admin/requests#offer-terms-queue`)
