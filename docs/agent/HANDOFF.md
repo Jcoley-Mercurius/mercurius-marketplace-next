@@ -4,6 +4,13 @@
 - **Finding:** sign-in normally keeps the browser document, but a failed in-app response loads a new one, and a single capture after landing then misses login-page violations. Shown locally for homeowner, vendor and admin.
 - **Done:** the [plan](../../governance/PHASE-8-S3-E5-OBSERVATION-PLAN.md) now takes separate login and landing captures and marks what was not observed (§3, §9).
 - **Next:** Codex review, then the owner's dated §7 text. The date and commit are blank. CSP stays report-only.
+# How It Works walkthroughs (TRACE-200) — 2026-12-23
+
+- **Base:** branch `claude/bold-newton-hwerqk` from `main` after #343. Presentation and copy only; no migration.
+- **Done:** `/how-it-works` homeowner walkthrough, short `/homeowners` introduction, `/vendors#how-it-works` provider walkthrough. Record, claim sources and decisions: [record](../../governance/HOW-IT-WORKS-REDESIGN.md).
+- **For Codex:** the claims table (§2); replay stops on a URL with a fragment (§4).
+- **Open:** design review in a draft PR; D-1 to D-6 are the owner's; Safari, Firefox and screen reader not checked.
+
 # Services page photos and closing section (TRACE-199) — 2026-12-23
 
 - **Base:** branch `claude/bold-newton-hwerqk` from `main` `3c8fbb1`. Presentation only; no migration.

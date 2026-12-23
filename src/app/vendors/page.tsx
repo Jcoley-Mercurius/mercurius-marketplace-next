@@ -24,6 +24,7 @@ import {
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { buttonVariants } from "@/components/ui/button";
+import { PROVIDER_WALKTHROUGH_ID, ProviderWalkthrough } from "@/components/vendors/ProviderWalkthrough";
 import { cn } from "@/lib/utils";
 
 const benefits = [
@@ -136,7 +137,7 @@ export default function VendorsPage() {
 
                 <div className="flex flex-col gap-4 sm:flex-row">
                   <VendorLink href="/vendors/apply">Apply to Join <ArrowRight aria-hidden="true" className="ml-2 h-5 w-5" /></VendorLink>
-                  <VendorLink href="/how-it-works" outline>See How It Works</VendorLink>
+                  <VendorLink href={`#${PROVIDER_WALKTHROUGH_ID}`} outline>See How It Works</VendorLink>
                 </div>
               </div>
 
@@ -151,6 +152,8 @@ export default function VendorsPage() {
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{benefits.map((benefit) => <div key={benefit.title} className="card-feature"><div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-sage-light"><benefit.icon aria-hidden="true" className="h-6 w-6 text-sage" /></div><h3 className="mb-2 text-lg font-semibold text-foreground">{benefit.title}</h3><p className="text-sm text-muted-foreground">{benefit.description}</p></div>)}</div>
           </div>
         </section>
+
+        <ProviderWalkthrough />
 
         <section className="section-sm relative overflow-hidden bg-primary">
           <div className="pointer-events-none absolute left-1/4 top-0 h-96 w-96 rounded-full bg-accent/10 blur-[120px]" /><div className="pointer-events-none absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-sage/8 blur-[100px]" />
@@ -176,7 +179,7 @@ export default function VendorsPage() {
 
         <section ref={ctaRef} onMouseMove={handleCtaMouseMove} className="bg-cta-section section-sm relative overflow-hidden text-primary-foreground">
           <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(600px circle at var(--cta-glow-x, 50%) var(--cta-glow-y, 50%), color-mix(in srgb, var(--color-accent) 18%, transparent) 0%, transparent 60%)" }} />
-          <div className="container-wide relative text-center"><span className="mb-4 inline-block rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-white/90">Get started today</span><h2 className="mb-4 text-3xl font-bold text-primary-foreground md:text-4xl">Apply to Join Our Network</h2><p className="mx-auto mb-8 max-w-xl text-lg text-primary-foreground/80">Take the first step toward matched local opportunities, practical tools, and a more coordinated way to manage marketplace work.</p><div className="flex flex-col justify-center gap-4 sm:flex-row"><VendorLink href="/vendors/apply">Apply Now <ArrowRight aria-hidden="true" className="ml-2 h-5 w-5" /></VendorLink><VendorLink href="/how-it-works" darkOutline>See How It Works</VendorLink></div></div>
+          <div className="container-wide relative text-center"><span className="mb-4 inline-block rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-white/90">Get started today</span><h2 className="mb-4 text-3xl font-bold text-primary-foreground md:text-4xl">Apply to Join Our Network</h2><p className="mx-auto mb-8 max-w-xl text-lg text-primary-foreground/80">Take the first step toward matched local opportunities, practical tools, and a more coordinated way to manage marketplace work.</p><div className="flex flex-col justify-center gap-4 sm:flex-row"><VendorLink href="/vendors/apply">Apply Now <ArrowRight aria-hidden="true" className="ml-2 h-5 w-5" /></VendorLink><VendorLink href={`#${PROVIDER_WALKTHROUGH_ID}`} darkOutline>See How It Works</VendorLink></div></div>
         </section>
       </main>
       <Footer />
@@ -185,5 +188,7 @@ export default function VendorsPage() {
 }
 
 function VendorLink({ href, children, outline = false, darkOutline = false }: { href: string; children: React.ReactNode; outline?: boolean; darkOutline?: boolean }) {
-  return <Link href={href} className={cn(buttonVariants({ size: "lg", variant: outline || darkOutline ? "outline" : "default" }), "h-11 px-8", !outline && !darkOutline && "bg-accent text-accent-foreground hover:bg-accent-hover", outline && "border-border bg-card text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-md", darkOutline && "border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground transition-all duration-200 hover:bg-primary-foreground/20 hover:text-primary-foreground")}>{children}</Link>;
+  const className = cn(buttonVariants({ size: "lg", variant: outline || darkOutline ? "outline" : "default" }), "h-11 px-8", !outline && !darkOutline && "bg-accent text-accent-foreground hover:bg-accent-hover", outline && "border-border bg-card text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-md", darkOutline && "border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground transition-all duration-200 hover:bg-primary-foreground/20 hover:text-primary-foreground");
+  // An in-page link is a plain anchor, so the browser moves focus to its section.
+  return href.startsWith("#") ? <a href={href} className={className}>{children}</a> : <Link href={href} className={className}>{children}</Link>;
 }

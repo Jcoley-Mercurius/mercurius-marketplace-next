@@ -1,13 +1,14 @@
-// Generates the static /services photos (TRACE-161, TRACE-199) from reviewed source
+// Generates the static /services photos (TRACE-161, TRACE-199) and, with --set=how-it-works, the
+// /how-it-works photos (TRACE-200) from reviewed source
 // files, following the provider-profile pipeline (scripts/build-service-imagery.mjs): it reads
-// docs/imagery/services-page-imagery-manifest.json, refuses a source whose SHA-256 differs from the
+// docs/imagery/<set>-imagery-manifest.json, refuses a source whose SHA-256 differs from the
 // recorded one, and never enlarges a source.
 //
-//   node scripts/build-services-page-imagery.mjs <directory holding <key>.img source files> [key ...]
+//   node scripts/build-services-page-imagery.mjs [--set=how-it-works] <directory holding <key>.img source files> [key ...]
 //
 // With keys, only those photos are built; without, every photo in the manifest.
 //
-// Output names must stay in step with src/lib/servicesPage/imagery.ts.
+// Output names must stay in step with src/lib/servicesPage/imagery.ts and src/lib/howItWorks/imagery.ts.
 import { createHash } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -26,13 +27,15 @@ const CROPS_BY_ROLE = {
   ],
 };
 
-const sourceDir = process.argv[2];
+const args = process.argv.slice(2);
+const set = args.find((arg) => arg.startsWith("--set="))?.slice("--set=".length) ?? "services-page";
+if (!["services-page", "how-it-works"].includes(set)) throw new Error(`Unknown photo set: ${set}.`);
+const [sourceDir, ...keys] = args.filter((arg) => !arg.startsWith("--set="));
 if (!sourceDir) throw new Error("Pass the directory that holds the reviewed source files.");
-const outputDir = path.resolve("public/images/services-page");
+const outputDir = path.resolve("public/images", set);
 await mkdir(outputDir, { recursive: true });
-const { assets } = JSON.parse(await readFile("docs/imagery/services-page-imagery-manifest.json", "utf8"));
+const { assets } = JSON.parse(await readFile(`docs/imagery/${set}-imagery-manifest.json`, "utf8"));
 
-const keys = process.argv.slice(3);
 const unknown = keys.filter((key) => !assets.some((asset) => asset.key === key));
 if (unknown.length > 0) throw new Error(`Not in the manifest: ${unknown.join(", ")}.`);
 

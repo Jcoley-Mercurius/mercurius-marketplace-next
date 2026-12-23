@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { BenefitsStrip } from "@/components/homeowners/BenefitsStrip";
 import { HomeownersHeroSection } from "@/components/homeowners/HeroSection";
@@ -14,9 +13,9 @@ import { cn } from "@/lib/utils";
 import { EARLY_ACCESS_CTA, EARLY_ACCESS_PATH } from "@/lib/earlyAccessExperience";
 
 const steps = [
-  { step: "1", title: "Pick Your Services", desc: "Use our Plan Builder to choose lawn care, cleaning, repairs, or more." },
-  { step: "2", title: "We Coordinate a Match", desc: "Mercurius helps source a vetted local provider, confirms service fit and pricing, and coordinates scheduling based on availability." },
-  { step: "3", title: "Follow the Work", desc: "Track job status, service details, and completion photos in your homeowner dashboard." },
+  { title: "Browse and join", desc: "See local services now, then join early access with your ZIP code. It’s free." },
+  { title: "Get invited to book", desc: "We open by area and service, and email you if yours is selected." },
+  { title: "Request, approve, confirm", desc: "You see the price before work starts, and confirm when the job is done." },
 ];
 
 export default function HomeownersPage() {
@@ -30,23 +29,27 @@ export default function HomeownersPage() {
         <BenefitsStrip />
         <TestimonialSpotlight />
 
-        <section className="section-sm bg-background">
-          <div className="container-wide">
-            <div className="mx-auto mb-10 max-w-2xl text-center">
-              <h2 className="mb-3 text-3xl font-bold text-foreground md:text-4xl">Getting Started is Easy</h2>
+        {/* TRACE-200: a short introduction; /how-it-works holds the full walkthrough. */}
+        <section aria-labelledby="getting-started-title" className="section-sm bg-background">
+          <div className="container-wide grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-20">
+            <div>
+              <h2 id="getting-started-title" className="text-balance text-[1.75rem] font-bold leading-tight tracking-tight text-foreground sm:text-4xl">Getting started</h2>
+              <p className="mt-4 text-lg leading-relaxed text-muted-foreground">Booking opens by invitation. Here’s the short version.</p>
+              <Link href="/how-it-works" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-6 h-12 w-full border-2 border-commitment px-7 text-base text-commitment hover:text-commitment sm:w-auto")}>
+                See the full walkthrough<ArrowRight aria-hidden="true" />
+              </Link>
             </div>
-            <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-3">
+            <ol className="divide-y divide-border">
               {steps.map((item, index) => (
-                <motion.div key={item.step} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.15, duration: 0.5 }} className="text-center">
-                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent"><span className="font-sans text-2xl font-bold text-accent-foreground">{item.step}</span></div>
-                  <h3 className="mb-2 text-lg font-semibold text-foreground">{item.title}</h3>
-                  <p className="text-muted-foreground">{item.desc}</p>
-                </motion.div>
+                <li key={item.title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 py-5 first:pt-0 last:pb-0">
+                  <span aria-hidden="true" className="text-3xl font-bold leading-none text-commitment tabular-nums">{index + 1}</span>
+                  <div>
+                    <h3 className="text-lg font-semibold text-foreground">{item.title}</h3>
+                    <p className="mt-1 leading-relaxed text-muted-foreground">{item.desc}</p>
+                  </div>
+                </li>
               ))}
-            </div>
-            <div className="mt-10 text-center">
-              <Link href={EARLY_ACCESS_PATH} className={cn(buttonVariants({ size: "lg" }), "h-11 bg-accent px-8 text-accent-foreground hover:bg-accent-hover")}>{EARLY_ACCESS_CTA} <ArrowRight className="ml-2 h-5 w-5" /></Link>
-            </div>
+            </ol>
           </div>
         </section>
 
