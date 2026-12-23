@@ -9,13 +9,13 @@
 
 export type ResponsiveImage = { src: string; srcSet: string; width: number; height: number };
 
-const file = (key: string, crop: string, width: number) => `/images/services-page/${key}-${crop}-${width}.webp`;
-
-function responsive(key: string, crop: string, widths: readonly number[], ratio: number): ResponsiveImage {
+/** Also builds the /how-it-works and /vendors photos, whose files sit in other folders. */
+export function responsive(key: string, crop: string, widths: readonly number[], ratio: number, folder = "services-page"): ResponsiveImage {
+  const file = (width: number) => `/images/${folder}/${key}-${crop}-${width}.webp`;
   const largest = widths[widths.length - 1];
   return {
-    src: file(key, crop, widths[Math.min(1, widths.length - 1)]),
-    srcSet: widths.map((width) => `${file(key, crop, width)} ${width}w`).join(", "),
+    src: file(widths[Math.min(1, widths.length - 1)]),
+    srcSet: widths.map((width) => `${file(width)} ${width}w`).join(", "),
     width: largest,
     height: Math.round(largest / ratio),
   };
