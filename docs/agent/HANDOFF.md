@@ -4,6 +4,12 @@
 - **Finding:** sign-in normally keeps the browser document, but a failed in-app response loads a new one, and a single capture after landing then misses login-page violations. Shown locally for homeowner, vendor and admin.
 - **Done:** the [plan](../../governance/PHASE-8-S3-E5-OBSERVATION-PLAN.md) now takes separate login and landing captures and marks what was not observed (§3, §9).
 - **Next:** Codex review, then the owner's dated §7 text. The date and commit are blank. CSP stays report-only.
+# Services page photos and closing section (TRACE-199) — 2026-12-23
+
+- **Base:** branch `claude/bold-newton-hwerqk` from `main` `3c8fbb1`. Presentation only; no migration.
+- **Done:** a photo on each category panel, a full-width closing section in place of the green strip, larger headings and spacing. Record: [Option C](../../governance/SERVICES-PAGE-OPTION-C.md) §10.
+- **For Codex:** the shared footer changed on every page (gradient line removed, page column aligned).
+- **Open:** Codex review. Merged as `1dfb36b` (#341) and live; owner approved the seven photos 2026-12-23 and the five TRACE-161 photos 2026-12-23; D-6 is still the owner's; Safari, Firefox and screen reader not checked.
 
 # Services page category directory (TRACE-198) — 2026-12-22
 

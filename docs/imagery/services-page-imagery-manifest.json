@@ -1,5 +1,5 @@
 {
-  "purpose": "Provenance and review record for the /services page hero and featured-service photos (TRACE-161).",
+  "purpose": "Provenance and review record for the /services page photos: hero and featured services (TRACE-161), category panels and closing section (TRACE-199).",
   "displayRules": {
     "hero": {
       "crops": { "panel": "3:2, beside the introduction from 1024 px", "banner": "2:1, below the introduction and actions on smaller screens" },
@@ -11,6 +11,18 @@
       "loading": "Lazy, with intrinsic dimensions reserved",
       "altText": "Empty: the service name below the photo gives the card link its meaning",
       "caption": "One 'Representative photos' caption for the group"
+    },
+    "category": {
+      "crop": "3:2, identical for every category panel",
+      "loading": "Lazy, with intrinsic dimensions reserved",
+      "altText": "Empty: the category name below the photo gives the panel its meaning",
+      "caption": "One 'Representative photos' caption for the group",
+      "noPhoto": "A category without a reviewed photo shows its icon on the neutral surface at the same size"
+    },
+    "closing": {
+      "crops": { "wide": "2:1, behind the right side of the section from 1024 px", "banner": "3:2, above the text on smaller screens" },
+      "loading": "Lazy; the box is reserved by its container",
+      "altText": "Empty: decorative; the heading and action carry the meaning"
     },
     "fallback": "If a photo fails to load, its reserved box keeps the neutral surface colour; the link, name and copy are unaffected.",
     "restrictions": "Representative photos only. Never presented as a provider's team, completed work, customer results or a Mercurius-served home."
@@ -26,6 +38,16 @@
       "Don't imply endorsement of your product by people or brands on the imagery.",
       "Don't redistribute or sell the photos and videos on other stock photo or wallpaper platforms.",
       "Don't use the photos or videos as part of your trade-mark, design-mark, trade-name, business name or service mark."
+    ]
+  },
+  "unsplashLicense": {
+    "name": "Unsplash License",
+    "url": "https://unsplash.com/license",
+    "verifiedOn": "2026-12-23",
+    "summary": "Free to download, modify and use, including commercially; no permission or attribution required.",
+    "notAllowed": [
+      "Images cannot be sold without significant modification.",
+      "Images may not be compiled to replicate a similar or competing service."
     ]
   },
   "approvalStatuses": [
@@ -52,8 +74,10 @@
       "focalPoint": { "x": 0.5, "y": 0.62 },
       "zoom": 1,
       "placement": "/services hero: right-hand panel from 1024 px, banner below the actions on smaller screens",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Selected because the brief named no hero candidate. Pexels tags it 'Palm Beach' (east coast), so the copy never says where it is. No house number, vehicle, person or sign is visible."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Selected because the brief named no hero candidate. Pexels tags it 'Palm Beach' (east coast), so the copy never says where it is. No house number, vehicle, person or sign is visible.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "lawn-mowing",
@@ -74,8 +98,10 @@
       "focalPoint": { "x": 0.5, "y": 0.5 },
       "zoom": 1,
       "placement": "/services featured card: Lawn Care (catalog id lawn-mowing)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Replaces the suggested candidate 15131952 (a dark wooded park with a string trimmer, not a home lawn). 4162011 was also rejected: its operator is barefoot. No readable mower branding."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Replaces the suggested candidate 15131952 (a dark wooded park with a string trimmer, not a home lawn). 4162011 was also rejected: its operator is barefoot. No readable mower branding.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "house-cleaning",
@@ -96,8 +122,10 @@
       "focalPoint": { "x": 0.45, "y": 0.5 },
       "zoom": 1,
       "placement": "/services featured card: House Cleaning (catalog id house-cleaning)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Suggested candidate. The wipes container is unbranded."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Suggested candidate. The wipes container is unbranded.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "pool-service",
@@ -118,8 +146,10 @@
       "focalPoint": { "x": 0.5, "y": 0.5 },
       "zoom": 1,
       "placement": "/services featured card: Pool Service (catalog id pool-service)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Replaces Pexels 15948530 (Mia Dalisay; tagged 'Bali Villa', bamboo fence, no screen enclosure) at the owner's request for a screened residential pool in the Southwest Florida style. Pexels gives the location only as 'FL, United States', so no copy names a place. The source is already 3:2, so the card shows the full frame: the enclosure's roof framing stays in view and the pool fills the lower half, both recognisable at the 171 px phone card and the 296 px desktop card. No people, house numbers or readable branding; the grill is unbadged, and a neighbour's small door sticker and pool-safety sign are not legible at card sizes."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Replaces Pexels 15948530 (Mia Dalisay; tagged 'Bali Villa', bamboo fence, no screen enclosure) at the owner's request for a screened residential pool in the Southwest Florida style. Pexels gives the location only as 'FL, United States', so no copy names a place. The source is already 3:2, so the card shows the full frame: the enclosure's roof framing stays in view and the pool fills the lower half, both recognisable at the 171 px phone card and the 296 px desktop card. No people, house numbers or readable branding; the grill is unbadged, and a neighbour's small door sticker and pool-safety sign are not legible at card sizes.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "handyman",
@@ -140,8 +170,178 @@
       "focalPoint": { "x": 0.36, "y": 0.36 },
       "zoom": 1.5,
       "placement": "/services featured card: Handyman (catalog id handyman)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Suggested candidate. The drill is motion-blurred with no readable logo, but its yellow and black colours resemble a known tool brand. Cropped to leave out the wristwatch."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Suggested candidate. The drill is motion-blurred with no readable logo, but its yellow and black colours resemble a known tool brand. Cropped to leave out the wristwatch.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
+    },
+    {
+      "key": "category-lawn-landscape",
+      "role": "category",
+      "altText": "",
+      "description": "A clipped hedge, lawn and tall palms in front of a white house with a vine-covered arch.",
+      "sourcePage": "https://unsplash.com/photos/palm-trees-beside-house-ncO9sZRc8OI",
+      "sourceLibrary": "Unsplash",
+      "sourceTitle": "Palm trees beside house",
+      "creator": "Tessa Edmiston",
+      "creatorUrl": "https://unsplash.com/@thewildflowerpress",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "licenseVerifiedOn": "2026-12-23",
+      "sourceImageUrl": "https://images.unsplash.com/photo-1561988393-048230aed0b5?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb",
+      "sourceDimensions": "4515x2928",
+      "sourceSha256": "8501738182fd4102057c49c9e93a5e04f70847077e5974b2eeab95df18dd9b60",
+      "focalPoint": { "x": 0.5, "y": 0.62 },
+      "zoom": 1.15,
+      "placement": "/services category panel: Lawn & Landscape (catalog id lawn-landscape)",
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "No person, vehicle, sign or house number is visible. The photographer lists a Florida home town; the copy never says where the house is.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
+    },
+    {
+      "key": "category-cleaning",
+      "role": "category",
+      "altText": "",
+      "description": "A bright open kitchen and living room with clear surfaces and a clean wood floor.",
+      "sourcePage": "https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-kitchen-PE4pFgcYzoQ",
+      "sourceLibrary": "Unsplash",
+      "sourceTitle": "A living room filled with furniture and a kitchen",
+      "creator": "Bailey Alexander",
+      "creatorUrl": "https://unsplash.com/@baileyal3xander",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "licenseVerifiedOn": "2026-12-23",
+      "sourceImageUrl": "https://images.unsplash.com/photo-1649083048337-4aeb6dda80bb?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb",
+      "sourceDimensions": "5000x3333",
+      "sourceSha256": "1b5e6b077c16cb997cf89976c31ee69ea13d08e9c50aef9821da6efe6ad8fd4c",
+      "focalPoint": { "x": 0.45, "y": 0.6 },
+      "zoom": 1.1,
+      "placement": "/services category panel: Cleaning (catalog id cleaning)",
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "A tidy room rather than a second cleaning-in-progress photo, so it does not repeat the featured House Cleaning card. Never described as a result.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
+    },
+    {
+      "key": "category-hvac-mechanical",
+      "role": "category",
+      "altText": "",
+      "description": "A living room with a wall-mounted air conditioner and a ceiling fan.",
+      "sourcePage": "https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-ceiling-fan-Qk-EBWUIqBQ",
+      "sourceLibrary": "Unsplash",
+      "sourceTitle": "A living room filled with furniture and a ceiling fan",
+      "creator": "Lisa Anna",
+      "creatorUrl": "https://unsplash.com/@lisaanna195",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "licenseVerifiedOn": "2026-12-23",
+      "sourceImageUrl": "https://images.unsplash.com/photo-1721045030396-a6af775ba1f7?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb",
+      "sourceDimensions": "5760x3840",
+      "sourceSha256": "a3537809df0671c8ecf99ae1edebc35b368e4016dbfe7f1d5ce7843abbfa498a",
+      "focalPoint": { "x": 0.38, "y": 0.32 },
+      "zoom": 1.35,
+      "placement": "/services category panel: HVAC & Mechanical (catalog id hvac-mechanical)",
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Rejected alternatives: commercial rooftop units, readable equipment brands and thermostat results that are sauna controllers.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
+    },
+    {
+      "key": "category-repairs-trades",
+      "role": "category",
+      "altText": "",
+      "description": "Two hands smoothing plaster on a wall with trowels.",
+      "sourcePage": "https://unsplash.com/photos/hands-applying-plaster-to-a-wall-with-trowels-Re1O5byZ8bY",
+      "sourceLibrary": "Unsplash",
+      "sourceTitle": "Hands applying plaster to a wall with trowels",
+      "creator": "Sasun Bughdaryan",
+      "creatorUrl": "https://unsplash.com/@sasun1990",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "licenseVerifiedOn": "2026-12-23",
+      "sourceImageUrl": "https://images.unsplash.com/photo-1768839725085-829e6ac7ac26?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb",
+      "sourceDimensions": "5616x3744",
+      "sourceSha256": "7529a892db47d748f245f37ef6d1f516ffac672e6297d4d6f0d70b5b91f8c22e",
+      "focalPoint": { "x": 0.5, "y": 0.5 },
+      "zoom": 1,
+      "placement": "/services category panel: Repairs & Trades (catalog id repairs-trades)",
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Hands only; no face or readable branding.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
+    },
+    {
+      "key": "category-outdoor-exterior",
+      "role": "category",
+      "altText": "",
+      "description": "A roofer in a safety harness working on a roof under a blue sky.",
+      "sourcePage": "https://unsplash.com/photos/a-man-working-on-a-roof-with-a-power-drill-Scaj0T40nFI",
+      "sourceLibrary": "Unsplash",
+      "sourceTitle": "A man working on a roof with a power drill",
+      "creator": "Raze Solar",
+      "creatorUrl": "https://unsplash.com/@razesolar",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "licenseVerifiedOn": "2026-12-23",
+      "sourceImageUrl": "https://images.unsplash.com/photo-1635424824849-1b09bdcc55b1?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb",
+      "sourceDimensions": "4898x3265",
+      "sourceSha256": "b6ce4ede34f0778c3354b6913c237a69999379db22aa842a2ad3c761eee203f8",
+      "focalPoint": { "x": 0.5, "y": 0.5 },
+      "zoom": 1,
+      "placement": "/services category panel: Outdoor & Exterior (catalog id outdoor-exterior)",
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "The worker is not presented as a Mercurius provider.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
+    },
+    {
+      "key": "category-specialty",
+      "role": "category",
+      "altText": "",
+      "description": "A smart lock on a door and a hand holding its phone control.",
+      "sourcePage": "https://unsplash.com/photos/gold-apple-iphone-smartphone-held-at-the-door-IJkSskfEqrM",
+      "sourceLibrary": "Unsplash",
+      "sourceTitle": "Gold Apple iPhone smartphone held at the door",
+      "creator": "Sebastian Scholz (Nuki)",
+      "creatorUrl": "https://unsplash.com/@sebastian_s",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "licenseVerifiedOn": "2026-12-23",
+      "sourceImageUrl": "https://images.unsplash.com/photo-1558002038-1055907df827?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb",
+      "sourceDimensions": "3888x2592",
+      "sourceSha256": "e7f377316b03d59e34d2c2044d763d277f1b84755a77661f5dcaa1f6eaa8b14d",
+      "focalPoint": { "x": 0.5, "y": 0.55 },
+      "zoom": 1,
+      "placement": "/services category panel: Specialty (catalog id specialty)",
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Stands for Smart Home Setup and Locksmith in this category. The photographer works for the lock's maker; no brand is named and no endorsement is implied.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
+    },
+    {
+      "key": "closing-home",
+      "role": "closing",
+      "altText": "",
+      "description": "A teal front door, small palms and clipped hedges on the porch of a blue house.",
+      "sourcePage": "https://unsplash.com/photos/a-blue-house-with-palm-trees-in-front-of-it-NIgOBV07nXs",
+      "sourceLibrary": "Unsplash",
+      "sourceTitle": "A blue house with palm trees in front of it",
+      "creator": "Sean Foster",
+      "creatorUrl": "https://unsplash.com/@fosterious",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "licenseVerifiedOn": "2026-12-23",
+      "sourceImageUrl": "https://images.unsplash.com/photo-1647157825867-dde35935639a?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb",
+      "sourceDimensions": "5184x3456",
+      "sourceSha256": "7df40451f2bccd32f499fb2f8bec94f59d0b22f97458b63479792b1718133673",
+      "focalPoint": { "x": 0.726, "y": 0.68 },
+      "zoom": 1.816,
+      "placement": "/services closing early-access section",
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "The crop starts at the door frame to leave out a small business plaque to its left; no person, vehicle, sign or number is visible in it. The home is not described as local or as served by Mercurius.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     }
   ]
 }
