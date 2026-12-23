@@ -184,8 +184,10 @@
       "focalPoint": { "x": 0.5, "y": 0.62 },
       "zoom": 1.15,
       "placement": "/services category panel: Lawn & Landscape (catalog id lawn-landscape)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "No person, vehicle, sign or house number is visible. The photographer lists a Florida home town; the copy never says where the house is."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "No person, vehicle, sign or house number is visible. The photographer lists a Florida home town; the copy never says where the house is.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "category-cleaning",
@@ -206,8 +208,10 @@
       "focalPoint": { "x": 0.45, "y": 0.6 },
       "zoom": 1.1,
       "placement": "/services category panel: Cleaning (catalog id cleaning)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "A tidy room rather than a second cleaning-in-progress photo, so it does not repeat the featured House Cleaning card. Never described as a result."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "A tidy room rather than a second cleaning-in-progress photo, so it does not repeat the featured House Cleaning card. Never described as a result.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "category-hvac-mechanical",
@@ -228,8 +232,10 @@
       "focalPoint": { "x": 0.38, "y": 0.32 },
       "zoom": 1.35,
       "placement": "/services category panel: HVAC & Mechanical (catalog id hvac-mechanical)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Rejected alternatives: commercial rooftop units, readable equipment brands and thermostat results that are sauna controllers."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Rejected alternatives: commercial rooftop units, readable equipment brands and thermostat results that are sauna controllers.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "category-repairs-trades",
@@ -250,8 +256,10 @@
       "focalPoint": { "x": 0.5, "y": 0.5 },
       "zoom": 1,
       "placement": "/services category panel: Repairs & Trades (catalog id repairs-trades)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Hands only; no face or readable branding."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Hands only; no face or readable branding.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "category-outdoor-exterior",
@@ -272,8 +280,10 @@
       "focalPoint": { "x": 0.5, "y": 0.5 },
       "zoom": 1,
       "placement": "/services category panel: Outdoor & Exterior (catalog id outdoor-exterior)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "The worker is not presented as a Mercurius provider."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "The worker is not presented as a Mercurius provider.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "category-specialty",
@@ -294,8 +304,10 @@
       "focalPoint": { "x": 0.5, "y": 0.55 },
       "zoom": 1,
       "placement": "/services category panel: Specialty (catalog id specialty)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Stands for Smart Home Setup and Locksmith in this category. The photographer works for the lock's maker; no brand is named and no endorsement is implied."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Stands for Smart Home Setup and Locksmith in this category. The photographer works for the lock's maker; no brand is named and no endorsement is implied.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "closing-home",
@@ -316,8 +328,10 @@
       "focalPoint": { "x": 0.726, "y": 0.68 },
       "zoom": 1.816,
       "placement": "/services closing early-access section",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "The crop starts at the door frame to leave out a small business plaque to its left; no person, vehicle, sign or number is visible in it. The home is not described as local or as served by Mercurius."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "The crop starts at the door frame to leave out a small business plaque to its left; no person, vehicle, sign or number is visible in it. The home is not described as local or as served by Mercurius.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     }
   ]
 }

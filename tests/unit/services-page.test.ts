@@ -190,7 +190,7 @@ describe("livePriceFor", () => {
 
 describe("photos", () => {
   const manifest = JSON.parse(readFileSync("docs/imagery/services-page-imagery-manifest.json", "utf8")) as {
-    assets: { key: string; role: string; altText: string; sourcePage: string; creator: string; license: string; licenseUrl: string; sourceSha256: string; approvalStatus: string }[];
+    assets: { key: string; role: string; altText: string; sourcePage: string; creator: string; license: string; licenseUrl: string; sourceSha256: string; approvalStatus: string; approvedBy?: string; approvedOn?: string }[];
   };
   const files = (image: ResponsiveImage) => image.srcSet.split(", ").map((entry) => entry.split(" ")[0]);
 
@@ -216,7 +216,7 @@ describe("photos", () => {
     expect(new Set(manifest.assets.map((asset) => asset.sourceSha256)).size).toBe(manifest.assets.length);
   });
 
-  it("all have a recorded source, creator and licence, and await the owner's review", () => {
+  it("all have a recorded source, creator and licence, and a true approval status", () => {
     expect(manifest.assets.map((asset) => asset.key)).toEqual(["hero-home", ...FEATURED_PHOTO_KEYS, ...CATEGORY_PHOTO_IDS.map((id) => `category-${id}`), "closing-home"]);
     for (const asset of manifest.assets) {
       const library = ["hero", "featured"].includes(asset.role)
@@ -227,7 +227,10 @@ describe("photos", () => {
       expect(asset.license).toBe(library.license);
       expect(asset.licenseUrl).toBe(library.url);
       expect(asset.sourceSha256).toMatch(/^[0-9a-f]{64}$/);
-      expect(asset.approvalStatus).toBe("pending_owner_review");
+      // The owner approved the category and closing photos (OWNER-APPROVALS.md); the first five still await review.
+      const approved = !["hero", "featured"].includes(asset.role);
+      expect(asset.approvalStatus, asset.key).toBe(approved ? "approved_by_owner" : "pending_owner_review");
+      expect(Boolean(asset.approvedBy && asset.approvedOn), asset.key).toBe(approved);
     }
   });
 

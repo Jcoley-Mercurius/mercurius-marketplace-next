@@ -173,7 +173,7 @@ Local production build against synthetic data; no hosted read. The hosted catalo
 | Type and spacing | Section headings 28 px on phones and 36 px from 640 px (were 24/30); 48–96 px between sections (were 40–56). Within MDS §3.3 and §3.5. |
 | Shared footer | **Site-wide:** the 3 px green gradient line at its top is removed, and it uses the same page column as the content, so their left edges align. |
 
-**Photos** (Unsplash License, https://unsplash.com/license, read 2026-12-23: free including commercial use, no attribution required). Hashes and review notes are in the manifest; all seven are `pending_owner_review`.
+**Photos** (Unsplash License, https://unsplash.com/license, read 2026-12-23: free including commercial use, no attribution required). Hashes and review notes are in the manifest; the owner approved all seven on 2026-12-23 ([approval](OWNER-APPROVALS.md)).
 
 | Use | Source | Creator |
 |---|---|---|
@@ -185,6 +185,6 @@ Local production build against synthetic data; no hosted read. The hosted catalo
 | Specialty | https://unsplash.com/photos/gold-apple-iphone-smartphone-held-at-the-door-IJkSskfEqrM | Sebastian Scholz (Nuki) |
 | Closing section | https://unsplash.com/photos/a-blue-house-with-palm-trees-in-front-of-it-NIgOBV07nXs | Sean Foster |
 
-**For the owner's review:** the Specialty photo was taken by the lock's maker (unnamed on the page); the closing photo is cropped to leave out a small business plaque.
+**Shown to the owner before approval:** the Specialty photo was taken by the lock's maker (unnamed on the page); the closing photo is cropped to leave out a small business plaque.
 
 **Evidence:** local production build, synthetic data. Secret scan and typecheck pass, lint 0 errors; unit 119 files / 2,285 tests; `services-page`, `early-access`, `early-access-account` and `light-only` specs 121/121 in Chromium, including axe, overflow and layout shift. The rest of the browser suite (without `@visual`): 1,266 of 1,269 passed. `homeowner.spec.ts:23` and `vendor-service-areas.spec.ts:92` fail intermittently because axe reads text while it fades in; both fail the same way on unmodified `main`. `account-linking.spec.ts:172` failed once ("Response has been disposed") and passed 4/4 on repeat. No horizontal overflow at 320, 390, 820, 1440 and 1920 px. **Not run:** Safari, Firefox, a screen reader, `@visual` snapshots, the hosted catalog. Screenshots: [`docs/agent/evidence/trace199-services-photos/`](../docs/agent/evidence/trace199-services-photos/).
