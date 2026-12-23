@@ -305,6 +305,35 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 **Not decided here.** No per-email switches, no "turn everything off", no unsubscribe link in an email, no change to any email's wording, no change to in-app notices, no operator view of settings. No business or money function is changed.
 
+### DEC-2026-107 — Emails for a proposed time, a service problem, a dispute received, and three provider updates
+
+**Status:** **APPROVED** by the owner (Josh), 2026-12-23, to build. **Wording: awaiting the owner's approval** (the six emails and four extended sentences on the settings cards). **Date:** 2026-12-23.
+
+**Source of approval.** "Take care of all 1-4 please", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with the four options as offered.
+
+**Decision.** Six emails, each one email for one recorded event, through the existing outbox and dispatcher (TRACE-179), to the account's confirmed address:
+
+1. **Proposed time (homeowner).** When a provider's proposed new time is recorded, by the provider or by an operator for them (`record_job_operation`, `reschedule_request` with initiator `provider`; N-APT-02). It needs the homeowner's answer, so it is always sent. Not sent once the request is no longer the open one, the homeowner has answered, or the proposed time has passed. A homeowner's own request for a new time sends nothing.
+2. **Provider updates (provider; three emails).** (a) An operator records or changes the appointment (`admin_record_appointment`; N-APT-01), to the assigned provider; skipped under the same test as the homeowner's appointment email, and if that provider is no longer assigned. (b) The homeowner answers the provider's proposed time (`respond_to_reschedule_request`; N-APT-03); skipped once that request is closed, for example because the appointment was recorded, which has its own email. (c) The homeowner accepts or declines a replacement (`homeowner_respond_replacement`; N-CXL-05), to the provider who had accepted the replacement job; an acceptance is skipped if the job is no longer scheduled with them.
+3. **Dispute received (homeowner).** When a dispute is raised (a new row in `public.disputes`; N-FUL-09). One per dispute. Skipped once Mercurius has updated or decided it: the update email (DEC-2026-104) speaks then.
+4. **Service problem (homeowner).** When a no-show, an unfinished or partly finished job, or the homeowner being unavailable is recorded (`record_job_operation`; N-FUL-07). One per recorded operation. Skipped if the service was cancelled since or a later recorded problem exists.
+
+**Points for the owner and Codex.**
+
+- **No free text (G3-05).** None of the six carries anyone's reason, a name, a time or an amount. The in-app notices are unchanged, so G3-05 stays open for them.
+- **The two answer emails to the provider do not say which answer.** "The homeowner answered"; the in-app notice has the answer. This keeps a stale or mis-ordered email from telling a provider they have, or do not have, a job.
+- **Service problem: who is told, and when.** Sent whoever recorded the problem, as the in-app notice is. Not sent for a no-show recorded by an operator: that is a provider withdrawal and the provider-withdrew email (DEC-2026-097) is queued for it. It does not say which kind of problem, so it does not say the homeowner was unavailable or the provider did not show. It states no fee or refund: consequences are decided per case (DEC-2026-053 E9). The provider is not emailed.
+- **Personal settings (DEC-2026-106).** Service problem follows the homeowner's "Booking updates"; the three provider emails follow "Job updates", as offered. Proposed time ("needs your answer") and dispute received ("support and disputes") are always sent. Four sentences on the cards are extended to name the new emails.
+- **Provider switch.** The three provider emails need the provider switch (DEC-2026-102) as well as the email switch; it now covers seven emails. Every switch stays off.
+- **Dispute acknowledgement says only what the in-app notice says:** received, and Mercurius will review the evidence. No date, outcome, or statement about payment.
+- **After an accepted proposed time** the operator records the appointment; the provider then gets the appointment email and the "answered" email is skipped if it has not gone out yet.
+
+**Not decided here.** No acknowledgement of a new support request (N-SUP-01). No footer line pointing to the settings. No email to admins. No reminder (DEC-2026-010, -078). The two in-app notice defects (K-4 / PD-4) and G3-05 for in-app notices are untouched. No business or money function is changed.
+
+**MPS impact:** §10 email channel for reschedule proposed, fulfillment exception and dispute opened; §6.3 both parties told of the appointment. **MDS impact:** six labels and one reworded sentence on the operator email status page; four sentences on the settings cards. **MTS impact:** migration `20270109001000` (six kinds; triggers on `public.job_operations`, `public.job_reschedule_responses`, `public.job_replacement_responses` and `public.disputes`; `private.email_preference_allows` and `homeowner_email_claim` replaced). **Data/payment/security impact:** additive; recipients derived server-side, never client-supplied; no free text leaves the database in an email; each trigger swallows its own failures so the command is never blocked; no money function changed.
+
+**Required evidence:** SQL `168_remaining_event_emails` (and `164`, `165` updated for the events that now send an email); unit `homeowner-emails`; browser `homeowner-emails`.
+
 ### DEC-2026-104 — Emails for a proposed replacement, a support reply and a dispute update
 
 **Status:** **APPROVED** by the owner (Josh), 2026-12-21, to build; wording approved the same day ("Approve wording"). **Date:** 2026-12-21.
