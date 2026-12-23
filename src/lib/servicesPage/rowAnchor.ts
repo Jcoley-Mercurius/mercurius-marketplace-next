@@ -1,34 +1,52 @@
-// TRACE-161: stable in-page anchors for the /services catalog rows. A featured card links to its
-// service's row as `#service-<catalog id>`, so the link works as a plain anchor in the initial HTML;
-// with scripts, the catalog also clears a category filter that hides the row and moves focus to it.
+// TRACE-161, TRACE-198: stable in-page anchors for the /services catalog. The URL fragment names
+// what the catalog shows: the category directory (`#all-services`), one category
+// (`#category-<id>`) or one service's row (`#service-<id>`). Each is a plain anchor in the initial
+// HTML; with scripts, the catalog also opens the category that holds a row and moves focus.
 
-const ANCHOR_PREFIX = "service-";
+const SERVICE_PREFIX = "service-";
+const CATEGORY_PREFIX = "category-";
 const ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
+/** The "All home services" heading; the hero's secondary action jumps here. */
+export const ALL_SERVICES_ANCHOR = "all-services";
+export const ALL_SERVICES_HREF = `#${ALL_SERVICES_ANCHOR}` as const;
+
 /** The element id of a service's catalog row, from its catalog id. */
-export const serviceRowAnchor = (serviceId: string) => `${ANCHOR_PREFIX}${serviceId}`;
+export const serviceRowAnchor = (serviceId: string) => `${SERVICE_PREFIX}${serviceId}`;
 
 /** The in-page link to a service's catalog row. */
-export const serviceRowHref = (serviceId: string) => `#${serviceRowAnchor(serviceId)}`;
+export const serviceRowHref = (serviceId: string) => `#${serviceRowAnchor(serviceId)}` as const;
 
-/** The catalog id named by a `#service-<id>` URL fragment, or null for any other fragment. */
-export function serviceIdFromHash(hash: string): string | null {
+/** The element id of a category's service list, from its catalog id. */
+export const categoryAnchor = (categoryId: string) => `${CATEGORY_PREFIX}${categoryId}`;
+
+/** The in-page link to a category's service list. */
+export const categoryHref = (categoryId: string) => `#${categoryAnchor(categoryId)}` as const;
+
+export type CatalogTarget = { kind: "directory" } | { kind: "category"; id: string } | { kind: "service"; id: string };
+
+/** What a URL fragment asks the catalog to show, or null for a fragment that is not the catalog's. */
+export function catalogTargetFromHash(hash: string): CatalogTarget | null {
   const fragment = hash.startsWith("#") ? hash.slice(1) : hash;
-  if (!fragment.startsWith(ANCHOR_PREFIX)) return null;
-  const id = fragment.slice(ANCHOR_PREFIX.length);
-  return ID.test(id) ? id : null;
+  if (fragment === "" || fragment === ALL_SERVICES_ANCHOR) return { kind: "directory" };
+  for (const [prefix, kind] of [[SERVICE_PREFIX, "service"], [CATEGORY_PREFIX, "category"]] as const) {
+    if (!fragment.startsWith(prefix)) continue;
+    const id = fragment.slice(prefix.length);
+    return ID.test(id) ? { kind, id } : null;
+  }
+  return null;
 }
 
-/** Window event the catalog listens for; its detail is the catalog id to reveal. */
-export const REVEAL_SERVICE_ROW_EVENT = "mercurius:reveal-service-row";
+/** Window event the catalog listens for; its detail is the fragment to open. */
+export const OPEN_CATALOG_EVENT = "mercurius:open-catalog";
 
 /**
- * Records the row's fragment in the address bar (a new history entry, as a plain anchor would) and
- * asks the catalog to reveal it. Dispatched even when the fragment is unchanged, because a filter
- * may have hidden the row since the last jump.
+ * Records the fragment in the address bar (a new history entry, as a plain anchor would) and asks
+ * the catalog to open it. Dispatched even when the fragment is unchanged, so activating the same
+ * link again still scrolls and focuses. `pushState` rather than a native jump, because Next.js
+ * cannot return to a history entry it did not record.
  */
-export function revealServiceRow(serviceId: string) {
-  const href = serviceRowHref(serviceId);
+export function openCatalogHref(href: `#${string}`) {
   if (window.location.hash !== href) window.history.pushState(null, "", href);
-  window.dispatchEvent(new CustomEvent<string>(REVEAL_SERVICE_ROW_EVENT, { detail: serviceId }));
+  window.dispatchEvent(new CustomEvent<string>(OPEN_CATALOG_EVENT, { detail: href }));
 }

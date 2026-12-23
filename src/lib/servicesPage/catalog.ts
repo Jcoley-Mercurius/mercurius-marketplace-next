@@ -12,7 +12,7 @@ import {
 import { featuredPhoto, type FeaturedPhotoKey, type ResponsiveImage } from "@/lib/servicesPage/imagery";
 import { serviceRowHref } from "@/lib/servicesPage/rowAnchor";
 
-export type PublicCategory = { id: string; name: string };
+export type PublicCategory = { id: string; name: string; icon: string };
 export type PublicService = { id: string; name: string; categoryId: string; descriptor: string; icon: string };
 export type PublicCatalog = { categories: PublicCategory[]; services: PublicService[] };
 
@@ -29,7 +29,7 @@ export function parsePublicCatalog(categoryRows: unknown, serviceRows: unknown):
     const record = (row ?? {}) as Record<string, unknown>;
     const id = text(record.id, 64);
     const name = text(record.name, 120);
-    return ID.test(id) && name ? [{ id, name }] : [];
+    return ID.test(id) && name ? [{ id, name, icon: text(record.icon, 64) }] : [];
   });
   const services = serviceRows.flatMap((row): PublicService[] => {
     const record = (row ?? {}) as Record<string, unknown>;
@@ -46,13 +46,31 @@ export function parsePublicCatalog(categoryRows: unknown, serviceRows: unknown):
 /** The static catalog the browser read already falls back to. */
 export function fallbackPublicCatalog(): PublicCatalog {
   return {
-    categories: fallbackCategories.map(({ id, name }) => ({ id, name })),
+    categories: fallbackCategories.map(({ id, name, icon }) => ({ id, name, icon })),
     services: fallbackServices.map(({ id, name, categoryId, descriptor, icon }) => ({ id, name, categoryId, descriptor, icon })),
   };
 }
 
-/** The "All home services" heading; the hero's secondary action jumps here. */
-export const ALL_SERVICES_ANCHOR = "all-services";
+export type CatalogGroup<Row> = { id: string; name: string; services: Row[] };
+
+/** Holds services whose category is not in the category read, so no service drops out of the directory. */
+const UNLISTED_GROUP = { id: "other-services", name: "Other services" };
+
+/** Every category in catalog order with its services in catalog order; an empty category is kept. */
+export function groupByCategory<Row extends { categoryId: string }>(categories: { id: string; name: string }[], services: Row[]): CatalogGroup<Row>[] {
+  const known = new Set(categories.map(({ id }) => id));
+  const unlisted = services.filter((service) => !known.has(service.categoryId));
+  return [
+    ...categories.map(({ id, name }) => ({ id, name, services: services.filter((service) => service.categoryId === id) })),
+    ...(unlisted.length > 0 ? [{ ...UNLISTED_GROUP, services: unlisted }] : []),
+  ];
+}
+
+/** A panel's action in sentence case, e.g. "Browse HVAC & mechanical services". Acronyms keep their capitals. */
+export function browseCategoryLabel(name: string): string {
+  const words = name.split(" ").map((word) => (/^[^a-z]*[A-Z]{2,}[^a-z]*$/.test(word) ? word : word.toLowerCase())).join(" ");
+  return `Browse ${/\bservices?$/.test(words) ? words : `${words} services`}`;
+}
 
 /** Where a catalog row's action leads. There is no service detail page, so this is early access with the service preselected. */
 export const serviceDestination = (serviceId: string) => earlyAccessHref([serviceId]);
@@ -75,7 +93,7 @@ export function serviceAction(serviceId: string, access: TrialAccess | null): Se
 /** Featured cards, in display order. Each catalog id was checked against the hosted catalog on 2026-11-24. */
 export const FEATURED_SERVICE_IDS: readonly FeaturedPhotoKey[] = ["lawn-mowing", "house-cleaning", "pool-service", "handyman"];
 
-export type FeaturedService = { id: string; name: string; href: string; photo: ResponsiveImage };
+export type FeaturedService = { id: string; name: string; href: `#${string}`; photo: ResponsiveImage };
 
 /**
  * The featured services that exist in the catalog, named as the catalog names them. Each card leads

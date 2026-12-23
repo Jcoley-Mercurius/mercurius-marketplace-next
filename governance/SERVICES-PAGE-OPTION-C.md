@@ -5,6 +5,7 @@
 **Status:** implemented, not reviewed or released. Photos `pending_owner_review`.
 **#205 merged (dated note, 2026-11-25):** the original slice merged as `24fd251` at 21:29:45 UTC (from `fe88e2b`), so it releases to Production under DEC-2026-037; the deployment was not verified here. The five photos it carries, including the replaced Pool Service photo, were still recorded `pending_owner_review`.
 **Revision 1 (owner instruction 2026-11-25 ET):** branch `claude/services-option-c-r1` from `main` `24fd251` (the instruction named draft #205, which had merged meanwhile). featured cards now lead to their own row in "All home services" (§3.1); the Pool Service photo is replaced with a screened residential pool (§4). Layout, hero and closing destinations, rows' early-access links and the deferral of the Plan Builder and service detail pages are unchanged.
+**Revision 2 (owner instruction 2026-12-22, TRACE-198):** "All home services" is a category directory; see §9. It replaces the filters and boxed rows of §2 and the filter reset of §3.1. Hero, featured cards and closing block look the same.
 
 ## 1. Characterized before the change
 
@@ -121,3 +122,39 @@ Each applied to `ServicesCatalog.tsx`, rebuilt, and run against the jump tests; 
 ## 8. Not done
 
 Plan Builder (deferred; homepage builder and its entry points untouched), a service detail page, canonical/`metadataBase`, merge, deploy.
+
+## 9. Revision 2: category directory (TRACE-198, 2026-12-22)
+
+**Owner instruction (2026-12-22):** the full catalog reads as a long stack of boxed rows; replace it with a category-led directory, keep the hero and featured section, preserve service anchors, Back, the initial HTML and the early-access links.
+**Base:** `main` `4199313`. **Branch:** `claude/bold-newton-hwerqk`.
+
+### 9.1 What changed
+
+| Area | Behaviour |
+|---|---|
+| Directory (default) | One panel per category in catalog order (3 columns from 1024 px, 2 from 640 px, 1 below): category icon, name, service count, the first three services in catalog order, and one link, "Browse <category> services", covering the panel. |
+| Category | The category's name and full list: divided entries, two columns from 1024 px, stacked below. "All categories" and one line of category links, which scrolls sideways on a phone. Price, quote, unavailable copy and row actions (TRACE-171 included) are unchanged. |
+| Address | The fragment is the state: `#all-services`, `#category-<id>`, `#service-<id>` (unchanged). A service opens the category that holds it. Fragments that are not the catalog's (skip link) leave the view alone. |
+| Focus | Category: its heading. Service: its row. "Browse all services", "All categories": the section heading. Back to the directory: the panel that was opened. |
+| Back from early access | Leaving from a row first points that history entry at the row, so Back returns to it. |
+| No lost services | A service whose category is not in the category read appears under "Other services". An empty category keeps its panel and message. |
+| Server read | `service_categories` now also selects `icon` (the browser read already selects every column). |
+
+**Defect fixed on the way:** on the base commit, "Browse all services" → a row's "Join early access" → Back changed the address to `/services#all-services` but left the early-access page on screen, because Next.js cannot return to a history entry made by a native anchor. The hero link now records its entry through `CatalogLink`; its appearance is unchanged.
+
+### 9.2 Rendering
+
+Every category's rows are rendered by the server and stay in the document whatever is open. Before the script runs, or without scripts, CSS (`:target`, `globals.css`) shows the directory or the category the fragment names, so panel, featured and copied links all work as plain anchors. Compared on the 45-service reference catalog: base and this branch both return 45 rows, 45 descriptions and 45 early-access links; this branch adds the category links (174,576 → 194,504 bytes uncompressed).
+
+**Tradeoff:** closed categories are in the HTML but not displayed. A crawler receives them, though a search engine may weigh undisplayed text differently, and the browser's find-in-page does not find a service in a closed category. A page per category (`/services/<category>`) would give each its own title and indexable address; that is a separate slice and an owner decision (**D-6**).
+
+### 9.3 Evidence
+
+Local production build against synthetic data; no hosted read. The hosted catalog's names and order were not checked in this revision (§1 records 78 services in 6 categories on 2026-11-24).
+
+- Secret scan, typecheck and lint pass (lint: 0 errors, 7 existing warnings); unit 119 files / 2,281 tests.
+- `services-page.spec.ts` 25/25 (Chromium): initial HTML; no scripts; directory, category and switching at 1440 and 390 px; Back/Forward; Back from early access; skip link; all four featured cards; keyboard path to early access with Pool Service checked; shared link; a linked row not moving when pricing arrives; invited homeowner; failed admission and pricing reads; axe and overflow at 320, 390, 768 and 1440 px.
+- `early-access`, `early-access-account` and `light-only` specs 91/91.
+- One-off checks on the 45-service catalog: every `#service-<id>` opened fresh at 390 px lands focused below the header (45/45); with the server read failing, `#service-pool-service` is still revealed once the browser read arrives.
+- **Not run:** Firefox, Safari, a screen reader, the rest of the browser suite.
+- Screenshots (45-service reference catalog with synthetic supply): [`docs/agent/evidence/trace198-services-directory/`](../docs/agent/evidence/trace198-services-directory/).

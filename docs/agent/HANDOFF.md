@@ -1,3 +1,11 @@
+# Services page category directory (TRACE-198) — 2026-12-22
+
+- **Base:** branch `claude/bold-newton-hwerqk` from `main` `4199313`. Presentation only; no migration.
+- **Owner instruction:** "Redesign the 'All home services' section"; hero and featured section kept.
+- **Done:** category panels, in-place category lists, fragment-driven state (`#category-<id>`, `#service-<id>`), no-script support, Back fixes. Record: [Option C](../../governance/SERVICES-PAGE-OPTION-C.md) §9.
+- **For Codex:** the pre-hydration `:target` CSS in `globals.css`; `replaceState` on a row's action; `service_categories.icon` added to the anonymous server read.
+- **Open:** D-6 (separate category pages) is the owner's; Safari, Firefox and screen reader not checked.
+
 # Sourcing "Awaiting first offer" (TRACE-196) — 2026-12-21
 
 - **Base:** branch `claude/phase9-first-offer-reader` from `main` `9a75b6b`. Phase 9 readiness; independent of Phase 8 closeout. DEC-2026-105.
