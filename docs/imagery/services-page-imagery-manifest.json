@@ -74,8 +74,10 @@
       "focalPoint": { "x": 0.5, "y": 0.62 },
       "zoom": 1,
       "placement": "/services hero: right-hand panel from 1024 px, banner below the actions on smaller screens",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Selected because the brief named no hero candidate. Pexels tags it 'Palm Beach' (east coast), so the copy never says where it is. No house number, vehicle, person or sign is visible."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Selected because the brief named no hero candidate. Pexels tags it 'Palm Beach' (east coast), so the copy never says where it is. No house number, vehicle, person or sign is visible.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "lawn-mowing",
@@ -96,8 +98,10 @@
       "focalPoint": { "x": 0.5, "y": 0.5 },
       "zoom": 1,
       "placement": "/services featured card: Lawn Care (catalog id lawn-mowing)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Replaces the suggested candidate 15131952 (a dark wooded park with a string trimmer, not a home lawn). 4162011 was also rejected: its operator is barefoot. No readable mower branding."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Replaces the suggested candidate 15131952 (a dark wooded park with a string trimmer, not a home lawn). 4162011 was also rejected: its operator is barefoot. No readable mower branding.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "house-cleaning",
@@ -118,8 +122,10 @@
       "focalPoint": { "x": 0.45, "y": 0.5 },
       "zoom": 1,
       "placement": "/services featured card: House Cleaning (catalog id house-cleaning)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Suggested candidate. The wipes container is unbranded."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Suggested candidate. The wipes container is unbranded.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "pool-service",
@@ -140,8 +146,10 @@
       "focalPoint": { "x": 0.5, "y": 0.5 },
       "zoom": 1,
       "placement": "/services featured card: Pool Service (catalog id pool-service)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Replaces Pexels 15948530 (Mia Dalisay; tagged 'Bali Villa', bamboo fence, no screen enclosure) at the owner's request for a screened residential pool in the Southwest Florida style. Pexels gives the location only as 'FL, United States', so no copy names a place. The source is already 3:2, so the card shows the full frame: the enclosure's roof framing stays in view and the pool fills the lower half, both recognisable at the 171 px phone card and the 296 px desktop card. No people, house numbers or readable branding; the grill is unbadged, and a neighbour's small door sticker and pool-safety sign are not legible at card sizes."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Replaces Pexels 15948530 (Mia Dalisay; tagged 'Bali Villa', bamboo fence, no screen enclosure) at the owner's request for a screened residential pool in the Southwest Florida style. Pexels gives the location only as 'FL, United States', so no copy names a place. The source is already 3:2, so the card shows the full frame: the enclosure's roof framing stays in view and the pool fills the lower half, both recognisable at the 171 px phone card and the 296 px desktop card. No people, house numbers or readable branding; the grill is unbadged, and a neighbour's small door sticker and pool-safety sign are not legible at card sizes.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "handyman",
@@ -162,8 +170,10 @@
       "focalPoint": { "x": 0.36, "y": 0.36 },
       "zoom": 1.5,
       "placement": "/services featured card: Handyman (catalog id handyman)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Suggested candidate. The drill is motion-blurred with no readable logo, but its yellow and black colours resemble a known tool brand. Cropped to leave out the wristwatch."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Suggested candidate. The drill is motion-blurred with no readable logo, but its yellow and black colours resemble a known tool brand. Cropped to leave out the wristwatch.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "category-lawn-landscape",
@@ -184,8 +194,10 @@
       "focalPoint": { "x": 0.5, "y": 0.62 },
       "zoom": 1.15,
       "placement": "/services category panel: Lawn & Landscape (catalog id lawn-landscape)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "No person, vehicle, sign or house number is visible. The photographer lists a Florida home town; the copy never says where the house is."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "No person, vehicle, sign or house number is visible. The photographer lists a Florida home town; the copy never says where the house is.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "category-cleaning",
@@ -206,8 +218,10 @@
       "focalPoint": { "x": 0.45, "y": 0.6 },
       "zoom": 1.1,
       "placement": "/services category panel: Cleaning (catalog id cleaning)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "A tidy room rather than a second cleaning-in-progress photo, so it does not repeat the featured House Cleaning card. Never described as a result."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "A tidy room rather than a second cleaning-in-progress photo, so it does not repeat the featured House Cleaning card. Never described as a result.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "category-hvac-mechanical",
@@ -228,8 +242,10 @@
       "focalPoint": { "x": 0.38, "y": 0.32 },
       "zoom": 1.35,
       "placement": "/services category panel: HVAC & Mechanical (catalog id hvac-mechanical)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Rejected alternatives: commercial rooftop units, readable equipment brands and thermostat results that are sauna controllers."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Rejected alternatives: commercial rooftop units, readable equipment brands and thermostat results that are sauna controllers.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "category-repairs-trades",
@@ -250,8 +266,10 @@
       "focalPoint": { "x": 0.5, "y": 0.5 },
       "zoom": 1,
       "placement": "/services category panel: Repairs & Trades (catalog id repairs-trades)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Hands only; no face or readable branding."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Hands only; no face or readable branding.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "category-outdoor-exterior",
@@ -272,8 +290,10 @@
       "focalPoint": { "x": 0.5, "y": 0.5 },
       "zoom": 1,
       "placement": "/services category panel: Outdoor & Exterior (catalog id outdoor-exterior)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "The worker is not presented as a Mercurius provider."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "The worker is not presented as a Mercurius provider.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "category-specialty",
@@ -294,8 +314,10 @@
       "focalPoint": { "x": 0.5, "y": 0.55 },
       "zoom": 1,
       "placement": "/services category panel: Specialty (catalog id specialty)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Stands for Smart Home Setup and Locksmith in this category. The photographer works for the lock's maker; no brand is named and no endorsement is implied."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Stands for Smart Home Setup and Locksmith in this category. The photographer works for the lock's maker; no brand is named and no endorsement is implied.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "closing-home",
@@ -316,8 +338,10 @@
       "focalPoint": { "x": 0.726, "y": 0.68 },
       "zoom": 1.816,
       "placement": "/services closing early-access section",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "The crop starts at the door frame to leave out a small business plaque to its left; no person, vehicle, sign or number is visible in it. The home is not described as local or as served by Mercurius."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "The crop starts at the door frame to leave out a small business plaque to its left; no person, vehicle, sign or number is visible in it. The home is not described as local or as served by Mercurius.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     }
   ]
 }
