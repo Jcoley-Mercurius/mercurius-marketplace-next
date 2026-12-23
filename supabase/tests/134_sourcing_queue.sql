@@ -3,7 +3,8 @@
 --
 -- public.admin_sourcing_queue() lists pending requests whose matching ended in 'exhausted',
 -- 'awaiting_consent' or legacy 'sourcing', with the latest related stored event and its basis,
--- plan_visit and offer_terms_block; it settles nothing and writes nothing. The summary's 'sourcing'
+-- plan_visit and offer_terms_block; since 20270108001000 (DEC-2026-105) also a request awaiting its
+-- first offer (r17 here; SQL 167 covers that kind). It settles nothing and writes nothing. The summary's 'sourcing'
 -- row counts it, after applications and before finance.
 --
 -- Fixtures are reached through the real commands: the matcher (private.offer_next_for_request_internal),
@@ -202,7 +203,7 @@ select pg_temp.request(14, '00712', interval '0', 3);
 select pg_temp.match(14);
 create temp table before_consent as select pg_temp.state(14) as s;
 select pg_temp.call(2, format('select coalesce(public.consent_to_provider_fallback(%L)::text, '''')', pg_temp.r(14)));
--- r17 awaiting a first match (no search has run).
+-- r17 awaiting a first match (no search has run): listed since DEC-2026-105, excluded before it.
 select pg_temp.request(17, '00711');
 -- r19 an offer whose response window has passed but which nothing has settled.
 select pg_temp.request(19, '00712');
@@ -320,14 +321,15 @@ insert into expected values
   (14,  7, 'exhausted',        'provider_operation', now(),                      false, false),
   (15,  8, 'exhausted',        'offer_closed',       now(),                      false, false),
   (16, 10, 'exhausted',        'provider_operation', now(),                      false, false),
-  (17, 11, 'exhausted',        'provider_operation', now(),                      true,  false);
+  (17, 11, 'exhausted',        'provider_operation', now(),                      true,  false),
+  (18, 17, 'awaiting_first_offer', 'request_created', now(),                     false, false);
 select results_eq('select * from pg_temp.items() order by pos', 'select * from expected order by pos',
   'Q1 exact items: membership, kind, related event and time, plan_visit, offer_terms_block, in server order');
-select is((select array_agg(n order by n) from pg_temp.items() where n in (14, 16, 17, 18, 19, 20, 30)), null::integer[],
-  'Q2 excluded: offered after consent, cancelled, awaiting_match, rematch_failed, unsettled expired offer, accepted, plan');
+select is((select array_agg(n order by n) from pg_temp.items() where n in (14, 16, 18, 19, 20, 30)), null::integer[],
+  'Q2 excluded: offered after consent, cancelled, rematch_failed, unsettled expired offer, accepted, plan');
 select is((select count(*)::int from pg_temp.items() where n = 0), 0, 'Q2 no request other than the fixtures');
-select is((select array_agg(distinct kind order by kind) from pg_temp.items()), array['awaiting_consent', 'exhausted', 'legacy_sourcing'],
-  'Q3 exactly three kinds, each present');
+select is((select array_agg(distinct kind order by kind) from pg_temp.items()), array['awaiting_consent', 'awaiting_first_offer', 'exhausted', 'legacy_sourcing'],
+  'Q3 exactly four kinds, each present');
 select is((select array_agg(distinct related_event order by related_event) from pg_temp.items()), array['offer_closed', 'provider_operation', 'request_created'],
   'Q3 exactly three related events, each present');
 -- The time is never updated_at and an expiry's time is never expires_at.
@@ -382,7 +384,7 @@ select is((select array_agg(r->>'queue' order by n) from s, jsonb_array_elements
   'S1 sourcing follows applications; finance stays last');
 select is((select r from s, jsonb_array_elements(s.v->'queues') r where r->>'queue' = 'sourcing'),
   jsonb_build_object('queue', 'sourcing', 'state', 'ready', 'count', jsonb_array_length(pg_temp.queue()->'items'), 'aged', null),
-  'S2 the sourcing row counts the reader (17), with no aged count');
+  'S2 the sourcing row counts the reader (18), with no aged count');
 select is((select r->>'state' from s, jsonb_array_elements(s.v->'queues') r where r->>'queue' = 'finance_exceptions'), 'ready', 'S3 finance ready for the holder');
 select is((select r->>'state' from jsonb_array_elements(pg_temp.call(1, 'select public.admin_operations_summary()::text')::jsonb->'queues') r
   where r->>'queue' = 'finance_exceptions'), 'restricted', 'S3 finance restricted without authority; the sourcing row is the same');
@@ -412,7 +414,7 @@ select is(pg_temp.state(19), 'pending/exhausted', 'L1 expire_stale_matches settl
 select is((select row(kind, related_event, related_event_at = now(), plan_visit, offer_terms_block)::text from pg_temp.items() where n = 19),
   '(exhausted,offer_closed,t,f,f)', 'L1 r19 is now listed: offer closed when the expiry was processed (gate on: no block)');
 select is((select r->>'count' from jsonb_array_elements(pg_temp.call(5, 'select public.admin_operations_summary()::text')::jsonb->'queues') r
-  where r->>'queue' = 'sourcing'), '18', 'L1 the summary count follows');
+  where r->>'queue' = 'sourcing'), '19', 'L1 the summary count follows');
 -- Consent: r13 leaves the queue once the homeowner consents.
 select pg_temp.call(2, format('select coalesce(public.consent_to_provider_fallback(%L)::text, '''')', pg_temp.r(13)));
 select ok(not pg_temp.listed(13) and pg_temp.state(13) = 'matched/offered', 'L2 after consent r13 is offered and leaves the queue');
