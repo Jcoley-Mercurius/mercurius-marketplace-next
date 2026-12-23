@@ -236,7 +236,14 @@ for (const viewport of [{ name: "desktop", width: 1440, height: 900 }, { name: "
       expect(new Set(panelBoxes.map((box) => Math.round(box.x))).size).toBe(viewport.width >= 1024 ? 3 : 1);
       await expect(panel(page, "Cleaning")).toContainText("2 services");
       await expect(panel(page, "Cleaning").getByRole("listitem")).toHaveText(["House Cleaning", "Window Cleaning"]);
-      for (const one of await panels.all()) await expect(one.getByRole("link")).toHaveCount(1);
+      for (const one of await panels.all()) {
+        await expect(one.getByRole("link")).toHaveCount(1);
+        await expect(one.locator("img")).toHaveAttribute("alt", "");
+      }
+      // One closing action, and its photo is decorative.
+      const closing = page.getByRole("region", { name: "Want to know when booking opens?" });
+      await expect(closing.getByRole("link")).toHaveCount(1);
+      await expect(closing.locator("img")).toHaveAttribute("alt", "");
       expect(await layoutShift(page)).toBeLessThan(0.05);
       await expectAllPhotosLoaded(page);
       await expectNoHorizontalOverflow(page);

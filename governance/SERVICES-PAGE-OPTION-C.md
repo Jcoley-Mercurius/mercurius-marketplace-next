@@ -158,3 +158,33 @@ Local production build against synthetic data; no hosted read. The hosted catalo
 - One-off checks on the 45-service catalog: every `#service-<id>` opened fresh at 390 px lands focused below the header (45/45); with the server read failing, `#service-pool-service` is still revealed once the browser read arrives.
 - **Not run:** Firefox, Safari, a screen reader, the rest of the browser suite.
 - Screenshots (45-service reference catalog with synthetic supply): [`docs/agent/evidence/trace198-services-directory/`](../docs/agent/evidence/trace198-services-directory/).
+
+## 10. Revision 3: category photos and closing section (TRACE-199, 2026-12-23)
+
+**Owner instruction:** "add some more stock photos. Maybe get rid of that little AI-looking strip at the bottom and just make it more professional-looking … look at some of our competitors, like Thumbtack and Angie's List … good spacing, typography".
+**Base:** `main` `3c8fbb1`. **Branch:** `claude/bold-newton-hwerqk`. Presentation only.
+
+**Competitor reading (public homepages):** both let photos carry categories, use plain headings, thin borders and generous space; Thumbtack closes with a full-width photo section above a plain footer. Their layouts were a reference only; no asset or copy was taken.
+
+| Area | Change |
+|---|---|
+| Category panels | A 3:2 photo (2:1 on phones) replaces the icon tile. A category with no reviewed photo, and "Other services", shows its icon in the same space. One "Representative photos" caption. |
+| Closing section | The tinted box with an icon and divider is now a full-width section: heading, one sentence and one early-access action on solid slate, with a photo beside it (above it below 1024 px). Text never sits on the photo. |
+| Type and spacing | Section headings 28 px on phones and 36 px from 640 px (were 24/30); 48–96 px between sections (were 40–56). Within MDS §3.3 and §3.5. |
+| Shared footer | **Site-wide:** the 3 px green gradient line at its top is removed, and it uses the same page column as the content, so their left edges align. |
+
+**Photos** (Unsplash License, https://unsplash.com/license, read 2026-12-23: free including commercial use, no attribution required). Hashes and review notes are in the manifest; all seven are `pending_owner_review`.
+
+| Use | Source | Creator |
+|---|---|---|
+| Lawn & Landscape | https://unsplash.com/photos/palm-trees-beside-house-ncO9sZRc8OI | Tessa Edmiston |
+| Cleaning | https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-kitchen-PE4pFgcYzoQ | Bailey Alexander |
+| HVAC & Mechanical | https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-ceiling-fan-Qk-EBWUIqBQ | Lisa Anna |
+| Repairs & Trades | https://unsplash.com/photos/hands-applying-plaster-to-a-wall-with-trowels-Re1O5byZ8bY | Sasun Bughdaryan |
+| Outdoor & Exterior | https://unsplash.com/photos/a-man-working-on-a-roof-with-a-power-drill-Scaj0T40nFI | Raze Solar |
+| Specialty | https://unsplash.com/photos/gold-apple-iphone-smartphone-held-at-the-door-IJkSskfEqrM | Sebastian Scholz (Nuki) |
+| Closing section | https://unsplash.com/photos/a-blue-house-with-palm-trees-in-front-of-it-NIgOBV07nXs | Sean Foster |
+
+**For the owner's review:** the Specialty photo was taken by the lock's maker (unnamed on the page); the closing photo is cropped to leave out a small business plaque.
+
+**Evidence:** local production build, synthetic data. Secret scan and typecheck pass, lint 0 errors; unit 119 files / 2,285 tests; `services-page`, `early-access`, `early-access-account` and `light-only` specs 121/121 in Chromium, including axe, overflow and layout shift. The rest of the browser suite (without `@visual`): 1,266 of 1,269 passed. `homeowner.spec.ts:23` and `vendor-service-areas.spec.ts:92` fail intermittently because axe reads text while it fades in; both fail the same way on unmodified `main`. `account-linking.spec.ts:172` failed once ("Response has been disposed") and passed 4/4 on repeat. No horizontal overflow at 320, 390, 820, 1440 and 1920 px. **Not run:** Safari, Firefox, a screen reader, `@visual` snapshots, the hosted catalog. Screenshots: [`docs/agent/evidence/trace199-services-photos/`](../docs/agent/evidence/trace199-services-photos/).

@@ -1,9 +1,11 @@
-// Generates the static /services hero and featured-service photos (TRACE-161) from reviewed source
+// Generates the static /services photos (TRACE-161, TRACE-199) from reviewed source
 // files, following the provider-profile pipeline (scripts/build-service-imagery.mjs): it reads
 // docs/imagery/services-page-imagery-manifest.json, refuses a source whose SHA-256 differs from the
 // recorded one, and never enlarges a source.
 //
-//   node scripts/build-services-page-imagery.mjs <directory holding <key>.img source files>
+//   node scripts/build-services-page-imagery.mjs <directory holding <key>.img source files> [key ...]
+//
+// With keys, only those photos are built; without, every photo in the manifest.
 //
 // Output names must stay in step with src/lib/servicesPage/imagery.ts.
 import { createHash } from "node:crypto";
@@ -17,6 +19,11 @@ const CROPS_BY_ROLE = {
     { name: "banner", ratio: 2 / 1, widths: [640, 960, 1280], quality: 66 },
   ],
   featured: [{ name: "card", ratio: 3 / 2, widths: [320, 480, 640], quality: 74 }],
+  category: [{ name: "card", ratio: 3 / 2, widths: [400, 640, 960], quality: 70 }],
+  closing: [
+    { name: "wide", ratio: 2 / 1, widths: [960, 1440, 1920], quality: 62 },
+    { name: "banner", ratio: 3 / 2, widths: [480, 800, 1200], quality: 62 },
+  ],
 };
 
 const sourceDir = process.argv[2];
@@ -25,7 +32,12 @@ const outputDir = path.resolve("public/images/services-page");
 await mkdir(outputDir, { recursive: true });
 const { assets } = JSON.parse(await readFile("docs/imagery/services-page-imagery-manifest.json", "utf8"));
 
+const keys = process.argv.slice(3);
+const unknown = keys.filter((key) => !assets.some((asset) => asset.key === key));
+if (unknown.length > 0) throw new Error(`Not in the manifest: ${unknown.join(", ")}.`);
+
 for (const asset of assets) {
+  if (keys.length > 0 && !keys.includes(asset.key)) continue;
   const crops = CROPS_BY_ROLE[asset.role];
   if (!crops) throw new Error(`${asset.key}: unknown role ${asset.role}.`);
   const zoom = asset.zoom ?? 1;

@@ -1,3 +1,10 @@
+# Services page photos and closing section (TRACE-199) — 2026-12-23
+
+- **Base:** branch `claude/bold-newton-hwerqk` from `main` `3c8fbb1`. Presentation only; no migration.
+- **Done:** a photo on each category panel, a full-width closing section in place of the green strip, larger headings and spacing. Record: [Option C](../../governance/SERVICES-PAGE-OPTION-C.md) §10.
+- **For Codex:** the shared footer changed on every page (gradient line removed, page column aligned).
+- **Open:** seven Unsplash photos are `pending_owner_review`; D-6 is still the owner's; Safari, Firefox and screen reader not checked.
+
 # Services page category directory (TRACE-198) — 2026-12-22
 
 - **Base:** branch `claude/bold-newton-hwerqk` from `main` `4199313`. Presentation only; no migration.
