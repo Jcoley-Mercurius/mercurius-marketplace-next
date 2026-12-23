@@ -2,7 +2,7 @@
 
 **Owner instruction (2026-11-24 ET):** implement the Option C reference for `/services` with live catalog data and commercially licensed stock photos; defer the dedicated Plan Builder and keep existing builder behavior and entry points; open one draft PR for Josh's review.
 **Base:** `main` `afa0be8`. **Branch:** `claude/services-option-c-redesign`.
-**Status:** implemented, not reviewed or released. Photos `pending_owner_review`.
+**Status:** implemented, not reviewed or released. Photos approved by the owner 2026-12-23 ([approval](OWNER-APPROVALS.md)).
 **#205 merged (dated note, 2026-11-25):** the original slice merged as `24fd251` at 21:29:45 UTC (from `fe88e2b`), so it releases to Production under DEC-2026-037; the deployment was not verified here. The five photos it carries, including the replaced Pool Service photo, were still recorded `pending_owner_review`.
 **Revision 1 (owner instruction 2026-11-25 ET):** branch `claude/services-option-c-r1` from `main` `24fd251` (the instruction named draft #205, which had merged meanwhile). featured cards now lead to their own row in "All home services" (§3.1); the Pool Service photo is replaced with a screened residential pool (§4). Layout, hero and closing destinations, rows' early-access links and the deferral of the Plan Builder and service detail pages are unchanged.
 **Revision 2 (owner instruction 2026-12-22, TRACE-198):** "All home services" is a category directory; see §9. It replaces the filters and boxed rows of §2 and the filter reset of §3.1. Hero, featured cards and closing block look the same.
@@ -117,7 +117,7 @@ Each applied to `ServicesCatalog.tsx`, rebuilt, and run against the jump tests; 
 - **D-2** `force-dynamic` rendering: one small anonymous read per request and no build-time database read. ISR would be cheaper per request but reads the database during builds.
 - **D-3** Unavailable copy is the approved "Not available yet in your area" (CFG-002) instead of the previous "Not available yet".
 - **D-4** A pricing-read failure now says so instead of marking every service unavailable.
-- **D-5** Photo choices and crops, including the replacement Pool Service photo (`pending_owner_review`).
+- **D-5** Photo choices and crops, including the replacement Pool Service photo (approved by the owner 2026-12-23).
 
 ## 8. Not done
 

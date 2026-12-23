@@ -74,8 +74,10 @@
       "focalPoint": { "x": 0.5, "y": 0.62 },
       "zoom": 1,
       "placement": "/services hero: right-hand panel from 1024 px, banner below the actions on smaller screens",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Selected because the brief named no hero candidate. Pexels tags it 'Palm Beach' (east coast), so the copy never says where it is. No house number, vehicle, person or sign is visible."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Selected because the brief named no hero candidate. Pexels tags it 'Palm Beach' (east coast), so the copy never says where it is. No house number, vehicle, person or sign is visible.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "lawn-mowing",
@@ -96,8 +98,10 @@
       "focalPoint": { "x": 0.5, "y": 0.5 },
       "zoom": 1,
       "placement": "/services featured card: Lawn Care (catalog id lawn-mowing)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Replaces the suggested candidate 15131952 (a dark wooded park with a string trimmer, not a home lawn). 4162011 was also rejected: its operator is barefoot. No readable mower branding."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Replaces the suggested candidate 15131952 (a dark wooded park with a string trimmer, not a home lawn). 4162011 was also rejected: its operator is barefoot. No readable mower branding.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "house-cleaning",
@@ -118,8 +122,10 @@
       "focalPoint": { "x": 0.45, "y": 0.5 },
       "zoom": 1,
       "placement": "/services featured card: House Cleaning (catalog id house-cleaning)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Suggested candidate. The wipes container is unbranded."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Suggested candidate. The wipes container is unbranded.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "pool-service",
@@ -140,8 +146,10 @@
       "focalPoint": { "x": 0.5, "y": 0.5 },
       "zoom": 1,
       "placement": "/services featured card: Pool Service (catalog id pool-service)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Replaces Pexels 15948530 (Mia Dalisay; tagged 'Bali Villa', bamboo fence, no screen enclosure) at the owner's request for a screened residential pool in the Southwest Florida style. Pexels gives the location only as 'FL, United States', so no copy names a place. The source is already 3:2, so the card shows the full frame: the enclosure's roof framing stays in view and the pool fills the lower half, both recognisable at the 171 px phone card and the 296 px desktop card. No people, house numbers or readable branding; the grill is unbadged, and a neighbour's small door sticker and pool-safety sign are not legible at card sizes."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Replaces Pexels 15948530 (Mia Dalisay; tagged 'Bali Villa', bamboo fence, no screen enclosure) at the owner's request for a screened residential pool in the Southwest Florida style. Pexels gives the location only as 'FL, United States', so no copy names a place. The source is already 3:2, so the card shows the full frame: the enclosure's roof framing stays in view and the pool fills the lower half, both recognisable at the 171 px phone card and the 296 px desktop card. No people, house numbers or readable branding; the grill is unbadged, and a neighbour's small door sticker and pool-safety sign are not legible at card sizes.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "handyman",
@@ -162,8 +170,10 @@
       "focalPoint": { "x": 0.36, "y": 0.36 },
       "zoom": 1.5,
       "placement": "/services featured card: Handyman (catalog id handyman)",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "Suggested candidate. The drill is motion-blurred with no readable logo, but its yellow and black colours resemble a known tool brand. Cropped to leave out the wristwatch."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "Suggested candidate. The drill is motion-blurred with no readable logo, but its yellow and black colours resemble a known tool brand. Cropped to leave out the wristwatch.",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-23"
     },
     {
       "key": "category-lawn-landscape",

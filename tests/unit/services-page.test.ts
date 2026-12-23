@@ -227,10 +227,10 @@ describe("photos", () => {
       expect(asset.license).toBe(library.license);
       expect(asset.licenseUrl).toBe(library.url);
       expect(asset.sourceSha256).toMatch(/^[0-9a-f]{64}$/);
-      // The owner approved the category and closing photos (OWNER-APPROVALS.md); the first five still await review.
-      const approved = !["hero", "featured"].includes(asset.role);
-      expect(asset.approvalStatus, asset.key).toBe(approved ? "approved_by_owner" : "pending_owner_review");
-      expect(Boolean(asset.approvedBy && asset.approvedOn), asset.key).toBe(approved);
+      // Recorded in governance/OWNER-APPROVALS.md. A photo added later starts as pending_owner_review.
+      expect(asset.approvalStatus, asset.key).toBe("approved_by_owner");
+      expect(asset.approvedBy, asset.key).toBeTruthy();
+      expect(asset.approvedOn, asset.key).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
 
