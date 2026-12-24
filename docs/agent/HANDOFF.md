@@ -4,7 +4,7 @@
 - **Done:** `/vendors` rebuilt to the owner's white-first mockup as a server component in the Homeowners styles. Record, claim sources, deviations and decisions: [record](../../governance/VENDORS-PAGE-WHITE-FIRST.md).
 - **Images:** four generated with Higgsfield by the implementer; the owner approved all four on 2026-12-24 ([manifest](../imagery/vendors-imagery-manifest.json)).
 - **For Codex:** `Header` shows "Apply as a provider" on `/vendors`; the TRACE-200 provider walkthrough, its photo and its tests were removed; "no lead fees" is new fee wording.
-- **Open:** founder review of the captures; D-1 to D-9 in the record; no PR and no preview deployment (DEC-2026-037); Safari, Firefox, screen reader, dark theme and the full browser suite not run. Not merged.
+- **Open:** founder review of the captures; D-1 to D-9 in the record; draft PR #348 open, merged with `main` `5c62ad0`; no preview deployment (DEC-2026-037); Safari, Firefox, screen reader, dark theme and the full browser suite not run. Not merged.
 
 # Homeowners page A+ redesign (TRACE-201) — 2026-12-24
 
