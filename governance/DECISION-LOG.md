@@ -307,7 +307,7 @@ Acceptance of this exception is part of Josh's dated R0 go/no-go (TRACE-105) and
 
 ### DEC-2026-107 — Emails for a proposed time, a service problem, a dispute received, and three provider updates
 
-**Status:** **APPROVED** by the owner (Josh), 2026-12-23, to build. **Wording: awaiting the owner's approval** (the six emails and four extended sentences on the settings cards). **Date:** 2026-12-23.
+**Status:** **APPROVED** by the owner (Josh), 2026-12-23, to build; wording of the six emails and the four extended settings-card sentences approved 2026-12-24 ("Approve wording"). **Date:** 2026-12-23.
 
 **Source of approval.** "Take care of all 1-4 please", recorded verbatim in [OWNER-APPROVALS](OWNER-APPROVALS.md) with the four options as offered.
 

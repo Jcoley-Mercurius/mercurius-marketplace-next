@@ -1,7 +1,7 @@
 # Six remaining event emails (TRACE-199) — 2026-12-23
 
 - **Base:** branch `claude/remaining-event-emails` from `main` `3c8fbb1` (after #336, #337, #338).
-- **Owner decision:** DEC-2026-107 — "Take care of all 1-4 please". **Wording not yet approved**: six emails and four extended sentences on the settings cards.
+- **Owner decision:** DEC-2026-107 — "Take care of all 1-4 please". Wording of the six emails and four extended settings-card sentences approved ("Approve wording", 2026-12-24).
 - **Done:** migration `20270109001000` — kinds `time_proposed`, `service_problem`, `dispute_received`, `provider_appointment_set`, `provider_time_answered`, `provider_replacement_answered`; six queueing triggers; `email_preference_allows` and `homeowner_email_claim` restated. Wording in `homeownerEmails.ts`; grouping in `serviceEmailSettings.ts`; labels on `/admin/homeowner-emails`. SQL 168 new; SQL 164 and 165 changed on purpose (events that now send an email).
 - **For Codex:** `provider_time_answered` stores the answered request operation in `operation_id`, not the response row; the service-problem email is sent whoever recorded it, except an operator's no-show; the two provider "answered" emails do not say which answer; `20270109001000` follows another slice's `20270108001000` (sourcing, TRACE-196) and does not depend on it.
 - **Not verified:** any real send. **Still off:** every email switch. G3-05 and K-4 / PD-4 (in-app notices) untouched.
