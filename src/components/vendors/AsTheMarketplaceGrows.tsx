@@ -1,4 +1,6 @@
+/* eslint-disable @next/next/no-img-element -- Reviewed, pre-generated WebP crops with their own srcset, as on /homeowners. */
 import { Building2, ChartColumn, FileText, Route } from "lucide-react";
+import { PLANNING_IMAGE as photo } from "@/lib/vendorsPage/imagery";
 
 // TRACE-202: what Mercurius intends to build, on the owner's instruction of 2026-12-24. None of the
 // four is a product commitment or has a date, and each is written as something it would help a
@@ -13,13 +15,18 @@ const plans = [
 export function AsTheMarketplaceGrows() {
   return (
     <section aria-labelledby="grows-title" className="border-t border-border bg-background py-12 md:py-16">
-      <div className="container-wide grid gap-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-16">
+      <div className="container-wide grid gap-8 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:items-center lg:gap-16">
         <div>
           <p className="text-sm font-semibold text-commitment">As the Marketplace grows</p>
           <h2 id="grows-title" className="mt-3 text-balance text-[1.75rem] font-bold leading-tight tracking-tight text-foreground sm:text-4xl">More ways to build your business.</h2>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
             We’re building toward better tools for your day-to-day work and more ways to find projects that fit.
           </p>
+          <figure className="mt-6">
+            <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 28rem, (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)" width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"
+              className="aspect-[3/2] w-full rounded-2xl bg-secondary object-cover" />
+            <figcaption className="mt-2 text-sm text-muted-foreground">Representative image</figcaption>
+          </figure>
         </div>
         <div>
           <ul className="grid gap-x-10 sm:grid-cols-2">

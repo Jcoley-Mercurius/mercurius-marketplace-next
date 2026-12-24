@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { STANDARD_COMMISSION_LABEL } from "@/lib/commission";
-import { TRADESPERSON_IMAGE, VENDORS_HERO_IMAGE } from "@/lib/vendorsPage/imagery";
+import { PLANNING_IMAGE, TRADESPERSON_IMAGE, VENDORS_CLOSING_IMAGE, VENDORS_HERO_IMAGE } from "@/lib/vendorsPage/imagery";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const manifest = JSON.parse(read("docs/imagery/vendors-imagery-manifest.json"));
@@ -14,25 +14,27 @@ const copy = sources.replace(/^\s*(\/\/|\{\/\*).*$/gm, "");
 
 describe("/vendors images", () => {
   it("exist at every listed size, and every built file is used", () => {
-    const used = new Set([VENDORS_HERO_IMAGE.panel, VENDORS_HERO_IMAGE.banner, TRADESPERSON_IMAGE].flatMap(files));
+    const used = new Set([VENDORS_HERO_IMAGE.panel, VENDORS_HERO_IMAGE.banner, TRADESPERSON_IMAGE, PLANNING_IMAGE, VENDORS_CLOSING_IMAGE].flatMap(files));
     for (const file of used) expect(existsSync(`public${file}`), file).toBe(true);
     expect(readdirSync("public/images/vendors").map((name) => `/images/vendors/${name}`).sort()).toEqual([...used].sort());
   });
 
   it("are recorded as generated, with a job, checksum, review state and the alt text in use", () => {
-    expect(manifest.assets.map((asset: { key: string }) => asset.key)).toEqual(["hero-vendors", "tradesperson-door"]);
+    expect(manifest.assets.map((asset: { key: string }) => asset.key)).toEqual(["hero-vendors", "tradesperson-door", "planning-van", "closing-lawn-pro"]);
     for (const asset of manifest.assets) {
       expect(asset.sourceLibrary).toBe("Higgsfield (AI-generated)");
       expect(asset.jobId).toMatch(/^[0-9a-f-]{36}$/);
       expect(asset.sourceSha256).toMatch(/^[0-9a-f]{64}$/);
       expect(manifest.approvalStatuses).toContain(asset.approvalStatus);
     }
-    expect(manifest.assets.map((asset: { altText: string }) => asset.altText)).toEqual([VENDORS_HERO_IMAGE.alt, TRADESPERSON_IMAGE.alt]);
+    expect(manifest.assets.map((asset: { altText: string }) => asset.altText)).toEqual([VENDORS_HERO_IMAGE.alt, TRADESPERSON_IMAGE.alt, PLANNING_IMAGE.alt, VENDORS_CLOSING_IMAGE.alt]);
+    // The owner kept the first two on 2026-12-24; the two added afterwards wait for review.
+    expect(manifest.assets.map((asset: { approvalStatus: string }) => asset.approvalStatus)).toEqual(["approved_by_owner", "approved_by_owner", "pending_owner_review", "pending_owner_review"]);
   });
 
   it("are captioned as representative images, never as photos", () => {
     expect(copy).not.toMatch(/Representative photo/);
-    for (const name of ["VendorsHero", "WhatMercuriusHandles"]) expect(component(name)).toContain(">Representative image</figcaption>");
+    for (const name of ["VendorsHero", "WhatMercuriusHandles", "AsTheMarketplaceGrows", "VendorsGetStarted"]) expect(component(name)).toContain(">Representative image</figcaption>");
   });
 });
 

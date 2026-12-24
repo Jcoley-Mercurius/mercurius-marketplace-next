@@ -11,9 +11,9 @@
 | Terms row | Free to join, no setup fee or lead fees; commission from `STANDARD_COMMISSION_LABEL` on completed Marketplace jobs; accept or decline matched offers. Thin rules above and below. |
 | What Mercurius handles for you. | One image and three points (storefront, one matched provider at a time, job updates and completion photos). Replaces the card strips. |
 | Your Marketplace work, in one place. | One static, labelled illustration of the vendor portal: matched offer shown, public profile and job record described. No control. Link to the live directory, `/providers`. |
-| As the Marketplace grows | Quote tools, route planning, business insights, community opportunities, each written as "would" or "could", with "These are plans, with no dates set" and the invitation limit. |
+| As the Marketplace grows | Quote tools, route planning, business insights, community opportunities, each written as "would" or "could", with "These are plans, with no dates set" and the invitation limit. One image under the introduction (added 2026-12-24 on the owner's request for more images). |
 | How to get started | Three steps (Apply; Set up your profile; Choose your jobs), the invitation line, and five answers under "Before you apply" (cost, requirements, approval and storefront review, matched offers, payout) as native `<details>`. |
-| Closing | "Join the local provider network." with Apply as a provider. White, with a rule above. |
+| Closing | "Join the local provider network." with Apply as a provider beside one image (added with the one above). White, with a rule above. |
 
 Removed: the tinted hero, the four benefit cards twice over, the dark "Smart Tools" band, the support and "What We Look For" sections, the green closing band, the pointer-following glow and the entrance animations. The five-step provider walkthrough of TRACE-200 (`ProviderWalkthrough.tsx`) is replaced by the three steps and the answers; its content is carried in §2. The page is now a server component with no script of its own and has its own title and description (`For vendors | Mercurius Marketplace`).
 
@@ -36,11 +36,14 @@ Not carried over: "Smart Job Matching" and the other tool cards, "Direct Platfor
 
 ## 3. Images
 
-No approved or licensed production photograph exists for either scene, and the Unsplash connector did not connect. Two images were generated with Higgsfield in the owner's account (1 credit each) by the implementer, without a specific owner instruction, following TRACE-201. Provenance: [`vendors-imagery-manifest.json`](../docs/imagery/vendors-imagery-manifest.json); crops from `scripts/build-services-page-imagery.mjs --set=vendors`. Neither shows a real person, business, home or job; both are captioned "Representative image" and are `pending_owner_review`. Sources are 1872 px wide, so the largest hero crop is 1560 px.
+No approved or licensed production photograph exists for these scenes, and the Unsplash connector did not connect. Four images were generated with Higgsfield in the owner's account (1 credit each) by the implementer, following TRACE-201. Provenance: [`vendors-imagery-manifest.json`](../docs/imagery/vendors-imagery-manifest.json); crops from `scripts/build-services-page-imagery.mjs --set=vendors`. None shows a real person, business, home or job; all are captioned "Representative image". Sources are 1872 px wide, so the largest hero crop is 1560 px.
+
+- **Hero and tradesperson:** generated without a specific instruction; the owner approved keeping them on 2026-12-24 ("Yes to keeping the two"). `approved_by_owner`.
+- **Planning in a van and lawn-care closing:** generated after the owner asked for more images through the page ("Can we add more thru the page? ... Rest of page looks bland?"). `pending_owner_review`.
 
 ## 4. Deviations and decisions
 
-- **D-1 Images (owner).** The brief asks for approved, licensed production photography; these are AI-generated placeholders. Approve them, or supply licensed photos for the two slots. If kept: confirm the Higgsfield commercial-use terms and whether the page should say the images are AI-generated (same question as TRACE-201 D-1).
+- **D-1 Images (owner).** The brief asks for approved, licensed production photography; all four are AI-generated. The first two are approved; approve or replace the two added later. Still open: confirm the Higgsfield commercial-use terms and whether the page should say the images are AI-generated (same question as TRACE-201 D-1). The lawn-care operator wears no eye protection.
 - **D-2 "No lead fees" (owner, Codex).** New public fee wording. Confirm it as a standing commitment.
 - **D-3 Growth items (owner).** Published as plans without dates. "Community opportunities" touches property-management and HOA work, which MPS §1 defers unless approved; the copy says "could" and "as partnerships open". Confirm the four items and this wording.
 - **D-4 Page background.** Every section uses the site's page background token (`bg-background`), as on Homeowners. That token is a warm off-white, not `#fff`; cards are white. A pure white page would change the token for the whole site.
@@ -53,4 +56,4 @@ No approved or licensed production photograph exists for either scene, and the U
 
 ## 5. Evidence
 
-`tests/unit/vendors-page.test.ts`; `tests/e2e/vendors.spec.ts` (axe and reflow at 320, 390, 768, 1024 and 1440 px, headline wrap, 44 px targets, heading and section order, destinations including the header, keyboard order, `<details>` by keyboard, preview holds no control, one background, layout shift). Run 2026-12-24 with the session's Chromium: vendors, homeowners and how-it-works specs 40 passed; unit 2309 passed; lint 0 errors; typecheck clean; build clean with the synthetic test environment. Screenshots: `docs/agent/evidence/trace202-vendors-white-first/`. Not checked: Safari, Firefox, a screen reader, a physical phone, dark theme by eye, the full browser suite.
+`tests/unit/vendors-page.test.ts`; `tests/e2e/vendors.spec.ts` (axe and reflow at 320, 390, 768, 1024 and 1440 px, headline wrap, 44 px targets, heading and section order, destinations including the header, keyboard order, `<details>` by keyboard, preview holds no control, one background, layout shift). Run 2026-12-24 with the session's Chromium: vendors, homeowners and how-it-works specs 40 passed before the two later images, and the vendors spec 16 passed after them; unit 2309 passed; lint 0 errors; typecheck clean; build clean with the synthetic test environment. Screenshots: `docs/agent/evidence/trace202-vendors-white-first/`. Not checked: Safari, Firefox, a screen reader, a physical phone, dark theme by eye, the full browser suite.

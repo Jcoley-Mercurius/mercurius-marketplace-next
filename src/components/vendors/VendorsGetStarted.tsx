@@ -1,8 +1,10 @@
+/* eslint-disable @next/next/no-img-element -- Reviewed, pre-generated WebP crops with their own srcset, as on /homeowners. */
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { STANDARD_COMMISSION_LABEL } from "@/lib/commission";
 import { cn } from "@/lib/utils";
+import { VENDORS_CLOSING_IMAGE as photo } from "@/lib/vendorsPage/imagery";
 import { VENDOR_APPLY_CTA, VENDOR_APPLY_PATH, VENDOR_GET_STARTED_ID } from "./VendorsHero";
 
 // TRACE-202: the application path, the answers applicants relied on from the previous page, and the
@@ -78,14 +80,19 @@ export function VendorsGetStarted() {
       </section>
 
       <section aria-labelledby="vendors-closing-title" className="border-t border-border bg-background py-12 md:py-14">
-        <div className="container-wide flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-wide grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
           <div>
             <h2 id="vendors-closing-title" className="text-balance text-[1.75rem] font-bold leading-tight tracking-tight text-foreground sm:text-4xl">Join the local provider network.</h2>
-            <p className="mt-2 text-lg leading-relaxed text-muted-foreground">For service businesses in Cape Coral, Fort Myers and greater Lee County.</p>
+            <p className="mt-3 max-w-md text-lg leading-relaxed text-muted-foreground">For service businesses in Cape Coral, Fort Myers and greater Lee County.</p>
+            <Link href={VENDOR_APPLY_PATH} className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "mt-6 h-12 w-full px-7 text-base sm:w-auto")}>
+              {VENDOR_APPLY_CTA}<ArrowRight aria-hidden="true" />
+            </Link>
           </div>
-          <Link href={VENDOR_APPLY_PATH} className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "h-12 w-full shrink-0 px-7 text-base sm:w-auto")}>
-            {VENDOR_APPLY_CTA}<ArrowRight aria-hidden="true" />
-          </Link>
+          <figure>
+            <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1280px) 39rem, (min-width: 1024px) 50vw, (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)" width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"
+              className="aspect-[2/1] w-full rounded-2xl bg-secondary object-cover" />
+            <figcaption className="mt-2 text-sm text-muted-foreground">Representative image</figcaption>
+          </figure>
         </div>
       </section>
     </>

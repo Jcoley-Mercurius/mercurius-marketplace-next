@@ -47,6 +47,7 @@ const CROPS_BY_ROLE = {
     { name: "banner", ratio: 3 / 2, widths: [640, 960, 1280], quality: 68 },
   ],
   "vendors-split": [{ name: "split", ratio: 3 / 2, widths: [640, 960, 1280, 1872], quality: 68 }],
+  "vendors-closing": [{ name: "wide", ratio: 2 / 1, widths: [640, 960, 1280, 1872], quality: 68 }],
 };
 
 const args = process.argv.slice(2);
