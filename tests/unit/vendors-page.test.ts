@@ -28,8 +28,8 @@ describe("/vendors images", () => {
       expect(manifest.approvalStatuses).toContain(asset.approvalStatus);
     }
     expect(manifest.assets.map((asset: { altText: string }) => asset.altText)).toEqual([VENDORS_HERO_IMAGE.alt, TRADESPERSON_IMAGE.alt, PLANNING_IMAGE.alt, VENDORS_CLOSING_IMAGE.alt]);
-    // The owner kept the first two on 2026-12-24; the two added afterwards wait for review.
-    expect(manifest.assets.map((asset: { approvalStatus: string }) => asset.approvalStatus)).toEqual(["approved_by_owner", "approved_by_owner", "pending_owner_review", "pending_owner_review"]);
+    // The owner approved all four on 2026-12-24.
+    for (const asset of manifest.assets) expect(asset.approvalStatus).toBe("approved_by_owner");
   });
 
   it("are captioned as representative images, never as photos", () => {

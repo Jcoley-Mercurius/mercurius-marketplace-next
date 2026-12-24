@@ -1,5 +1,5 @@
 {
-  "purpose": "Provenance and review record for the images on /vendors (TRACE-202). All four were generated with Higgsfield by the implementer on 2026-12-24, following the /homeowners precedent (TRACE-201): the brief asks for approved, licensed production photography or rights-cleared Marketplace assets, and none exists for these scenes. The owner approved keeping the first two on 2026-12-24 (\"Yes to keeping the two\") and asked for more images through the page; the two added in answer are pending review. None is a photograph of a real person, business, home or job.",
+  "purpose": "Provenance and review record for the images on /vendors (TRACE-202). All four were generated with Higgsfield by the implementer on 2026-12-24, following the /homeowners precedent (TRACE-201): the brief asks for approved, licensed production photography or rights-cleared Marketplace assets, and none exists for these scenes. The owner approved keeping the first two on 2026-12-24 (\"Yes to keeping the two\") and asked for more images through the page; the two added in answer were approved the same day (\"Approved\"). None is a photograph of a real person, business, home or job.",
   "displayRules": {
     "restrictions": "AI-generated, representative images only. Never presented as a Mercurius provider, a provider's team, completed work, a customer, a real person or a Mercurius-served home.",
     "hero": "Eager with high fetch priority; 3:2 banner below 1024 px, 5:4 panel beside the headline from 1024 px. Captioned 'Representative image'.",
@@ -71,8 +71,9 @@
       },
       "zoom": 1,
       "placement": "/vendors, 'As the Marketplace grows'",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "No logo or lettering on the van, clothing or tablet; the tablet screen is not readable."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "No logo or lettering on the van, clothing or tablet; the tablet screen is not readable.",
+      "approvedOn": "2026-12-24"
     },
     {
       "key": "closing-lawn-pro",
@@ -88,8 +89,9 @@
       },
       "zoom": 1,
       "placement": "/vendors closing",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "No brand on the trimmer or clothing. Shows work in progress and is never described as a result. The operator wears no eye protection; the owner may prefer a version that shows it."
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "No brand on the trimmer or clothing. Shows work in progress and is never described as a result. The operator wears no eye protection; the owner may prefer a version that shows it.",
+      "approvedOn": "2026-12-24"
     }
   ]
 }

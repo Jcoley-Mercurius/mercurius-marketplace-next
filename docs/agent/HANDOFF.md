@@ -2,7 +2,7 @@
 
 - **Base:** branch `claude/sharp-fermi-ofmwod` from `main` `dd5d4df` (#345 merge). Presentation, copy and page metadata only; no migration.
 - **Done:** `/vendors` rebuilt to the owner's white-first mockup as a server component in the Homeowners styles. Record, claim sources, deviations and decisions: [record](../../governance/VENDORS-PAGE-WHITE-FIRST.md).
-- **Images:** four generated with Higgsfield by the implementer; the owner approved the first two (2026-12-24) and asked for more, and the two added in answer are pending review ([manifest](../imagery/vendors-imagery-manifest.json)).
+- **Images:** four generated with Higgsfield by the implementer; the owner approved all four on 2026-12-24 ([manifest](../imagery/vendors-imagery-manifest.json)).
 - **For Codex:** `Header` shows "Apply as a provider" on `/vendors`; the TRACE-200 provider walkthrough, its photo and its tests were removed; "no lead fees" is new fee wording.
 - **Open:** founder review of the captures; D-1 to D-9 in the record; no PR and no preview deployment (DEC-2026-037); Safari, Firefox, screen reader, dark theme and the full browser suite not run. Not merged.
 
