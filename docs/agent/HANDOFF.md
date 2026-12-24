@@ -1,3 +1,11 @@
+# Homeowners page A+ redesign (TRACE-201) — 2026-12-24
+
+- **Base:** branch `claude/gracious-mayer-qp4y5c` from `main` `dbabb75` (#342 merge). Presentation, copy and page metadata only; no migration.
+- **Done:** `/homeowners` rebuilt to the approved A+ composition as a server component. Record, claim sources, deviations and decisions: [record](../../governance/HOMEOWNERS-PAGE-A-PLUS.md).
+- **Images:** nine generated with Higgsfield on the owner's instruction (2026-12-24), all pending owner review; no stock or library photo remains on the page ([manifest](../imagery/homeowners-imagery-manifest.json)).
+- **For Codex:** white text over the closing photo; inset focus ring on the clipped mosaic tiles; the completion photo inside the labelled example (TRACE-200 showed a count only).
+- **Open:** founder design review in a draft PR; D-1 to D-7 in the record (image approval, licence terms and AI disclosure are D-1); no preview deployment (DEC-2026-037); Safari, Firefox, screen reader and dark theme not checked. Not merged.
+
 # Phase 8 S3 E-5: observation plan revised, not run (TRACE-170) — 2026-12-22 ET
 
 - **Base:** branch `claude/phase8-s3-e5-plan-review` from `main` `4d5c59f` (#340 merge). Governance text only.
