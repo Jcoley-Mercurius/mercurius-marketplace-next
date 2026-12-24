@@ -45,11 +45,11 @@ export function HomeownersHero() {
                 alt={hero.alt}
                 fetchPriority="high"
                 decoding="async"
-                className="absolute inset-0 h-full w-full object-cover object-[50%_60%]"
+                className="absolute inset-0 h-full w-full object-cover object-[60%_40%]"
               />
             </picture>
           </div>
-          <p className="absolute bottom-3 right-3 flex items-center gap-3 rounded-xl border border-border bg-card py-2 pl-2.5 pr-3 shadow-lg sm:bottom-5 sm:right-5 sm:py-2.5 lg:bottom-8 lg:right-8 xl:right-[max(2rem,calc((100vw-80rem)/2+2rem))]">
+          <p className="absolute bottom-3 left-3 flex items-center gap-3 rounded-xl border border-border bg-card py-2 pl-2.5 pr-3 shadow-lg sm:bottom-5 sm:left-5 sm:py-2.5 lg:bottom-8 lg:left-auto lg:right-8 xl:right-[max(2rem,calc((100vw-80rem)/2+2rem))]">
             <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-commitment"><Leaf className="size-4.5" /></span>
             <span className="text-sm leading-tight">
               <span className="block text-xs text-muted-foreground">Example</span>

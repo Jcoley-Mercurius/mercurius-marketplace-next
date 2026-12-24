@@ -5,7 +5,7 @@ import { LANDSCAPE_PAIR } from "@/lib/homeownersPage/imagery";
 const points = ["Request and coordinate online", "Job updates from start to finish"];
 
 // TRACE-201: editorial split. Two photos share one frame, cut by a diagonal that keeps its angle at
-// every width (the slant is a fixed length, smaller on phones). They are two different homes, so
+// every width (the slant is a fixed length, smaller on phones). They are two views, not a result, so
 // nothing here says "before" or "after".
 export function WithoutTheRunaround() {
   const [left, right] = LANDSCAPE_PAIR;

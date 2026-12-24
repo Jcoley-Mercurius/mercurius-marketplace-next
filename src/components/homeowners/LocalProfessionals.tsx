@@ -1,4 +1,4 @@
-import Image from "next/image";
+/* eslint-disable @next/next/no-img-element -- Reviewed, pre-generated WebP crops with their own srcset, as on /services. */
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -21,9 +21,9 @@ export function LocalProfessionals() {
       <section aria-labelledby="local-professionals-title" className="bg-background pb-8 pt-10 md:pb-10 md:pt-14">
         <div className="container-wide grid items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
           <figure>
-            <Image src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} sizes="(min-width: 1024px) 40rem, (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)"
-              className="aspect-[3/2] w-full rounded-2xl bg-secondary object-cover object-[70%_20%] sm:aspect-[5/2]" />
-            <figcaption className="mt-2 text-sm text-muted-foreground">Representative photo</figcaption>
+            <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 40rem, (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)" width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"
+              className="aspect-[3/2] w-full rounded-2xl bg-secondary object-cover object-[60%_30%] sm:aspect-[2/1]" />
+            <figcaption className="mt-2 text-sm text-muted-foreground">Representative image</figcaption>
           </figure>
           <div>
             <h2 id="local-professionals-title" className="text-balance text-[1.75rem] font-bold leading-tight tracking-tight text-foreground sm:text-4xl">Local professionals. Greater clarity.</h2>

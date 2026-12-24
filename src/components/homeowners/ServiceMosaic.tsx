@@ -12,19 +12,19 @@ import { cn } from "@/lib/utils";
 type Tile = { id: MosaicServiceId; label: string; box: string; sizes: string; focus?: string };
 const tiles: readonly Tile[] = [
   {
-    id: "lawn-mowing", label: "Lawn Care", sizes: "(min-width: 1024px) 32rem, 100vw", focus: "object-[35%_50%]",
+    id: "lawn-mowing", label: "Lawn Care", sizes: "(min-width: 1024px) 32rem, 100vw", focus: "object-[45%_50%]",
     box: "col-span-2 aspect-[16/9] sm:aspect-[5/2] lg:inset-y-0 lg:left-0 lg:w-[40%] lg:[clip-path:polygon(0_0,100%_0,calc(100%-var(--s))_100%,0_100%)]",
   },
   {
-    id: "pool-service", label: "Pool Service", sizes: "(min-width: 1024px) 48rem, 100vw", focus: "object-[50%_80%]",
+    id: "pool-service", label: "Pool Service", sizes: "(min-width: 1024px) 48rem, 100vw", focus: "object-[50%_60%]",
     box: "col-span-2 aspect-[16/9] sm:aspect-[5/2] lg:right-0 lg:top-0 lg:h-[calc(50%-0.3125rem)] lg:w-[calc(60%+var(--s)/2-0.625rem)] lg:[clip-path:polygon(calc(var(--s)/2)_0,100%_0,100%_100%,0_100%)]",
   },
   {
-    id: "house-cleaning", label: "House Cleaning", sizes: "(min-width: 1024px) 27rem, 55vw", focus: "object-[40%_25%]",
+    id: "house-cleaning", label: "House Cleaning", sizes: "(min-width: 1024px) 27rem, 55vw", focus: "object-[40%_35%]",
     box: "mr-[calc(var(--s)/-4)] aspect-[1/1] [clip-path:polygon(0_0,100%_0,calc(100%-var(--s)/2)_100%,0_100%)] sm:aspect-[3/2] lg:bottom-0 lg:left-[calc(40%-var(--s)+0.625rem)] lg:mr-0 lg:h-[calc(50%-0.3125rem)] lg:w-[calc(30%+var(--s)/2)] lg:[clip-path:polygon(calc(var(--s)/2)_0,100%_0,calc(100%-var(--s)/2)_100%,0_100%)]",
   },
   {
-    id: "handyman", label: "Handyman", sizes: "(min-width: 1024px) 27rem, 55vw",
+    id: "handyman", label: "Handyman", focus: "object-[55%_35%]", sizes: "(min-width: 1024px) 27rem, 55vw",
     box: "ml-[calc(var(--s)/-4)] aspect-[1/1] [clip-path:polygon(calc(var(--s)/2)_0,100%_0,100%_100%,0_100%)] sm:aspect-[3/2] lg:bottom-0 lg:right-0 lg:ml-0 lg:h-[calc(50%-0.3125rem)] lg:w-[calc(30%+var(--s)-1.25rem)]",
   },
 ];
@@ -51,7 +51,7 @@ export function ServiceMosaic() {
             );
           })}
         </ul>
-        <p className="mt-3 text-sm text-muted-foreground">Representative photos</p>
+        <p className="mt-3 text-sm text-muted-foreground">Representative images</p>
       </div>
     </section>
   );

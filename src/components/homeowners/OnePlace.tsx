@@ -65,7 +65,7 @@ export function OnePlace() {
                 <div>
                   <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 420px) 9.5rem, calc(100vw - 6rem)" width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"
                     className="aspect-[3/2] w-full rounded-lg bg-secondary object-cover" />
-                  <p className="mt-1.5 text-xs text-muted-foreground">Representative photo</p>
+                  <p className="mt-1.5 text-xs text-muted-foreground">Representative image</p>
                 </div>
                 <div className="text-sm">
                   <p className="font-semibold text-foreground">Your provider says the work is finished.</p>

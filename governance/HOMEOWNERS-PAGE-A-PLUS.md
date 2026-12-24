@@ -7,7 +7,7 @@
 
 | Section | Implementation |
 |---|---|
-| Hero | Split hero: "More time for the home you love.", Join early access (primary), Browse services, "Opening by invitation in Cape Coral & Fort Myers.", and a notice over the photo labelled "Example". |
+| Hero | Split hero with a generated lifestyle image: "More time for the home you love.", Join early access (primary), Browse services, "Opening by invitation in Cape Coral & Fort Myers.", and a notice over the photo labelled "Example". |
 | Home services, without the runaround | Two photos in one frame cut by a diagonal, beside the copy and two points. The diagonal keeps its angle at every width. |
 | Featured services | Four-tile photographic mosaic on three parallel diagonals from 1024 px; below that two stacked tiles and a diagonal pair. Each tile links to its row on `/services` (`#service-<id>`), where the early-access or, for an invited account, request action lives. |
 | Your home services, in one place | A static, labelled example of the homeowner account: dashboard section names, the shared `Status` component, four progress steps, a completion update with a representative photo, and the record line. No control. |
@@ -28,21 +28,22 @@ Removed: the animated hero cards, the "Why Homeowners Love Us" card strip, the a
 
 Not used, although the mockup shows them: "curated network", "trusted marketplace", "reliable service". None has an approved definition.
 
-## 3. Photos
+## 3. Images
 
-No new photo was sourced. The Unsplash connector did not connect in the implementing session and the stock libraries' image hosts were outside its network allowlist; nothing was purchased or generated. Every slot reuses a file already in the repository and is `pending_owner_review` in this placement. Record and briefs for the five photos the design still needs: [`homeowners-imagery-manifest.json`](../docs/imagery/homeowners-imagery-manifest.json). Each slot is one constant in `src/lib/homeownersPage/imagery.ts`.
+All nine images were generated with Higgsfield on the owner's instruction of 2026-12-24 ("generate the five missing photos with Higgsfield"), after no stock photo could be sourced: the Unsplash connector did not connect and the stock libraries' image hosts were outside the session's network allowlist. Nothing was purchased. The five slots need nine images because the diagonal pair takes two and the mosaic four. Provenance (job, checksum, crop, review state): [`homeowners-imagery-manifest.json`](../docs/imagery/homeowners-imagery-manifest.json). Crops are built by `scripts/build-services-page-imagery.mjs --set=homeowners`; each slot is one constant in `src/lib/homeownersPage/imagery.ts`. The page no longer uses any library photo or `how-it-works-pro.jpg`.
+
+None shows a real person, home or job. Captions say "Representative image", never "photo". All nine are `pending_owner_review`.
 
 ## 4. Deviations from A+ and decisions
 
-- **D-1 Photography (owner).** Five stand-ins: hero has no people; the diagonal pair is two different homes; the mosaic photos are tighter crops with fewer people; the professionals photo has no homeowner; the closing photo is a street, not a waterfront at sunset. Supply or generate the missing photos, or approve the stand-ins.
-- **D-2 No "before and after".** The pair is not labelled as a result, and a real before/after could read as Mercurius work, which the imagery rules forbid. Confirm how a true pair may be captioned.
-- **D-3 Completion photo in the example.** TRACE-200 showed a photo count only. The brief asks for completion photography, so the example shows a photo captioned "Representative photo". Confirm.
+- **D-1 AI-generated images (owner).** Approve each image, confirm the Higgsfield commercial-use terms for the account's plan, and decide whether the page should say the images are AI-generated. The people shown are synthetic and stand for homeowners and service professionals in general, not Mercurius providers or customers.
+- **D-2 No "before and after".** The pair is two views of well-kept yards and is not labelled as a result; a before/after could read as Mercurius work, which the imagery rules forbid.
+- **D-3 Completion image in the example.** TRACE-200 showed a photo count only. The brief asks for completion photography, so the example shows an image captioned "Representative image". Confirm.
 - **D-4 Area wording.** The brief specifies Cape Coral and Fort Myers; the launch area is all of Lee County (TRACE-200 D-5, still open). The page and its description follow the brief.
-- **D-5 `how-it-works-pro.jpg`.** Already on the homepage, with no recorded source or licence. Confirm its origin.
-- **D-6 Examples are labelled.** The hero notice and the app preview carry the word "Example", which the mockup does not show, and the preview's labels are the product's own (Overview, Upcoming, Past Services, Invoices; "Completion pending") instead of the mockup's.
-- **D-7 "Getting started" heading.** Kept as a visible heading above the three steps for heading order; the mockup has none.
-- **D-8 Preview deployment not created.** `vercel.json` disables deployments for every branch but `main` because previews share the production database and email keys (DEC-2026-037). Screenshots stand in.
-- **For Codex:** white text on a photo in the closing (a dark layer sits between; axe cannot measure contrast over an image); mosaic focus is an inset ring because the tiles are clipped; the page title changed from the site default.
+- **D-5 Examples are labelled.** The hero notice and the app preview carry the word "Example", which the mockup does not show, and the preview's labels are the product's own (Overview, Upcoming, Past Services, Invoices; "Completion pending") instead of the mockup's.
+- **D-6 "Getting started" heading.** Kept as a visible heading above the three steps for heading order; the mockup has none.
+- **D-7 Preview deployment not created.** `vercel.json` disables deployments for every branch but `main` because previews share the production database and email keys (DEC-2026-037). Screenshots stand in.
+- **For Codex:** white text on an image in the closing (a dark layer sits between; axe cannot measure contrast over an image); mosaic focus is an inset ring because the tiles are clipped; the page title changed from the site default; `build-services-page-imagery.mjs` gained the `homeowners` set and its crop roles.
 
 ## 5. Evidence
 
