@@ -247,7 +247,7 @@ select is((select value->>'kind' from mail_fixture where key='a'),'appointment_s
 select is((select value->>'recipient' from mail_fixture where key='a'),'event-emails-1@example.invalid','to the homeowner''s confirmed address');
 select is(pg_temp.mails(pg_temp.id('a'),'provider_offer')+pg_temp.mails(pg_temp.id('a'),'provider_work_confirmed')+pg_temp.mails(pg_temp.id('a'),'provider_job_cancelled') - 1,0::bigint,
  'Appointment: no other provider email of this slice is queued (only their earlier offer email exists)');
--- The provider's own appointment email came later (TRACE-199, SQL 168): one per recorded operation.
+-- The provider's own appointment email came later (TRACE-202, SQL 168): one per recorded operation.
 select is(pg_temp.mails(pg_temp.id('a'),'provider_appointment_set'),1::bigint,'Appointment: the provider''s appointment email is queued once too');
 
 -- The appointment is changed before the first email goes out: the first is dropped, the second speaks.

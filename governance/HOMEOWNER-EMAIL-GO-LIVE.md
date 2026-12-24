@@ -113,10 +113,10 @@ sending. Neither undoes an email already sent.
 - The provider switch now covers four emails (TRACE-193, -194, -195): a new job offer, a
   completion the homeowner confirmed, the cancellation of a job the provider had accepted, and a
   reply to a support request the provider opened. Turning `provider_enabled` on starts all four.
-- Since TRACE-199 (DEC-2026-107) the provider switch covers seven emails: also an appointment set
+- Since TRACE-202 (DEC-2026-107) the provider switch covers seven emails: also an appointment set
   or changed, the homeowner's answer to a time the provider proposed, and the homeowner's answer
   to a replacement job the provider accepted. Turning `provider_enabled` on starts all seven.
-- TRACE-199 also adds three homeowner emails behind the email switch: a provider's proposed new
+- TRACE-202 also adds three homeowner emails behind the email switch: a provider's proposed new
   time (always sent), a problem recorded on a service (follows "Booking updates") and a dispute
   received (always sent).
 - Personal settings (TRACE-197, DEC-2026-106): a homeowner can turn off "Booking updates" on their

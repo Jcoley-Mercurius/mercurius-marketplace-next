@@ -360,7 +360,7 @@ update private.homeowner_email_settings set provider_enabled=false;
 
 -- 3. Dispute update -------------------------------------------------------------------------------
 insert into fx values ('d', pg_temp.disputed('me-d-0000000000001','d',70));
-select is(pg_temp.dmails(pg_temp.id('d')),0::bigint,'Dispute: raising it queues no update email (its acknowledgement is TRACE-199, SQL 168)');
+select is(pg_temp.dmails(pg_temp.id('d')),0::bigint,'Dispute: raising it queues no update email (its acknowledgement is TRACE-202, SQL 168)');
 select is(pg_temp.decide(pg_temp.id('d'), 71, 'open', 'vendor_contacted')->>'status','vendor_contacted','Dispute: operations records an update through admin_decide_dispute');
 select is(pg_temp.dmails(pg_temp.id('d')),1::bigint,'Dispute: one email is queued');
 select results_eq($$select kind, user_id, state, request_id from private.homeowner_email_notices where dispute_id=pg_temp.id('d') and kind='dispute_update'$$,

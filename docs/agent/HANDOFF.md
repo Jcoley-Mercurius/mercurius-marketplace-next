@@ -1,4 +1,4 @@
-# Six remaining event emails (TRACE-199) — 2026-12-23
+# Six remaining event emails (TRACE-202) — 2026-12-23
 
 - **Base:** branch `claude/remaining-event-emails` from `main` `3c8fbb1` (after #336, #337, #338).
 - **Owner decision:** DEC-2026-107 — "Take care of all 1-4 please". Wording of the six emails and four extended settings-card sentences approved ("Approve wording", 2026-12-24).
