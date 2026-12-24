@@ -1,0 +1,55 @@
+{
+  "purpose": "Provenance and review record for the photos on /how-it-works and the /vendors provider walkthrough (TRACE-200).",
+  "displayRules": {
+    "hero": {
+      "crops": { "panel": "3:2, beside the introduction from 1024 px", "banner": "2:1, below the introduction and actions on smaller screens" },
+      "loading": "Eager with high fetch priority; the box is reserved by its container, so loading never shifts the layout",
+      "altText": "Describes the scene; never names a place or claims the homes are in Lee County"
+    },
+    "restrictions": "Representative photos only. Never presented as a provider's team, completed work, customer results or a Mercurius-served home."
+  },
+  "approvalStatuses": ["pending_owner_review", "approved_by_owner", "rejected_by_owner"],
+  "assets": [
+    {
+      "key": "hero-street",
+      "role": "hero",
+      "altText": "A quiet residential street with tile-roofed homes, paver driveways, palm trees and trimmed lawns under a blue sky.",
+      "sourcePage": "https://unsplash.com/photos/suburban-street-with-houses-and-palms-4T4AcGJvARQ",
+      "sourceLibrary": "Unsplash",
+      "sourceTitle": "Suburban street with houses and palms",
+      "creator": "FilterGrade",
+      "creatorUrl": "https://unsplash.com/@filtergrade",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "licenseVerifiedOn": "2026-12-23",
+      "sourceImageUrl": "https://images.unsplash.com/photo-1555636222-cae831e670b3?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb",
+      "sourceDimensions": "5672x3755",
+      "sourceSha256": "14e10bc927353f73784821d40461a84f19cce88098783f7ba8d2b556cb500b7b",
+      "focalPoint": { "x": 0.64, "y": 0.68 },
+      "zoom": 1.35,
+      "placement": "/how-it-works hero",
+      "approvalStatus": "pending_owner_review",
+      "reviewNotes": "No person, vehicle, sign or readable house number. The place is not named and the homes are not described as local or as served by Mercurius."
+    }
+  ],
+  "reusedAssets": [
+    {
+      "file": "/images/services-page/category-repairs-trades-card-*.webp",
+      "manifest": "docs/imagery/services-page-imagery-manifest.json",
+      "key": "category-repairs-trades",
+      "altText": "Hands taping a seam in a drywall repair.",
+      "placement": "/how-it-works, introduction to the worked example",
+      "approvalStatus": "pending_owner_review",
+      "reviewNotes": "The photo is owner-approved for the /services category panel; this second placement needs its own approval. Captioned as a representative photo so it cannot read as the example's finished work."
+    },
+    {
+      "file": "/images/services/pest-control-wide-*.webp",
+      "manifest": "docs/imagery/service-imagery-manifest.json",
+      "key": "pest-control",
+      "altText": "A technician with a backpack sprayer treating shrubs beside a light stucco house.",
+      "placement": "/vendors, provider walkthrough",
+      "approvalStatus": "pending_owner_review",
+      "reviewNotes": "The photo is owner-approved for provider profiles and the homeowner request; this placement needs its own approval. The technician is not presented as a Mercurius provider."
+    }
+  ]
+}

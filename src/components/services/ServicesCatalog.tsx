@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- Reviewed, pre-generated WebP crops with their own srcset (scripts/build-services-page-imagery.mjs). */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
@@ -8,6 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useServiceCatalog } from "@/hooks/useServiceCatalog";
 import { useTrialAccess } from "@/hooks/useTrialAccess";
 import type { Service } from "@/lib/serviceData";
+import { categoryPhoto } from "@/lib/servicesPage/imagery";
 import { browseCategoryLabel, groupByCategory, livePriceFor, serviceAction, type CatalogGroup, type PublicCatalog, type ServiceAction } from "@/lib/servicesPage/catalog";
 import {
   ALL_SERVICES_ANCHOR,
@@ -68,9 +70,9 @@ export function ServicesCatalog({ initial, icons, categoryIcons }: {
   const checking = <span className="inline-flex items-center gap-1.5"><Loader2 aria-hidden="true" className="size-3.5 animate-spin" />Checking current pricing and availability…</span>;
 
   return (
-    <section aria-labelledby={ALL_SERVICES_ANCHOR} data-services-catalog={hydrated ? "ready" : "static"} className="pb-8 pt-10 md:pt-14">
+    <section aria-labelledby={ALL_SERVICES_ANCHOR} data-services-catalog={hydrated ? "ready" : "static"} className="pb-16 pt-14 md:pb-24 md:pt-20">
       <div className="container-wide">
-        <h2 id={ALL_SERVICES_ANCHOR} tabIndex={-1} className="w-fit scroll-mt-24 rounded-sm text-2xl font-bold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-focus-ring sm:text-3xl">All home services</h2>
+        <h2 id={ALL_SERVICES_ANCHOR} tabIndex={-1} className="w-fit scroll-mt-24 rounded-sm text-[1.75rem] font-bold leading-tight tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-focus-ring sm:text-4xl">All home services</h2>
 
         {!waiting && <CategorySwitcher groups={groups} openId={open?.id ?? null} hidden={hydrated && !open} />}
 
@@ -95,9 +97,10 @@ export function ServicesCatalog({ initial, icons, categoryIcons }: {
               <CatalogStatus>
                 Showing {countLabel(rows.length)} in {groups.length} categor{groups.length === 1 ? "y" : "ies"}{coverage(rows)}{loading && <> {checking}</>}
               </CatalogStatus>
-              <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+              <ul className="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                 {groups.map((group) => <CategoryPanel key={group.id} group={group} icon={categoryIcons[group.id]} />)}
               </ul>
+              {groups.some((group) => categoryPhoto(group.id)) && <p className="mt-4 px-1 text-sm text-muted-foreground">Representative photos</p>}
             </div>
 
             {groups.map((group) => (
@@ -235,38 +238,51 @@ function CategorySwitcher({ groups, openId, hidden }: { groups: Group[]; openId:
   );
 }
 
-/** One category: its name, count and first services. Its single link covers the whole panel. */
+/** One category: its photo (or icon), name, count and first services. Its single link covers the whole panel. */
 function CategoryPanel({ group, icon }: { group: Group; icon: ReactNode }) {
   const preview = group.services.slice(0, PREVIEW_COUNT);
+  const photo = categoryPhoto(group.id);
   return (
     <li
       data-category-panel={group.id}
-      className="group relative flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-border-strong motion-reduce:transition-none sm:p-6"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-colors hover:border-border-strong motion-reduce:transition-none"
     >
-      <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sage-light text-sage-dark">
-          {icon ?? <Star className="size-6" />}
-        </span>
-        <div className="min-w-0">
-          <h3 className="text-lg font-semibold leading-snug text-foreground">{group.name}</h3>
+      <div aria-hidden="true" className="flex aspect-[2/1] items-center justify-center overflow-hidden bg-secondary text-sage-dark sm:aspect-[3/2]">
+        {photo ? (
+          <img
+            src={photo.src}
+            srcSet={photo.srcSet}
+            sizes="(min-width: 1280px) 389px, (min-width: 1024px) calc((100vw - 7rem) / 3), (min-width: 640px) calc((100vw - 4.25rem) / 2), calc(100vw - 2rem)"
+            width={photo.width}
+            height={photo.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
+        ) : <span className="[&_svg]:size-10">{icon ?? <Star />}</span>}
+      </div>
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 className="text-xl font-semibold leading-snug text-foreground">{group.name}</h3>
           {group.services.length > 0 && <p className="text-sm text-muted-foreground">{countLabel(group.services.length)}</p>}
         </div>
-      </div>
-      {preview.length > 0 ? (
-        <ul aria-label={`Some ${group.name} services`} className="mt-4 space-y-1.5 text-base text-foreground">
-          {preview.map((service) => <li key={service.id}>{service.name}</li>)}
-        </ul>
-      ) : (
-        <p className="mt-4 text-base text-muted-foreground">No services listed yet</p>
-      )}
-      <div className="-mb-2 mt-auto pt-3">
-        <CatalogLink
-          id={panelLinkId(group.id)}
-          href={categoryHref(group.id)}
-          className="inline-flex min-h-11 scroll-mb-8 scroll-mt-64 items-center gap-1.5 font-semibold text-commitment underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-focus-ring group-hover:underline"
-        >
-          {browseCategoryLabel(group.name)}<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
-        </CatalogLink>
+        {preview.length > 0 ? (
+          <ul aria-label={`Some ${group.name} services`} className="mt-3 space-y-1.5 text-base text-foreground">
+            {preview.map((service) => <li key={service.id}>{service.name}</li>)}
+          </ul>
+        ) : (
+          <p className="mt-3 text-base text-muted-foreground">No services listed yet</p>
+        )}
+        <div className="-mb-2 mt-auto pt-3">
+          <CatalogLink
+            id={panelLinkId(group.id)}
+            href={categoryHref(group.id)}
+            className="inline-flex min-h-11 scroll-mb-8 scroll-mt-64 items-center gap-1.5 font-semibold text-commitment underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-focus-ring group-hover:underline"
+          >
+            {browseCategoryLabel(group.name)}<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+          </CatalogLink>
+        </div>
       </div>
     </li>
   );

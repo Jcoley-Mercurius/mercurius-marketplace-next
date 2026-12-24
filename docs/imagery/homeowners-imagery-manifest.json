@@ -1,0 +1,171 @@
+{
+  "purpose": "Provenance and review record for the photos on /homeowners (TRACE-201). All nine were generated with Higgsfield on the owner's instruction of 2026-12-24 (\"generate the five missing photos with Higgsfield\"). None is a photograph of a real person, home or job.",
+  "displayRules": {
+    "restrictions": "AI-generated, representative images only. Never presented as a provider's team, completed work, customer results, a customer, a real person or a Mercurius-served home.",
+    "hero": "Eager with high fetch priority; 2:1 banner below 1024 px, 3:2 panel beside the headline from 1024 px. The notice over it is labelled 'Example'.",
+    "pair": "Two views in one frame. Never labelled before or after.",
+    "mosaic": "Empty alt text: the label on each tile names its link. One 'Representative images' caption for the group.",
+    "examplePreview": "Inside the labelled example screen, with its own 'Representative image' caption.",
+    "closing": "Decorative, empty alt text; white text sits on a dark layer over the image."
+  },
+  "generation": {
+    "tool": "Higgsfield",
+    "model": "nano_banana_3 (selected by the service for model \"auto\")",
+    "generatedOn": "2026-12-24",
+    "account": "The owner's Higgsfield account (Plus plan)",
+    "licence": "Subject to the Higgsfield terms that apply to the owner's plan. Commercial-use terms were not verified by the implementer; the owner confirms them before release.",
+    "sourceFiles": "Kept in the owner's Higgsfield library under each jobId; not committed. scripts/build-services-page-imagery.mjs --set=homeowners rebuilds the crops from them and checks each SHA-256."
+  },
+  "approvalStatuses": [
+    "pending_owner_review",
+    "approved_by_owner",
+    "rejected_by_owner"
+  ],
+  "assets": [
+    {
+      "key": "hero-homeowners",
+      "role": "homeowners-hero",
+      "altText": "A couple walking along a paver path outside a white single-story home with a tile roof, palm trees and tropical planting.",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "82bc0624-0476-42a0-95b8-26ab679f2f83",
+      "sourceDimensions": "4992x3328",
+      "sourceSha256": "5bdfd18cb1cff11bf561338649e69d1a7e8b97e996f31de87549aef9e6a6e606",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.45
+      },
+      "zoom": 1,
+      "placement": "/homeowners hero",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "landscape-bed",
+      "role": "pair",
+      "altText": "A mulched planting bed with trimmed shrubs and a small palm beside a white stucco home.",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "43b0fe3d-642a-44be-b614-69124c0c95af",
+      "sourceDimensions": "2336x1752",
+      "sourceSha256": "31facab33b6c925d02b70074d63baab0863b236f37687b4ab2d35c700b99db02",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placement": "/homeowners diagonal pair, left",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "landscape-lawn",
+      "role": "pair",
+      "altText": "A wide green lawn and paver driveway in front of a white single-story home with palm trees.",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "871303c7-4bb8-481e-95ac-8af835b8b920",
+      "sourceDimensions": "2336x1752",
+      "sourceSha256": "bd9784f4b80b89740b8f41086eb4969b7d7c6e4272ba4028d1a21c436d605d32",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placement": "/homeowners diagonal pair, right",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "mosaic-lawn-care",
+      "role": "mosaic-tall",
+      "altText": "",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "2f741a48-371c-4bf4-997a-7d5750bb266c",
+      "sourceDimensions": "2336x1752",
+      "sourceSha256": "273207c90deada24edf0a433edb27d99f1d086a96bf51aec86fd760f399d2d38",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placement": "/homeowners mosaic, Lawn Care",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "mosaic-pool-service",
+      "role": "mosaic-strip",
+      "altText": "A home swimming pool with a small stone waterfall, a paver deck and palm trees.",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "0e4f8025-8412-4e3e-9c4e-6738c88b51c3",
+      "sourceDimensions": "3061x1312",
+      "sourceSha256": "ed452d41bbac66105ff41405920c25296c3c7b764c8f9a08c295e74743d9b085",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "zoom": 1,
+      "placement": "/homeowners mosaic, Pool Service; also the photo inside the example account",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "mosaic-house-cleaning",
+      "role": "mosaic-tile",
+      "altText": "",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "772dc51e-5607-4a0d-8da3-dae0134b2d11",
+      "sourceDimensions": "2496x1664",
+      "sourceSha256": "2a4572441f41e9613023dfe1263b74528e177a54d3ca46976a00a81f7baebcd5",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placement": "/homeowners mosaic, House Cleaning",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "mosaic-handyman",
+      "role": "mosaic-tile",
+      "altText": "",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "6eec5f13-5fec-4e6c-86fa-d9efc0ff8e51",
+      "sourceDimensions": "2496x1664",
+      "sourceSha256": "e7a02b46aef2ca66a81bf5c8a1c7f4d6eda58dd10249f07461b7a315d978b1e1",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placement": "/homeowners mosaic, Handyman",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "homeowner-with-professional",
+      "role": "split",
+      "altText": "A service professional in a green polo and cap showing a tablet to a homeowner outside a stucco home with palm trees.",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "e3680ee2-a80c-42eb-9bd9-cd002099746b",
+      "sourceDimensions": "5440x3060",
+      "sourceSha256": "ba6d0e47b8377cb7a25552d47f64e3506c1ad0b191ad105bf9417899edd14a33",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.42
+      },
+      "zoom": 1,
+      "placement": "/homeowners Local professionals split",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "closing-waterfront",
+      "role": "homeowners-closing",
+      "altText": "",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "3b4efb9b-f947-4133-8ce1-7406aa1a6af0",
+      "sourceDimensions": "6122x2624",
+      "sourceSha256": "b9ab2fdbbea2c622f70fd72e447f9582ca2071fe948c548041693e2e9944e739",
+      "focalPoint": {
+        "x": 0.72,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placement": "/homeowners closing section",
+      "approvalStatus": "pending_owner_review"
+    }
+  ],
+  "reviewNotes": "Checked by the implementer at full size for readable text, logos, house numbers, boat names and visible rendering faults; none found at the sizes built. People are synthetic. Whether the page should say the images are AI-generated is the owner's decision (record D-1)."
+}

@@ -2,7 +2,7 @@
 // shown, the photo set against its provenance manifest, and the server read's failure handling.
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Service } from "@/lib/serviceData";
+import { serviceCategories, type Service } from "@/lib/serviceData";
 import {
   FEATURED_SERVICE_IDS,
   browseCategoryLabel,
@@ -15,7 +15,7 @@ import {
   serviceDestination,
   type PublicCatalog,
 } from "@/lib/servicesPage/catalog";
-import { FEATURED_PHOTO_KEYS, SERVICES_HERO_IMAGE, featuredPhoto, type ResponsiveImage } from "@/lib/servicesPage/imagery";
+import { CATEGORY_PHOTO_IDS, FEATURED_PHOTO_KEYS, SERVICES_CLOSING_IMAGE, SERVICES_HERO_IMAGE, categoryPhoto, featuredPhoto, type ResponsiveImage } from "@/lib/servicesPage/imagery";
 import { OPEN_CATALOG_EVENT, catalogTargetFromHash, categoryAnchor, categoryHref, openCatalogHref, serviceRowAnchor, serviceRowHref } from "@/lib/servicesPage/rowAnchor";
 
 const category = (id: string, name = id) => ({ id, name, icon: "Leaf", sort_order: 0 });
@@ -190,12 +190,13 @@ describe("livePriceFor", () => {
 
 describe("photos", () => {
   const manifest = JSON.parse(readFileSync("docs/imagery/services-page-imagery-manifest.json", "utf8")) as {
-    assets: { key: string; role: string; altText: string; sourcePage: string; creator: string; license: string; licenseUrl: string; sourceSha256: string; approvalStatus: string }[];
+    assets: { key: string; role: string; altText: string; sourcePage: string; creator: string; license: string; licenseUrl: string; sourceSha256: string; approvalStatus: string; approvedBy?: string; approvedOn?: string }[];
   };
   const files = (image: ResponsiveImage) => image.srcSet.split(", ").map((entry) => entry.split(" ")[0]);
 
   it("every referenced file exists, the largest matches the stated size, and src is in the set", () => {
-    const images = [SERVICES_HERO_IMAGE.panel, SERVICES_HERO_IMAGE.banner, ...FEATURED_PHOTO_KEYS.map(featuredPhoto)];
+    const images = [SERVICES_HERO_IMAGE.panel, SERVICES_HERO_IMAGE.banner, ...FEATURED_PHOTO_KEYS.map(featuredPhoto),
+      ...CATEGORY_PHOTO_IDS.map((id) => categoryPhoto(id)!), SERVICES_CLOSING_IMAGE.wide, SERVICES_CLOSING_IMAGE.banner];
     for (const image of images) {
       for (const file of files(image)) expect(existsSync(`public${file}`), file).toBe(true);
       expect(files(image)).toContain(image.src);
@@ -204,22 +205,37 @@ describe("photos", () => {
     expect(SERVICES_HERO_IMAGE.panel.width / SERVICES_HERO_IMAGE.panel.height).toBeCloseTo(1.5, 2);
     expect(SERVICES_HERO_IMAGE.banner.width / SERVICES_HERO_IMAGE.banner.height).toBeCloseTo(2, 2);
     for (const key of FEATURED_PHOTO_KEYS) expect(featuredPhoto(key).width / featuredPhoto(key).height).toBeCloseTo(1.5, 2);
+    for (const id of CATEGORY_PHOTO_IDS) expect(categoryPhoto(id)!.width / categoryPhoto(id)!.height).toBeCloseTo(1.5, 2);
+    expect(SERVICES_CLOSING_IMAGE.wide.width / SERVICES_CLOSING_IMAGE.wide.height).toBeCloseTo(2, 2);
+    expect(SERVICES_CLOSING_IMAGE.banner.width / SERVICES_CLOSING_IMAGE.banner.height).toBeCloseTo(1.5, 2);
   });
 
-  it("all five have a recorded source, creator and licence, and await the owner's review", () => {
-    expect(manifest.assets.map((asset) => asset.key)).toEqual(["hero-home", ...FEATURED_PHOTO_KEYS]);
+  it("every built-in category has its own photo, and an unknown one has none", () => {
+    expect([...CATEGORY_PHOTO_IDS].sort()).toEqual(serviceCategories.map(({ id }) => id).sort());
+    expect(categoryPhoto("added-later")).toBeNull();
+    expect(new Set(manifest.assets.map((asset) => asset.sourceSha256)).size).toBe(manifest.assets.length);
+  });
+
+  it("all have a recorded source, creator and licence, and a true approval status", () => {
+    expect(manifest.assets.map((asset) => asset.key)).toEqual(["hero-home", ...FEATURED_PHOTO_KEYS, ...CATEGORY_PHOTO_IDS.map((id) => `category-${id}`), "closing-home"]);
     for (const asset of manifest.assets) {
-      expect(asset.sourcePage).toMatch(/^https:\/\/www\.pexels\.com\/photo\/[a-z0-9-]+-\d+\/$/);
+      const library = ["hero", "featured"].includes(asset.role)
+        ? { page: /^https:\/\/www\.pexels\.com\/photo\/[a-z0-9-]+-\d+\/$/, license: "Pexels License", url: "https://www.pexels.com/license/" }
+        : { page: /^https:\/\/unsplash\.com\/photos\/[a-z0-9-]+-[\w-]{11}$/, license: "Unsplash License", url: "https://unsplash.com/license" };
+      expect(asset.sourcePage).toMatch(library.page);
       expect(asset.creator).not.toBe("");
-      expect(asset.license).toBe("Pexels License");
-      expect(asset.licenseUrl).toBe("https://www.pexels.com/license/");
+      expect(asset.license).toBe(library.license);
+      expect(asset.licenseUrl).toBe(library.url);
       expect(asset.sourceSha256).toMatch(/^[0-9a-f]{64}$/);
-      expect(asset.approvalStatus).toBe("pending_owner_review");
+      // Recorded in governance/OWNER-APPROVALS.md. A photo added later starts as pending_owner_review.
+      expect(asset.approvalStatus, asset.key).toBe("approved_by_owner");
+      expect(asset.approvedBy, asset.key).toBeTruthy();
+      expect(asset.approvedOn, asset.key).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
 
-  it("featured photos have empty alt text; the hero's describes the home without naming a place", () => {
-    for (const asset of manifest.assets.filter((item) => item.role === "featured")) expect(asset.altText).toBe("");
+  it("featured, category and closing photos have empty alt text; the hero's describes the home without naming a place", () => {
+    for (const asset of manifest.assets.filter((item) => item.role !== "hero")) expect(asset.altText).toBe("");
     const hero = manifest.assets.find((item) => item.key === "hero-home")!;
     expect(hero.altText).toBe(SERVICES_HERO_IMAGE.alt);
     expect(SERVICES_HERO_IMAGE.alt).not.toMatch(/Lee County|Florida|Palm Beach|Fort Myers|Cape Coral|Mercurius/i);

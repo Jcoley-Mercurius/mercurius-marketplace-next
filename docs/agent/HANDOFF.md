@@ -5,6 +5,33 @@
 - **Done:** migration `20270109001000` — kinds `time_proposed`, `service_problem`, `dispute_received`, `provider_appointment_set`, `provider_time_answered`, `provider_replacement_answered`; six queueing triggers; `email_preference_allows` and `homeowner_email_claim` restated. Wording in `homeownerEmails.ts`; grouping in `serviceEmailSettings.ts`; labels on `/admin/homeowner-emails`. SQL 168 new; SQL 164 and 165 changed on purpose (events that now send an email).
 - **For Codex:** `provider_time_answered` stores the answered request operation in `operation_id`, not the response row; the service-problem email is sent whoever recorded it, except an operator's no-show; the two provider "answered" emails do not say which answer; `20270109001000` follows another slice's `20270108001000` (sourcing, TRACE-196) and does not depend on it.
 - **Not verified:** any real send. **Still off:** every email switch. G3-05 and K-4 / PD-4 (in-app notices) untouched.
+# Homeowners page A+ redesign (TRACE-201) — 2026-12-24
+
+- **Base:** branch `claude/gracious-mayer-qp4y5c` from `main` `dbabb75` (#342 merge). Presentation, copy and page metadata only; no migration.
+- **Done:** `/homeowners` rebuilt to the approved A+ composition as a server component. Record, claim sources, deviations and decisions: [record](../../governance/HOMEOWNERS-PAGE-A-PLUS.md).
+- **Images:** nine generated with Higgsfield on the owner's instruction (2026-12-24), all pending owner review; no stock or library photo remains on the page ([manifest](../imagery/homeowners-imagery-manifest.json)).
+- **For Codex:** white text over the closing photo; inset focus ring on the clipped mosaic tiles; the completion photo inside the labelled example (TRACE-200 showed a count only).
+- **Open:** founder design review in a draft PR; D-1 to D-7 in the record (image approval, licence terms and AI disclosure are D-1); no preview deployment (DEC-2026-037); Safari, Firefox, screen reader and dark theme not checked. Not merged.
+
+# Phase 8 S3 E-5: observation plan revised, not run (TRACE-170) — 2026-12-22 ET
+
+- **Base:** branch `claude/phase8-s3-e5-plan-review` from `main` `4d5c59f` (#340 merge). Governance text only.
+- **Finding:** sign-in normally keeps the browser document, but a failed in-app response loads a new one, and a single capture after landing then misses login-page violations. Shown locally for homeowner, vendor and admin.
+- **Done:** the [plan](../../governance/PHASE-8-S3-E5-OBSERVATION-PLAN.md) now takes separate login and landing captures and marks what was not observed (§3, §9).
+- **Next:** Codex review, then the owner's dated §7 text. The date and commit are blank. CSP stays report-only.
+# How It Works walkthroughs (TRACE-200) — 2026-12-23
+
+- **Base:** branch `claude/bold-newton-hwerqk` from `main` after #343. Presentation and copy only; no migration.
+- **Done:** `/how-it-works` homeowner walkthrough, short `/homeowners` introduction, `/vendors#how-it-works` provider walkthrough. Record, claim sources and decisions: [record](../../governance/HOW-IT-WORKS-REDESIGN.md).
+- **For Codex:** the claims table (§2); replay stops on a URL with a fragment (§4).
+- **Open:** design review in a draft PR; D-1 to D-6 are the owner's; Safari, Firefox and screen reader not checked.
+
+# Services page photos and closing section (TRACE-199) — 2026-12-23
+
+- **Base:** branch `claude/bold-newton-hwerqk` from `main` `3c8fbb1`. Presentation only; no migration.
+- **Done:** a photo on each category panel, a full-width closing section in place of the green strip, larger headings and spacing. Record: [Option C](../../governance/SERVICES-PAGE-OPTION-C.md) §10.
+- **For Codex:** the shared footer changed on every page (gradient line removed, page column aligned).
+- **Open:** Codex review. Merged as `1dfb36b` (#341) and live; owner approved the seven photos 2026-12-23 and the five TRACE-161 photos 2026-12-23; D-6 is still the owner's; Safari, Firefox and screen reader not checked.
 
 # Services page category directory (TRACE-198) — 2026-12-22
 
