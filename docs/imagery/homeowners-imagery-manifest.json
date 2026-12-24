@@ -36,7 +36,7 @@
       },
       "zoom": 1,
       "placement": "/homeowners hero",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "landscape-bed",
@@ -52,7 +52,7 @@
       },
       "zoom": 1,
       "placement": "/homeowners diagonal pair, left",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "landscape-lawn",
@@ -68,7 +68,7 @@
       },
       "zoom": 1,
       "placement": "/homeowners diagonal pair, right",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "mosaic-lawn-care",
@@ -84,7 +84,7 @@
       },
       "zoom": 1,
       "placement": "/homeowners mosaic, Lawn Care",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "mosaic-pool-service",
@@ -100,7 +100,7 @@
       },
       "zoom": 1,
       "placement": "/homeowners mosaic, Pool Service; also the photo inside the example account",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "mosaic-house-cleaning",
@@ -116,7 +116,7 @@
       },
       "zoom": 1,
       "placement": "/homeowners mosaic, House Cleaning",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "mosaic-handyman",
@@ -132,7 +132,7 @@
       },
       "zoom": 1,
       "placement": "/homeowners mosaic, Handyman",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "homeowner-with-professional",
@@ -148,7 +148,7 @@
       },
       "zoom": 1,
       "placement": "/homeowners Local professionals split",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "closing-waterfront",
@@ -164,8 +164,9 @@
       },
       "zoom": 1,
       "placement": "/homeowners closing section",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     }
   ],
-  "reviewNotes": "Checked by the implementer at full size for readable text, logos, house numbers, boat names and visible rendering faults; none found at the sizes built. People are synthetic. Whether the page should say the images are AI-generated is the owner's decision (record D-1)."
+  "approval": "All nine images approved by the owner on 2026-12-24 (instruction: \"mark the images approved_by_owner\"), after the owner merged PR #345. The approval covers the images and their placements. It does not record a decision on the Higgsfield commercial-use terms or on AI disclosure.",
+  "reviewNotes": "Checked by the implementer at full size for readable text, logos, house numbers, boat names and visible rendering faults; none found at the sizes built. People are synthetic. The licence terms and whether the page should say the images are AI-generated remain the owner's decisions (record D-1)."
 }

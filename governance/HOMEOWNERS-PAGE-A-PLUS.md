@@ -1,7 +1,7 @@
 # Homeowners page: "A+ — Homeowner Lifestyle" (TRACE-201) — 2026-12-24
 
 **Owner instruction (2026-12-24):** redesign `/homeowners` to the approved A+ concept (the left side of the supplied comparison; Concept C is not implemented); draft PR for founder review; no merge or production promotion without separate approval.
-**Status:** prototype for founder and Codex review. Not released. Presentation, copy and page metadata only: no migration, no change to a rule, price, route, sign-in or analytics event.
+**Status:** released: the owner merged PR #345 to `main` on 2026-12-24 and approved the nine images the same day. Codex review is not recorded. Presentation, copy and page metadata only: no migration, no change to a rule, price, route, sign-in or analytics event.
 
 ## 1. What changed
 
@@ -32,11 +32,11 @@ Not used, although the mockup shows them: "curated network", "trusted marketplac
 
 All nine images were generated with Higgsfield on the owner's instruction of 2026-12-24 ("generate the five missing photos with Higgsfield"), after no stock photo could be sourced: the Unsplash connector did not connect and the stock libraries' image hosts were outside the session's network allowlist. Nothing was purchased. The five slots need nine images because the diagonal pair takes two and the mosaic four. Provenance (job, checksum, crop, review state): [`homeowners-imagery-manifest.json`](../docs/imagery/homeowners-imagery-manifest.json). Crops are built by `scripts/build-services-page-imagery.mjs --set=homeowners`; each slot is one constant in `src/lib/homeownersPage/imagery.ts`. The page no longer uses any library photo or `how-it-works-pro.jpg`.
 
-None shows a real person, home or job. Captions say "Representative image", never "photo". All nine are `pending_owner_review`.
+None shows a real person, home or job. Captions say "Representative image", never "photo". All nine are `approved_by_owner` (owner instruction 2026-12-24, after the owner merged PR #345).
 
 ## 4. Deviations from A+ and decisions
 
-- **D-1 AI-generated images (owner).** Approve each image, confirm the Higgsfield commercial-use terms for the account's plan, and decide whether the page should say the images are AI-generated. The people shown are synthetic and stand for homeowners and service professionals in general, not Mercurius providers or customers.
+- **D-1 AI-generated images (owner).** The images are approved (2026-12-24). Still open: confirm the Higgsfield commercial-use terms for the account's plan, and decide whether the page should say the images are AI-generated. The people shown are synthetic and stand for homeowners and service professionals in general, not Mercurius providers or customers.
 - **D-2 No "before and after".** The pair is two views of well-kept yards and is not labelled as a result; a before/after could read as Mercurius work, which the imagery rules forbid.
 - **D-3 Completion image in the example.** TRACE-200 showed a photo count only. The brief asks for completion photography, so the example shows an image captioned "Representative image". Confirm.
 - **D-4 Area wording.** The brief specifies Cape Coral and Fort Myers; the launch area is all of Lee County (TRACE-200 D-5, still open). The page and its description follow the brief.
