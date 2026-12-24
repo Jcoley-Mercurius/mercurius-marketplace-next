@@ -26,7 +26,7 @@ describe("/homeowners images", () => {
       expect(asset.sourceLibrary).toBe("Higgsfield (AI-generated)");
       expect(asset.jobId).toMatch(/^[0-9a-f-]{36}$/);
       expect(asset.sourceSha256).toMatch(/^[0-9a-f]{64}$/);
-      expect(manifest.approvalStatuses).toContain(asset.approvalStatus);
+      expect(asset.approvalStatus).toBe("approved_by_owner");
     }
     const alt = (key: string) => manifest.assets.find((asset: { key: string }) => asset.key === key).altText;
     expect(alt("hero-homeowners")).toBe(HOMEOWNERS_HERO_IMAGE.alt);
