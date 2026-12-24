@@ -1,0 +1,57 @@
+{
+  "purpose": "Provenance and review record for the images on /vendors (TRACE-202). Both were generated with Higgsfield by the implementer on 2026-12-24 as placeholders for founder review, following the /homeowners precedent (TRACE-201). The owner did not instruct this generation: the brief asks for approved, licensed production photography or rights-cleared Marketplace assets, and none exists for these two scenes. Neither is a photograph of a real person, business, home or job.",
+  "displayRules": {
+    "restrictions": "AI-generated, representative images only. Never presented as a Mercurius provider, a provider's team, completed work, a customer, a real person or a Mercurius-served home.",
+    "hero": "Eager with high fetch priority; 3:2 banner below 1024 px, 5:4 panel beside the headline from 1024 px. Captioned 'Representative image'.",
+    "split": "3:2 beside 'What Mercurius handles for you.', lazy. Captioned 'Representative image'."
+  },
+  "generation": {
+    "tool": "Higgsfield",
+    "model": "seedream_5_5 (selected by the service for model \"auto\")",
+    "generatedOn": "2026-12-24",
+    "account": "The owner's Higgsfield account (Plus plan); 1 credit per image",
+    "licence": "Subject to the Higgsfield terms that apply to the owner's plan. Commercial-use terms were not verified by the implementer; the owner confirms them before release.",
+    "sourceFiles": "Kept in the owner's Higgsfield library under each jobId; not committed. scripts/build-services-page-imagery.mjs --set=vendors rebuilds the crops from them and checks each SHA-256."
+  },
+  "approvalStatuses": [
+    "pending_owner_review",
+    "approved_by_owner",
+    "rejected_by_owner"
+  ],
+  "assets": [
+    {
+      "key": "hero-vendors",
+      "role": "vendors-hero",
+      "altText": "Two service professionals in work shirts reviewing a clipboard beside a white work van in the driveway of a stucco home with palm trees.",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "d2dd7c4f-5c30-4bcf-a0cb-3463cf326294",
+      "sourceDimensions": "1872x1248",
+      "sourceSha256": "e354e0b24068674714fdd538972caf848f31df10568357dd5b6b5f4932367f53",
+      "focalPoint": {
+        "x": 0.62,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placement": "/vendors hero",
+      "approvalStatus": "pending_owner_review",
+      "reviewNotes": "No logo, lettering or licence plate on the van or clothing; the clipboard page is blank. The source is 1872 px wide, smaller than the /homeowners hero source, so the largest crop is 1560 px."
+    },
+    {
+      "key": "tradesperson-door",
+      "role": "vendors-split",
+      "altText": "A tradesperson in a cap and tool belt fitting a handle to the front door of a stucco home.",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "8a89be0d-e1cf-4c4b-a516-40e3c8ce5199",
+      "sourceDimensions": "1872x1248",
+      "sourceSha256": "45daa9f1a3d5b52a6132597d7adf513ef48ce277bf7b0feae7bee1c9a7b2383e",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placement": "/vendors, beside 'What Mercurius handles for you.'",
+      "approvalStatus": "pending_owner_review",
+      "reviewNotes": "No brand on the cap, shirt, tools or door hardware. Shows work in progress and is never described as a result."
+    }
+  ]
+}

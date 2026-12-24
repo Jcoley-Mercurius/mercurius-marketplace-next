@@ -120,6 +120,11 @@ export function Header() {
     { name: "For Vendors", href: "/vendors" },
   ];
 
+  // TRACE-202: on the vendor recruitment page the header's one action is the provider application.
+  const headerCta = pathname === "/vendors"
+    ? { label: "Apply as a provider", href: "/vendors/apply" }
+    : { label: EARLY_ACCESS_CTA, href: EARLY_ACCESS_PATH };
+
   const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
   async function handleSignOut() {
@@ -312,7 +317,7 @@ export function Header() {
             </DropdownMenu>
           )}
 
-          <Link href={EARLY_ACCESS_PATH} className={cn(buttonVariants(), "rounded-full bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-active")}>{EARLY_ACCESS_CTA}</Link>
+          <Link href={headerCta.href} className={cn(buttonVariants(), "rounded-full bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-active")}>{headerCta.label}</Link>
         </div>
 
         {/* Mobile Menu */}
@@ -476,7 +481,7 @@ export function Header() {
                       Loading Account...
                     </Button>
                   )}
-                  <Link href={EARLY_ACCESS_PATH} onClick={() => setIsOpen(false)} className={cn(buttonVariants(), "w-full rounded-full bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-active")}>{EARLY_ACCESS_CTA}</Link>
+                  <Link href={headerCta.href} onClick={() => setIsOpen(false)} className={cn(buttonVariants(), "w-full rounded-full bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-active")}>{headerCta.label}</Link>
                 </div>
               </div>
             </SheetContent>

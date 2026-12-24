@@ -2,6 +2,7 @@
 
 **Owner instruction (2026-12-23):** redesign `/how-it-works` as a homeowner walkthrough, reduce the overlapping section on `/homeowners` to an introduction that links to it, add a provider walkthrough to `/vendors`; one draft PR for design review.
 **Status:** prototype for design review. Not reviewed or released. Presentation and copy only: no migration, no change to a rule, price, URL, page title, description or analytics event.
+**Superseded in part (TRACE-202, 2026-12-24):** the `/vendors#how-it-works` provider walkthrough was replaced by the three steps and answers on the white-first vendors page; its wording is carried there ([record](VENDORS-PAGE-WHITE-FIRST.md) §2).
 
 ## 1. What changed
 
