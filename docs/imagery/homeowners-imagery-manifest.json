@@ -1,0 +1,34 @@
+{
+  "purpose": "Placement and review record for the photos on /homeowners (TRACE-201). No new photo was added: every slot reuses a file already in the repository. The approved A+ design calls for five photos the library does not hold; they are listed under missingAssets.",
+  "displayRules": {
+    "restrictions": "Representative photos only. Never presented as a provider's team, completed work, customer results, a customer, or a Mercurius-served home.",
+    "hero": "Eager with high fetch priority; 2:1 banner below 1024 px, 3:2 panel beside the headline from 1024 px. The notice over it is labelled 'Example'.",
+    "pair": "Two different homes in one frame. Never labelled before or after.",
+    "mosaic": "Empty alt text: the label on each tile names its link. One 'Representative photos' caption for the group.",
+    "examplePreview": "Inside the labelled example screen, with its own 'Representative photo' caption.",
+    "closing": "Decorative, empty alt text; white text sits on a dark layer over the photo."
+  },
+  "approvalStatuses": ["pending_owner_review", "approved_by_owner", "rejected_by_owner"],
+  "assets": [],
+  "reusedAssets": [
+    { "slot": "hero", "file": "/images/services-page/hero-home-{panel,banner}-*.webp", "manifest": "docs/imagery/services-page-imagery-manifest.json", "key": "hero-home", "approvalStatus": "pending_owner_review", "standInFor": "hero-homeowners" },
+    { "slot": "pair-left", "file": "/images/services/lawn-mowing-wide-*.webp", "manifest": "docs/imagery/service-imagery-manifest.json", "key": "lawn-mowing", "approvalStatus": "pending_owner_review", "standInFor": "landscape-before-after" },
+    { "slot": "pair-right", "file": "/images/services-page/category-lawn-landscape-card-*.webp", "manifest": "docs/imagery/services-page-imagery-manifest.json", "key": "category-lawn-landscape", "approvalStatus": "pending_owner_review", "standInFor": "landscape-before-after" },
+    { "slot": "mosaic-lawn-care", "file": "/images/services-page/lawn-mowing-card-*.webp", "manifest": "docs/imagery/services-page-imagery-manifest.json", "key": "lawn-mowing", "approvalStatus": "pending_owner_review" },
+    { "slot": "mosaic-pool-service", "file": "/images/services-page/pool-service-card-*.webp", "manifest": "docs/imagery/services-page-imagery-manifest.json", "key": "pool-service", "approvalStatus": "pending_owner_review" },
+    { "slot": "mosaic-house-cleaning", "file": "/images/services/house-cleaning-wide-*.webp", "manifest": "docs/imagery/service-imagery-manifest.json", "key": "house-cleaning", "approvalStatus": "pending_owner_review" },
+    { "slot": "mosaic-handyman", "file": "/images/services-page/handyman-card-*.webp", "manifest": "docs/imagery/services-page-imagery-manifest.json", "key": "handyman", "approvalStatus": "pending_owner_review" },
+    { "slot": "example-update", "file": "/images/services-page/pool-service-card-*.webp", "manifest": "docs/imagery/services-page-imagery-manifest.json", "key": "pool-service", "approvalStatus": "pending_owner_review", "reviewNotes": "TRACE-200 showed a photo count and no photo in a completion example. The owner's brief for this page asks for completion photography in the preview, so the photo sits inside the labelled example with its own 'Representative photo' caption." },
+    { "slot": "closing", "file": "/images/how-it-works/hero-street-{banner,panel}-*.webp", "manifest": "docs/imagery/how-it-works-imagery-manifest.json", "key": "hero-street", "approvalStatus": "pending_owner_review", "standInFor": "closing-waterfront", "reviewNotes": "Its first placement on /how-it-works is itself pending owner review." }
+  ],
+  "unrecordedAssets": [
+    { "slot": "local-professional", "file": "/how-it-works-pro.jpg", "approvalStatus": "pending_owner_review", "standInFor": "homeowner-with-professional", "reviewNotes": "Already used on the homepage. No source, creator or licence is recorded in the repository; the owner should confirm its origin. Alt text and caption do not call the person a Mercurius provider." }
+  ],
+  "missingAssets": [
+    { "key": "hero-homeowners", "brief": "Two homeowners walking outside a single-storey Southwest Florida home with palms and tropical planting; daylight; subject right of centre, calm space on the left third.", "minimumSize": "2880x1920 (3:2), plus a 2:1 crop" },
+    { "key": "landscape-before-after", "brief": "The same residential front yard before and after landscaping, or two clearly related yard photos, each at least 1200 px wide. A true before/after may be shown only if it is not presented as Mercurius work.", "minimumSize": "2 x 1440x1080" },
+    { "key": "mosaic-service-professionals", "brief": "Lawn care, house cleaning and handyman photos that show a person at work at a Florida home, and a wide residential pool with a waterfall or screen enclosure. The current tiles are tighter crops at 640 to 960 px and soften on large high-density screens.", "minimumSize": "1600 px wide each" },
+    { "key": "homeowner-with-professional", "brief": "A homeowner and a service professional talking outside a home, natural and unposed, no visible brand marks.", "minimumSize": "2400x1200" },
+    { "key": "closing-waterfront", "brief": "Canal-front homes with docks and palms at sunset, Cape Coral style; darker, quiet left third for the headline.", "minimumSize": "2880x900 wide crop and 1200x1200 for phones" }
+  ]
+}
