@@ -232,5 +232,6 @@
       "caption": "Representative photos (one line for the group)",
       "approvalStatus": "pending_owner_review"
     }
-  ]
+  ],
+  "release": "Released with PR #351 (merge f447ffc, 2026-12-25) on the owner's instruction to generate these photos, put them on the pages and merge. An image-by-image approval is not recorded, so each approvalStatus stays pending_owner_review until the owner confirms it and the licence terms."
 }

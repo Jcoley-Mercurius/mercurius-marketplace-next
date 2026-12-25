@@ -1,7 +1,7 @@
 # Service detail pages (TRACE-205, provisional) — 2026-12-25
 
 **Owner instruction (2026-12-25):** build one reusable, indexable public service page, first for Lawn Care, House Cleaning, Pool Service and Handyman, from the supplied master template, design handoff (three reference images) and implementation prompt; keep the Concept C pricing explorer (TRACE-203) as the comparison tool and link eligible services from it and from `/services`.
-**Status:** implemented for founder and Codex review in a draft pull request. Not merged, not released, no hosted action. Editorial, pricing display and discovery only: no migration, no change to a price, fee, eligibility rule, published/active filter, promotion, policy, RPC, RLS, checkout, sign-in or analytics event. The page creates no request, account change or booking.
+**Status:** merged to `main` on the owner's instruction (PR #351, merge `f447ffc`, 2026-12-25), which released it (DEC-2026-037). No other hosted action. Codex review, the trace number and the items in §§3, 4 and 6 remain open. Editorial, pricing display and discovery only: no migration, no change to a price, fee, eligibility rule, published/active filter, promotion, policy, RPC, RLS, checkout, sign-in or analytics event. The page creates no request, account change or booking.
 **Trace number:** TRACE-205 is the next free number and is provisional until Codex confirms it.
 
 ## 1. What changed
@@ -43,7 +43,7 @@
 
 ## 3. Images
 
-On the owner's instruction (2026-12-25, "generate all those photos to the T of how it was delivered … and get them on the website"), eleven photos were generated with Higgsfield to match the mock-ups: hero and closing for Lawn Care and House Cleaning, the six related tiles the mock-ups show (Lawn Fertilization, Shrub & Hedge Trimming, Mulching & Bed Care; Deep Cleaning, Window Cleaning, Move-In Cleaning), and a Pool Service hero. Crops are in `public/images/service-detail/`; job ids, models, source hashes and status are in `docs/imagery/service-detail-imagery-manifest.json`. Each is AI-generated, captioned "Representative image", and **pending owner review**; licence terms are the owner's to confirm. Handyman, the Pool Service closing and the Pool Service and Handyman related tiles use existing reviewed files (no mock-up was supplied for those pages). The handoff's own screenshots are not used. Largest file a page can request: hero 171 KB (1280 px), closing 347 KB (Lawn Care, 1920 px), related tiles 15–99 KB at 720 px; closing and tiles load lazily.
+On the owner's instruction (2026-12-25, "generate all those photos to the T of how it was delivered … and get them on the website"), eleven photos were generated with Higgsfield to match the mock-ups: hero and closing for Lawn Care and House Cleaning, the six related tiles the mock-ups show (Lawn Fertilization, Shrub & Hedge Trimming, Mulching & Bed Care; Deep Cleaning, Window Cleaning, Move-In Cleaning), and a Pool Service hero. Crops are in `public/images/service-detail/`; job ids, models, source hashes and status are in `docs/imagery/service-detail-imagery-manifest.json`. Each is AI-generated and captioned "Representative image". They were released on the owner's instruction to merge; an image-by-image approval is not recorded, and licence terms are the owner's to confirm. Handyman, the Pool Service closing and the Pool Service and Handyman related tiles use existing reviewed files (no mock-up was supplied for those pages). The handoff's own screenshots are not used. Largest file a page can request: hero 171 KB (1280 px), closing 347 KB (Lawn Care, 1920 px), related tiles 15–99 KB at 720 px; closing and tiles load lazily.
 
 ## 4. Deviations and decisions for review
 
@@ -68,6 +68,6 @@ On the owner's instruction (2026-12-25, "generate all those photos to the T of h
 - Captures: `docs/agent/evidence/trace205-service-detail/` (22 JPEGs).
 - Not checked: Safari, Firefox, a screen reader, Node 24 locally, the full browser suite locally (CI runs it), any hosted environment.
 
-## 6. Remaining approvals
+## 6. Open after release
 
-Founder visual acceptance; owner review of the copy (D-4, D-10) and image placements (§3, D-2, D-3); Codex review and trace number; release is a separate owner decision (DEC-2026-037).
+Released on the owner's instruction without a separate sign-off of each item, so these remain open: owner confirmation of the copy (D-4, D-10) and of each image and its Higgsfield licence terms (§3, D-3); Codex review and the trace number (D-1); the production deployment itself was not checked by the implementer.
