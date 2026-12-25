@@ -1,0 +1,97 @@
+{
+  "purpose": "Provenance and review record for the images on /vendors (TRACE-202). All four were generated with Higgsfield by the implementer on 2026-12-24, following the /homeowners precedent (TRACE-201): the brief asks for approved, licensed production photography or rights-cleared Marketplace assets, and none exists for these scenes. The owner approved keeping the first two on 2026-12-24 (\"Yes to keeping the two\") and asked for more images through the page; the two added in answer were approved the same day (\"Approved\"). None is a photograph of a real person, business, home or job.",
+  "displayRules": {
+    "restrictions": "AI-generated, representative images only. Never presented as a Mercurius provider, a provider's team, completed work, a customer, a real person or a Mercurius-served home.",
+    "hero": "Eager with high fetch priority; 3:2 banner below 1024 px, 5:4 panel beside the headline from 1024 px. Captioned 'Representative image'.",
+    "split": "3:2 beside 'What Mercurius handles for you.', lazy. Captioned 'Representative image'.",
+    "grows": "3:2 under the introduction to 'As the Marketplace grows', lazy. Captioned 'Representative image'. It illustrates planning a day; the tablet shows no Mercurius screen and the image is never presented as a planned tool.",
+    "closing": "2:1 beside the closing heading and action, lazy. Captioned 'Representative image'."
+  },
+  "generation": {
+    "tool": "Higgsfield",
+    "model": "seedream_5_5 (selected by the service for model \"auto\")",
+    "generatedOn": "2026-12-24",
+    "account": "The owner's Higgsfield account (Plus plan); 1 credit per image",
+    "licence": "Subject to the Higgsfield terms that apply to the owner's plan. Commercial-use terms were not verified by the implementer; the owner confirms them before release.",
+    "sourceFiles": "Kept in the owner's Higgsfield library under each jobId; not committed. scripts/build-services-page-imagery.mjs --set=vendors rebuilds the crops from them and checks each SHA-256."
+  },
+  "approvalStatuses": [
+    "pending_owner_review",
+    "approved_by_owner",
+    "rejected_by_owner"
+  ],
+  "assets": [
+    {
+      "key": "hero-vendors",
+      "role": "vendors-hero",
+      "altText": "Two service professionals in work shirts reviewing a clipboard beside a white work van in the driveway of a stucco home with palm trees.",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "d2dd7c4f-5c30-4bcf-a0cb-3463cf326294",
+      "sourceDimensions": "1872x1248",
+      "sourceSha256": "e354e0b24068674714fdd538972caf848f31df10568357dd5b6b5f4932367f53",
+      "focalPoint": {
+        "x": 0.62,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placement": "/vendors hero",
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "No logo, lettering or licence plate on the van or clothing; the clipboard page is blank. The source is 1872 px wide, smaller than the /homeowners hero source, so the largest crop is 1560 px.",
+      "approvedOn": "2026-12-24"
+    },
+    {
+      "key": "tradesperson-door",
+      "role": "vendors-split",
+      "altText": "A tradesperson in a cap and tool belt fitting a handle to the front door of a stucco home.",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "8a89be0d-e1cf-4c4b-a516-40e3c8ce5199",
+      "sourceDimensions": "1872x1248",
+      "sourceSha256": "45daa9f1a3d5b52a6132597d7adf513ef48ce277bf7b0feae7bee1c9a7b2383e",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placement": "/vendors, beside 'What Mercurius handles for you.'",
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "No brand on the cap, shirt, tools or door hardware. Shows work in progress and is never described as a result.",
+      "approvedOn": "2026-12-24"
+    },
+    {
+      "key": "planning-van",
+      "role": "vendors-split",
+      "altText": "A service professional in a navy polo sitting in the doorway of a work van, planning on a tablet, with tool bins beside her.",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "20190807-55e3-454a-95dc-bb90a18ef5af",
+      "sourceDimensions": "1872x1248",
+      "sourceSha256": "e19e69dc266d2ed790b773fc0388de671cad0cdc43867dc248eb4ec0fd4b8d87",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placement": "/vendors, 'As the Marketplace grows'",
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "No logo or lettering on the van, clothing or tablet; the tablet screen is not readable.",
+      "approvedOn": "2026-12-24"
+    },
+    {
+      "key": "closing-lawn-pro",
+      "role": "vendors-closing",
+      "altText": "A lawn-care professional in a green shirt and cap edging a lawn with a string trimmer in front of a white home with a tile roof and palm trees.",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "jobId": "75a3d598-9225-41cf-b416-66e12608e473",
+      "sourceDimensions": "1872x1248",
+      "sourceSha256": "7a830a956bb03068ee5e3047a2ca553b2ba4d2e716de686a7b6eb1c134d7e6a7",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "zoom": 1,
+      "placement": "/vendors closing",
+      "approvalStatus": "approved_by_owner",
+      "reviewNotes": "No brand on the trimmer or clothing. Shows work in progress and is never described as a result. The operator wears no eye protection; the owner may prefer a version that shows it.",
+      "approvedOn": "2026-12-24"
+    }
+  ]
+}

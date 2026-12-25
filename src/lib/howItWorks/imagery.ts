@@ -1,7 +1,7 @@
 import { responsive } from "@/lib/servicesPage/imagery";
 
 /**
- * Representative photos for /how-it-works and the /vendors walkthrough (TRACE-200). Source,
+ * Representative photos for /how-it-works (TRACE-200). Source,
  * licence and approval status: docs/imagery/how-it-works-imagery-manifest.json. They illustrate a
  * kind of home or job; they are never a provider's team or completed work.
  */
@@ -17,10 +17,4 @@ export const HOW_IT_WORKS_HERO_IMAGE = {
 export const EXAMPLE_JOB_IMAGE = {
   alt: "Hands taping a seam in a drywall repair.",
   ...responsive("category-repairs-trades", "card", [400, 640, 960], 3 / 2),
-} as const;
-
-/** From the provider-profile photo set. */
-export const PROVIDER_WALKTHROUGH_IMAGE = {
-  alt: "A technician with a backpack sprayer treating shrubs beside a light stucco house.",
-  ...responsive("pest-control", "wide", [480, 720, 960], 16 / 9, "services"),
 } as const;

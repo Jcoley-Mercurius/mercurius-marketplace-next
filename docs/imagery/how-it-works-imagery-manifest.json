@@ -1,5 +1,5 @@
 {
-  "purpose": "Provenance and review record for the photos on /how-it-works and the /vendors provider walkthrough (TRACE-200).",
+  "purpose": "Provenance and review record for the photos on /how-it-works (TRACE-200). The /vendors walkthrough photo left with that section in TRACE-202.",
   "displayRules": {
     "hero": {
       "crops": { "panel": "3:2, beside the introduction from 1024 px", "banner": "2:1, below the introduction and actions on smaller screens" },
@@ -41,15 +41,6 @@
       "placement": "/how-it-works, introduction to the worked example",
       "approvalStatus": "pending_owner_review",
       "reviewNotes": "The photo is owner-approved for the /services category panel; this second placement needs its own approval. Captioned as a representative photo so it cannot read as the example's finished work."
-    },
-    {
-      "file": "/images/services/pest-control-wide-*.webp",
-      "manifest": "docs/imagery/service-imagery-manifest.json",
-      "key": "pest-control",
-      "altText": "A technician with a backpack sprayer treating shrubs beside a light stucco house.",
-      "placement": "/vendors, provider walkthrough",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "The photo is owner-approved for provider profiles and the homeowner request; this placement needs its own approval. The technician is not presented as a Mercurius provider."
     }
   ]
 }
