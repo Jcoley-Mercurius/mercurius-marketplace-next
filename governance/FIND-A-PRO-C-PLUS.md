@@ -2,7 +2,7 @@
 
 **Owner instruction (2026-12-25):** implement the approved Find a Pro C+ full-page composition on `/providers` from the supplied handoff (mockup and implementation prompt), plan first, then build in slices; draft PR for Codex review and founder acceptance; no merge, deployment or launch-gate change.
 **Owner decisions on the plan (2026-12-25), verbatim:** "Yes, I approve the plan with the recommended 1, 2, and 4. And then for imagery, please use the Higgs field. And then with Higgs field, you can create any new images that you need. Please move forward with plan." The four numbered items are in §4.
-**Status:** implemented on a branch, not reviewed, not accepted, not released. The trace number is provisional until Codex confirms it. Presentation, discovery and page metadata only: no migration, no change to which providers are listed, to a price, fee, eligibility rule, sign-in or analytics event. The mockup is in [the evidence folder](../docs/agent/evidence/trace206-find-a-pro-c-plus/approved-mockup.jpg); its serif type, logos, businesses, photos, coral buttons, ZIP field and the "Pondyman" label are not authoritative (handoff prompt).
+**Status:** implemented; CI green. The owner instructed the merge on 2026-12-25 ("merge once CI is green"), which is the release approval under DEC-2026-037. Codex review is not recorded. The trace number is provisional until Codex confirms it. Presentation, discovery and page metadata only: no migration, no change to which providers are listed, to a price, fee, eligibility rule, sign-in or analytics event. The mockup is in [the evidence folder](../docs/agent/evidence/trace206-find-a-pro-c-plus/approved-mockup.jpg); its serif type, logos, businesses, photos, coral buttons, ZIP field and the "Pondyman" label are not authoritative (handoff prompt).
 
 ## 1. What changed
 
@@ -36,7 +36,7 @@ No "Book now", rating, review count, guarantee, sponsored or featured label, or 
 
 ## 3. Images
 
-Four generated with Higgsfield on the owner's instruction, recorded in [the manifest](../docs/imagery/find-a-pro-imagery-manifest.json) with job id, model, prompt and SHA-256: the hero, the pressure-washing tile, the "Get to know your pro" photo and the closing home. All four are `pending_owner_review`. The other four tiles reuse the owner-approved TRACE-201 photos. Generated people are not presented as any provider's team: the hero and split photo are captioned "Representative image", the tiles "Representative images", and no generated image is ever placed on a provider's card or profile. Licence terms for commercial use of Higgsfield output have not been verified by the implementer (D-6).
+Four generated with Higgsfield on the owner's instruction, recorded in [the manifest](../docs/imagery/find-a-pro-imagery-manifest.json) with job id, model, prompt and SHA-256: the hero, the pressure-washing tile, the "Get to know your pro" photo and the closing home. The owner approved all four on 2026-12-25 ("Yes, I approve the images"). The other four tiles reuse the owner-approved TRACE-201 photos. Generated people are not presented as any provider's team: the hero and split photo are captioned "Representative image", the tiles "Representative images", and no generated image is ever placed on a provider's card or profile. Licence terms for commercial use of Higgsfield output have not been verified by the implementer (D-6).
 
 ## 4. Deviations and decisions
 
@@ -47,7 +47,7 @@ Four generated with Higgsfield on the owner's instruction, recorded in [the mani
 | D-3 | **Buttons are the system green**, not the mockup's coral; the page ground is the system `background` token, not pure white. Current tokens authorise neither, and the "white-first" direction exists only in the TRACE-201/202 page records, not in the MDS blueprint. | For Codex and owner: accept, or approve a token change separately. |
 | D-4 | **`?category=` now persists** and `?service=` and `from_service` are new address parameters. TRACE-156 removed the category from the address after scrolling to it; a filter has to survive reload, Back and sharing. The `provider` return marker is still removed after focus is restored. | For Codex review. |
 | D-5 | **New public read:** `fetchPublicProviderServicePhotos` reads `contractor_gallery` rows that carry a service link, for the listed provider ids only, in one batched, count-checked read. Same RLS-public rows the profile already shows; no new column, RPC or policy. A failed read costs only the photos. | For Codex review. |
-| D-6 | Four generated images await owner approval; Higgsfield commercial-use terms unverified. | Owner. |
+| D-6 | Four generated images: approved by the owner on 2026-12-25. Higgsfield commercial-use terms were not verified by the implementer. | Images closed; licence terms remain with the owner. |
 | D-7 | The mockup's card layout (large photo, chips, rating row) is not built; the approved TRACE-156 card is kept, since the mockup's ratings and badges have no approved source. | Recorded. |
 | D-8 | No canonical or alternate link was added for filter addresses; the root layout sets no `metadataBase`, and adding one is a site-wide SEO decision. Title and description are page-specific. | For Codex. |
 | D-9 | No analytics event was added. | Recorded. |

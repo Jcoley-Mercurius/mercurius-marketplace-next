@@ -17,7 +17,7 @@
 
 - **Base:** branch `claude/dazzling-franklin-sfomdx` from `main` `81caaf0` (#347 merge). Presentation, discovery and page metadata only; no migration.
 - **Done:** `/providers` rebuilt to the owner's C+ composition (slices A and B). Record, sources, deviations and evidence: [record](../../governance/FIND-A-PRO-C-PLUS.md).
-- **Owner decisions (2026-12-25):** no ZIP field until a reviewed matching slice; spotlight off the live page; one-card-per-provider grouping rule; images generated with Higgsfield ([manifest](../imagery/find-a-pro-imagery-manifest.json), all four pending owner review).
+- **Owner decisions (2026-12-25):** no ZIP field until a reviewed matching slice; spotlight off the live page; one-card-per-provider grouping rule; images generated with Higgsfield ([manifest](../imagery/find-a-pro-imagery-manifest.json), all four approved by the owner on 2026-12-25).
 - **For Codex:** confirm the trace number (205 was taken by the service pages while this was in progress); `?category=` now persists and `?service=` / `from_service` are new (changes TRACE-156 return behaviour); `fetchPublicProviderServicePhotos` is a new batched public read; green buttons and the `background` token instead of the mockup's coral and white.
 - **Open:** D-1 to D-10 in the record; spotlight selection rule and ZIP matching each need their own decision and slice; draft PR for review; no preview deployment (DEC-2026-037); Safari, Firefox, screen reader and dark theme not checked. Not merged.
 

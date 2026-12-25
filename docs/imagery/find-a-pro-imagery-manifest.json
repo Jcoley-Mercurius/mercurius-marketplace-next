@@ -35,7 +35,8 @@
       },
       "zoom": 1,
       "placement": "/providers hero",
-      "approvalStatus": "pending_owner_review",
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-25",
       "reviewNotes": "No logo or lettering on the shirt or cap; the tablet screen is not visible; the homeowner wears a ring. Source is 1872 px wide, so the largest crop is 1872 px."
     },
     {
@@ -52,7 +53,8 @@
       },
       "zoom": 1,
       "placement": "/providers, Explore by service: Pressure Washing",
-      "approvalStatus": "pending_owner_review",
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-25",
       "reviewNotes": "No logo or lettering. The worker wears glasses and boots; no hearing protection is visible. The alt text is recorded here; the page uses an empty alt because the tile's label names the link."
     },
     {
@@ -69,7 +71,8 @@
       },
       "zoom": 1,
       "placement": "/providers, Get to know your pro.",
-      "approvalStatus": "pending_owner_review",
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-25",
       "reviewNotes": "No logo or lettering; safety glasses are on her head, not worn. A reflection shows in the glass."
     },
     {
@@ -86,7 +89,8 @@
       },
       "zoom": 1,
       "placement": "/providers closing band",
-      "approvalStatus": "pending_owner_review",
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-25",
       "reviewNotes": "No people, vehicles, signs or house numbers. Decorative on the page (empty alt); the alt text is recorded here."
     }
   ]
