@@ -5,13 +5,28 @@
 - **Done:** migration `20270109001000` — kinds `time_proposed`, `service_problem`, `dispute_received`, `provider_appointment_set`, `provider_time_answered`, `provider_replacement_answered`; six queueing triggers; `email_preference_allows` and `homeowner_email_claim` restated. Wording in `homeownerEmails.ts`; grouping in `serviceEmailSettings.ts`; labels on `/admin/homeowner-emails`. SQL 168 new; SQL 164 and 165 changed on purpose (events that now send an email).
 - **For Codex:** `provider_time_answered` stores the answered request operation in `operation_id`, not the response row; the service-problem email is sent whoever recorded it, except an operator's no-show; the two provider "answered" emails do not say which answer; `20270109001000` follows another slice's `20270108001000` (sourcing, TRACE-196) and does not depend on it.
 - **Not verified:** any real send. **Still off:** every email switch. G3-05 and K-4 / PD-4 (in-app notices) untouched.
+# Pricing page, Concept C explorer (TRACE-203, provisional) — 2026-12-25
+
+- **Base:** branch `claude/pensive-franklin-vugtan` from `main` `e394c2f` (#348 merge). Presentation and catalog usability only; no migration.
+- **Done:** `/pricing` rebuilt as the Concept C pricing explorer from the owner's brief and prototype. Record, sources, deviations and evidence: [record](../../governance/PRICING-PAGE-CONCEPT-C.md).
+- **For Codex:** confirm the trace number; `useServiceCatalog` returns an additive `empty` flag; the third state is "Not available yet" (CFG-002), not the brief's "Sourcing"; `NegotiatedRatesSection` is no longer used by any route.
+- **Open:** owner review of the hero image placement (no-image fallback captured) and of the captures; D-1 to D-11 in the record; draft PR for review; no preview deployment (DEC-2026-037); Safari, Firefox, screen reader and the full browser suite not run locally. Not merged.
+
+# Vendors page, white-first (TRACE-202) — 2026-12-24
+
+- **Base:** branch `claude/sharp-fermi-ofmwod` from `main` `dd5d4df` (#345 merge). Presentation, copy and page metadata only; no migration.
+- **Done:** `/vendors` rebuilt to the owner's white-first mockup as a server component in the Homeowners styles. Record, claim sources, deviations and decisions: [record](../../governance/VENDORS-PAGE-WHITE-FIRST.md).
+- **Images:** four generated with Higgsfield by the implementer; the owner approved all four on 2026-12-24 ([manifest](../imagery/vendors-imagery-manifest.json)).
+- **For Codex:** `Header` shows "Apply as a provider" on `/vendors`; the TRACE-200 provider walkthrough, its photo and its tests were removed; "no lead fees" is new fee wording.
+- **Open:** founder review of the captures; D-1 to D-9 in the record; draft PR #348 open, merged with `main` `5c62ad0`; no preview deployment (DEC-2026-037); Safari, Firefox, screen reader, dark theme and the full browser suite not run. Not merged.
+
 # Homeowners page A+ redesign (TRACE-201) — 2026-12-24
 
 - **Base:** branch `claude/gracious-mayer-qp4y5c` from `main` `dbabb75` (#342 merge). Presentation, copy and page metadata only; no migration.
 - **Done:** `/homeowners` rebuilt to the approved A+ composition as a server component. Record, claim sources, deviations and decisions: [record](../../governance/HOMEOWNERS-PAGE-A-PLUS.md).
-- **Images:** nine generated with Higgsfield on the owner's instruction (2026-12-24), all pending owner review; no stock or library photo remains on the page ([manifest](../imagery/homeowners-imagery-manifest.json)).
+- **Images:** nine generated with Higgsfield on the owner's instruction (2026-12-24) and approved by the owner the same day; no stock or library photo remains on the page ([manifest](../imagery/homeowners-imagery-manifest.json)).
 - **For Codex:** white text over the closing photo; inset focus ring on the clipped mosaic tiles; the completion photo inside the labelled example (TRACE-200 showed a count only).
-- **Open:** founder design review in a draft PR; D-1 to D-7 in the record (image approval, licence terms and AI disclosure are D-1); no preview deployment (DEC-2026-037); Safari, Firefox, screen reader and dark theme not checked. Not merged.
+- **Open:** merged to `main` by the owner (PR #345); D-1 to D-7 in the record (licence terms and AI disclosure remain under D-1); no preview deployment (DEC-2026-037); Safari, Firefox, screen reader and dark theme not checked. Not merged.
 
 # Phase 8 S3 E-5: observation plan revised, not run (TRACE-170) — 2026-12-22 ET
 

@@ -1,21 +1,20 @@
-// TRACE-200: the walkthrough photos against their provenance records, and the public terms the
+// TRACE-200 (the provider walkthrough moved to tests/unit/vendors-page.test.ts in TRACE-202): the walkthrough photos against their provenance records, and the public terms the
 // walkthroughs repeat against the pages that hold them.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { STANDARD_COMMISSION_LABEL } from "@/lib/commission";
-import { EXAMPLE_JOB_IMAGE, HOW_IT_WORKS_HERO_IMAGE, PROVIDER_WALKTHROUGH_IMAGE } from "@/lib/howItWorks/imagery";
+import { EXAMPLE_JOB_IMAGE, HOW_IT_WORKS_HERO_IMAGE } from "@/lib/howItWorks/imagery";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const manifest = JSON.parse(read("docs/imagery/how-it-works-imagery-manifest.json"));
 const files = (image: { src: string; srcSet: string }) => [image.src, ...image.srcSet.split(", ").map((entry) => entry.split(" ")[0])];
 const sources = [
-  "src/app/how-it-works/page.tsx", "src/components/vendors/ProviderWalkthrough.tsx",
+  "src/app/how-it-works/page.tsx",
   ...["ExampleCard", "GoodToKnow", "HowItWorksClosing", "HowItWorksHero", "TodayAndInvited", "Walkthrough"].map((name) => `src/components/how-it-works/${name}.tsx`),
 ].map(read).join("\n");
 
 describe("walkthrough photos", () => {
   it("exist at every listed size", () => {
-    for (const image of [HOW_IT_WORKS_HERO_IMAGE.panel, HOW_IT_WORKS_HERO_IMAGE.banner, EXAMPLE_JOB_IMAGE, PROVIDER_WALKTHROUGH_IMAGE]) {
+    for (const image of [HOW_IT_WORKS_HERO_IMAGE.panel, HOW_IT_WORKS_HERO_IMAGE.banner, EXAMPLE_JOB_IMAGE]) {
       for (const file of files(image)) expect(existsSync(`public${file}`), file).toBe(true);
     }
   });
@@ -27,7 +26,7 @@ describe("walkthrough photos", () => {
     expect(hero.sourcePage).toMatch(/^https:\/\/unsplash\.com\/photos\//);
     expect(hero.licenseUrl).toBe("https://unsplash.com/license");
     expect(hero.sourceSha256).toMatch(/^[0-9a-f]{64}$/);
-    expect(manifest.reusedAssets.map((asset: { altText: string }) => asset.altText)).toEqual([EXAMPLE_JOB_IMAGE.alt, PROVIDER_WALKTHROUGH_IMAGE.alt]);
+    expect(manifest.reusedAssets.map((asset: { altText: string }) => asset.altText)).toEqual([EXAMPLE_JOB_IMAGE.alt]);
     for (const asset of [...manifest.assets, ...manifest.reusedAssets]) expect(manifest.approvalStatuses).toContain(asset.approvalStatus);
   });
 
@@ -50,10 +49,5 @@ describe("walkthrough claims", () => {
     for (const term of ["48+ Hours Before", "24-48 Hours Before", "A $25 rescheduling fee applies.", "Handled case by case and not guaranteed.", "72+ Hours Before", "24-72 Hours Before", "50% refund."]) expect(policy).toContain(term);
     const summary = read("src/components/how-it-works/GoodToKnow.tsx");
     for (const term of ["48 hours’ notice or more, and $25 between 24 and 48 hours", "case by case and not guaranteed", "72 hours’ notice or more, half between 24 and 72 hours, and none after that"]) expect(summary).toContain(term);
-  });
-
-  it("take the provider commission from the shared display constant", () => {
-    expect(STANDARD_COMMISSION_LABEL).toBe("10%");
-    expect(read("src/components/vendors/ProviderWalkthrough.tsx")).toContain("${STANDARD_COMMISSION_LABEL} of the service subtotal");
   });
 });
