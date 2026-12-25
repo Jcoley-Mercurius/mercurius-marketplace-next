@@ -9,6 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useServiceCatalog } from "@/hooks/useServiceCatalog";
 import { useTrialAccess } from "@/hooks/useTrialAccess";
 import type { Service } from "@/lib/serviceData";
+import { serviceDetailHrefFor } from "@/lib/serviceDetail/routes";
 import { categoryPhoto } from "@/lib/servicesPage/imagery";
 import { browseCategoryLabel, groupByCategory, livePriceFor, serviceAction, type CatalogGroup, type PublicCatalog, type ServiceAction } from "@/lib/servicesPage/catalog";
 import {
@@ -295,6 +296,8 @@ function rememberRow(event: MouseEvent, serviceId: string) {
 }
 
 function ServiceRow({ row, icon, live, loading, action }: { row: Row; icon: ReactNode; live: Service | null; loading: boolean; action: ServiceAction }) {
+  // TRACE-205: a service with a reviewed page links to it from its name. The row's action is unchanged.
+  const page = serviceDetailHrefFor(row.id);
   return (
     <li
       id={serviceRowAnchor(row.id)}
@@ -308,7 +311,13 @@ function ServiceRow({ row, icon, live, loading, action }: { row: Row; icon: Reac
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:justify-between sm:gap-6">
         <div className="min-w-0">
-          <h4 id={`${serviceRowAnchor(row.id)}-name`} className="text-base font-semibold text-foreground">{row.name}</h4>
+          <h4 id={`${serviceRowAnchor(row.id)}-name`} className="text-base font-semibold text-foreground">
+            {page ? (
+              <Link href={page} data-service-page-link={row.id} aria-label={`${row.name}: view service`} onClick={(event) => rememberRow(event, row.id)} className="-my-2.5 inline-flex min-h-11 items-center gap-1 rounded-sm underline decoration-border-strong underline-offset-4 outline-none hover:decoration-commitment focus-visible:ring-3 focus-visible:ring-focus-ring">
+                {row.name}
+              </Link>
+            ) : row.name}
+          </h4>
           {row.descriptor && <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{row.descriptor}</p>}
           {live ? <Availability service={live} /> : loading && <p aria-hidden="true" className="mt-1 text-sm">&nbsp;</p>}
         </div>

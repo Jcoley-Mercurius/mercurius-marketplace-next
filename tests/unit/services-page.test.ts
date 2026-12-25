@@ -71,11 +71,11 @@ describe("featured services", () => {
     expect(FEATURED_PHOTO_KEYS).toEqual(FEATURED_SERVICE_IDS);
   });
 
-  it("use the catalog's names, lead to their own catalog row, and skip a missing service", () => {
-    expect(featuredServices(catalog).map(({ id, name, href }) => ({ id, name, href }))).toEqual([
-      { id: "lawn-mowing", name: "Lawn Care", href: "#service-lawn-mowing" },
-      { id: "pool-service", name: "Pool Service", href: "#service-pool-service" },
-      { id: "handyman", name: "Handyman Pro", href: "#service-handyman" },
+  it("use the catalog's names, lead to their own service page (TRACE-205), and skip a missing service", () => {
+    expect(featuredServices(catalog).map(({ id, name, href, kind }) => ({ id, name, href, kind }))).toEqual([
+      { id: "lawn-mowing", name: "Lawn Care", href: "/services/lawn-mowing", kind: "page" },
+      { id: "pool-service", name: "Pool Service", href: "/services/pool-service", kind: "page" },
+      { id: "handyman", name: "Handyman Pro", href: "/services/handyman", kind: "page" },
     ]);
   });
 

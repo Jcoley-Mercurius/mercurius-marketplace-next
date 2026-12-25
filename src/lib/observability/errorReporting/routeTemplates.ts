@@ -91,6 +91,7 @@ export const ROUTE_TEMPLATES = [
   "/request",
   "/reschedule-policy",
   "/services",
+  "/services/[serviceId]",
   "/set-password",
   "/support",
   "/terms",

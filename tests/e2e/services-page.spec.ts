@@ -71,7 +71,7 @@ const catalog = (page: Page) => page.getByRole("region", { name: "All home servi
 const row = (page: Page, id: string) => page.locator(`[data-service-row="${id}"]`);
 const featured = ["lawn-mowing", "house-cleaning", "pool-service", "handyman"] as const;
 const nameOf = (id: string) => fixture.services.find((service) => service.id === id)!.name;
-const card = (page: Page, id: string) => page.getByRole("link", { name: new RegExp(`^${nameOf(id)}\\s*,\\s*view in All home services$`) });
+const card = (page: Page, id: string) => page.getByRole("link", { name: new RegExp(`^${nameOf(id)}\\s*,\\s*view service$`) });
 const panel = (page: Page, name: string) => page.locator("[data-category-panel]").filter({ has: page.getByRole("heading", { name, exact: true }) });
 const switcher = (page: Page) => page.getByRole("navigation", { name: "Service categories" });
 const categoryTitle = (page: Page, name: string) => catalog(page).getByRole("heading", { level: 3, name, exact: true });
@@ -106,6 +106,11 @@ async function expectRevealed(page: Page, id: string) {
   await expect(page).toHaveURL(new RegExp(`/services#service-${id}$`));
   await expect(row(page, id)).toBeFocused();
   await expectClearOfHeader(page, row(page, id));
+}
+
+/** Goes to a row by its own address, as a link from another page or a shared link does. */
+async function jumpToRow(page: Page, id: string) {
+  await page.evaluate((hash) => { if (window.location.hash === hash) window.location.hash = ""; window.location.hash = hash; }, `#service-${id}`);
 }
 
 /** Moves keyboard focus to the element with Tab (or Shift+Tab), as a keyboard user would. */
@@ -161,10 +166,13 @@ test.describe("initial HTML", () => {
     expect(html).toContain('name="description" content="Browse local home services in Lee County, Florida, and see package pricing where available. Booking opens by invitation."');
     expect(html).not.toMatch(/rel="canonical"/);
     for (const heading of ["Featured services", "All home services", "Want to know when booking opens?"]) expect(html).toContain(heading);
-    // Each featured card is a plain anchor to its own catalog row, so it works before scripts run.
+    // TRACE-205: each featured card is a plain link to that service's own page, and its catalog
+    // row's name links there too, so both work before scripts run.
     for (const id of featured) {
-      expect(anchor(html, `data-featured-service="${id}"`)).toContain(`href="#service-${id}"`);
+      expect(anchor(html, `data-featured-service="${id}"`)).toContain(`href="/services/${id}"`);
+      expect(anchor(html, `data-service-page-link="${id}"`)).toContain(`href="/services/${id}"`);
     }
+    expect(html.match(/data-service-page-link=/g)).toHaveLength(featured.length);
     // Every catalog service's row (with its stable anchor), name, description and link is in the
     // HTML before any script runs.
     for (const service of fixture.services) {
@@ -194,7 +202,7 @@ test.describe("initial HTML", () => {
     await expectClearOfHeader(page, categoryTitle(page, "Cleaning"));
     await switcher(page).getByRole("link", { name: "All categories" }).click();
     await expectDirectory(page);
-    await card(page, "pool-service").click();
+    await page.goto("/services#service-pool-service");
     await expect(visibleRows(page)).toHaveCount(1);
     await expectClearOfHeader(page, row(page, "pool-service"));
     await page.goto("/services#service-handyman");
@@ -339,13 +347,15 @@ for (const viewport of [{ name: "desktop", width: 1440, height: 900 }, { name: "
       await expectCategoryOpen(page, "Cleaning", 2);
     });
 
-    test("each featured card jumps to its own catalog row", async ({ page }) => {
+    test("each featured card links to its service page, and each row is still reached by its own address", async ({ page }) => {
       await open(page, viewport);
       for (const id of featured) {
         await page.evaluate(() => window.scrollTo(0, 0));
-        await expect(card(page, id)).toHaveAttribute("href", `#service-${id}`);
-        await card(page, id).click();
+        await expect(card(page, id)).toHaveAttribute("href", `/services/${id}`);
+                await jumpToRow(page, id);
         await expectRevealed(page, id);
+        // TRACE-205: the row's name leads to the service page.
+        await expect(row(page, id).getByRole("link", { name: `${nameOf(id)}: view service`, exact: true })).toHaveAttribute("href", `/services/${id}`);
         // The row keeps its own early-access action for that service.
         await expect(row(page, id).getByRole("link", { name: `Join early access for ${nameOf(id)}`, exact: true }))
           .toHaveAttribute("href", `/early-access?service=${id}`);
@@ -355,14 +365,17 @@ for (const viewport of [{ name: "desktop", width: 1440, height: 900 }, { name: "
       await switcher(page).getByRole("link", { name: "Lawn & Landscape" }).click();
       await expect(row(page, "handyman")).toBeHidden();
       await page.evaluate(() => window.scrollTo(0, 0));
-      await card(page, "handyman").click();
+      await jumpToRow(page, "handyman");
       await expectRevealed(page, "handyman");
       await expectCategoryOpen(page, "Repairs & Trades", 1);
-      // And once more with the row already open: scrolls and focuses again.
+      await expectNoHorizontalOverflow(page);
+      // A service without a reviewed page has no such link.
+      await expect(page.locator("[data-service-page-link]")).toHaveCount(featured.length);
+      // The card opens the service page.
       await page.evaluate(() => window.scrollTo(0, 0));
       await card(page, "handyman").click();
-      await expectRevealed(page, "handyman");
-      await expectNoHorizontalOverflow(page);
+      await expect(page).toHaveURL(/\/services\/handyman$/, { timeout: 15_000 });
+      await expect(page.getByRole("heading", { level: 1 })).toContainText("Get those home projects");
     });
 
     test("by keyboard, Pool Service reaches its row from another open category, and its action opens early access with it selected", async ({ page }) => {
@@ -376,17 +389,19 @@ for (const viewport of [{ name: "desktop", width: 1440, height: 900 }, { name: "
       await expect(categoryTitle(page, "Cleaning")).toBeFocused();
       expect(await categoryTitle(page, "Cleaning").evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe("none");
 
-      // Back up to the featured card with Shift+Tab, then Enter.
+      // The featured card shows keyboard focus; the row is reached by its own address.
       await tabTo(page, card(page, "pool-service"), "Shift+Tab");
       expect(await card(page, "pool-service").evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe("none");
-      await page.keyboard.press("Enter");
+      await jumpToRow(page, "pool-service");
       await expectRevealed(page, "pool-service");
       await expectCategoryOpen(page, "Outdoor & Exterior", 1);
       // A visible focus indicator on the row.
       expect(await row(page, "pool-service").evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe("none");
       await expectAccessible(page);
 
-      // The next Tab is the row's own action.
+      // The next Tab is the row's link to its service page (TRACE-205), then the row's own action.
+      await page.keyboard.press("Tab");
+      await expect(row(page, "pool-service").getByRole("link", { name: "Pool Service: view service", exact: true })).toBeFocused();
       await page.keyboard.press("Tab");
       const action = row(page, "pool-service").getByRole("link", { name: "Join early access for Pool Service", exact: true });
       await expect(action).toBeFocused();
@@ -434,7 +449,7 @@ test("an invited homeowner goes straight to the request for the invited service 
   const request = row(page, "pool-service").getByRole("link", { name: "Request service for Pool Service", exact: true });
   await expect(request).toHaveAttribute("href", "/request?service=pool-service");
   // A service outside the invitation keeps early access, as does every other row.
-  await expect(row(page, "handyman").locator("a")).toHaveAttribute("href", "/early-access?service=handyman");
+  await expect(row(page, "handyman").locator("a:not([data-service-page-link])")).toHaveAttribute("href", "/early-access?service=handyman");
   await expect(page.locator('[data-service-row] a[href^="/request"]')).toHaveCount(1);
   await expectAccessible(page);
   await request.click();
@@ -468,7 +483,7 @@ for (const width of [320, 768]) {
     await expectDirectory(page);
     await expectNoHorizontalOverflow(page);
     await expectAccessible(page);
-    await card(page, "pool-service").click();
+    await jumpToRow(page, "pool-service");
     await expect(row(page, "pool-service")).toContainText("Package pricing from $140");
     await expectNoHorizontalOverflow(page);
     await expectAccessible(page);
