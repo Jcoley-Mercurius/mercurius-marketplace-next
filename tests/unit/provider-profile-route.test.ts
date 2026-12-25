@@ -285,7 +285,7 @@ describe("directory links carry validated values, never a URL", () => {
 
   it("always returns to the directory, whatever the address carries", () => {
     const context = directoryContextFrom(new URLSearchParams("q=https%3A%2F%2Fevil.invalid&category=%2F%2Fevil&return=https://evil.invalid"));
-    expect(context).toEqual({ search: "https://evil.invalid", categoryId: null });
+    expect(context).toEqual({ search: "https://evil.invalid", categoryId: null, serviceId: null });
     const href = providerDirectoryHref({ ...context, providerId: PROVIDER });
     expect(href.startsWith("/providers?")).toBe(true);
     expect(new URL(href, "https://mercurius.invalid").origin).toBe("https://mercurius.invalid");
@@ -293,5 +293,16 @@ describe("directory links carry validated values, never a URL", () => {
     expect(providerDirectoryHref({ search: "palm", categoryId: "outdoor", providerId: PROVIDER }))
       .toBe(`/providers?q=palm&category=outdoor&provider=${PROVIDER}`);
     expect(providerDirectoryHref()).toBe("/providers");
+  });
+
+  it("carries the directory's service filter apart from the profile's own service view (TRACE-205)", () => {
+    expect(providerProfileHref(PROVIDER, { serviceId: "pool-service", directoryServiceId: "pool-service", search: "palm" }))
+      .toBe(`/providers/${PROVIDER}?service=pool-service&q=palm&from_service=pool-service`);
+    expect(providerProfileHref(PROVIDER, { directoryServiceId: "//evil" })).toBe(`/providers/${PROVIDER}`);
+    // The visitor moved to another service on the profile; the return still names the directory's filter.
+    const context = directoryContextFrom(new URLSearchParams("service=gutter-cleaning&from_service=pool-service&category=outdoor"));
+    expect(context).toEqual({ search: null, categoryId: "outdoor", serviceId: "pool-service" });
+    // One filter at a time: the service is the narrower of the two.
+    expect(providerDirectoryHref({ ...context, providerId: PROVIDER })).toBe(`/providers?service=pool-service&provider=${PROVIDER}`);
   });
 });

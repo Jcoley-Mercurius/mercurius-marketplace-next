@@ -1,16 +1,16 @@
 // Generates the static /services photos (TRACE-161, TRACE-199) and, with --set=how-it-works,
-// --set=homeowners or --set=vendors, the /how-it-works (TRACE-200), /homeowners (TRACE-201) and
-// /vendors (TRACE-202) photos from reviewed source
+// --set=homeowners, --set=vendors or --set=find-a-pro, the /how-it-works (TRACE-200), /homeowners
+// (TRACE-201), /vendors (TRACE-202) and /providers (TRACE-205) photos from reviewed source
 // files, following the provider-profile pipeline (scripts/build-service-imagery.mjs): it reads
 // docs/imagery/<set>-imagery-manifest.json, refuses a source whose SHA-256 differs from the
 // recorded one, and never enlarges a source.
 //
-//   node scripts/build-services-page-imagery.mjs [--set=how-it-works|homeowners|vendors] <directory holding <key>.img source files> [key ...]
+//   node scripts/build-services-page-imagery.mjs [--set=how-it-works|homeowners|vendors|find-a-pro] <directory holding <key>.img source files> [key ...]
 //
 // With keys, only those photos are built; without, every photo in the manifest.
 //
 // Output names must stay in step with src/lib/servicesPage/imagery.ts, src/lib/howItWorks/imagery.ts,
-// src/lib/homeownersPage/imagery.ts and src/lib/vendorsPage/imagery.ts.
+// src/lib/homeownersPage/imagery.ts, src/lib/vendorsPage/imagery.ts and src/lib/findAPro/imagery.ts.
 import { createHash } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -48,11 +48,22 @@ const CROPS_BY_ROLE = {
   ],
   "vendors-split": [{ name: "split", ratio: 3 / 2, widths: [640, 960, 1280, 1872], quality: 68 }],
   "vendors-closing": [{ name: "wide", ratio: 2 / 1, widths: [640, 960, 1280, 1872], quality: 68 }],
+  // /providers, Find a Pro (TRACE-205).
+  "find-a-pro-hero": [
+    { name: "panel", ratio: 3 / 2, widths: [720, 1080, 1440, 1872], quality: 68 },
+    { name: "banner", ratio: 2 / 1, widths: [640, 960, 1280], quality: 68 },
+  ],
+  "find-a-pro-tile": [{ name: "tile", ratio: 3 / 2, widths: [320, 480, 720], quality: 70 }],
+  "find-a-pro-split": [{ name: "split", ratio: 3 / 2, widths: [640, 960, 1280], quality: 68 }],
+  "find-a-pro-closing": [
+    { name: "wide", ratio: 21 / 9, widths: [960, 1440, 1920, 2880], quality: 62 },
+    { name: "banner", ratio: 3 / 2, widths: [640, 960, 1280], quality: 62 },
+  ],
 };
 
 const args = process.argv.slice(2);
 const set = args.find((arg) => arg.startsWith("--set="))?.slice("--set=".length) ?? "services-page";
-if (!["services-page", "how-it-works", "homeowners", "vendors"].includes(set)) throw new Error(`Unknown photo set: ${set}.`);
+if (!["services-page", "how-it-works", "homeowners", "vendors", "find-a-pro"].includes(set)) throw new Error(`Unknown photo set: ${set}.`);
 const [sourceDir, ...keys] = args.filter((arg) => !arg.startsWith("--set="));
 if (!sourceDir) throw new Error("Pass the directory that holds the reviewed source files.");
 const outputDir = path.resolve("public/images", set);

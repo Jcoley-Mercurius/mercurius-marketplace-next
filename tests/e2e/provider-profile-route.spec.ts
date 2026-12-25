@@ -564,8 +564,11 @@ test("directory search, category and provider position come back from the profil
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/providers");
   await expect(page.locator(".animate-pulse")).toHaveCount(0, { timeout: 20_000 });
-  await page.getByLabel("Search providers").fill("Fort Myers");
-  const card = page.locator(`[data-directory-category="exterior"] [data-provider-card="${PALMETTO}"]`);
+  // TRACE-205: one result list under one filter; the category is chosen, then searched within.
+  const searchBox = page.getByRole("searchbox", { name: "Service or professional" });
+  await page.locator("[data-directory-filters]").getByRole("button", { name: /^Exterior Care/ }).click();
+  await searchBox.fill("Fort Myers");
+  const card = page.locator(`[data-provider-card="${PALMETTO}"]`);
   const link = card.getByRole("link", { name: /^View profile/ });
   // The card opens on its category's lead service and carries the directory's state.
   await expect(link).toHaveAttribute("href", `/providers/${PALMETTO}?service=window-cleaning&q=Fort+Myers&category=exterior`);
@@ -577,10 +580,11 @@ test("directory search, category and provider position come back from the profil
 
   // The profile's own return link.
   await back.click();
-  await expect(page.getByLabel("Search providers")).toHaveValue("Fort Myers");
+  await expect(searchBox).toHaveValue("Fort Myers");
   await expect(link).toBeFocused();
   await expect(link).toBeInViewport();
-  await expect(page).toHaveURL(/\/providers\?q=Fort\+Myers$/);
+  // The return marker is removed; the search and the filter stay in the address.
+  await expect(page).toHaveURL(/\/providers\?q=Fort\+Myers&category=exterior$/);
 
   // The browser's Back, after several service changes on the profile.
   await link.click();
@@ -588,7 +592,7 @@ test("directory search, category and provider position come back from the profil
   await dropdown(page).selectOption("pressure-washing");
   await dropdown(page).selectOption("gutter-cleaning");
   await page.goBack();
-  await expect(page.getByLabel("Search providers")).toHaveValue("Fort Myers");
+  await expect(searchBox).toHaveValue("Fort Myers");
   await expect(link).toBeFocused();
   await expect(link).toBeInViewport();
 

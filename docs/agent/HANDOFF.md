@@ -5,6 +5,14 @@
 - **Done:** migration `20270109001000` — kinds `time_proposed`, `service_problem`, `dispute_received`, `provider_appointment_set`, `provider_time_answered`, `provider_replacement_answered`; six queueing triggers; `email_preference_allows` and `homeowner_email_claim` restated. Wording in `homeownerEmails.ts`; grouping in `serviceEmailSettings.ts`; labels on `/admin/homeowner-emails`. SQL 168 new; SQL 164 and 165 changed on purpose (events that now send an email).
 - **For Codex:** `provider_time_answered` stores the answered request operation in `operation_id`, not the response row; the service-problem email is sent whoever recorded it, except an operator's no-show; the two provider "answered" emails do not say which answer; `20270109001000` follows another slice's `20270108001000` (sourcing, TRACE-196) and does not depend on it.
 - **Not verified:** any real send. **Still off:** every email switch. G3-05 and K-4 / PD-4 (in-app notices) untouched.
+# Find a Pro C+ on `/providers` (TRACE-205, provisional) — 2026-12-25
+
+- **Base:** branch `claude/dazzling-franklin-sfomdx` from `main` `81caaf0` (#347 merge). Presentation, discovery and page metadata only; no migration.
+- **Done:** `/providers` rebuilt to the owner's C+ composition (slices A and B). Record, sources, deviations and evidence: [record](../../governance/FIND-A-PRO-C-PLUS.md).
+- **Owner decisions (2026-12-25):** no ZIP field until a reviewed matching slice; spotlight off the live page; one-card-per-provider grouping rule; images generated with Higgsfield ([manifest](../imagery/find-a-pro-imagery-manifest.json), all four pending owner review).
+- **For Codex:** confirm the trace number; `?category=` now persists and `?service=` / `from_service` are new (changes TRACE-156 return behaviour); `fetchPublicProviderServicePhotos` is a new batched public read; green buttons and the `background` token instead of the mockup's coral and white.
+- **Open:** D-1 to D-10 in the record; spotlight selection rule and ZIP matching each need their own decision and slice; draft PR for review; no preview deployment (DEC-2026-037); Safari, Firefox, screen reader and dark theme not checked. Not merged.
+
 # Pricing page, Concept C explorer (TRACE-203, provisional) — 2026-12-25
 
 - **Base:** branch `claude/pensive-franklin-vugtan` from `main` `e394c2f` (#348 merge). Presentation and catalog usability only; no migration.

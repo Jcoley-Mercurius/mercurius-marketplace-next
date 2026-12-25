@@ -1,5 +1,5 @@
-// TRACE-156 (P2A): the real /providers directory renders the approved provider card from
-// published offers. Synthetic readbacks shaped like the current public reads; no Marketplace
+// TRACE-156 (P2A), TRACE-205: the real /providers directory (Find a Pro, C+ composition) renders
+// the approved provider card from published offers, once per provider, under one filter. Synthetic readbacks shaped like the current public reads; no Marketplace
 // data, and no write of any kind.
 //
 // The normal fixtures follow the r0_public_providers contract
@@ -106,8 +106,8 @@ const addons = [
   { id: "ad-edge", package_id: "pkg-lawn", name: "Edging", description: null, price: 10, price_kind: null, price_max: null, unit_label: null, min_quantity: 1, max_quantity: 2, is_required: false, frequencies: null, sort_order: 1 },
 ];
 
-type Failure = "tiers" | "addons" | "packages" | null;
-type Data = { providers?: unknown[]; packages?: unknown[]; width?: number; fail?: Failure; path?: string };
+type Failure = "tiers" | "addons" | "packages" | "listing" | "gallery" | null;
+type Data = { providers?: unknown[]; packages?: unknown[]; catalog?: unknown[]; gallery?: unknown[]; width?: number; fail?: Failure; path?: string };
 
 /**
  * A PostgREST-shaped page. `range()` travels as the `offset` and `limit` query parameters, and
@@ -142,7 +142,9 @@ async function open(page: Page, { width = 1440, fail = null as Failure, path = "
   await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
   await page.route("**/rpc/**", (route) => route.fulfill({ json: null }));
   await page.route("**/rest/v1/service_categories?*", (route) => route.fulfill({ json: categories }));
-  await page.route("**/rest/v1/services_catalog?*", (route) => route.fulfill({ json: servicesCatalog }));
+  await page.route("**/rest/v1/services_catalog?*", (route) => route.fulfill({ json: data.catalog ?? servicesCatalog }));
+  // Service-linked photos (TRACE-205). Without rows the read is empty and every card keeps its logo.
+  await table(page, "contractor_gallery", data.gallery ?? [], fail === "gallery");
   await table(page, "vendor_packages", offered, fail === "packages");
   await table(page, "package_tiers", tiers, fail === "tiers");
   await table(page, "package_addons", addons, fail === "addons");
@@ -150,12 +152,13 @@ async function open(page: Page, { width = 1440, fail = null as Failure, path = "
   await page.route("**/rpc/r0_public_providers", async (route) => {
     const body = route.request().postData();
     const requested = body ? (JSON.parse(body) as { p_contractor?: string }).p_contractor : undefined;
+    if (fail === "listing") return route.fulfill({ status: 500, json: { message: "Synthetic failure" } });
     if (!requested) return route.fulfill({ json: listed });
     return route.fulfill({ json: (listed as Array<{ id: string }>).find((row) => row.id === requested) ?? null });
   });
   await page.setViewportSize({ width, height: 900 });
   await page.goto(path);
-  await expect(page.getByRole("heading", { level: 1, name: "Browse Our Provider Network" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Find the right pro for your home." })).toBeVisible();
   // The directory reads its offers in windows, so wait for the loading state to finish before
   // asserting anything about what it shows.
   await expect(page.locator(".animate-pulse")).toHaveCount(0, { timeout: 20_000 });
@@ -164,7 +167,9 @@ async function open(page: Page, { width = 1440, fail = null as Failure, path = "
 
 const cards = (page: Page) => page.locator("[data-provider-card]");
 const card = (page: Page, id: string) => page.locator(`[data-provider-card="${id}"]`);
-const group = (page: Page, categoryId: string) => page.locator(`#cat-${categoryId}`);
+const chip = (page: Page, name: string | RegExp) => page.locator("[data-directory-filters]").getByRole("button", { name });
+const summary = (page: Page) => page.locator("[data-results-summary]");
+const search = (page: Page) => page.getByRole("searchbox", { name: "Service or professional" });
 const priceOf = (scope: Locator) => scope.locator("[data-card-price]");
 
 async function expectNoOverflow(page: Page) {
@@ -223,18 +228,25 @@ const amounts = (scope: Locator) =>
 // ---------------------------------------------------------------------------------------------
 
 for (const width of widths) {
-  test(`directory ${width}px: approved cards, axe and reflow`, async ({ page }) => {
+  test(`directory ${width}px: approved composition and cards, axe and reflow`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await open(page, { width });
 
-    // Five listed providers; six cards, because one publishes in two categories.
-    await expect(page.getByText("5 active providers")).toBeVisible();
-    await expect(cards(page)).toHaveCount(6);
+    // Five listed providers, five cards: a provider appears once however many services it lists.
+    await expect(summary(page)).toHaveText("5 professionals");
+    await expect(cards(page)).toHaveCount(5);
     // One scan, nothing excused: the cards are part of the page it covers.
     expect(await axe(page)).toEqual([]);
     await expectNoOverflow(page);
     expect(errors).toEqual([]);
+
+    // One H1, then the sections in the approved order. No spotlight: no selection rule is approved.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    expect(await page.locator("main h2").allTextContents()).toEqual([
+      "Explore by service", "Find a professional", "Get to know your pro.", "Booking is opening by invitation.",
+    ]);
+    await expect(page.locator("[data-provider-spotlight]")).toHaveCount(0);
 
     // Every card carries the approved 2:1 cover.
     for (const cover of await page.locator("[data-provider-card] [data-cover]").all()) {
@@ -251,7 +263,7 @@ for (const width of widths) {
 }
 
 for (const width of widths) {
-  test(`the repaired text meets AA by measurement at ${width}px, at rest, on hover and on focus`, async ({ page }) => {
+  test(`filter and invitation text meets AA by measurement at ${width}px, at rest, on hover, on focus and pressed`, async ({ page }) => {
     const measured: Record<string, number> = {};
     const violations: string[] = [];
 
@@ -259,17 +271,19 @@ for (const width of widths) {
     // Colours here transition, so a measurement taken the instant the state changes would read
     // an interpolated value. The states themselves are unchanged; only their animation is off.
     await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
-    const chip = page.getByRole("link", { name: "Outdoor Care (2)" });
+    const outdoor = chip(page, /^Outdoor Care/);
     const pairs = {
-      "chip label": chip,
-      "chip count": chip.locator("span").last(),
+      "chip label": outdoor,
+      "chip count": outdoor.locator("span[aria-hidden]"),
       "invitation paragraph": page.locator("main p", { hasText: "Join early access and we" }),
+      "results summary": summary(page),
     };
 
     for (const [state, prepare] of [
       ["rest", async () => {}],
-      ["hover", async () => { await chip.hover(); }],
-      ["focus", async () => { await chip.focus(); }],
+      ["hover", async () => { await outdoor.hover(); }],
+      ["focus", async () => { await outdoor.focus(); }],
+      ["pressed", async () => { await outdoor.click(); await expect(outdoor).toHaveAttribute("aria-pressed", "true"); }],
     ] as const) {
       await prepare();
       for (const [name, locator] of Object.entries(pairs)) {
@@ -277,14 +291,11 @@ for (const width of widths) {
         measured[`${name} · ${state} · ${width}px`] = ratio;
         if (ratio < 4.5) violations.push(`${name} · ${state} · ${width}px = ${ratio}`);
       }
-      // axe sees the state while it is still held. The at-rest page is scanned at every width
-      // by the rendering tests, so the held states are scanned at the extremes of the matrix.
-      if (state === "rest" || width === widths[0] || width === widths.at(-1)) {
+      if (state === "rest" || state === "pressed" || width === widths[0] || width === widths.at(-1)) {
         expect(await axe(page)).toEqual([]);
       }
     }
 
-    // The measurements are the evidence; the run prints them, failing with any pair that fell short.
     console.log(`measured contrast ratios at ${width}px`, measured);
     expect(violations).toEqual([]);
   });
@@ -296,9 +307,8 @@ for (const width of widths) {
 
 test("fixed, recurring and quoted offers stay distinct and keep their basis", async ({ page }) => {
   await open(page);
-  const outdoor = group(page, "outdoor");
 
-  const green = outdoor.locator(`[data-provider-card="${GREEN}"]`);
+  const green = card(page, GREEN);
   await expect(green.getByRole("heading", { name: "Standard Mow" })).toBeVisible();
   await expect(green.getByText("Greenline Yard Care", { exact: true })).toBeVisible();
   await expect(green.getByText("Based in Cape Coral, FL")).toBeVisible();
@@ -306,32 +316,56 @@ test("fixed, recurring and quoted offers stay distinct and keep their basis", as
   await expect(priceOf(green)).toHaveAttribute("data-card-price", "fixed");
   await expect(priceOf(green)).toHaveText("$75 · Up to 1/4 acre");
 
-  const coast = outdoor.locator(`[data-provider-card="${COAST}"]`);
+  const coast = card(page, COAST);
   await expect(priceOf(coast)).toHaveAttribute("data-card-price", "quote");
   await expect(priceOf(coast)).toHaveText("Quote after walkthrough");
   // A deposit is not a job price, so it never appears on the card.
   await expect(coast.getByText("$150")).toHaveCount(0);
 
-  const harbor = group(page, "interior").locator(`[data-provider-card="${HARBOR}"]`);
+  const harbor = card(page, HARBOR);
   await expect(harbor.getByRole("heading", { name: "Kitchen Renovation" })).toBeVisible();
   await expect(priceOf(harbor)).toContainText("Quote after walkthrough");
   await expect(priceOf(harbor)).toContainText("From $2,500 estimate");
 });
 
-test("a card never answers one category with another category's offer", async ({ page }) => {
+test("a category filter shows its providers once and never answers with another category's offer", async ({ page }) => {
   await open(page);
-  // Greenline publishes in both categories; each group leads with its own.
-  await expect(priceOf(group(page, "outdoor").locator(`[data-provider-card="${GREEN}"]`))).toHaveText("$75 · Up to 1/4 acre");
-  const interior = group(page, "interior").locator(`[data-provider-card="${GREEN}"]`);
+  // Greenline publishes in both categories. Under All services it leads with its first offer.
+  await expect(priceOf(card(page, GREEN))).toHaveText("$75 · Up to 1/4 acre");
+  await expect(card(page, GREEN).getByRole("link")).toHaveAttribute("href", `/providers/${GREEN}`);
+
+  await chip(page, /^Interior & Repair/).click();
+  await expect(page).toHaveURL(/\/providers\?category=interior$/);
+  await expect(chip(page, /^Interior & Repair/)).toHaveAttribute("aria-pressed", "true");
+  await expect(chip(page, "All services")).toHaveAttribute("aria-pressed", "false");
+  await expect(summary(page)).toHaveText("3 professionals for Interior & Repair");
+  await expect(cards(page)).toHaveCount(3);
+  const interior = card(page, GREEN);
   await expect(interior.getByRole("heading", { name: "Kitchen Refresh" })).toBeVisible();
   await expect(priceOf(interior)).toHaveText("Quote after walkthrough");
   expect(await amounts(interior)).toEqual([]);
+  // The card opens the profile on the service it leads with, and carries the filter for the return.
+  await expect(interior.getByRole("link")).toHaveAttribute("href", `/providers/${GREEN}?service=svc-remodel&category=interior`);
+  expect(await axe(page)).toEqual([]);
+
+  // A reload keeps the filter; Back steps to All services without leaving the directory.
+  await page.reload();
+  await expect(cards(page)).toHaveCount(3);
+  await expect(chip(page, /^Interior & Repair/)).toHaveAttribute("aria-pressed", "true");
+  await chip(page, /^Outdoor Care/).click();
+  await expect(cards(page)).toHaveCount(2);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/providers\?category=interior$/);
+  await expect(cards(page)).toHaveCount(3);
+  await chip(page, "All services").click();
+  await expect(page).toHaveURL(/\/providers$/);
+  await expect(cards(page)).toHaveCount(5);
 });
 
-test("a listed provider with no published offering keeps a truthful card", async ({ page }) => {
+test("a listed provider with no published offering keeps a truthful card under All services", async ({ page }) => {
   await open(page);
   // The contract returns no services for this provider: one package is under review, the other
-  // withdrawn. It is listed, so it keeps its card, in the catch-all group.
+  // withdrawn. It is listed, so it keeps its card.
   const none = card(page, NOOFFER);
   await expect(none).toHaveCount(1);
   await expect(none.getByRole("heading", { name: "Riverbend Lawn Collective" })).toBeVisible();
@@ -340,7 +374,9 @@ test("a listed provider with no published offering keeps a truthful card", async
   await expect(page.getByText("Weekly Mow")).toHaveCount(0);
   await expect(page.getByText("Retired Mow")).toHaveCount(0);
   expect(await amounts(none)).toEqual([]);
-  await expect(page.getByRole("heading", { name: "More Active Providers" })).toBeVisible();
+  // It lists no service, so no category claims it.
+  await chip(page, /^Outdoor Care/).click();
+  await expect(card(page, NOOFFER)).toHaveCount(0);
 });
 
 test("an unlisted provider's package never becomes a card", async ({ page }) => {
@@ -355,9 +391,9 @@ test("defensive: a stale services entry in a category with no offering shows no 
   // naming a service with no live offering. The card must stay truthful rather than borrow the
   // provider's price from another category.
   await open(page, { providers: [provider(HARBOR, "Harborline Remodeling", ["svc-remodel", "svc-lawn"], { location: "Fort Myers, FL" })] });
-  const interior = group(page, "interior").locator(`[data-provider-card="${HARBOR}"]`);
-  await expect(priceOf(interior)).toContainText("From $2,500 estimate");
-  const outdoor = group(page, "outdoor").locator(`[data-provider-card="${HARBOR}"]`);
+  await expect(priceOf(card(page, HARBOR))).toContainText("From $2,500 estimate");
+  await chip(page, /^Outdoor Care/).click();
+  const outdoor = card(page, HARBOR);
   await expect(outdoor.getByRole("heading", { name: "Harborline Remodeling" })).toBeVisible();
   await expect(priceOf(outdoor)).toHaveAttribute("data-card-unpriced", "no_offer");
   expect(await amounts(outdoor)).toEqual([]);
@@ -368,8 +404,8 @@ for (const fail of ["tiers", "addons", "packages"] as const) {
   test(`a failed ${fail} read is reported, never a lower price`, async ({ page }) => {
     await open(page, { fail });
     // Every listed provider is still represented, and no amount is shown anywhere.
-    await expect(cards(page)).toHaveCount(6);
-    await expect(page.getByText("5 active providers")).toBeVisible();
+    await expect(cards(page)).toHaveCount(5);
+    await expect(summary(page)).toHaveText("5 professionals");
     for (const slot of await page.locator("[data-card-price]").all()) {
       await expect(slot).toHaveAttribute("data-card-unpriced", "unavailable");
       await expect(slot).toContainText("Pricing unavailable right now");
@@ -382,64 +418,248 @@ for (const fail of ["tiers", "addons", "packages"] as const) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Photos (TRACE-205)
+// ---------------------------------------------------------------------------------------------
+
+/** A same-origin stand-in for a provider's own photo, so the image request is not blocked. */
+const photoRow = (id: string, contractor: string, serviceId: string) => ({
+  id, contractor_id: contractor, image_url: "/images/services/lawn-mowing-wide-480.webp", caption: "Synthetic work example", sort_order: 0,
+  contractor_gallery_services: [{ service_id: serviceId }],
+});
+
+test("a card leads only with the provider's photo linked to the service it shows", async ({ page }) => {
+  await open(page, { gallery: [photoRow("g-lawn", GREEN, "svc-lawn"), photoRow("g-other", HARBOR, "svc-lawn")] });
+  // Greenline's card shows Lawn Mowing and has a photo linked to it.
+  const cover = card(page, GREEN).locator("[data-cover]");
+  await expect(cover).toHaveAttribute("data-cover", "photo");
+  await expect(cover.locator("img").first()).toHaveAttribute("loading", "lazy");
+  await expect(cover.getByAltText("Synthetic work example")).toBeVisible();
+  // Harborline's only photo is linked to a service its card does not show: the logo stays.
+  await expect(card(page, HARBOR).locator("[data-cover]")).toHaveAttribute("data-cover", "logo");
+  // Under the other category the same provider's card shows another service, so no photo.
+  await chip(page, /^Interior & Repair/).click();
+  await expect(card(page, GREEN).locator("[data-cover]")).toHaveAttribute("data-cover", "logo");
+});
+
+test("a failed photo read costs only the photos", async ({ page }) => {
+  await open(page, { fail: "gallery", gallery: [photoRow("g-lawn", GREEN, "svc-lawn")] });
+  await expect(cards(page)).toHaveCount(5);
+  await expect(page.locator('[data-cover="photo"]')).toHaveCount(0);
+  await expect(priceOf(card(page, GREEN))).toHaveText("$75 · Up to 1/4 acre");
+});
+
+// ---------------------------------------------------------------------------------------------
+// States
+// ---------------------------------------------------------------------------------------------
+
+test("a failed listing read is unavailable, not empty, and states no count", async ({ page }) => {
+  await open(page, { fail: "listing" });
+  await expect(page.locator('[data-directory-state="unavailable"]')).toContainText("Live provider availability is temporarily unavailable");
+  await expect(summary(page)).toHaveCount(0);
+  await expect(cards(page)).toHaveCount(0);
+  await expect(page.locator("[data-directory-filters]")).toHaveCount(0);
+  await expect(page.locator('[data-directory-state="unavailable"]').getByRole("link", { name: "Join early access" })).toHaveAttribute("href", "/early-access");
+  expect(await axe(page)).toEqual([]);
+});
+
+test("no listed provider is the growing-network state, not a failure", async ({ page }) => {
+  await open(page, { providers: [] });
+  await expect(page.locator('[data-directory-state="empty"]')).toContainText("Our provider network is growing");
+  await expect(summary(page)).toHaveCount(0);
+  await expect(page.locator('[data-directory-state="unavailable"]')).toHaveCount(0);
+  expect(await axe(page)).toEqual([]);
+});
+
+test("while the listing loads the page states no count", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
+  await page.route("**/rpc/**", async (route) => { await held; await route.fulfill({ json: [] }); });
+  await page.goto("/providers");
+  await expect(page.getByRole("status").filter({ hasText: "Checking local availability" })).toBeVisible();
+  await expect(summary(page)).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText(/\d+ professionals?/);
+  release();
+  await expect(page.locator('[data-directory-state="empty"]')).toBeVisible();
+});
+
+// ---------------------------------------------------------------------------------------------
 // Discovery, search and return
 // ---------------------------------------------------------------------------------------------
 
-test("category discovery, counts and in-page anchors still work", async ({ page }) => {
+const exploreCatalog = [
+  ...servicesCatalog,
+  { id: "pool-service", name: "Pool Service", category_id: "outdoor" },
+  { id: "handyman", name: "Handyman", category_id: "interior" },
+];
+const POOL = "00000000-0000-4000-8000-000000000a07";
+const explorePackages = [...packages, pkg({ id: "pkg-pool", contractor_id: POOL, service_id: "pool-service", name: "Weekly Pool Care", pricing_mode: "custom_quote", default_frequency: "one-time" })];
+const exploreProviders = [...providers, provider(POOL, "Palm Pool Care", ["pool-service", "svc-lawn"])];
+
+test("service tiles exist only for active catalog services and filter to the exact service", async ({ page }) => {
+  // The fixture catalog holds none of the pictured services, so no tile is offered.
   await open(page);
-  for (const [id, name, count] of [["outdoor", "Outdoor Care", 2], ["interior", "Interior & Repair", 3]] as const) {
-    await expect(page.getByRole("link", { name: `${name} (${count})` })).toHaveAttribute("href", `#cat-${id}`);
-    await expect(group(page, id).locator("[data-provider-card]")).toHaveCount(count);
-    await expect(group(page, id).getByText(`${count} providers`)).toBeVisible();
+  await expect(page.locator("[data-explore-service]")).toHaveCount(0);
+  await expect(page.locator("main").getByRole("link", { name: "All services" }).first()).toHaveAttribute("href", "/services");
+
+  await open(page, { catalog: exploreCatalog, providers: exploreProviders, packages: explorePackages });
+  await expect(page.locator("[data-explore-service]")).toHaveCount(2);
+  const pool = page.locator('[data-explore-service="pool-service"]');
+  await expect(pool).toHaveAccessibleName(/^Pool Service ?: show professionals$/);
+  await pool.click();
+  await expect(page).toHaveURL(/\/providers\?service=pool-service$/);
+  await expect(pool).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("heading", { level: 2, name: "Find a professional" })).toBeFocused();
+  await expect(summary(page)).toHaveText("1 professional for Pool Service");
+  await expect(cards(page)).toHaveCount(1);
+  // The card answers with that service's offer, not the provider's lead offer elsewhere.
+  await expect(card(page, POOL).getByRole("heading", { name: "Weekly Pool Care" })).toBeVisible();
+  await expect(card(page, POOL).getByRole("link")).toHaveAttribute("href", `/providers/${POOL}?service=pool-service&from_service=pool-service`);
+  expect(await axe(page)).toEqual([]);
+
+  // A pictured service nobody is listed for says so and offers the existing early-access link.
+  await page.locator('[data-explore-service="handyman"]').click();
+  const none = page.locator('[data-directory-state="no-matches"]');
+  await expect(none).toContainText("No professionals are listed for Handyman yet.");
+  await expect(summary(page)).toHaveText("0 professionals for Handyman");
+  await expect(none.getByRole("link", { name: "Join early access" })).toHaveAttribute("href", "/early-access?service=handyman");
+  expect(await axe(page)).toEqual([]);
+  await none.getByRole("button", { name: "Clear search and filters" }).click();
+  await expect(page).toHaveURL(/\/providers$/);
+  await expect(cards(page)).toHaveCount(6);
+});
+
+test("an address naming an unknown or malformed filter shows All services", async ({ page }) => {
+  for (const path of ["/providers?service=not-in-catalog", "/providers?category=%2F%2Fevil", "/providers?category=more-active-providers"]) {
+    await open(page, { path });
+    await expect(chip(page, "All services")).toHaveAttribute("aria-pressed", "true");
+    await expect(cards(page)).toHaveCount(5);
   }
-  // Provider targeting is preserved for each card.
-  await expect(page.locator(`#provider-${HARBOR}`)).toHaveAttribute("data-provider-card", HARBOR);
-  await page.getByRole("link", { name: "Interior & Repair (3)" }).click();
-  await expect(page).toHaveURL(/#cat-interior$/);
 });
 
 test("search filters providers, services and cities and survives a visit to a profile", async ({ page }) => {
   await open(page);
-  const search = page.getByLabel("Search providers");
+  // One search field, and no ZIP field: directory ZIP matching is a separate, unshipped slice.
+  await expect(page.getByRole("searchbox")).toHaveCount(1);
+  await expect(page.getByLabel(/zip/i)).toHaveCount(0);
 
-  await search.fill("Harborline");
+  await search(page).fill("Harborline");
   await expect(cards(page)).toHaveCount(1);
   await expect(page).toHaveURL(/\?q=Harborline$/);
+  await expect(summary(page)).toHaveText("1 professional matching “Harborline”");
 
   // A city still matches, and so does a catalog service name.
-  await search.fill("Fort Myers");
+  await search(page).fill("Fort Myers");
   await expect(cards(page)).toHaveCount(1);
-  // One provider matches by catalog service name, and it publishes in two categories.
-  await search.fill("Lawn Mowing");
-  await expect(cards(page)).toHaveCount(2);
-  await search.fill("Harborline");
+  await search(page).fill("Lawn Mowing");
+  await expect(cards(page)).toHaveCount(1);
+  await search(page).fill("Harborline");
 
-  await page.locator(`[data-provider-card="${HARBOR}"]`).getByRole("link", { name: /^View profile/ }).click();
+  // Find pros leads to the results, without adding a history entry or a second search field.
+  await page.getByRole("button", { name: "Find pros" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Find a professional" })).toBeFocused();
+
+  await card(page, HARBOR).getByRole("link", { name: /^View profile/ }).click();
   // The profile is a heavier route; give its own reads room on a loaded machine.
   await expect(page.getByRole("heading", { level: 1, name: "Harborline Remodeling" })).toBeVisible({ timeout: 15_000 });
   await page.goBack();
-  // The directory-side state comes back from the address, not from memory. Profile-side return
-  // control and list-position restoration are P2B and are not claimed here.
-  await expect(page.getByLabel("Search providers")).toHaveValue("Harborline");
+  // The directory-side state comes back from the address, not from memory, and the opened card's
+  // link takes focus; the return marker is then removed.
+  await expect(search(page)).toHaveValue("Harborline");
   await expect(cards(page)).toHaveCount(1);
+  await expect(card(page, HARBOR).getByRole("link")).toBeFocused();
+  await expect(page).toHaveURL(/\/providers\?q=Harborline$/);
 
-  await search.fill("nothing matches this");
-  await expect(page.getByText("No providers match your search.")).toBeVisible();
-  await page.getByRole("button", { name: "Clear search" }).click();
-  await expect(cards(page)).toHaveCount(6);
+  await search(page).fill("nothing matches this");
+  await expect(page.locator('[data-directory-state="no-matches"]')).toContainText("No professionals match your search.");
+  await page.locator('[data-directory-state="no-matches"]').getByRole("button", { name: "Clear search and filters" }).click();
+  await expect(cards(page)).toHaveCount(5);
   await expect(page).toHaveURL(/\/providers$/);
+});
+
+test("the profile's own return link restores the filter and the opened card", async ({ page }) => {
+  await open(page, { path: "/providers?category=interior" });
+  await card(page, HARBOR).getByRole("link", { name: /^View profile/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Harborline Remodeling" })).toBeVisible({ timeout: 15_000 });
+  await page.locator(`a[href="/providers?category=interior&provider=${HARBOR}"]`).first().click();
+  await expect(chip(page, /^Interior & Repair/)).toHaveAttribute("aria-pressed", "true");
+  await expect(cards(page)).toHaveCount(3);
+  await expect(card(page, HARBOR).getByRole("link")).toBeFocused();
+  await expect(page).toHaveURL(/\/providers\?category=interior$/);
+});
+
+test("a long network shows twelve cards at a time and can return to a later one", async ({ page }) => {
+  const many = Array.from({ length: 14 }, (_, index) =>
+    provider(`00000000-0000-4000-8000-000000000c${String(index).padStart(2, "0")}`, `Synthetic Provider ${String(index + 1).padStart(2, "0")}`, ["svc-lawn"]));
+  await open(page, { providers: many, packages: [] });
+  await expect(summary(page)).toHaveText("14 professionals");
+  await expect(cards(page)).toHaveCount(12);
+  await expect(page.getByText("Showing 12 of 14")).toBeVisible();
+  await page.getByRole("button", { name: "Show more professionals" }).click();
+  await expect(cards(page)).toHaveCount(14);
+  await expect(cards(page).nth(12).getByRole("link")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Show more professionals" })).toHaveCount(0);
+
+  // A profile's return to the fourteenth provider reveals far enough to reach its card.
+  const last = (many[13] as { id: string }).id;
+  await open(page, { providers: many, packages: [], path: `/providers?provider=${last}` });
+  await expect(card(page, last).getByRole("link")).toBeFocused();
+  await expect(cards(page)).toHaveCount(14);
 });
 
 test("every card's link is reachable, named and tall enough to tap", async ({ page }) => {
   await open(page, { width: 390 });
   const links = page.locator("[data-provider-card] a");
-  await expect(links).toHaveCount(6);
+  await expect(links).toHaveCount(5);
   for (const link of await links.all()) {
     expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await link.focus();
     await expect(link).toBeFocused();
   }
+  // Filters, the search action and the tiles are touch targets too.
+  for (const control of await page.locator("[data-directory-filters] button, form[role=search] button, form[role=search] input").all()) {
+    expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
   // The accessible name says which provider and offer the link opens.
-  await expect(card(page, GREEN).first().getByRole("link")).toHaveAccessibleName(/^View profile ?: Greenline Yard Care, Standard Mow$/);
+  await expect(card(page, GREEN).getByRole("link")).toHaveAccessibleName(/^View profile ?: Greenline Yard Care, Standard Mow$/);
   await expect(card(page, NOOFFER).getByRole("link")).toHaveAccessibleName(/^View profile ?: Riverbend Lawn Collective$/);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Page, links and the spotlight prototype (TRACE-205)
+// ---------------------------------------------------------------------------------------------
+
+test("the page has its own title, real destinations and the existing early-access action", async ({ page }) => {
+  await open(page);
+  await expect(page).toHaveTitle("Find a Pro | Mercurius Marketplace");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Booking is opening by invitation\./);
+  const main = page.locator("main");
+  await expect(main.getByRole("link", { name: "How Mercurius works" })).toHaveAttribute("href", "/how-it-works");
+  const closing = main.locator("section", { has: page.getByRole("heading", { name: "Booking is opening by invitation." }) });
+  await expect(closing.getByRole("link", { name: "Join early access" })).toHaveAttribute("href", "/early-access");
+  await expect(main).not.toContainText(/Book now/i);
+  // Generated images are captioned, and never sit on a provider's card.
+  await expect(main.getByText("Representative image", { exact: true })).toHaveCount(2);
+  await expect(page.locator('[data-provider-card] img[src*="/images/find-a-pro/"]')).toHaveCount(0);
+});
+
+test("keyboard order runs search, tiles, filters, then cards", async ({ page }) => {
+  await open(page, { catalog: exploreCatalog });
+  await search(page).focus();
+  const order: string[] = [];
+  for (let step = 0; step < 9; step += 1) {
+    await page.keyboard.press("Tab");
+    order.push(await page.evaluate(() => (document.activeElement?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 24)));
+  }
+  expect(order.slice(0, 6)).toEqual(["Find pros", "All services", "Pool Service: show profe", "Handyman: show professio", "All services", "Outdoor Care(2), 2 profe"]);
+  expect(order.at(-1)).toMatch(/^View profile/);
+});
+
+test("the spotlight exists only as a gated prototype with a made-up business", async ({ page }) => {
+  await page.goto("/mds/find-a-pro-spotlight");
+  await expect(page.getByRole("heading", { level: 2, name: "Discover local businesses" })).toBeVisible();
+  await expect(page.getByText("Example spotlight")).toBeVisible();
+  await expect(page.getByText("The business is made up.")).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  expect(await axe(page)).toEqual([]);
 });

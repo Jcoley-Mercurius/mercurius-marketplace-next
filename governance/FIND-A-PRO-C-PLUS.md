@@ -1,0 +1,65 @@
+# Find a Pro: "C+" composition on `/providers` (TRACE-205, provisional) — 2026-12-25
+
+**Owner instruction (2026-12-25):** implement the approved Find a Pro C+ full-page composition on `/providers` from the supplied handoff (mockup and implementation prompt), plan first, then build in slices; draft PR for Codex review and founder acceptance; no merge, deployment or launch-gate change.
+**Owner decisions on the plan (2026-12-25), verbatim:** "Yes, I approve the plan with the recommended 1, 2, and 4. And then for imagery, please use the Higgs field. And then with Higgs field, you can create any new images that you need. Please move forward with plan." The four numbered items are in §4.
+**Status:** implemented on a branch, not reviewed, not accepted, not released. The trace number is provisional until Codex confirms it. Presentation, discovery and page metadata only: no migration, no change to which providers are listed, to a price, fee, eligibility rule, sign-in or analytics event. The mockup is in [the evidence folder](../docs/agent/evidence/trace205-find-a-pro-c-plus/approved-mockup.jpg); its serif type, logos, businesses, photos, coral buttons, ZIP field and the "Pondyman" label are not authoritative (handoff prompt).
+
+## 1. What changed
+
+| Section | Implementation |
+|---|---|
+| Header, footer | Shared `MarketingShell`, unchanged. |
+| Hero | Split hero: H1 "Find the right pro for your home.", "Discover local professionals, explore their work and find services that fit your needs.", one search field ("Service or professional") and "Find pros", which moves to the results. A generated photo captioned "Representative image". **No ZIP field** (D-1). |
+| Explore by service | Photo tiles for Lawn care, House cleaning, Pool service, Handyman and Pressure washing by exact catalog id (`lawn-mowing`, `house-cleaning`, `pool-service`, `handyman`, `pressure-washing`). A tile appears only while its service is in the active catalog; it filters the results to that exact service and is a real link (`/providers?service=<id>#find-a-professional`). "All services" goes to `/services`. |
+| Discover local businesses | **Not on the page** (D-2). A gated prototype with a made-up business is at `/mds/find-a-pro-spotlight`. |
+| Find a professional | One result list under one filter: All services, a category, or one service. Result count in words, clear action, twelve cards at a time with "Show more professionals". The approved provider card (TRACE-156) is unchanged, and now leads with the provider's own photo when one is linked to the service the card shows (D-5). Loading, unavailable, empty-network and no-match states are separate; no count is stated while loading or after a failed read. |
+| Get to know your pro | What a profile shows (business details, services and published prices, photos of their work), the existing review sentence, and a link to `/how-it-works`. |
+| Closing | "Booking is opening by invitation." with the existing early-access sentence and action. |
+
+**Grouping rule (owner-approved, item 4).** All services shows every listed provider once, with its first published offer. A category shows the providers listed for a service in it, each once, leading with that category's offer. A service tile shows the providers listed for that exact service, and their card links open that service on the profile. A provider with no listed service appears under All services only. Order is the listing's own (business name); nothing is ranked, weighted or promoted. `?category=` and `?service=` are validated against the active catalog and persist as filter state; an unknown value shows All services. Before this change a category was a scroll position and a provider with services in two categories had two cards.
+
+**Search** matches business name, the provider's own location text and the names of its listed services, as before. It does not read ZIP codes and infers no coverage.
+
+## 2. Claims and their sources
+
+| Text on the page | Source |
+|---|---|
+| "Find the right pro for your home." and the supporting sentence | Handoff prompt, approved copy. |
+| "Booking is opening by invitation." | Handoff prompt; DEC-2026-026 (invitation-only launch). |
+| "Join early access and we'll invite Lee County homeowners in stages as approved providers and services are ready in their area." | Existing sentence from the directory (TRACE-104), unchanged. |
+| "Providers apply with license, insurance, and background-check documentation that Mercurius reviews before they join the network." | Existing sentence from the directory, unchanged. It describes the application review; the page states no badge, rating, licence or insurance status for any business. |
+| "Business details", "Services and published prices", "Photos of their work" | What the public profile shows today (TRACE-155 to TRACE-177). Each is worded as conditional on the provider having published it. |
+| Card prices and bases | Published offers only, through `fetchPublicProviderOffers` (TRACE-156); unchanged. |
+| "No professionals are listed for {service} yet." | The listing returned no provider with a live offering for that service. It is a statement about the listing, not about a ZIP code. |
+
+No "Book now", rating, review count, guarantee, sponsored or featured label, or availability claim appears. A unit test holds the list.
+
+## 3. Images
+
+Four generated with Higgsfield on the owner's instruction, recorded in [the manifest](../docs/imagery/find-a-pro-imagery-manifest.json) with job id, model, prompt and SHA-256: the hero, the pressure-washing tile, the "Get to know your pro" photo and the closing home. All four are `pending_owner_review`. The other four tiles reuse the owner-approved TRACE-201 photos. Generated people are not presented as any provider's team: the hero and split photo are captioned "Representative image", the tiles "Representative images", and no generated image is ever placed on a provider's card or profile. Licence terms for commercial use of Higgsfield output have not been verified by the implementer (D-6).
+
+## 4. Deviations and decisions
+
+| # | Item | State |
+|---|---|---|
+| D-1 | **ZIP field omitted** (plan item 1, owner-approved). The public listing does not return coverage, and matching a visitor's ZIP to providers needs a reviewed server-side contract. The page neither approximates it nor shows a field that does nothing. | Deferred to a separate reviewed slice. |
+| D-2 | **Spotlight omitted from the live page** (plan item 2, owner-approved). No approved rule says which business appears, in what order or how often. Proposed for a later decision: every listed provider with a bio and a service-linked photo is a candidate; alphabetical, one per day; labelled as a rotation, not a ranking or placement; every provider stays in the grid. | Needs an owner decision before any live use. |
+| D-3 | **Buttons are the system green**, not the mockup's coral; the page ground is the system `background` token, not pure white. Current tokens authorise neither, and the "white-first" direction exists only in the TRACE-201/202 page records, not in the MDS blueprint. | For Codex and owner: accept, or approve a token change separately. |
+| D-4 | **`?category=` now persists** and `?service=` and `from_service` are new address parameters. TRACE-156 removed the category from the address after scrolling to it; a filter has to survive reload, Back and sharing. The `provider` return marker is still removed after focus is restored. | For Codex review. |
+| D-5 | **New public read:** `fetchPublicProviderServicePhotos` reads `contractor_gallery` rows that carry a service link, for the listed provider ids only, in one batched, count-checked read. Same RLS-public rows the profile already shows; no new column, RPC or policy. A failed read costs only the photos. | For Codex review. |
+| D-6 | Four generated images await owner approval; Higgsfield commercial-use terms unverified. | Owner. |
+| D-7 | The mockup's card layout (large photo, chips, rating row) is not built; the approved TRACE-156 card is kept, since the mockup's ratings and badges have no approved source. | Recorded. |
+| D-8 | No canonical or alternate link was added for filter addresses; the root layout sets no `metadataBase`, and adding one is a site-wide SEO decision. Title and description are page-specific. | For Codex. |
+| D-9 | No analytics event was added. | Recorded. |
+| D-10 | `/mds/find-a-pro-spotlight` was added to the error-reporting route list, which must name every route. | Recorded. |
+
+## 5. Evidence
+
+Run locally on 2026-12-25 against the production build with synthetic fixtures only (no production data, no hosted call):
+
+- `npm run scan:secrets`, `npm run lint` (0 errors), `npm run typecheck`, `npm run test:unit`, `next build`: results in the pull request.
+- `tests/e2e/provider-directory-cards.spec.ts`: composition, axe (WCAG 2.2 AA rules) and reflow at 320, 390, 768, 1024 and 1440 px; measured contrast at rest, hover, focus and pressed; offers; category and service filters with reload and Back; unknown filters; search and profile return with focus; loading, unavailable, empty and no-match states; paging; tap sizes and link names; service-linked photos and a failed photo read; title, links and absence of a ZIP field, spotlight and "Book now"; keyboard order; the gated prototype.
+- `tests/unit/find-a-pro.test.ts`: filter, search, address and summary rules; the photo reader; images against the manifest; tile ids against the reference catalog; claim boundaries.
+- Captures with made-up businesses: [evidence folder](../docs/agent/evidence/trace205-find-a-pro-c-plus/).
+
+**Not verified:** Safari, Firefox, a screen reader, dark theme, real devices, production data, Core Web Vitals in the field, and visual fidelity beyond the captures. Chromium only. No preview deployment exists (DEC-2026-037).

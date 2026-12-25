@@ -55,11 +55,13 @@ export function ProviderLogo({ name, logoUrl, size = "cover", className }: {
  * The 2:1 card cover and the profile's lead image. A usable photo leads, with the logo on a
  * solid plate; otherwise the logo carries the cover. A photo that fails to load is dropped.
  */
-export function ProviderCover({ name, logoUrl, photo, ratio = "card", className }: {
+export function ProviderCover({ name, logoUrl, photo, ratio = "card", lazy = false, className }: {
   name: string;
   logoUrl: string | null;
   photo?: ProfileMedia | null;
   ratio?: "card" | "lead";
+  /** In a list of cards the photo waits until it nears the viewport (TRACE-205). */
+  lazy?: boolean;
   className?: string;
 }) {
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
@@ -77,6 +79,8 @@ export function ProviderCover({ name, logoUrl, photo, ratio = "card", className 
       <img
         src={usablePhoto.image_url}
         alt={usablePhoto.caption || `${name} work example`}
+        loading={lazy ? "lazy" : undefined}
+        decoding={lazy ? "async" : undefined}
         ref={(image) => { if (image?.complete && image.naturalWidth === 0) setFailedPhoto(usablePhoto.id); }}
         onError={() => setFailedPhoto(usablePhoto.id)}
         className="absolute inset-0 h-full w-full object-cover"
