@@ -302,7 +302,7 @@ test("sorting by name is alphabetical and Show more keeps the place by keyboard"
   await page.keyboard.press("Enter");
   await expect(rows(page)).toHaveCount(24);
   // Focus lands on the first service that was added.
-  await expect(page.locator(":focus")).toHaveAttribute("aria-label", `Details: ${await rows(page).nth(12).getByRole("rowheader").locator("> span:first-child").textContent()}`);
+  await expect(page.locator(":focus")).toHaveAttribute("aria-label", `Details: ${await rows(page).nth(12).getByRole("rowheader").locator("> span:first-child").evaluate((element) => (element.querySelector("a")?.firstChild ?? element).textContent)}`);
   await more.click();
   await expect(rows(page)).toHaveCount(30);
   await expect(more).toHaveCount(0);
@@ -344,8 +344,12 @@ for (const [state, id, body, href] of [
       await expect(dialog(page)).toContainText(state === "quote" ? "Custom quote" : "Not available yet in your area");
       await expect(dialog(page)).not.toContainText("$");
     }
-    const link = dialog(page).getByRole("link");
-    await expect(link).toHaveCount(1);
+    // TRACE-205: a service with a reviewed page also links to it; nothing else is a link.
+    const pageLink = dialog(page).getByRole("link", { name: `View service: ${nameOf(id)}`, exact: true });
+    if (state === "sourcing") await expect(pageLink).toHaveCount(0);
+    else await expect(pageLink).toHaveAttribute("href", `/services/${id}`);
+    await expect(dialog(page).getByRole("link")).toHaveCount(state === "sourcing" ? 1 : 2);
+    const link = dialog(page).getByRole("link", { name: /^Join early access/ });
     await expect(link).toHaveText("Join early access");
     await expect(link).toHaveAccessibleName(`Join early access: ${nameOf(id)}`);
     await expect(link).toHaveAttribute("href", href);
@@ -365,7 +369,7 @@ for (const [state, id, body, href] of [
     await dialog(page).getByRole("button", { name: "Keep exploring" }).click();
     await expect(dialog(page)).toHaveCount(0);
     await details(page, id).click();
-    await dialog(page).getByRole("link").click();
+    await dialog(page).getByRole("link", { name: /^Join early access/ }).click();
     await expect(page).toHaveURL(new RegExp(`/early-access\\?service=${id}$`));
   });
 }
@@ -447,7 +451,7 @@ test("keyboard order runs search, filters, shortcuts, totals, categories, then t
   await ready(page);
   await search(page).focus();
   const order: string[] = [];
-  for (let step = 0; step < 18; step += 1) {
+  for (let step = 0; step < 21; step += 1) {
     await page.keyboard.press("Tab");
     order.push(await page.evaluate(() => {
       const element = document.activeElement as HTMLElement;
@@ -456,7 +460,9 @@ test("keyboard order runs search, filters, shortcuts, totals, categories, then t
   }
   expect(order).toEqual([
     "SELECT", "house-cleaning", "lawn-mowing", "pool-service", "handyman", "fixed", "quote", "sourcing",
-    "all", "lawn-landscape", "cleaning", "hvac-mechanical", "repairs-trades", "outdoor-exterior", "specialty", "Join early access", "SELECT", "Details: House Cleaning",
+    "all", "lawn-landscape", "cleaning", "hvac-mechanical", "repairs-trades", "outdoor-exterior", "specialty", "Join early access", "SELECT",
+    // TRACE-205: a service with a reviewed page links to it from its name and each rate, before Details.
+    "House Cleaning: view service", "View service: House Cleaning, one-time From $150", "View service: House Cleaning, recurring From $120/visit (weekly)", "Details: House Cleaning",
   ]);
   // Every stop shows focus.
   await expect(page.locator(":focus")).toHaveCSS("box-shadow", /rgb/);

@@ -1,8 +1,8 @@
-# Find a Pro: "C+" composition on `/providers` (TRACE-205, provisional) — 2026-12-25
+# Find a Pro: "C+" composition on `/providers` (TRACE-206, provisional) — 2026-12-25
 
 **Owner instruction (2026-12-25):** implement the approved Find a Pro C+ full-page composition on `/providers` from the supplied handoff (mockup and implementation prompt), plan first, then build in slices; draft PR for Codex review and founder acceptance; no merge, deployment or launch-gate change.
 **Owner decisions on the plan (2026-12-25), verbatim:** "Yes, I approve the plan with the recommended 1, 2, and 4. And then for imagery, please use the Higgs field. And then with Higgs field, you can create any new images that you need. Please move forward with plan." The four numbered items are in §4.
-**Status:** implemented on a branch, not reviewed, not accepted, not released. The trace number is provisional until Codex confirms it. Presentation, discovery and page metadata only: no migration, no change to which providers are listed, to a price, fee, eligibility rule, sign-in or analytics event. The mockup is in [the evidence folder](../docs/agent/evidence/trace205-find-a-pro-c-plus/approved-mockup.jpg); its serif type, logos, businesses, photos, coral buttons, ZIP field and the "Pondyman" label are not authoritative (handoff prompt).
+**Status:** implemented on a branch, not reviewed, not accepted, not released. The trace number is provisional until Codex confirms it. Presentation, discovery and page metadata only: no migration, no change to which providers are listed, to a price, fee, eligibility rule, sign-in or analytics event. The mockup is in [the evidence folder](../docs/agent/evidence/trace206-find-a-pro-c-plus/approved-mockup.jpg); its serif type, logos, businesses, photos, coral buttons, ZIP field and the "Pondyman" label are not authoritative (handoff prompt).
 
 ## 1. What changed
 
@@ -60,6 +60,6 @@ Run locally on 2026-12-25 against the production build with synthetic fixtures o
 - `npm run scan:secrets`, `npm run lint` (0 errors), `npm run typecheck`, `npm run test:unit`, `next build`: results in the pull request.
 - `tests/e2e/provider-directory-cards.spec.ts`: composition, axe (WCAG 2.2 AA rules) and reflow at 320, 390, 768, 1024 and 1440 px; measured contrast at rest, hover, focus and pressed; offers; category and service filters with reload and Back; unknown filters; search and profile return with focus; loading, unavailable, empty and no-match states; paging; tap sizes and link names; service-linked photos and a failed photo read; title, links and absence of a ZIP field, spotlight and "Book now"; keyboard order; the gated prototype.
 - `tests/unit/find-a-pro.test.ts`: filter, search, address and summary rules; the photo reader; images against the manifest; tile ids against the reference catalog; claim boundaries.
-- Captures with made-up businesses: [evidence folder](../docs/agent/evidence/trace205-find-a-pro-c-plus/).
+- Captures with made-up businesses: [evidence folder](../docs/agent/evidence/trace206-find-a-pro-c-plus/).
 
 **Not verified:** Safari, Firefox, a screen reader, dark theme, real devices, production data, Core Web Vitals in the field, and visual fidelity beyond the captures. Chromium only. No preview deployment exists (DEC-2026-037).

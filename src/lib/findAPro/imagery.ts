@@ -2,7 +2,7 @@ import { MOSAIC_PHOTOS } from "@/lib/homeownersPage/imagery";
 import { responsive, type ResponsiveImage } from "@/lib/servicesPage/imagery";
 
 /**
- * Images for /providers, Find a Pro (TRACE-205). The four made for this page were generated with
+ * Images for /providers, Find a Pro (TRACE-206). The four made for this page were generated with
  * Higgsfield on the owner's instruction (2026-12-25); none is a photograph of a real person,
  * business, home or job. Provenance and review state: docs/imagery/find-a-pro-imagery-manifest.json.
  * The files are built by scripts/build-services-page-imagery.mjs --set=find-a-pro.

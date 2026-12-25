@@ -5,7 +5,7 @@ import { ProviderSpotlight } from "@/components/find-a-pro/ProviderSpotlight";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Find a Pro spotlight prototype | Mercurius", robots: { index: false, follow: false } };
 
-// TRACE-205. Same gate as /mds: a local review surface, never a public route. The business below
+// TRACE-206. Same gate as /mds: a local review surface, never a public route. The business below
 // is made up; it has no logo or photo, so the cover shows the initials fallback.
 export default function FindAProSpotlightPage() {
   if (process.env.MDS_CATALOG_ENABLED !== "1") notFound();

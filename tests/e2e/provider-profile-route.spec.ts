@@ -564,7 +564,7 @@ test("directory search, category and provider position come back from the profil
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/providers");
   await expect(page.locator(".animate-pulse")).toHaveCount(0, { timeout: 20_000 });
-  // TRACE-205: one result list under one filter; the category is chosen, then searched within.
+  // TRACE-206: one result list under one filter; the category is chosen, then searched within.
   const searchBox = page.getByRole("searchbox", { name: "Service or professional" });
   await page.locator("[data-directory-filters]").getByRole("button", { name: /^Exterior Care/ }).click();
   await searchBox.fill("Fort Myers");

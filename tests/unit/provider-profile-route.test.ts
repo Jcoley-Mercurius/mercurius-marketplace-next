@@ -295,7 +295,7 @@ describe("directory links carry validated values, never a URL", () => {
     expect(providerDirectoryHref()).toBe("/providers");
   });
 
-  it("carries the directory's service filter apart from the profile's own service view (TRACE-205)", () => {
+  it("carries the directory's service filter apart from the profile's own service view (TRACE-206)", () => {
     expect(providerProfileHref(PROVIDER, { serviceId: "pool-service", directoryServiceId: "pool-service", search: "palm" }))
       .toBe(`/providers/${PROVIDER}?service=pool-service&q=palm&from_service=pool-service`);
     expect(providerProfileHref(PROVIDER, { directoryServiceId: "//evil" })).toBe(`/providers/${PROVIDER}`);

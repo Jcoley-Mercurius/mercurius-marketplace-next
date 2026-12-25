@@ -1,6 +1,6 @@
 // Generates the static /services photos (TRACE-161, TRACE-199) and, with --set=how-it-works,
 // --set=homeowners, --set=vendors or --set=find-a-pro, the /how-it-works (TRACE-200), /homeowners
-// (TRACE-201), /vendors (TRACE-202) and /providers (TRACE-205) photos from reviewed source
+// (TRACE-201), /vendors (TRACE-202) and /providers (TRACE-206) photos from reviewed source
 // files, following the provider-profile pipeline (scripts/build-service-imagery.mjs): it reads
 // docs/imagery/<set>-imagery-manifest.json, refuses a source whose SHA-256 differs from the
 // recorded one, and never enlarges a source.
@@ -48,7 +48,7 @@ const CROPS_BY_ROLE = {
   ],
   "vendors-split": [{ name: "split", ratio: 3 / 2, widths: [640, 960, 1280, 1872], quality: 68 }],
   "vendors-closing": [{ name: "wide", ratio: 2 / 1, widths: [640, 960, 1280, 1872], quality: 68 }],
-  // /providers, Find a Pro (TRACE-205).
+  // /providers, Find a Pro (TRACE-206).
   "find-a-pro-hero": [
     { name: "panel", ratio: 3 / 2, widths: [720, 1080, 1440, 1872], quality: 68 },
     { name: "banner", ratio: 2 / 1, widths: [640, 960, 1280], quality: 68 },

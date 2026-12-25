@@ -14,7 +14,7 @@ export type SpotlightProvider = {
 };
 
 /**
- * TRACE-205: "Discover local businesses", one wide business introduction. NOT on /providers: no
+ * TRACE-206: "Discover local businesses", one wide business introduction. NOT on /providers: no
  * rule for choosing the business is approved, so the live page omits the section and this
  * component is shown only in the gated review gallery (/mds/find-a-pro-spotlight) with a made-up
  * business. It takes what a public listing row and the provider's own service-linked photo would

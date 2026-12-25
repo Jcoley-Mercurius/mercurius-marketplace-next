@@ -49,6 +49,9 @@ const publicListing = id => {
   return [[]];
 };
 
+const pricingCatalog = JSON.parse(readFileSync(new URL("./pricing-explorer-catalog.json", import.meta.url), "utf8"));
+let serverCatalog = { source: "default", omit: [] };
+
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, "http://127.0.0.1:55831");
   response.setHeader("Access-Control-Allow-Origin", "http://127.0.0.1:3103");
@@ -61,9 +64,18 @@ const server = createServer(async (request, response) => {
   const user = identity(request);
   // TRACE-161: the /services page reads the public catalog on the server, anonymously and with no
   // Origin header. Browser reads always carry an Origin and keep the 401 below.
+  // TRACE-205: a spec chooses what the next server reads of the public catalog return: the
+  // default fixture, the larger pricing fixture, either without some services, or a failure.
+  // Specs run one at a time and reset this when they finish.
+  if (url.pathname === "/__fixture/public-catalog") {
+    serverCatalog = { source: url.searchParams.get("source") ?? "default", omit: url.searchParams.getAll("omit") };
+    return send(serverCatalog);
+  }
   if (!user && request.method === "GET" && !request.headers.origin) {
-    if (url.pathname === "/rest/v1/service_categories") return send(publicCatalog.categories.map(({ id, name, icon }) => ({ id, name, icon })));
-    if (url.pathname === "/rest/v1/services_catalog") return send(publicCatalog.services);
+    const catalog = serverCatalog.source === "pricing" ? pricingCatalog : publicCatalog;
+    const failed = serverCatalog.source === "fail";
+    if (url.pathname === "/rest/v1/service_categories") return failed ? send({ message: "Synthetic outage" }, 500) : send(catalog.categories.map(({ id, name, icon }) => ({ id, name, icon })));
+    if (url.pathname === "/rest/v1/services_catalog") return failed ? send({ message: "Synthetic outage" }, 500) : send(catalog.services.filter(({ id }) => !serverCatalog.omit.includes(id)));
   }
   // TRACE-156: the profile's metadata reads one public listing on the server the same way.
   if (!user && request.method === "POST" && !request.headers.origin && url.pathname === "/rest/v1/rpc/r0_public_providers") {

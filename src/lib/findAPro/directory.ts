@@ -1,4 +1,4 @@
-// TRACE-205: what the Find a Pro directory shows for a filter and a search. Pure functions over
+// TRACE-206: what the Find a Pro directory shows for a filter and a search. Pure functions over
 // the public reads the page already makes (r0_public_providers, the active catalog); nothing here
 // decides who is listed, ranks anyone or infers coverage.
 //

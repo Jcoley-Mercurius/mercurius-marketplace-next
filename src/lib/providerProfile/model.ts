@@ -810,7 +810,7 @@ export function validSearch(value: string | null | undefined): string | null {
 
 /**
  * Where a profile was opened from in the directory. Every field is validated, never a URL.
- * `serviceId` is the directory's own service filter (TRACE-205). On a profile address it travels
+ * `serviceId` is the directory's own service filter (TRACE-206). On a profile address it travels
  * as `from_service`, because `service` there is the profile's selected view and changes as the
  * visitor looks around.
  */

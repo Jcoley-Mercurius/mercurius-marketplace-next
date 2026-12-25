@@ -60,7 +60,7 @@ export function ProviderCover({ name, logoUrl, photo, ratio = "card", lazy = fal
   logoUrl: string | null;
   photo?: ProfileMedia | null;
   ratio?: "card" | "lead";
-  /** In a list of cards the photo waits until it nears the viewport (TRACE-205). */
+  /** In a list of cards the photo waits until it nears the viewport (TRACE-206). */
   lazy?: boolean;
   className?: string;
 }) {

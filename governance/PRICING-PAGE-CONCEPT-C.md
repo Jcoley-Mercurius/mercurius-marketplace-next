@@ -1,7 +1,7 @@
 # Pricing page: Concept C pricing explorer (TRACE-203, provisional) — 2026-12-25
 
 **Owner instruction (2026-12-25):** rebuild public `/pricing` as the "Concept C" premium pricing explorer from the supplied brief and standalone HTML prototype. The Concept C direction is approved; specific rendering details and the new image placement need visual acceptance.
-**Status:** implemented for founder and Codex review in a draft pull request. Not merged, not released. Presentation, accessibility and catalog usability only: no migration, no change to a price, fee, eligibility rule, published/active filter, promotion, policy, RPC, route, sign-in or analytics event.
+**Status:** merged to `main` on the owner's instruction (PR #350, 2026-12-25), which released it (DEC-2026-037). Codex review, the trace number and the items in §§3–4 remain open. Presentation, accessibility and catalog usability only: no migration, no change to a price, fee, eligibility rule, published/active filter, promotion, policy, RPC, route, sign-in or analytics event.
 **Trace number:** TRACE-203 is the next free number and is provisional until Codex confirms it.
 
 ## 1. What changed

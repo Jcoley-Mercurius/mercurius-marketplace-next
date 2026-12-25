@@ -1,4 +1,4 @@
-// TRACE-205: the service-linked photos behind the directory's cards.
+// TRACE-206: the service-linked photos behind the directory's cards.
 //
 // The profile already reads a provider's gallery from `contractor_gallery` with its saved service
 // links (publicProfile.ts). This is the same public table, columns and row-level rules, asked for

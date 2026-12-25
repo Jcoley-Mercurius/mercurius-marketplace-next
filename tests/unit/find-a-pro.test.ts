@@ -1,4 +1,4 @@
-// TRACE-205: the Find a Pro directory rules, its images against their record, and its claims.
+// TRACE-206: the Find a Pro directory rules, its images against their record, and its claims.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {

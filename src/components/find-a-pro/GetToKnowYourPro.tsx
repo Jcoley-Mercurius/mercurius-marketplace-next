@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ClipboardCheck, Images, Layers } from "lucide-react";
 import { KNOW_YOUR_PRO_IMAGE as photo } from "@/lib/findAPro/imagery";
 
-// TRACE-205: what a profile holds, so a homeowner knows why to open one. Each point names
+// TRACE-206: what a profile holds, so a homeowner knows why to open one. Each point names
 // something the live profile shows only when the provider has published it; nothing here is a
 // rating, a credential or a guarantee. The provider claim is the application-review wording the
 // directory and /homeowners already carry.

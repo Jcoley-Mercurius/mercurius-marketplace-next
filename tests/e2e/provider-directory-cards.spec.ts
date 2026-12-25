@@ -1,4 +1,4 @@
-// TRACE-156 (P2A), TRACE-205: the real /providers directory (Find a Pro, C+ composition) renders
+// TRACE-156 (P2A), TRACE-206: the real /providers directory (Find a Pro, C+ composition) renders
 // the approved provider card from published offers, once per provider, under one filter. Synthetic readbacks shaped like the current public reads; no Marketplace
 // data, and no write of any kind.
 //
@@ -143,7 +143,7 @@ async function open(page: Page, { width = 1440, fail = null as Failure, path = "
   await page.route("**/rpc/**", (route) => route.fulfill({ json: null }));
   await page.route("**/rest/v1/service_categories?*", (route) => route.fulfill({ json: categories }));
   await page.route("**/rest/v1/services_catalog?*", (route) => route.fulfill({ json: data.catalog ?? servicesCatalog }));
-  // Service-linked photos (TRACE-205). Without rows the read is empty and every card keeps its logo.
+  // Service-linked photos (TRACE-206). Without rows the read is empty and every card keeps its logo.
   await table(page, "contractor_gallery", data.gallery ?? [], fail === "gallery");
   await table(page, "vendor_packages", offered, fail === "packages");
   await table(page, "package_tiers", tiers, fail === "tiers");
@@ -418,7 +418,7 @@ for (const fail of ["tiers", "addons", "packages"] as const) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Photos (TRACE-205)
+// Photos (TRACE-206)
 // ---------------------------------------------------------------------------------------------
 
 /** A same-origin stand-in for a provider's own photo, so the image request is not blocked. */
@@ -626,7 +626,7 @@ test("every card's link is reachable, named and tall enough to tap", async ({ pa
 });
 
 // ---------------------------------------------------------------------------------------------
-// Page, links and the spotlight prototype (TRACE-205)
+// Page, links and the spotlight prototype (TRACE-206)
 // ---------------------------------------------------------------------------------------------
 
 test("the page has its own title, real destinations and the existing early-access action", async ({ page }) => {

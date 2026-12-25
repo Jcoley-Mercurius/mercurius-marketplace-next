@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Find local home-service professionals in Lee County, Florida. Explore their services, published prices and work. Booking is opening by invitation.",
 };
 
-// TRACE-205: the approved C+ composition. The hero, service tiles and results are one client
+// TRACE-206: the approved C+ composition. The hero, service tiles and results are one client
 // component because they drive the same list; the listing is read in the browser from the public
 // listing exactly as before (TRACE-104, TRACE-156). "Discover local businesses" is not rendered:
 // no selection rule is approved (see governance/FIND-A-PRO-C-PLUS.md).

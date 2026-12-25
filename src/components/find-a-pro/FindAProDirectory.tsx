@@ -91,7 +91,7 @@ function AddressWatcher({ onChange }: { onChange: () => void }) {
 }
 
 /**
- * TRACE-205: the Find a Pro hero, service tiles and results. One client component because the
+ * TRACE-206: the Find a Pro hero, service tiles and results. One client component because the
  * hero's search, the tiles and the filters all drive the same result list. Its static parts are
  * in the prerendered page; the listing is read in the browser exactly as before.
  */
@@ -106,7 +106,7 @@ export function FindAProDirectory() {
   const resultsHeading = useRef<HTMLHeadingElement>(null);
 
   /**
-   * TRACE-156, TRACE-205: search (?q=) and the one filter (?category= or ?service=) live in the
+   * TRACE-156, TRACE-206: search (?q=) and the one filter (?category= or ?service=) live in the
    * address, so a reload, a shared link, Back and a return from a profile all show the same list.
    */
   const readAddress = useCallback(() => {
@@ -147,7 +147,7 @@ export function FindAProDirectory() {
         const ids = contractors.map((contractor) => contractor.id);
         // TRACE-156: published offers for exactly the listed providers, read in batches. A
         // failure here leaves the directory standing with unpriced cards; it is not a reason to
-        // hide a listed provider, and it never shows a lower amount. TRACE-205: their
+        // hide a listed provider, and it never shows a lower amount. TRACE-206: their
         // service-linked photos are read the same way, and a failure there costs only the photos.
         const [offers, photos] = await Promise.all([
           fetchPublicProviderOffers(ids, supabase),

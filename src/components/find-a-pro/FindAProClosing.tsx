@@ -5,7 +5,7 @@ import { EARLY_ACCESS_CTA, EARLY_ACCESS_PATH } from "@/lib/earlyAccessExperience
 import { FIND_A_PRO_CLOSING_IMAGE as photo } from "@/lib/findAPro/imagery";
 import { cn } from "@/lib/utils";
 
-// TRACE-205: the page's one closing action, centred under a wide photo. The heading and sentence
+// TRACE-206: the page's one closing action, centred under a wide photo. The heading and sentence
 // are the directory's existing early-access wording; the action is the existing early-access link.
 // The photo is decorative, and the section reads the same if it fails to load.
 export function FindAProClosing() {

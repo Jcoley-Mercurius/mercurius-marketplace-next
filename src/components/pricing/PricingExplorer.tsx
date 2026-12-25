@@ -15,7 +15,9 @@ import {
   recurringPrice, resultsLabel, serviceInterestHref, summarize, toggleAvailability,
   type Availability, type AvailabilityFilter, type ExplorerState, type PublicPriceCell, type SortOrder,
 } from "@/lib/pricingPage/model";
+import { priceText } from "@/lib/pricingPage/model";
 import type { Service } from "@/lib/serviceData";
+import { serviceDetailHrefFor } from "@/lib/serviceDetail/routes";
 import { cn } from "@/lib/utils";
 
 /**
@@ -287,24 +289,42 @@ function Price({ price }: { price: PublicPriceCell | null }) {
   );
 }
 
+const pageLink = "-my-2.5 inline-flex min-h-11 items-center rounded-sm underline decoration-border-strong underline-offset-4 outline-none hover:decoration-commitment focus-visible:ring-3 focus-visible:ring-focus-ring";
+
+/** A rate that leads to the service's page when it has one (TRACE-205); otherwise the rate alone. */
+function PriceCell({ label, price, page, name }: { label: string; price: PublicPriceCell | null; page: string | null; name: string }) {
+  if (!page || !price) return <Price price={price} />;
+  return (
+    <Link href={page} data-service-page-link="price" aria-label={`View service: ${name}, ${label.toLowerCase()} ${priceText(price)}`} className={cn(pageLink, "flex-col items-start justify-center")}>
+      <Price price={price} />
+    </Link>
+  );
+}
+
 function ResultRow({ service, onDetails }: { service: Service; onDetails: () => void }) {
   const availability = availabilityOf(service);
   const copy = AVAILABILITY_COPY[availability];
+  // TRACE-205: a service with a reviewed page links to it from its name and its rate or quote.
+  const page = serviceDetailHrefFor(service.id);
   return (
     <tr role="row" data-pricing-row={service.id} className="grid grid-cols-2 gap-x-4 gap-y-3 border-b border-border p-4 last:border-b-0 lg:table-row lg:p-0">
       <th role="rowheader" scope="row" className="col-span-2 font-normal lg:w-[38%] lg:px-5 lg:py-4 lg:align-middle">
-        <span className="block font-semibold text-foreground">{service.name}</span>
+        <span className="block font-semibold text-foreground">
+          {page ? <Link href={page} data-service-page-link="name" aria-label={`${service.name}: view service`} className={pageLink}>{service.name}</Link> : service.name}
+        </span>
         {service.descriptor && <span className="mt-0.5 block text-sm leading-snug text-slate">{service.descriptor}</span>}
         <StatusLabel availability={availability} className="mt-1" />
       </th>
       {availability === "fixed" ? (
         <>
-          <td role="cell" className="lg:px-3 lg:py-4 lg:align-middle"><CellLabel>One-time</CellLabel><Price price={oneTimePrice(service)} /></td>
-          <td role="cell" className="lg:px-3 lg:py-4 lg:align-middle"><CellLabel>Recurring</CellLabel><Price price={recurringPrice(service)} /></td>
+          <td role="cell" className="lg:px-3 lg:py-4 lg:align-middle"><CellLabel>One-time</CellLabel><PriceCell label="One-time" price={oneTimePrice(service)} page={page} name={service.name} /></td>
+          <td role="cell" className="lg:px-3 lg:py-4 lg:align-middle"><CellLabel>Recurring</CellLabel><PriceCell label="Recurring" price={recurringPrice(service)} page={page} name={service.name} /></td>
         </>
       ) : (
         <td role="cell" colSpan={2} className="col-span-2 lg:px-3 lg:py-4 lg:align-middle">
-          <span className="block font-semibold text-foreground">{copy.rowTitle}</span>
+          <span className="block font-semibold text-foreground">
+            {page ? <Link href={page} data-service-page-link="price" aria-label={`View service: ${service.name}, ${copy.rowTitle}`} className={pageLink}>{copy.rowTitle}</Link> : copy.rowTitle}
+          </span>
           <span className="block text-sm text-slate">{copy.rowDetail}</span>
         </td>
       )}
@@ -365,6 +385,9 @@ function ServiceDetailsContent({ shown }: { shown: Service }) {
           <Link href={serviceInterestHref(shown.id)} aria-label={`${EARLY_ACCESS_CTA}: ${shown.name}`} className={buttonVariants({ variant: "commitment" })}>
             {EARLY_ACCESS_CTA}<ArrowRight aria-hidden="true" />
           </Link>
+          {serviceDetailHrefFor(shown.id) && (
+            <Link href={serviceDetailHrefFor(shown.id)!} data-service-page-link="details" aria-label={`View service: ${shown.name}`} className={buttonVariants({ variant: "outline" })}>View service</Link>
+          )}
           <DialogClose render={<Button type="button" variant="outline" />}>Keep exploring</DialogClose>
         </div>
       </DialogContent>

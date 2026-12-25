@@ -1,3 +1,11 @@
+# Service detail pages (TRACE-205, provisional) — 2026-12-25
+
+- **Base:** branch `claude/pensive-franklin-vugtan` restarted from `main` `81caaf0` (after #350). Display and discovery only; no migration.
+- **Done:** `/services/<id>` for `lawn-mowing`, `house-cleaning`, `pool-service`, `handyman` from one template and an editorial registry; links from `/services` and `/pricing`; canonical metadata and sitemap entries. Record, sources, deviations and evidence: [record](../../governance/SERVICE-DETAIL-PAGES.md).
+- **Images:** eleven generated with Higgsfield on the owner's instruction (2026-12-25) to match the mock-ups, plus existing files for Handyman and parts of Pool Service; all pending owner review ([manifest](../imagery/service-detail-imagery-manifest.json)).
+- **For Codex:** confirm the trace number; the sitemap now fails when the catalog read fails; `/services` featured cards link to the pages instead of the catalog rows; `recurringPrices` added beside `recurringPrice`; the fixture server has a test-only server-catalog control.
+- **Open:** founder visual acceptance; owner review of copy, draft headlines and image placements; D-1 to D-11 in the record; draft PR for review; no preview deployment (DEC-2026-037); Safari, Firefox, screen reader and the full browser suite not run locally. Not merged.
+
 # Six remaining event emails (TRACE-204) — 2026-12-23
 
 - **Base:** branch `claude/remaining-event-emails` from `main` `3c8fbb1` (after #336, #337, #338).
@@ -5,12 +13,12 @@
 - **Done:** migration `20270109001000` — kinds `time_proposed`, `service_problem`, `dispute_received`, `provider_appointment_set`, `provider_time_answered`, `provider_replacement_answered`; six queueing triggers; `email_preference_allows` and `homeowner_email_claim` restated. Wording in `homeownerEmails.ts`; grouping in `serviceEmailSettings.ts`; labels on `/admin/homeowner-emails`. SQL 168 new; SQL 164 and 165 changed on purpose (events that now send an email).
 - **For Codex:** `provider_time_answered` stores the answered request operation in `operation_id`, not the response row; the service-problem email is sent whoever recorded it, except an operator's no-show; the two provider "answered" emails do not say which answer; `20270109001000` follows another slice's `20270108001000` (sourcing, TRACE-196) and does not depend on it.
 - **Not verified:** any real send. **Still off:** every email switch. G3-05 and K-4 / PD-4 (in-app notices) untouched.
-# Find a Pro C+ on `/providers` (TRACE-205, provisional) — 2026-12-25
+# Find a Pro C+ on `/providers` (TRACE-206, provisional) — 2026-12-25
 
 - **Base:** branch `claude/dazzling-franklin-sfomdx` from `main` `81caaf0` (#347 merge). Presentation, discovery and page metadata only; no migration.
 - **Done:** `/providers` rebuilt to the owner's C+ composition (slices A and B). Record, sources, deviations and evidence: [record](../../governance/FIND-A-PRO-C-PLUS.md).
 - **Owner decisions (2026-12-25):** no ZIP field until a reviewed matching slice; spotlight off the live page; one-card-per-provider grouping rule; images generated with Higgsfield ([manifest](../imagery/find-a-pro-imagery-manifest.json), all four pending owner review).
-- **For Codex:** confirm the trace number; `?category=` now persists and `?service=` / `from_service` are new (changes TRACE-156 return behaviour); `fetchPublicProviderServicePhotos` is a new batched public read; green buttons and the `background` token instead of the mockup's coral and white.
+- **For Codex:** confirm the trace number (205 was taken by the service pages while this was in progress); `?category=` now persists and `?service=` / `from_service` are new (changes TRACE-156 return behaviour); `fetchPublicProviderServicePhotos` is a new batched public read; green buttons and the `background` token instead of the mockup's coral and white.
 - **Open:** D-1 to D-10 in the record; spotlight selection rule and ZIP matching each need their own decision and slice; draft PR for review; no preview deployment (DEC-2026-037); Safari, Firefox, screen reader and dark theme not checked. Not merged.
 
 # Pricing page, Concept C explorer (TRACE-203, provisional) — 2026-12-25
@@ -18,7 +26,7 @@
 - **Base:** branch `claude/pensive-franklin-vugtan` from `main` `e394c2f` (#348 merge). Presentation and catalog usability only; no migration.
 - **Done:** `/pricing` rebuilt as the Concept C pricing explorer from the owner's brief and prototype. Record, sources, deviations and evidence: [record](../../governance/PRICING-PAGE-CONCEPT-C.md).
 - **For Codex:** confirm the trace number; `useServiceCatalog` returns an additive `empty` flag; the third state is "Not available yet" (CFG-002), not the brief's "Sourcing"; `NegotiatedRatesSection` is no longer used by any route.
-- **Open:** owner review of the hero image placement (no-image fallback captured) and of the captures; D-1 to D-11 in the record; draft PR for review; no preview deployment (DEC-2026-037); Safari, Firefox, screen reader and the full browser suite not run locally. Not merged.
+- **Open:** merged to `main` on the owner's instruction (PR #350, 2026-12-25); owner review of the hero image placement and D-1 to D-11 in the record remain; trace number still to be confirmed by Codex; Safari, Firefox and screen reader not checked.
 
 # Vendors page, white-first (TRACE-202) — 2026-12-24
 
