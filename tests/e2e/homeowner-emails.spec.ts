@@ -124,7 +124,7 @@ test("the provider email switch is shown, and a provider job-offer email is name
   state.overview = { ...state.overview, provider_enabled: true };
   await page.getByRole("button", { name: "Refresh" }).click();
   await expect(page.getByText("Provider emails on", { exact: true })).toBeVisible();
-  await expect(page.getByText("Provider emails are on: a provider is emailed about a new job offer, a completion the homeowner confirmed, a cancelled job and a reply to their support request.")).toBeVisible();
+  await expect(page.getByText("Provider emails are on: a provider is emailed about a new job offer, an appointment, the homeowner's answer to a proposed time or a replacement, a completion the homeowner confirmed, a cancelled job and a reply to their support request.")).toBeVisible();
   await accessible(page);
 });
 
@@ -214,5 +214,28 @@ test("the replacement, support-reply and dispute emails are named when they need
   await expect(page.getByText("Support reply · Refused")).toBeVisible();
   await expect(page.getByText("Support reply (provider) · Result unknown")).toBeVisible();
   await expect(page.getByText("Dispute update · Refused")).toBeVisible();
+  await accessible(page);
+});
+
+// TRACE-204 (DEC-2026-107): the six remaining event emails are named.
+test("the six remaining event emails are named when they need attention", async ({ page }) => {
+  const row = (n: number, kind: string, state: string) => ({ ...ATTENTION, id: `ffffffff-0000-4000-8000-00000000000${n}`, kind, state });
+  const state = {
+    overview: {
+      enabled: true, provider_enabled: true, waiting: 0, counts: { failed: 3, unknown: 3 },
+      needs_attention: [row(1, "time_proposed", "unknown"), row(2, "service_problem", "failed"), row(3, "dispute_received", "unknown"),
+        row(4, "provider_appointment_set", "failed"), row(5, "provider_time_answered", "unknown"), row(6, "provider_replacement_answered", "failed")],
+    },
+    runs: 0,
+    reply: { status: 200, body: {} },
+  };
+  await open(page, state);
+  await expect(page.getByText("New time proposed · Result unknown")).toBeVisible();
+  await expect(page.getByText("Service problem · Refused")).toBeVisible();
+  await expect(page.getByText("Dispute received · Result unknown")).toBeVisible();
+  await expect(page.getByText("Appointment set (provider) · Refused")).toBeVisible();
+  await expect(page.getByText("Proposed time answered (provider) · Result unknown")).toBeVisible();
+  await expect(page.getByText("Replacement answered (provider) · Refused")).toBeVisible();
+  await expect(page.getByText("the homeowner's answer to a proposed time or a replacement", { exact: false })).toBeVisible();
   await accessible(page);
 });

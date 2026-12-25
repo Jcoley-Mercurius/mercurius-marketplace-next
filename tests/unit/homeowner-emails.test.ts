@@ -309,6 +309,72 @@ describe("the replacement, support-reply and dispute emails (TRACE-195)", () => 
   });
 });
 
+describe("the six remaining event emails (TRACE-204)", () => {
+  const base = "https://example.test/";
+  const m = (kind: string) => homeownerEmailMessage(kind, base)!;
+  const whole = (kind: string) => `${m(kind).subject}\n${m(kind).text}`;
+  const homeowner = ["time_proposed", "service_problem", "dispute_received"];
+  const provider = ["provider_appointment_set", "provider_time_answered", "provider_replacement_answered"];
+
+  it("proposed time: asks for an answer, says nothing changes unless accepted, gives no time", () => {
+    expect(m("time_proposed").subject).toBe("Your provider proposed a new appointment time");
+    expect(m("time_proposed").text).toContain("Your provider has proposed a different appointment time for one of your Mercurius services. Your appointment does not change unless you accept.");
+    expect(m("time_proposed").text).toContain("Open your dashboard to accept or decline: https://example.test/dashboard");
+    expect(whole("time_proposed")).not.toMatch(/fee|refund|\$\d/i);
+  });
+
+  it("service problem: says one was recorded and is being reviewed, blames nobody, states no fee or refund", () => {
+    expect(m("service_problem").subject).toBe("A problem was recorded on your Mercurius service");
+    expect(m("service_problem").text).toContain("A problem was recorded on one of your Mercurius services, for example a missed appointment or work that could not be finished. Mercurius is reviewing it.");
+    expect(m("service_problem").text).toContain("Open your dashboard to see the service: https://example.test/dashboard");
+    expect(m("service_problem").text).toContain("If you have questions, contact support: https://example.test/support");
+    expect(whole("service_problem")).not.toMatch(/no.show|unavailable|you were|your provider|fee|refund|charge|\$\d/i);
+  });
+
+  it("dispute received: acknowledges it and promises no outcome, date or amount", () => {
+    expect(m("dispute_received").subject).toBe("We received your Mercurius dispute");
+    expect(m("dispute_received").text).toContain("Mercurius has received the dispute you raised on one of your services and will review the evidence.");
+    expect(m("dispute_received").text).toContain("Open your dashboard to see it with the service: https://example.test/dashboard");
+    expect(whole("dispute_received")).not.toMatch(/resolved|refund|\$\d|within|hours|days|payout|in your favou?r/i);
+  });
+
+  it("provider appointment: says one was set or changed and points to the jobs page", () => {
+    expect(m("provider_appointment_set").subject).toBe("An appointment is set for your Mercurius job");
+    expect(m("provider_appointment_set").text).toContain("An appointment has been set or changed for one of your Mercurius jobs.");
+    expect(m("provider_appointment_set").text).toContain("Open your jobs to see the date and time: https://example.test/vendor/jobs");
+  });
+
+  it("time answered: does not say which answer, and says the appointment changes only when recorded", () => {
+    expect(m("provider_time_answered").subject).toBe("The homeowner answered your proposed time");
+    expect(m("provider_time_answered").text).toContain("The homeowner has answered the new time you proposed for one of your Mercurius jobs.");
+    expect(m("provider_time_answered").text).toContain("Open your notifications to see their answer: https://example.test/vendor/notifications");
+    expect(m("provider_time_answered").text).toContain("The appointment changes only when Mercurius records it.");
+    expect(whole("provider_time_answered")).not.toMatch(/accepted|declined/i);
+  });
+
+  it("replacement answered: does not say which answer and promises no job", () => {
+    expect(m("provider_replacement_answered").subject).toBe("The homeowner answered your replacement job");
+    expect(m("provider_replacement_answered").text).toContain("The homeowner has answered a replacement job you accepted on Mercurius.");
+    expect(m("provider_replacement_answered").text).toContain("Open your notifications to see their answer: https://example.test/vendor/notifications");
+    expect(whole("provider_replacement_answered")).not.toMatch(/they accepted|declined|is scheduled|is yours/i);
+  });
+
+  it("none gives a clock time or an amount, reminds or offers anything", () => {
+    for (const kind of [...homeowner, ...provider]) {
+      expect(whole(kind)).not.toMatch(/\d{1,2}:\d{2}|\b(am|pm|EDT|EST)\b|\$\d|remind|discount|upgrade|add-on/i);
+    }
+  });
+
+  it("the homeowner's use the homeowner footer and the provider's the provider footer", () => {
+    const tail = (text: string) => text.split("\n").slice(-3).join("\n");
+    for (const kind of homeowner) expect(tail(m(kind).text)).toBe(tail(m("plan_ready").text));
+    for (const kind of provider) {
+      expect(tail(m(kind).text)).toBe(tail(m("provider_job_cancelled").text));
+      expect(m(kind).text).not.toContain("https://example.test/dashboard");
+    }
+  });
+});
+
 describe("idempotency key", () => {
   it("is one key per notice, whatever the attempt", () => {
     expect(homeownerEmailKey(first)).toBe(`homeowner-email:v1:${first}`);
@@ -461,7 +527,8 @@ describe("one further try", () => {
 describe("the service email settings grouping (TRACE-197)", () => {
   const all = ["plan_ready", "completion_confirm", "provider_confirmed", "quote_ready", "service_cancelled", "provider_withdrew", "no_provider",
     "provider_choice", "provider_offer", "appointment_set", "provider_work_confirmed", "provider_job_cancelled", "replacement_proposed",
-    "support_reply", "provider_support_reply", "dispute_update"];
+    "support_reply", "provider_support_reply", "dispute_update", "time_proposed", "service_problem", "dispute_received",
+    "provider_appointment_set", "provider_time_answered", "provider_replacement_answered"];
   const kinds = (audience: "homeowner" | "provider") => {
     const g = SERVICE_EMAIL_GROUPS[audience];
     return [...g.optional.kinds, ...g.fixed.flatMap(f => f.kinds)];
@@ -474,9 +541,13 @@ describe("the service email settings grouping (TRACE-197)", () => {
     for (const kind of grouped) expect(homeownerEmailMessage(kind, "https://example.invalid")).not.toBeNull();
   });
 
-  it("keeps the approved optional groups: five booking updates, two job updates", () => {
-    expect([...SERVICE_EMAIL_GROUPS.homeowner.optional.kinds].sort()).toEqual(["appointment_set", "no_provider", "provider_confirmed", "provider_withdrew", "service_cancelled"]);
-    expect([...SERVICE_EMAIL_GROUPS.provider.optional.kinds].sort()).toEqual(["provider_job_cancelled", "provider_work_confirmed"]);
+  it("keeps the optional groups: six booking updates, five job updates (TRACE-204 added one and three)", () => {
+    expect([...SERVICE_EMAIL_GROUPS.homeowner.optional.kinds].sort()).toEqual(["appointment_set", "no_provider", "provider_confirmed", "provider_withdrew", "service_cancelled", "service_problem"]);
+    expect([...SERVICE_EMAIL_GROUPS.provider.optional.kinds].sort()).toEqual(["provider_appointment_set", "provider_job_cancelled", "provider_replacement_answered", "provider_time_answered", "provider_work_confirmed"]);
+    // An email that needs an answer, and the dispute acknowledgement, cannot be switched off.
+    const fixed = SERVICE_EMAIL_GROUPS.homeowner.fixed.flatMap(f => f.kinds);
+    expect(fixed).toContain("time_proposed");
+    expect(fixed).toContain("dispute_received");
     expect(SERVICE_EMAIL_GROUPS.homeowner.optional.key).toBe("booking_updates");
     expect(SERVICE_EMAIL_GROUPS.provider.optional.key).toBe("job_updates");
   });

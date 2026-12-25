@@ -36,7 +36,13 @@ export type HomeownerEmailKind =
   | "replacement_proposed"
   | "support_reply"
   | "provider_support_reply"
-  | "dispute_update";
+  | "dispute_update"
+  | "time_proposed"
+  | "service_problem"
+  | "dispute_received"
+  | "provider_appointment_set"
+  | "provider_time_answered"
+  | "provider_replacement_answered";
 
 type Claim =
   | { claimed: true; claim_id: string; attempt: number; notice_id: string; kind: string; recipient: string }
@@ -353,6 +359,120 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
         "Disputes can change after an email is sent. Your dashboard always shows the current status.",
         "",
         ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-204 (DEC-2026-107). One email when a provider's proposed new time is recorded (N-APT-02).
+  // It gives neither time and none of the provider's words; it says the appointment does not change
+  // unless the homeowner accepts (DEC-2026-053 E3).
+  if (kind === "time_proposed") {
+    return {
+      subject: "Your provider proposed a new appointment time",
+      text: [
+        "Hello,",
+        "",
+        "Your provider has proposed a different appointment time for one of your Mercurius services. Your appointment does not change unless you accept.",
+        "",
+        `Open your dashboard to accept or decline: ${base}/dashboard`,
+        "",
+        "Requests can change after an email is sent. Your dashboard always shows the current appointment.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-204. One email when a no-show, an unfinished or partly finished job, or the homeowner
+  // being unavailable is recorded (N-FUL-07). It does not say which, carries nobody's reason
+  // (G3-05), and states no fee or refund: consequences are decided per case (DEC-2026-053 E9).
+  if (kind === "service_problem") {
+    return {
+      subject: "A problem was recorded on your Mercurius service",
+      text: [
+        "Hello,",
+        "",
+        "A problem was recorded on one of your Mercurius services, for example a missed appointment or work that could not be finished. Mercurius is reviewing it.",
+        "",
+        `Open your dashboard to see the service: ${base}/dashboard`,
+        "",
+        `If you have questions, contact support: ${base}/support`,
+        "",
+        "Services can change after an email is sent. Your dashboard always shows the current status.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-204. One acknowledgement when the homeowner raises a dispute (N-FUL-09). Like the in-app
+  // notice it says Mercurius will review the evidence; it promises no outcome, date or amount.
+  if (kind === "dispute_received") {
+    return {
+      subject: "We received your Mercurius dispute",
+      text: [
+        "Hello,",
+        "",
+        "Mercurius has received the dispute you raised on one of your services and will review the evidence.",
+        "",
+        `Open your dashboard to see it with the service: ${base}/dashboard`,
+        "",
+        "Your dashboard always shows the dispute's current status.",
+        "",
+        ...footer,
+      ].join("\n"),
+    };
+  }
+  // TRACE-204. To the assigned provider when an operator records or changes the appointment
+  // (N-APT-01). Like the homeowner's, it gives no date or time.
+  if (kind === "provider_appointment_set") {
+    return {
+      subject: "An appointment is set for your Mercurius job",
+      text: [
+        "Hello,",
+        "",
+        "An appointment has been set or changed for one of your Mercurius jobs.",
+        "",
+        `Open your jobs to see the date and time: ${base}/vendor/jobs`,
+        "",
+        "Appointments can change after an email is sent. Your jobs page always shows the current appointment.",
+        "",
+        ...providerFooter,
+      ].join("\n"),
+    };
+  }
+  // TRACE-204. To the provider when the homeowner answers their proposed time (N-APT-03). It does
+  // not say which answer: the notice has it. Like the notice, it says the appointment changes only
+  // when Mercurius records it.
+  if (kind === "provider_time_answered") {
+    return {
+      subject: "The homeowner answered your proposed time",
+      text: [
+        "Hello,",
+        "",
+        "The homeowner has answered the new time you proposed for one of your Mercurius jobs.",
+        "",
+        `Open your notifications to see their answer: ${base}/vendor/notifications`,
+        "",
+        "The appointment changes only when Mercurius records it. Your jobs page always shows the current appointment.",
+        "",
+        ...providerFooter,
+      ].join("\n"),
+    };
+  }
+  // TRACE-204. To the provider who accepted a replacement job, when the homeowner accepts or
+  // declines it (N-CXL-05). It does not say which: the notice has it, and the jobs page shows
+  // whether the job is theirs.
+  if (kind === "provider_replacement_answered") {
+    return {
+      subject: "The homeowner answered your replacement job",
+      text: [
+        "Hello,",
+        "",
+        "The homeowner has answered a replacement job you accepted on Mercurius.",
+        "",
+        `Open your notifications to see their answer: ${base}/vendor/notifications`,
+        "",
+        "Your jobs page always shows your current jobs.",
+        "",
+        ...providerFooter,
       ].join("\n"),
     };
   }

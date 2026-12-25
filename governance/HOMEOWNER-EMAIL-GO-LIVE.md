@@ -62,7 +62,8 @@ In this order. Steps 1 to 3 change nothing a homeowner can see.
    `select version from supabase_migrations.schema_migrations where version >= '20261223001000' order by 1;`
    Expected: `20261223001000`, `20261224001000`, `20261225001000`, `20261226001000`,
    `20261227001000`, `20261228001000`, `20261229001000`, `20261230001000`,
-   `20261231001000`, `20270101001000`, `20270102001000`, `20270103001000`, `20270104001000`, `20270105001000`, `20270106001000`, `20270107001000`.
+   `20261231001000`, `20270101001000`, `20270102001000`, `20270103001000`, `20270104001000`, `20270105001000`, `20270106001000`, `20270107001000`, `20270109001000`.
+   (`20270108001000`, if listed between them, belongs to the sourcing queue, TRACE-196, not to email.)
    And `select to_regproc('net.http_get') is not null;` must be true.
 2. **Vercel, Production environment only:** set `CRON_SECRET` (a new random value of 16 or more
    characters) and `HOMEOWNER_EMAILS_ENABLED=true`; redeploy. `RESEND_API_KEY` and
@@ -112,6 +113,12 @@ sending. Neither undoes an email already sent.
 - The provider switch now covers four emails (TRACE-193, -194, -195): a new job offer, a
   completion the homeowner confirmed, the cancellation of a job the provider had accepted, and a
   reply to a support request the provider opened. Turning `provider_enabled` on starts all four.
+- Since TRACE-204 (DEC-2026-107) the provider switch covers seven emails: also an appointment set
+  or changed, the homeowner's answer to a time the provider proposed, and the homeowner's answer
+  to a replacement job the provider accepted. Turning `provider_enabled` on starts all seven.
+- TRACE-204 also adds three homeowner emails behind the email switch: a provider's proposed new
+  time (always sent), a problem recorded on a service (follows "Booking updates") and a dispute
+  received (always sent).
 - Personal settings (TRACE-197, DEC-2026-106): a homeowner can turn off "Booking updates" on their
   account page and a provider "Job updates" on their profile page; both are on by default and
   every other email is always sent. A refused email shows on the operator page as not sent, with

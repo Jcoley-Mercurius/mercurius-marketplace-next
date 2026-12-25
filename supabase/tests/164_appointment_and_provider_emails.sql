@@ -246,7 +246,9 @@ select is((select value->>'claimed' from mail_fixture where key='a'),'true','App
 select is((select value->>'kind' from mail_fixture where key='a'),'appointment_set','as its kind');
 select is((select value->>'recipient' from mail_fixture where key='a'),'event-emails-1@example.invalid','to the homeowner''s confirmed address');
 select is(pg_temp.mails(pg_temp.id('a'),'provider_offer')+pg_temp.mails(pg_temp.id('a'),'provider_work_confirmed')+pg_temp.mails(pg_temp.id('a'),'provider_job_cancelled') - 1,0::bigint,
- 'Appointment: the provider gets no appointment email (only their earlier offer email exists)');
+ 'Appointment: no other provider email of this slice is queued (only their earlier offer email exists)');
+-- The provider's own appointment email came later (TRACE-204, SQL 168): one per recorded operation.
+select is(pg_temp.mails(pg_temp.id('a'),'provider_appointment_set'),1::bigint,'Appointment: the provider''s appointment email is queued once too');
 
 -- The appointment is changed before the first email goes out: the first is dropped, the second speaks.
 insert into fx values ('b', pg_temp.accepted('ee-b-0000000000001'));
@@ -255,9 +257,9 @@ select is(pg_temp.call(5, format('select public.admin_record_appointment(%L,%L,%
   pg_temp.day(6) at time zone 'America/New_York', pg_temp.day(6), pg_temp.day(5) at time zone 'America/New_York', 'Synthetic: moved a day'))->>'outcome','changed','Changed appointment: an operator changes it');
 select is(pg_temp.mails(pg_temp.id('b'),'appointment_set'),2::bigint,'Changed appointment: one email per recorded change');
 select is(public.homeowner_email_claim((select n.id from private.homeowner_email_notices n join public.job_operations o on o.id=n.operation_id
-  where n.request_id=pg_temp.id('b') and o.operation_key=pg_temp.k(11)))->>'state','skipped','Changed appointment: the email for the replaced time is not sent');
+  where n.request_id=pg_temp.id('b') and n.kind='appointment_set' and o.operation_key=pg_temp.k(11)))->>'state','skipped','Changed appointment: the email for the replaced time is not sent');
 select is(public.homeowner_email_claim((select n.id from private.homeowner_email_notices n join public.job_operations o on o.id=n.operation_id
-  where n.request_id=pg_temp.id('b') and o.operation_key=pg_temp.k(12)))->>'claimed','true','Changed appointment: the email for the current time is sent');
+  where n.request_id=pg_temp.id('b') and n.kind='appointment_set' and o.operation_key=pg_temp.k(12)))->>'claimed','true','Changed appointment: the email for the current time is sent');
 
 -- The appointment passes before the email goes out.
 insert into fx values ('c', pg_temp.accepted('ee-c-0000000000001'));
@@ -328,8 +330,8 @@ select is(pg_temp.why(pg_temp.id('t'),'appointment_set'),'Not sent: test mode is
 update private.homeowner_email_settings set test_recipients='{}';
 
 -- Safety.
-select is((select count(*) from private.homeowner_email_notices where kind in ('provider_work_confirmed','provider_job_cancelled','provider_offer') and user_id not in (pg_temp.u(3),pg_temp.u(4))),0::bigint,'Every provider email is for a provider account');
-select is((select count(*) from private.homeowner_email_notices where kind not in ('provider_work_confirmed','provider_job_cancelled','provider_offer') and user_id<>pg_temp.u(1)),0::bigint,'Every other email is for the homeowner');
+select is((select count(*) from private.homeowner_email_notices where kind in ('provider_work_confirmed','provider_job_cancelled','provider_offer','provider_appointment_set') and user_id not in (pg_temp.u(3),pg_temp.u(4))),0::bigint,'Every provider email is for a provider account');
+select is((select count(*) from private.homeowner_email_notices where kind not in ('provider_work_confirmed','provider_job_cancelled','provider_offer','provider_appointment_set') and user_id<>pg_temp.u(1)),0::bigint,'Every other email is for the homeowner');
 select is((select count(*) from private.homeowner_email_notices where state='skipped' and last_error not like 'Not sent: %'),0::bigint,'Every email not sent says why');
 
 select * from finish();

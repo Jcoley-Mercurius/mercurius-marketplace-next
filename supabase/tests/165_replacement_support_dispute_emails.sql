@@ -234,9 +234,9 @@ end $$;
 create function pg_temp.decide(p_dispute uuid, p_key integer, p_from text, p_to text) returns jsonb language sql as $$
  select pg_temp.call(5, format('select public.admin_decide_dispute(%L,%L,%L,0,%L,%L)', p_dispute, pg_temp.k(p_key), p_from, p_to, 'Synthetic operator notes')) $$;
 create function pg_temp.dmails(p_dispute uuid) returns bigint language sql as $$
- select count(*) from private.homeowner_email_notices where dispute_id=p_dispute $$;
+ select count(*) from private.homeowner_email_notices where dispute_id=p_dispute and kind='dispute_update' $$;
 create function pg_temp.dmail(p_dispute uuid, p_last boolean) returns uuid language sql as $$
- select id from private.homeowner_email_notices where dispute_id=p_dispute
+ select id from private.homeowner_email_notices where dispute_id=p_dispute and kind='dispute_update'
   order by case when p_last then event_at end desc, case when not p_last then event_at end asc limit 1 $$;
 
 update private.money_feature_gates set enabled=true where name='offer_terms';
@@ -360,10 +360,10 @@ update private.homeowner_email_settings set provider_enabled=false;
 
 -- 3. Dispute update -------------------------------------------------------------------------------
 insert into fx values ('d', pg_temp.disputed('me-d-0000000000001','d',70));
-select is(pg_temp.dmails(pg_temp.id('d')),0::bigint,'Dispute: raising it queues no email');
+select is(pg_temp.dmails(pg_temp.id('d')),0::bigint,'Dispute: raising it queues no update email (its acknowledgement is TRACE-204, SQL 168)');
 select is(pg_temp.decide(pg_temp.id('d'), 71, 'open', 'vendor_contacted')->>'status','vendor_contacted','Dispute: operations records an update through admin_decide_dispute');
 select is(pg_temp.dmails(pg_temp.id('d')),1::bigint,'Dispute: one email is queued');
-select results_eq($$select kind, user_id, state, request_id from private.homeowner_email_notices where dispute_id=pg_temp.id('d')$$,
+select results_eq($$select kind, user_id, state, request_id from private.homeowner_email_notices where dispute_id=pg_temp.id('d') and kind='dispute_update'$$,
  $$select 'dispute_update'::text, pg_temp.u(1), 'pending'::text, job_id from public.disputes where id=pg_temp.id('d')$$,'It is pending, for the homeowner, and names the service');
 select is(pg_temp.decide(pg_temp.id('d'), 71, 'open', 'vendor_contacted')->>'replayed','true','Dispute: the same decision replayed');
 select is(pg_temp.dmails(pg_temp.id('d')),1::bigint,'queues nothing more');
