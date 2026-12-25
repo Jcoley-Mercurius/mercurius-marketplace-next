@@ -309,7 +309,7 @@ describe("the replacement, support-reply and dispute emails (TRACE-195)", () => 
   });
 });
 
-describe("the six remaining event emails (TRACE-202)", () => {
+describe("the six remaining event emails (TRACE-204)", () => {
   const base = "https://example.test/";
   const m = (kind: string) => homeownerEmailMessage(kind, base)!;
   const whole = (kind: string) => `${m(kind).subject}\n${m(kind).text}`;
@@ -541,7 +541,7 @@ describe("the service email settings grouping (TRACE-197)", () => {
     for (const kind of grouped) expect(homeownerEmailMessage(kind, "https://example.invalid")).not.toBeNull();
   });
 
-  it("keeps the optional groups: six booking updates, five job updates (TRACE-202 added one and three)", () => {
+  it("keeps the optional groups: six booking updates, five job updates (TRACE-204 added one and three)", () => {
     expect([...SERVICE_EMAIL_GROUPS.homeowner.optional.kinds].sort()).toEqual(["appointment_set", "no_provider", "provider_confirmed", "provider_withdrew", "service_cancelled", "service_problem"]);
     expect([...SERVICE_EMAIL_GROUPS.provider.optional.kinds].sort()).toEqual(["provider_appointment_set", "provider_job_cancelled", "provider_replacement_answered", "provider_time_answered", "provider_work_confirmed"]);
     // An email that needs an answer, and the dispute acknowledgement, cannot be switched off.

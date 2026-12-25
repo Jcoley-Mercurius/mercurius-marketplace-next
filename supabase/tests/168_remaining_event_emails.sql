@@ -1,4 +1,4 @@
--- TRACE-202 / DEC-2026-107: the six remaining event emails, migration 20270109001000: proposed
+-- TRACE-204 / DEC-2026-107: the six remaining event emails, migration 20270109001000: proposed
 -- time, service problem and dispute received to the homeowner; appointment, time answered and
 -- replacement answered to the provider. Each is queued by the real command for its event and
 -- refused at the claim when it is no longer true. Harness as SQL 109 and 165. Rolled back.

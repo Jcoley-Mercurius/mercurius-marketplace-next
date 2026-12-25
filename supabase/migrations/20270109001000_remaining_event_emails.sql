@@ -1,4 +1,4 @@
--- TRACE-202 / DEC-2026-107: six more emails for events that already write an in-app notice, or
+-- TRACE-204 / DEC-2026-107: six more emails for events that already write an in-app notice, or
 -- (the dispute acknowledgement) that the product already records.
 --
 --   time_proposed                  a provider's proposed new time is recorded (N-APT-02)   -> homeowner

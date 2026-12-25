@@ -217,7 +217,7 @@ test("the replacement, support-reply and dispute emails are named when they need
   await accessible(page);
 });
 
-// TRACE-202 (DEC-2026-107): the six remaining event emails are named.
+// TRACE-204 (DEC-2026-107): the six remaining event emails are named.
 test("the six remaining event emails are named when they need attention", async ({ page }) => {
   const row = (n: number, kind: string, state: string) => ({ ...ATTENTION, id: `ffffffff-0000-4000-8000-00000000000${n}`, kind, state });
   const state = {

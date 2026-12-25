@@ -362,7 +362,7 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
       ].join("\n"),
     };
   }
-  // TRACE-202 (DEC-2026-107). One email when a provider's proposed new time is recorded (N-APT-02).
+  // TRACE-204 (DEC-2026-107). One email when a provider's proposed new time is recorded (N-APT-02).
   // It gives neither time and none of the provider's words; it says the appointment does not change
   // unless the homeowner accepts (DEC-2026-053 E3).
   if (kind === "time_proposed") {
@@ -381,7 +381,7 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
       ].join("\n"),
     };
   }
-  // TRACE-202. One email when a no-show, an unfinished or partly finished job, or the homeowner
+  // TRACE-204. One email when a no-show, an unfinished or partly finished job, or the homeowner
   // being unavailable is recorded (N-FUL-07). It does not say which, carries nobody's reason
   // (G3-05), and states no fee or refund: consequences are decided per case (DEC-2026-053 E9).
   if (kind === "service_problem") {
@@ -402,7 +402,7 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
       ].join("\n"),
     };
   }
-  // TRACE-202. One acknowledgement when the homeowner raises a dispute (N-FUL-09). Like the in-app
+  // TRACE-204. One acknowledgement when the homeowner raises a dispute (N-FUL-09). Like the in-app
   // notice it says Mercurius will review the evidence; it promises no outcome, date or amount.
   if (kind === "dispute_received") {
     return {
@@ -420,7 +420,7 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
       ].join("\n"),
     };
   }
-  // TRACE-202. To the assigned provider when an operator records or changes the appointment
+  // TRACE-204. To the assigned provider when an operator records or changes the appointment
   // (N-APT-01). Like the homeowner's, it gives no date or time.
   if (kind === "provider_appointment_set") {
     return {
@@ -438,7 +438,7 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
       ].join("\n"),
     };
   }
-  // TRACE-202. To the provider when the homeowner answers their proposed time (N-APT-03). It does
+  // TRACE-204. To the provider when the homeowner answers their proposed time (N-APT-03). It does
   // not say which answer: the notice has it. Like the notice, it says the appointment changes only
   // when Mercurius records it.
   if (kind === "provider_time_answered") {
@@ -457,7 +457,7 @@ export function homeownerEmailMessage(kind: string, siteUrl: string): { subject:
       ].join("\n"),
     };
   }
-  // TRACE-202. To the provider who accepted a replacement job, when the homeowner accepts or
+  // TRACE-204. To the provider who accepted a replacement job, when the homeowner accepts or
   // declines it (N-CXL-05). It does not say which: the notice has it, and the jobs page shows
   // whether the job is theirs.
   if (kind === "provider_replacement_answered") {
