@@ -41,6 +41,9 @@ export function useServiceCatalog() {
   const [loading, setLoading] = useState(true);
   // A failed lookup is reported, never presented as a catalog without live supply.
   const [error, setError] = useState(false);
+  // TRACE-203: a successful read that returned no services. The built-in list below stands in for
+  // it, so a page that must not present that list as the current catalog can tell.
+  const [empty, setEmpty] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -65,6 +68,7 @@ export function useServiceCatalog() {
       const failed = Boolean(categoryResult.error || serviceResult.error || packageResult.error || tierResult.error || promotionResult.error || clockResult.error || listingResult.error);
       // Public pages keep their existing fallback; the intake treats this as an error.
       setError(failed);
+      setEmpty(!failed && ((serviceResult.data ?? []) as unknown[]).length === 0);
       const categoryRows = (categoryResult.data ?? []) as CategoryRow[];
       const serviceRows = (serviceResult.data ?? []) as ServiceRow[];
       const packageRows = packagesFromListedProviders(
@@ -209,7 +213,7 @@ export function useServiceCatalog() {
   }, [attempt]);
 
   const retry = () => { setLoading(true); setAttempt((value) => value + 1); };
-  return { services, categories, loading, error, retry };
+  return { services, categories, loading, error, retry, empty };
 }
 
 function lowerPrice(current: PricePoint | undefined, candidate: PricePoint) {

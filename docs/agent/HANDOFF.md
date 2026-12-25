@@ -1,3 +1,10 @@
+# Pricing page, Concept C explorer (TRACE-203, provisional) — 2026-12-25
+
+- **Base:** branch `claude/pensive-franklin-vugtan` from `main` `e394c2f` (#348 merge). Presentation and catalog usability only; no migration.
+- **Done:** `/pricing` rebuilt as the Concept C pricing explorer from the owner's brief and prototype. Record, sources, deviations and evidence: [record](../../governance/PRICING-PAGE-CONCEPT-C.md).
+- **For Codex:** confirm the trace number; `useServiceCatalog` returns an additive `empty` flag; the third state is "Not available yet" (CFG-002), not the brief's "Sourcing"; `NegotiatedRatesSection` is no longer used by any route.
+- **Open:** owner review of the hero image placement (no-image fallback captured) and of the captures; D-1 to D-11 in the record; draft PR for review; no preview deployment (DEC-2026-037); Safari, Firefox, screen reader and the full browser suite not run locally. Not merged.
+
 # Vendors page, white-first (TRACE-202) — 2026-12-24
 
 - **Base:** branch `claude/sharp-fermi-ofmwod` from `main` `dd5d4df` (#345 merge). Presentation, copy and page metadata only; no migration.

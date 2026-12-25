@@ -1,0 +1,920 @@
+{
+ "purpose": "Synthetic catalog for /pricing browser tests and captures. Names follow the built-in catalog; every price, package and provider is made up. One package belongs to a provider the public listing does not return, so its service must read as not available. Not production data.",
+ "categories": [
+  {
+   "id": "lawn-landscape",
+   "name": "Lawn & Landscape",
+   "icon": "Leaf",
+   "description": "",
+   "sort_order": 0,
+   "is_active": true
+  },
+  {
+   "id": "cleaning",
+   "name": "Cleaning",
+   "icon": "Sparkles",
+   "description": "",
+   "sort_order": 1,
+   "is_active": true
+  },
+  {
+   "id": "hvac-mechanical",
+   "name": "HVAC & Mechanical",
+   "icon": "Wind",
+   "description": "",
+   "sort_order": 2,
+   "is_active": true
+  },
+  {
+   "id": "repairs-trades",
+   "name": "Repairs & Trades",
+   "icon": "Wrench",
+   "description": "",
+   "sort_order": 3,
+   "is_active": true
+  },
+  {
+   "id": "outdoor-exterior",
+   "name": "Outdoor & Exterior",
+   "icon": "Home",
+   "description": "",
+   "sort_order": 4,
+   "is_active": true
+  },
+  {
+   "id": "specialty",
+   "name": "Specialty",
+   "icon": "Star",
+   "description": "",
+   "sort_order": 5,
+   "is_active": true
+  }
+ ],
+ "services": [
+  {
+   "id": "lawn-mowing",
+   "name": "Lawn Care",
+   "category_id": "lawn-landscape",
+   "icon": "Star",
+   "descriptor": "Mowing, edging & yard upkeep",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 0,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "lawn-fertilization",
+   "name": "Lawn Fertilization",
+   "category_id": "lawn-landscape",
+   "icon": "Star",
+   "descriptor": "Seasonal feeding & weed control programs",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 1,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "tree-trimming",
+   "name": "Tree Trimming",
+   "category_id": "lawn-landscape",
+   "icon": "Star",
+   "descriptor": "Safe pruning, shaping & dead wood removal",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 2,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "irrigation-maintenance",
+   "name": "Irrigation Maintenance",
+   "category_id": "lawn-landscape",
+   "icon": "Star",
+   "descriptor": "Sprinkler checks, repairs & seasonal activation",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 3,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "mulching-bed-care",
+   "name": "Mulching & Bed Care",
+   "category_id": "lawn-landscape",
+   "icon": "Star",
+   "descriptor": "Fresh mulch, edging & flower bed upkeep",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 4,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "house-cleaning",
+   "name": "House Cleaning",
+   "category_id": "cleaning",
+   "icon": "Star",
+   "descriptor": "Recurring interior cleaning visits",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 5,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "deep-cleaning",
+   "name": "Deep Cleaning",
+   "category_id": "cleaning",
+   "icon": "Star",
+   "descriptor": "Top-to-bottom thorough clean for any home",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 6,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "window-cleaning",
+   "name": "Window Cleaning",
+   "category_id": "cleaning",
+   "icon": "Star",
+   "descriptor": "Streak-free interior & exterior glass",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 7,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "carpet-cleaning",
+   "name": "Carpet Cleaning",
+   "category_id": "cleaning",
+   "icon": "Star",
+   "descriptor": "Steam cleaning & stain treatment",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 8,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "move-in-cleaning",
+   "name": "Move-In Cleaning",
+   "category_id": "cleaning",
+   "icon": "Star",
+   "descriptor": "Fresh start clean before you settle in",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 9,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "pressure-washing",
+   "name": "Pressure Washing",
+   "category_id": "cleaning",
+   "icon": "Star",
+   "descriptor": "Driveways, patios, walkways & siding",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 10,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "ac-maintenance",
+   "name": "AC Maintenance",
+   "category_id": "hvac-mechanical",
+   "icon": "Star",
+   "descriptor": "Filter, coil & seasonal tune-up",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 11,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "duct-cleaning",
+   "name": "Duct Cleaning",
+   "category_id": "hvac-mechanical",
+   "icon": "Star",
+   "descriptor": "Remove dust, allergens & buildup from ducts",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 12,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "plumbing-repair",
+   "name": "Plumbing Repair",
+   "category_id": "hvac-mechanical",
+   "icon": "Star",
+   "descriptor": "Leaks, clogs & fixture repairs",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 13,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "electrical-repair",
+   "name": "Electrical Repair",
+   "category_id": "hvac-mechanical",
+   "icon": "Star",
+   "descriptor": "Outlets, switches & panel inspections",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 14,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "handyman",
+   "name": "Handyman",
+   "category_id": "repairs-trades",
+   "icon": "Star",
+   "descriptor": "Odd jobs, installs & minor repairs",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 15,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "appliance-repair",
+   "name": "Appliance Repair",
+   "category_id": "repairs-trades",
+   "icon": "Star",
+   "descriptor": "Washers, dryers, refrigerators & more",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 16,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "drywall-repair",
+   "name": "Drywall Repair",
+   "category_id": "repairs-trades",
+   "icon": "Star",
+   "descriptor": "Patch holes, cracks & water damage",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 17,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "painting-interior",
+   "name": "Interior Painting",
+   "category_id": "repairs-trades",
+   "icon": "Star",
+   "descriptor": "Full rooms, ceilings & accent walls",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 18,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "garage-door-repair",
+   "name": "Garage Door Repair",
+   "category_id": "repairs-trades",
+   "icon": "Star",
+   "descriptor": "Springs, openers & track alignment",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 19,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "pool-service",
+   "name": "Pool Service",
+   "category_id": "outdoor-exterior",
+   "icon": "Star",
+   "descriptor": "Chemical balance & weekly cleaning",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 20,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "gutter-cleaning",
+   "name": "Gutter Cleaning",
+   "category_id": "outdoor-exterior",
+   "icon": "Star",
+   "descriptor": "Clear debris & prevent water damage",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 21,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "roof-inspection",
+   "name": "Roof Inspection",
+   "category_id": "outdoor-exterior",
+   "icon": "Star",
+   "descriptor": "Catch issues before they become leaks",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 22,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "fence-repair",
+   "name": "Fence Repair",
+   "category_id": "outdoor-exterior",
+   "icon": "Star",
+   "descriptor": "Posts, panels & gate adjustments",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 23,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "exterior-painting",
+   "name": "Exterior Painting",
+   "category_id": "outdoor-exterior",
+   "icon": "Star",
+   "descriptor": "Siding, trim, doors & shutters",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 24,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "pest-control",
+   "name": "Pest Control",
+   "category_id": "specialty",
+   "icon": "Star",
+   "descriptor": "Prevention & treatment plans",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 25,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "junk-removal",
+   "name": "Junk Removal",
+   "category_id": "specialty",
+   "icon": "Star",
+   "descriptor": "Haul away furniture, debris & clutter",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 26,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "trash-can-cleaning",
+   "name": "Trash Can Cleaning",
+   "category_id": "specialty",
+   "icon": "Star",
+   "descriptor": "Sanitize & deodorize curbside bins",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 27,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "locksmith",
+   "name": "Locksmith",
+   "category_id": "specialty",
+   "icon": "Star",
+   "descriptor": "Lock changes, rekeying & emergency access",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 28,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  },
+  {
+   "id": "smart-home-setup",
+   "name": "Smart Home Setup",
+   "category_id": "specialty",
+   "icon": "Star",
+   "descriptor": "Thermostats, cameras, locks & hubs",
+   "tags": [],
+   "is_popular": false,
+   "is_active": true,
+   "sort_order": 29,
+   "weekly_price": null,
+   "monthly_price": 999,
+   "one_time_price": 999,
+   "default_frequency": "one-time",
+   "available_frequencies": [
+    "one-time"
+   ]
+  }
+ ],
+ "listedProviders": [
+  {
+   "id": "00000000-0000-4000-8000-0000000000a1"
+  }
+ ],
+ "packages": [
+  {
+   "id": "00000000-0000-4000-8000-000000000101",
+   "contractor_id": "00000000-0000-4000-8000-0000000000a1",
+   "service_id": "house-cleaning",
+   "name": "Synthetic package",
+   "description": null,
+   "default_frequency": "weekly",
+   "pricing_mode": "fixed",
+   "deposit_amount": null,
+   "is_active": true,
+   "needs_review": false,
+   "contractors": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "name": "Synthetic Home Services",
+    "logo_url": null,
+    "marketing_enabled": false,
+    "is_active": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000102",
+   "contractor_id": "00000000-0000-4000-8000-0000000000a1",
+   "service_id": "trash-can-cleaning",
+   "name": "Synthetic package",
+   "description": null,
+   "default_frequency": "monthly",
+   "pricing_mode": "fixed",
+   "deposit_amount": null,
+   "is_active": true,
+   "needs_review": false,
+   "contractors": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "name": "Synthetic Home Services",
+    "logo_url": null,
+    "marketing_enabled": false,
+    "is_active": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000103",
+   "contractor_id": "00000000-0000-4000-8000-0000000000a1",
+   "service_id": "pool-service",
+   "name": "Synthetic package",
+   "description": null,
+   "default_frequency": "bi-monthly",
+   "pricing_mode": "fixed",
+   "deposit_amount": null,
+   "is_active": true,
+   "needs_review": false,
+   "contractors": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "name": "Synthetic Home Services",
+    "logo_url": null,
+    "marketing_enabled": false,
+    "is_active": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000104",
+   "contractor_id": "00000000-0000-4000-8000-0000000000a1",
+   "service_id": "window-cleaning",
+   "name": "Synthetic package",
+   "description": null,
+   "default_frequency": "every-two-months",
+   "pricing_mode": "fixed",
+   "deposit_amount": null,
+   "is_active": true,
+   "needs_review": false,
+   "contractors": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "name": "Synthetic Home Services",
+    "logo_url": null,
+    "marketing_enabled": false,
+    "is_active": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000105",
+   "contractor_id": "00000000-0000-4000-8000-0000000000a1",
+   "service_id": "pest-control",
+   "name": "Synthetic package",
+   "description": null,
+   "default_frequency": "quarterly",
+   "pricing_mode": "fixed",
+   "deposit_amount": null,
+   "is_active": true,
+   "needs_review": false,
+   "contractors": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "name": "Synthetic Home Services",
+    "logo_url": null,
+    "marketing_enabled": false,
+    "is_active": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000106",
+   "contractor_id": "00000000-0000-4000-8000-0000000000a1",
+   "service_id": "deep-cleaning",
+   "name": "Synthetic package",
+   "description": null,
+   "default_frequency": "one-time",
+   "pricing_mode": "fixed",
+   "deposit_amount": null,
+   "is_active": true,
+   "needs_review": false,
+   "contractors": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "name": "Synthetic Home Services",
+    "logo_url": null,
+    "marketing_enabled": false,
+    "is_active": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000107",
+   "contractor_id": "00000000-0000-4000-8000-0000000000a2",
+   "service_id": "roof-inspection",
+   "name": "Synthetic package",
+   "description": null,
+   "default_frequency": "one-time",
+   "pricing_mode": "fixed",
+   "deposit_amount": null,
+   "is_active": true,
+   "needs_review": false,
+   "contractors": {
+    "id": "00000000-0000-4000-8000-0000000000a2",
+    "name": "Synthetic Unlisted Provider",
+    "logo_url": null,
+    "marketing_enabled": false,
+    "is_active": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000108",
+   "contractor_id": "00000000-0000-4000-8000-0000000000a1",
+   "service_id": "lawn-mowing",
+   "name": "Synthetic quote",
+   "description": null,
+   "default_frequency": "one-time",
+   "pricing_mode": "custom_quote",
+   "deposit_amount": null,
+   "is_active": true,
+   "needs_review": false,
+   "contractors": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "name": "Synthetic Home Services",
+    "logo_url": null,
+    "marketing_enabled": false,
+    "is_active": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000109",
+   "contractor_id": "00000000-0000-4000-8000-0000000000a1",
+   "service_id": "handyman",
+   "name": "Synthetic quote",
+   "description": null,
+   "default_frequency": "one-time",
+   "pricing_mode": "custom_quote",
+   "deposit_amount": null,
+   "is_active": true,
+   "needs_review": false,
+   "contractors": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "name": "Synthetic Home Services",
+    "logo_url": null,
+    "marketing_enabled": false,
+    "is_active": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000110",
+   "contractor_id": "00000000-0000-4000-8000-0000000000a1",
+   "service_id": "ac-maintenance",
+   "name": "Synthetic quote",
+   "description": null,
+   "default_frequency": "one-time",
+   "pricing_mode": "custom_quote",
+   "deposit_amount": null,
+   "is_active": true,
+   "needs_review": false,
+   "contractors": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "name": "Synthetic Home Services",
+    "logo_url": null,
+    "marketing_enabled": false,
+    "is_active": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000111",
+   "contractor_id": "00000000-0000-4000-8000-0000000000a1",
+   "service_id": "plumbing-repair",
+   "name": "Synthetic quote",
+   "description": null,
+   "default_frequency": "one-time",
+   "pricing_mode": "custom_quote",
+   "deposit_amount": null,
+   "is_active": true,
+   "needs_review": false,
+   "contractors": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "name": "Synthetic Home Services",
+    "logo_url": null,
+    "marketing_enabled": false,
+    "is_active": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000112",
+   "contractor_id": "00000000-0000-4000-8000-0000000000a1",
+   "service_id": "gutter-cleaning",
+   "name": "Synthetic quote",
+   "description": null,
+   "default_frequency": "one-time",
+   "pricing_mode": "custom_quote",
+   "deposit_amount": null,
+   "is_active": true,
+   "needs_review": false,
+   "contractors": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "name": "Synthetic Home Services",
+    "logo_url": null,
+    "marketing_enabled": false,
+    "is_active": true
+   }
+  }
+ ],
+ "tiers": [
+  {
+   "id": "00000000-0000-4000-8000-000000000201",
+   "package_id": "00000000-0000-4000-8000-000000000101",
+   "name": "Synthetic level",
+   "price": 150,
+   "frequency": "one-time",
+   "includes": []
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000202",
+   "package_id": "00000000-0000-4000-8000-000000000101",
+   "name": "Synthetic level",
+   "price": 120,
+   "frequency": "weekly",
+   "includes": []
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000203",
+   "package_id": "00000000-0000-4000-8000-000000000101",
+   "name": "Synthetic level",
+   "price": 135,
+   "frequency": "weekly",
+   "includes": []
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000204",
+   "package_id": "00000000-0000-4000-8000-000000000102",
+   "name": "Synthetic level",
+   "price": 49.95,
+   "frequency": "one-time",
+   "includes": []
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000205",
+   "package_id": "00000000-0000-4000-8000-000000000102",
+   "name": "Synthetic level",
+   "price": 19.95,
+   "frequency": "monthly",
+   "includes": []
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000206",
+   "package_id": "00000000-0000-4000-8000-000000000103",
+   "name": "Synthetic level",
+   "price": 85,
+   "frequency": "bi-monthly",
+   "includes": []
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000207",
+   "package_id": "00000000-0000-4000-8000-000000000104",
+   "name": "Synthetic level",
+   "price": 140,
+   "frequency": "one-time",
+   "includes": []
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000208",
+   "package_id": "00000000-0000-4000-8000-000000000104",
+   "name": "Synthetic level",
+   "price": 90,
+   "frequency": "every-two-months",
+   "includes": []
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000209",
+   "package_id": "00000000-0000-4000-8000-000000000105",
+   "name": "Synthetic level",
+   "price": 110,
+   "frequency": "quarterly",
+   "includes": []
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000210",
+   "package_id": "00000000-0000-4000-8000-000000000106",
+   "name": "Synthetic level",
+   "price": 1280,
+   "frequency": "one-time",
+   "includes": []
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000211",
+   "package_id": "00000000-0000-4000-8000-000000000107",
+   "name": "Synthetic level",
+   "price": 5,
+   "frequency": "one-time",
+   "includes": []
+  }
+ ]
+}

@@ -68,7 +68,14 @@
       },
       "zoom": 1,
       "placement": "/homeowners diagonal pair, right",
-      "approvalStatus": "approved_by_owner"
+      "approvalStatus": "approved_by_owner",
+      "additionalPlacements": [
+        {
+          "placement": "/pricing hero, from 1024 px",
+          "trace": "TRACE-203",
+          "approvalStatus": "pending_owner_review"
+        }
+      ]
     },
     {
       "key": "mosaic-lawn-care",
