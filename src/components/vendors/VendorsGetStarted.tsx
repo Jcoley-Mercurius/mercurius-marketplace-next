@@ -37,7 +37,7 @@ const answers = [
   },
   {
     question: "When am I paid?",
-    answer: "Upload photos of the finished work. A payout becomes eligible 48 hours after the homeowner confirms the work is complete, unless it is on hold, and is paid in a weekly transfer Mercurius prepares. The eligible date is not a set transfer date, and a transfer that failed or that Mercurius is still confirming with the bank isn’t counted as paid.",
+    answer: "Upload photos of the finished work. A payout becomes eligible 48 hours after the homeowner confirms the work is complete, unless it is on hold, and is paid in a weekly transfer Mercurius prepares. The eligible date is not a set transfer date, and a transfer that failed or that Mercurius is still confirming with the bank isn't counted as paid.",
   },
 ];
 
