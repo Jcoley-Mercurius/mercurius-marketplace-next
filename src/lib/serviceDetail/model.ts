@@ -8,7 +8,7 @@ import type { Service } from "@/lib/serviceData";
 import { fallbackPublicCatalog, type PublicCatalog } from "@/lib/servicesPage/catalog";
 import { serviceRowHref } from "@/lib/servicesPage/rowAnchor";
 import { serviceDetailHref, serviceDetailHrefFor, serviceDetailId } from "@/lib/serviceDetail/routes";
-import { SERVICE_DETAIL_IDS, SERVICE_DETAIL_REGISTRY, type DetailPhoto, type ServiceDetailEntry, type ServiceDetailId } from "@/lib/serviceDetail/registry";
+import { RELATED_TILE_PHOTOS, SERVICE_DETAIL_IDS, SERVICE_DETAIL_REGISTRY, type DetailPhoto, type ServiceDetailEntry, type ServiceDetailId } from "@/lib/serviceDetail/registry";
 
 export { serviceDetailHref, serviceDetailHrefFor, serviceDetailId };
 
@@ -30,6 +30,8 @@ export type ServiceDetailPage =
   };
 
 function relatedPhoto(serviceId: string): DetailPhoto | null {
+  const own = RELATED_TILE_PHOTOS[serviceId];
+  if (own) return own;
   const image = serviceImageFor(serviceId);
   return image ? { src: image.wide.src, srcSet: image.wide.srcSet, width: image.wide.width, height: image.wide.height, alt: "" } : null;
 }

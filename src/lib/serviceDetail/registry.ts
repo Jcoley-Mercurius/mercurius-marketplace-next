@@ -50,6 +50,17 @@ function photo(folder: string, key: string, crop: string, widths: readonly numbe
   };
 }
 
+const DETAIL = "service-detail";
+
+/**
+ * Photos made for the related-service tiles of these pages, by catalog id. A service without one
+ * here falls back to its reviewed illustrative photo (serviceImagery.ts); with neither, no tile.
+ */
+export const RELATED_TILE_PHOTOS: Readonly<Record<string, DetailPhoto>> = Object.fromEntries(
+  ["lawn-fertilization", "shrub-hedge-trimming", "mulching-bed-care", "deep-cleaning", "window-cleaning", "move-in-cleaning"]
+    .map((id) => [id, photo(DETAIL, id, "tile", [480, 720, 960], 3 / 2)]),
+);
+
 const INVITATION_ANSWER = "Booking is opening by invitation. Join early access with this service selected to show interest, and we’ll invite Lee County homeowners in stages as services are ready in their area. Joining does not create a request or a booking.";
 
 export const SERVICE_DETAIL_REGISTRY: Readonly<Record<ServiceDetailId, ServiceDetailEntry>> = {
@@ -63,7 +74,7 @@ export const SERVICE_DETAIL_REGISTRY: Readonly<Record<ServiceDetailId, ServiceDe
       body: "Lawn care usually means mowing, edging and keeping the yard tidy through Southwest Florida’s long growing season. What a visit covers varies by provider and is confirmed with you before work begins.",
       points: ["Mowing, edging and yard upkeep", "One-time or recurring visits, where a provider offers them", "Scope and price confirmed before work begins"],
     },
-    related: ["shrub-hedge-trimming", "tree-trimming", "irrigation-maintenance"],
+    related: ["lawn-fertilization", "shrub-hedge-trimming", "mulching-bed-care"],
     factors: [
       { icon: "size", title: "Lawn size", body: "The area to be mowed and edged, including side and back yards." },
       { icon: "frequency", title: "Frequency", body: "How often you want service. A one-time visit and a recurring schedule can be priced differently." },
@@ -82,8 +93,8 @@ export const SERVICE_DETAIL_REGISTRY: Readonly<Record<ServiceDetailId, ServiceDe
       description: "Lawn care from local providers in Lee County, Florida: what affects the price, starting rates where published, and listed providers. Booking opens by invitation.",
     },
     photos: {
-      hero: photo("homeowners", "mosaic-lawn-care", "tile", [480, 720, 1080], 4 / 3, "A worker in a green shirt pushing a mower across the front lawn of a single-story home with palm trees."),
-      closing: photo("services-page", "hero-home", "banner", [640, 960, 1280], 2),
+      hero: photo(DETAIL, "lawn-mowing", "hero", [640, 960, 1280], 3 / 2, "A worker in a green polo and cap pushing a mower across the striped front lawn of a white stucco home with a tile roof and palm trees."),
+      closing: photo(DETAIL, "lawn-mowing", "closing", [960, 1440, 1920], 21 / 9),
     },
   },
   "house-cleaning": {
@@ -96,7 +107,7 @@ export const SERVICE_DETAIL_REGISTRY: Readonly<Record<ServiceDetailId, ServiceDe
       body: "House cleaning keeps kitchens, bathrooms and living spaces fresh between deeper cleans. What a visit covers varies by provider, and the price depends on the size and condition of your home.",
       points: ["Routine interior cleaning", "One-time or recurring visits, where a provider offers them", "Scope and price confirmed before work begins"],
     },
-    related: ["deep-cleaning", "trash-can-cleaning", "pest-control"],
+    related: ["deep-cleaning", "window-cleaning", "move-in-cleaning"],
     factors: [
       { icon: "size", title: "Home size", body: "Square footage and the number of bedrooms and bathrooms." },
       { icon: "frequency", title: "Frequency", body: "How often you want service. A one-time visit and a recurring schedule can be priced differently." },
@@ -115,8 +126,8 @@ export const SERVICE_DETAIL_REGISTRY: Readonly<Record<ServiceDetailId, ServiceDe
       description: "House cleaning from local providers in Lee County, Florida: what affects the price, starting rates where published, and listed providers. Booking opens by invitation.",
     },
     photos: {
-      hero: photo("homeowners", "mosaic-house-cleaning", "tile", [480, 720, 960], 3 / 2, "A cleaner in a navy shirt and gloves wiping a white kitchen counter with a cloth."),
-      closing: photo("services-page", "category-cleaning", "card", [400, 640, 960], 3 / 2),
+      hero: photo(DETAIL, "house-cleaning", "hero", [640, 960, 1280], 3 / 2, "A cleaner in a grey polo and apron wiping a kitchen island with a cloth, with a bright living room and palm trees beyond the glass doors behind her."),
+      closing: photo(DETAIL, "house-cleaning", "closing", [960, 1440, 1920], 21 / 9),
     },
   },
   "pool-service": {
@@ -148,7 +159,7 @@ export const SERVICE_DETAIL_REGISTRY: Readonly<Record<ServiceDetailId, ServiceDe
       description: "Pool service from local providers in Lee County, Florida: what affects the price, starting rates where published, and listed providers. Booking opens by invitation.",
     },
     photos: {
-      hero: photo("services", "pool-service", "wide", [480, 720, 960], 16 / 9, "A home pool under a screened enclosure, with a paver deck, loungers and palm trees beyond the screen."),
+      hero: photo(DETAIL, "pool-service", "hero", [640, 960, 1280], 3 / 2, "A technician in a navy polo skimming a clear blue pool with a long-handled net inside a screened enclosure, with palm trees beyond."),
       closing: photo("homeowners", "mosaic-pool-service", "tile", [640, 960, 1440], 5 / 2),
     },
   },

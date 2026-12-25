@@ -394,7 +394,7 @@ test.describe("keyboard, layout and images", () => {
         return element.getAttribute("data-placement") ?? element.getAttribute("data-related-service") ?? (element.hasAttribute("data-provider-profile-link") ? "profile" : element.tagName === "SUMMARY" ? "question" : element.textContent!.trim());
       }));
     }
-    expect(order).toEqual(["hero", "pricing", "deep-cleaning", "trash-can-cleaning", "pest-control", "profile", "profile", "Browse all providers", "question", "question", "question", "question", "closing", "Back to pricing"]);
+    expect(order).toEqual(["hero", "pricing", "deep-cleaning", "window-cleaning", "move-in-cleaning", "profile", "profile", "Browse all providers", "question", "question", "question", "question", "closing", "Back to pricing"]);
   });
 
   for (const width of [1440, 768, 390, 320]) {

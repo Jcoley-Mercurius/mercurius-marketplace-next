@@ -43,15 +43,15 @@
 
 ## 3. Images
 
-No file was added, generated, bought or uploaded. Every photo is an existing reviewed file placed in a new position, captioned "Representative image", and each placement is **pending owner review**: `docs/imagery/service-detail-imagery-manifest.json`. The handoff's AI-generated screenshots are not used. Largest file a page can request: hero 200 KB (Lawn Care, 1080 px), closing 151 KB (Pool Service, 1440 px), related tiles 8–90 KB each at 720 px; closing and tiles load lazily.
+On the owner's instruction (2026-12-25, "generate all those photos to the T of how it was delivered … and get them on the website"), eleven photos were generated with Higgsfield to match the mock-ups: hero and closing for Lawn Care and House Cleaning, the six related tiles the mock-ups show (Lawn Fertilization, Shrub & Hedge Trimming, Mulching & Bed Care; Deep Cleaning, Window Cleaning, Move-In Cleaning), and a Pool Service hero. Crops are in `public/images/service-detail/`; job ids, models, source hashes and status are in `docs/imagery/service-detail-imagery-manifest.json`. Each is AI-generated, captioned "Representative image", and **pending owner review**; licence terms are the owner's to confirm. Handyman, the Pool Service closing and the Pool Service and Handyman related tiles use existing reviewed files (no mock-up was supplied for those pages). The handoff's own screenshots are not used. Largest file a page can request: hero 171 KB (1280 px), closing 347 KB (Lawn Care, 1920 px), related tiles 15–99 KB at 720 px; closing and tiles load lazily.
 
 ## 4. Deviations and decisions for review
 
 | # | Item |
 |---|---|
 | D-1 | Trace number TRACE-205 is provisional. |
-| D-2 | House Cleaning related tiles are Deep Cleaning, Trash Can Cleaning and Pest Control; the mock-up's Window Cleaning and Move-In Cleaning have no reviewed photo. |
-| D-3 | House Cleaning closing photo is 960 px wide at most (soft on large screens); Pool Service hero is the 16:9 illustrative service photo. Final visual acceptance needs owner review or replacement images. |
+| D-2 | Related tiles for Lawn Care and House Cleaning now match the mock-ups. A tile appears only when its service is active in the catalog. |
+| D-3 | New AI-generated images need owner approval and licence confirmation before release. Pool Service and Handyman had no mock-up; only the Pool Service hero is new. |
 | D-4 | Pool Service and Handyman headlines are the prompt's drafts. At 390 px the Pool Service headline breaks after "well-cared-". |
 | D-5 | The sitemap now also depends on the catalog read: if it fails, the sitemap fails (as it already does for the provider read) rather than omitting the service pages. |
 | D-6 | Featured cards on `/services` no longer jump to the catalog row; rows remain reachable by `/services#service-<id>` (used by `/homeowners` and related tiles). `tests/e2e/services-page.spec.ts` and `tests/e2e/pricing.spec.ts` were updated for the new links. |
