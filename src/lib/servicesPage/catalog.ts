@@ -10,6 +10,7 @@ import {
   type ServiceFrequency,
 } from "@/lib/serviceData";
 import { featuredPhoto, type FeaturedPhotoKey, type ResponsiveImage } from "@/lib/servicesPage/imagery";
+import { serviceDetailHrefFor } from "@/lib/serviceDetail/routes";
 import { serviceRowHref } from "@/lib/servicesPage/rowAnchor";
 
 export type PublicCategory = { id: string; name: string; icon: string };
@@ -72,7 +73,7 @@ export function browseCategoryLabel(name: string): string {
   return `Browse ${/\bservices?$/.test(words) ? words : `${words} services`}`;
 }
 
-/** Where a catalog row's action leads. There is no service detail page, so this is early access with the service preselected. */
+/** Where a catalog row's action leads: early access with the service preselected. A reviewed service page (TRACE-205) is a separate link on the row's name. */
 export const serviceDestination = (serviceId: string) => earlyAccessHref([serviceId]);
 
 export type ServiceAction = { kind: "request" | "early_access"; href: string; label: string };
@@ -93,18 +94,21 @@ export function serviceAction(serviceId: string, access: TrialAccess | null): Se
 /** Featured cards, in display order. Each catalog id was checked against the hosted catalog on 2026-11-24. */
 export const FEATURED_SERVICE_IDS: readonly FeaturedPhotoKey[] = ["lawn-mowing", "house-cleaning", "pool-service", "handyman"];
 
-export type FeaturedService = { id: string; name: string; href: `#${string}`; photo: ResponsiveImage };
+export type FeaturedService = { id: string; name: string; href: string; kind: "page" | "catalog_row"; photo: ResponsiveImage };
 
 /**
  * The featured services that exist in the catalog, named as the catalog names them. Each card leads
- * to its own row in "All home services" (`#service-<id>`), whose action is the early-access link.
+ * to the service's own page (TRACE-205) when it has a reviewed one, and otherwise to its row in
+ * "All home services" (`#service-<id>`), whose action is the early-access link.
  * When the catalog could not be read, the static fallback names are used; the destination is the same.
  */
 export function featuredServices(catalog: PublicCatalog | null): FeaturedService[] {
   const source = catalog ?? fallbackPublicCatalog();
   return FEATURED_SERVICE_IDS.flatMap((id) => {
     const service = source.services.find((item) => item.id === id);
-    return service ? [{ id, name: service.name, href: serviceRowHref(id), photo: featuredPhoto(id) }] : [];
+    if (!service) return [];
+    const page = serviceDetailHrefFor(id);
+    return [{ id, name: service.name, href: page ?? serviceRowHref(id), kind: page ? "page" as const : "catalog_row" as const, photo: featuredPhoto(id) }];
   });
 }
 

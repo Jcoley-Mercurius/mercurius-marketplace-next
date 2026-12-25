@@ -1,0 +1,182 @@
+{
+  "purpose": "TRACE-205 (provisional): image placements on the public service pages (/services/<id>). No image file was added, generated, purchased, uploaded or edited for this slice. Every file already exists in the repository under an earlier slice; its origin, licence and approval for its original page are in the source manifest named on each row. What is new, and pending owner review, is each placement on a service page.",
+  "displayRules": [
+    "Every photo is captioned as representative; none is presented as a Mercurius provider, customer, home or completed job.",
+    "Hero photos carry descriptive alt text; closing and related-tile photos are decorative (empty alt) because adjacent text names them.",
+    "A related-service tile is shown only when that service is active in the catalog and has a reviewed photo in src/lib/providerProfile/serviceImagery.ts.",
+    "The design handoff's AI-generated mock-up screenshots are not used as assets."
+  ],
+  "approvalStatuses": [
+    "pending_owner_review",
+    "approved_by_owner",
+    "rejected_by_owner"
+  ],
+  "noImageFallback": "Each photo sits in a fixed-ratio frame on the secondary surface colour. If a file fails to load, the frame, caption, text and actions keep their place (captures house-cleaning-missing-images-*.jpg). To withdraw a related tile, remove the id from the entry's `related` list in src/lib/serviceDetail/registry.ts.",
+  "knownGaps": [
+    "House Cleaning closing photo (category-cleaning-card) is 960 px wide at most and is displayed up to 1216 px wide: soft on large screens. A wider reviewed crop is needed for final visual acceptance.",
+    "House Cleaning related tiles are Deep Cleaning, Trash Can Cleaning and Pest Control. The mock-up showed Window Cleaning and Move-In Cleaning, which have no reviewed service photo.",
+    "Pool Service hero uses the 16:9 illustrative service photo (960 px wide at most)."
+  ],
+  "placements": [
+    {
+      "page": "/services/lawn-mowing",
+      "slot": "hero",
+      "files": "public/images/homeowners/mosaic-lawn-care-tile-<width>.webp",
+      "sourceManifest": "docs/imagery/homeowners-imagery-manifest.json",
+      "caption": "Representative image",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/lawn-mowing",
+      "slot": "closing",
+      "files": "public/images/services-page/hero-home-banner-<width>.webp",
+      "sourceManifest": "docs/imagery/services-page-imagery-manifest.json",
+      "caption": "Representative image",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/lawn-mowing",
+      "slot": "related tile: shrub-hedge-trimming",
+      "files": "public/images/services/shrub-hedge-trimming-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative photos (one line for the group)",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/lawn-mowing",
+      "slot": "related tile: tree-trimming",
+      "files": "public/images/services/tree-trimming-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative photos (one line for the group)",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/lawn-mowing",
+      "slot": "related tile: irrigation-maintenance",
+      "files": "public/images/services/irrigation-maintenance-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative photos (one line for the group)",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/house-cleaning",
+      "slot": "hero",
+      "files": "public/images/homeowners/mosaic-house-cleaning-tile-<width>.webp",
+      "sourceManifest": "docs/imagery/homeowners-imagery-manifest.json",
+      "caption": "Representative image",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/house-cleaning",
+      "slot": "closing",
+      "files": "public/images/services-page/category-cleaning-card-<width>.webp",
+      "sourceManifest": "docs/imagery/services-page-imagery-manifest.json",
+      "caption": "Representative image",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/house-cleaning",
+      "slot": "related tile: deep-cleaning",
+      "files": "public/images/services/deep-cleaning-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative photos (one line for the group)",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/house-cleaning",
+      "slot": "related tile: trash-can-cleaning",
+      "files": "public/images/services/trash-can-cleaning-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative photos (one line for the group)",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/house-cleaning",
+      "slot": "related tile: pest-control",
+      "files": "public/images/services/pest-control-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative photos (one line for the group)",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/pool-service",
+      "slot": "hero",
+      "files": "public/images/services/pool-service-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative image",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/pool-service",
+      "slot": "closing",
+      "files": "public/images/homeowners/mosaic-pool-service-tile-<width>.webp",
+      "sourceManifest": "docs/imagery/homeowners-imagery-manifest.json",
+      "caption": "Representative image",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/pool-service",
+      "slot": "related tile: lawn-mowing",
+      "files": "public/images/services/lawn-mowing-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative photos (one line for the group)",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/pool-service",
+      "slot": "related tile: pest-control",
+      "files": "public/images/services/pest-control-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative photos (one line for the group)",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/pool-service",
+      "slot": "related tile: gutter-cleaning",
+      "files": "public/images/services/gutter-cleaning-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative photos (one line for the group)",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/handyman",
+      "slot": "hero",
+      "files": "public/images/homeowners/mosaic-handyman-tile-<width>.webp",
+      "sourceManifest": "docs/imagery/homeowners-imagery-manifest.json",
+      "caption": "Representative image",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/handyman",
+      "slot": "closing",
+      "files": "public/images/services-page/closing-home-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/services-page-imagery-manifest.json",
+      "caption": "Representative image",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/handyman",
+      "slot": "related tile: plumbing-repair",
+      "files": "public/images/services/plumbing-repair-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative photos (one line for the group)",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/handyman",
+      "slot": "related tile: painting-interior",
+      "files": "public/images/services/painting-interior-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative photos (one line for the group)",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "page": "/services/handyman",
+      "slot": "related tile: gutter-cleaning",
+      "files": "public/images/services/gutter-cleaning-wide-<width>.webp",
+      "sourceManifest": "docs/imagery/service-imagery-manifest.json",
+      "caption": "Representative photos (one line for the group)",
+      "approvalStatus": "pending_owner_review"
+    }
+  ]
+}

@@ -84,6 +84,18 @@ export function recurringPrice(service: Priced & Pick<Service, "availability">):
   return null;
 }
 
+/**
+ * TRACE-205: every recurring rate the service publishes, in the same order and words. The service
+ * page lists them all; the explorer's one recurring column shows the first.
+ */
+export function recurringPrices(service: Priced & Pick<Service, "availability">): PublicPriceCell[] {
+  if (availabilityOf(service) !== "fixed") return [];
+  return RECURRING.flatMap((option) => {
+    const value = option.read(service);
+    return positive(value) ? [cell(service, option.frequency, value, option.suffix)] : [];
+  });
+}
+
 export const NOT_OFFERED = "Not offered";
 /** A cell as one phrase, for accessible names: "From $120/visit (weekly)" or "Not offered". */
 export const priceText = (price: PublicPriceCell | null) => (price ? `${price.amount}${price.suffix}` : NOT_OFFERED);
