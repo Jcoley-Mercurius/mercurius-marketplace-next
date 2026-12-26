@@ -172,8 +172,10 @@ export function spotlightCandidates<T extends { id: string; name: string; bio: s
 
 /** The calendar day in Lee County, Florida, as a whole number of days, so every visitor sees the same business. */
 export function spotlightDay(now: Date): number {
-  const [year, month, day] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" })
-    .format(now).split("-").map(Number);
+  // Read by part, not by parsing a formatted string, so a browser's own date layout cannot matter.
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(now);
+  const part = (type: string) => Number(parts.find((item) => item.type === type)?.value);
+  const [year, month, day] = [part("year"), part("month"), part("day")];
   return Math.floor(Date.UTC(year, month - 1, day) / 86_400_000);
 }
 
@@ -184,7 +186,8 @@ export function spotlightFor<T extends { id: string; name: string; bio: string |
   day: number,
 ): T | null {
   const candidates = spotlightCandidates(providers, photos);
+  if (!Number.isFinite(day)) return null;
   return candidates.length ? candidates[((day % candidates.length) + candidates.length) % candidates.length] : null;
 }
 
-export const SPOTLIGHT_NOTE = "A different listed business each day, in alphabetical order. Not a ranking, a recommendation or a paid placement.";
+export const SPOTLIGHT_NOTE = "Listed businesses with an introduction and a photo of their work take turns here, one a day, in alphabetical order. Not a ranking, a recommendation or a paid placement.";

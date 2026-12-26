@@ -749,7 +749,7 @@ test("the spotlight shows one qualifying listed business a day, in alphabetical 
     "Explore by service", "Discover local businesses", "Find a professional", "Get to know your pro.", "Booking is opening by invitation.",
   ]);
   const spotlight = page.locator("[data-provider-spotlight]");
-  await expect(page.locator("[data-spotlight-note]")).toHaveText("A different listed business each day, in alphabetical order. Not a ranking, a recommendation or a paid placement.");
+  await expect(page.locator("[data-spotlight-note]")).toHaveText("Listed businesses with an introduction and a photo of their work take turns here, one a day, in alphabetical order. Not a ranking, a recommendation or a paid placement.");
   const id = (await spotlight.getAttribute("data-provider-spotlight"))!;
   await expect(spotlight.getByRole("link", { name: /^View profile/ })).toHaveAttribute("href", `/providers/${id}`);
   await expect(spotlight.locator('[data-cover="photo"]')).toHaveCount(1);

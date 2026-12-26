@@ -115,17 +115,21 @@ describe("the spotlight rotation (TRACE-207)", () => {
     expect(turn(-1)).toBe("cedar Repairs");
     expect(spotlightFor(listed, new Map(), 20_000)).toBeNull();
     expect(spotlightFor(listed, null, 20_000)).toBeNull();
+    expect(spotlightFor(listed, photos, Number.NaN)).toBeNull();
+    // One candidate is simply shown every day; the label says "take turns", not "a different one".
+    expect(spotlightFor([listed[1]], photos, 20_000)?.name).toBe("Alder Yard");
+    expect(spotlightFor([listed[1]], photos, 20_001)?.name).toBe("Alder Yard");
   });
 
   it("changes at midnight in Lee County, not in UTC", () => {
-    const evening = spotlightDay(new Date("2026-03-11T03:30:00Z")); // 10:30 pm on the 10th, Eastern
+    const evening = spotlightDay(new Date("2026-03-11T03:30:00Z")); // 11:30 pm on the 10th, Eastern (daylight time)
     const morning = spotlightDay(new Date("2026-03-11T04:30:00Z")); // 12:30 am on the 11th, Eastern (daylight time)
     expect(morning - evening).toBe(1);
     expect(spotlightDay(new Date("2026-03-11T16:00:00Z"))).toBe(morning);
   });
 
   it("says how the business was chosen and claims nothing else", () => {
-    expect(SPOTLIGHT_NOTE).toBe("A different listed business each day, in alphabetical order. Not a ranking, a recommendation or a paid placement.");
+    expect(SPOTLIGHT_NOTE).toBe("Listed businesses with an introduction and a photo of their work take turns here, one a day, in alphabetical order. Not a ranking, a recommendation or a paid placement.");
     const component = read("src/components/find-a-pro/ProviderSpotlight.tsx").replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
     expect(component).toContain("{SPOTLIGHT_NOTE}");
     expect(component).not.toMatch(/featured|sponsored|top[- ]rated|recommended|verified|book now|\bstars?\b/i);

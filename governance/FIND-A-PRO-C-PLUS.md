@@ -93,12 +93,14 @@ Left as recorded, not fixed: before the listing loads, an address carrying both 
 | Order | Business name, alphabetical (case-insensitive), then id for equal names. |
 | How often | One business per calendar day in Lee County (America/New_York). Every visitor sees the same business on the same day. The day number modulo the number of candidates picks the business, so a business joining or leaving the list shifts later turns. |
 | What is shown | Name, logo, the provider's own location text and introduction, up to three listed service names, its own service-linked photo, and "View profile". |
-| Label | "A different listed business each day, in alphabetical order. Not a ranking, a recommendation or a paid placement." |
+| Label | "Listed businesses with an introduction and a photo of their work take turns here, one a day, in alphabetical order. Not a ranking, a recommendation or a paid placement." |
 | Not used | Ratings, reviews, bookings, price, coverage, visitor location, search or filter, payment, any private or performance signal. |
 | Absent when | Nobody qualifies, or the photo read failed. The section is then not rendered; the rest of the page is unchanged. |
 | Grid | The business keeps its ordinary card. Search and filters do not change the spotlight. |
 
 No new read: it uses the listing and the service-linked photo read already made for the cards. No migration, ranking, analytics event or eligibility change. `/mds/find-a-pro-spotlight` remains as a gated review copy with a made-up business.
+
+**Label wording.** The label first read "A different listed business each day…". An independent review (2026-12-26, commit `fcabeee`, read-only, no blocking finding) pointed out that this is untrue when only one business qualifies and omitted the conditions for appearing. It now reads as in the table: businesses "take turns", which stays true with one candidate and when turns shift. The same review confirmed the rule, rendering, claims, data use and tests otherwise; its smaller points (date parts read without string parsing, a comment, this table) were corrected in the same commit.
 
 **For review:** a turn is not a guaranteed share: with the modulo rule, when the number of candidates changes the sequence shifts, so a business can occasionally repeat or wait longer. A fixed published calendar would need stored state and is not built.
 
