@@ -41,6 +41,11 @@ describe("the registry", () => {
     expect(headline("house-cleaning")).toBe("A cleaner home. More time for you.");
     expect(headline("pool-service")).toBe("A well-cared-for pool. More time to enjoy it.");
     expect(headline("handyman")).toBe("Get those home projects taken care of.");
+    expect(headline("lawn-fertilization")).toBe("A healthier lawn. A greener home.");
+    expect(headline("shrub-hedge-trimming")).toBe("Beautiful landscaping, thoughtfully maintained.");
+    expect(headline("mulching-bed-care")).toBe("Fresh beds. A more inviting home.");
+    expect(headline("pest-control")).toBe("More peace of mind at home.");
+    expect(headline("painting-interior")).toBe("A fresh look for the place you call home.");
   });
 
   it("gives every service its own complete, distinct content", () => {

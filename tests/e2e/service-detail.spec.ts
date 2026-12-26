@@ -344,6 +344,10 @@ test.describe("navigation", () => {
     for (const { id, name } of pages) {
       await page.getByRole("searchbox").fill(name);
       await expect(row(id).getByRole("link", { name: `${name}: view service`, exact: true }), id).toHaveAttribute("href", `/services/${id}`);
+      // Every link in the row (name, and each price or quote cell) goes to that page, and nowhere else.
+      const hrefs = await row(id).getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+      expect(hrefs.length, id).toBeGreaterThanOrEqual(2);
+      expect([...new Set(hrefs)], id).toEqual([`/services/${id}`]);
     }
     await page.getByRole("searchbox").fill("");
     // The page and the explorer show the same rate from the same response.
@@ -485,7 +489,9 @@ test.describe("Wave 3 pages, links and states (TRACE-210)", () => {
       expect(sources.filter((source) => source.includes(`/images/service-detail/${id}-closing-`)), id).toHaveLength(1);
       await loaded(page, "[data-service-detail] img");
       placements += await page.locator("[data-service-detail] img").count();
-      for (const caption of ["Representative image"]) await expect(page.locator("[data-service-detail]").getByText(caption, { exact: true }).first()).toBeVisible();
+      const captions = page.locator("[data-service-detail]").getByText("Representative image", { exact: true });
+      expect(await captions.count(), id).toBeGreaterThanOrEqual(2);
+      for (const caption of await captions.all()) await expect(caption, id).toBeVisible();
     }
     expect(placements).toBe(25);
     await page.locator('[data-related-service="house-cleaning"]').click();
@@ -522,8 +528,12 @@ test.describe("Wave 3 pages, links and states (TRACE-210)", () => {
   test("a Wave 3 page the catalog confirms is inactive is a 404 and loses its incoming tile; a failed read is not a 404", async ({ request }) => {
     await serverCatalog(request, "source=pricing&add=shrub-hedge-trimming&omit=pest-control");
     expect((await request.get("/services/pest-control")).status()).toBe(404);
-    const html = await (await request.get("/services/pool-service")).text();
-    expect(html.slice(html.indexOf("data-service-detail"), html.indexOf("<footer"))).not.toContain('href="/services/pest-control"');
+    const pool = await request.get("/services/pool-service");
+    expect(pool.status()).toBe(200);
+    const html = await pool.text();
+    const main = html.slice(html.indexOf("data-service-detail"), html.indexOf("<footer"));
+    expect(main).toContain('href="/services/lawn-mowing"');
+    expect(main).not.toContain('href="/services/pest-control"');
     await serverCatalog(request, "source=fail");
     const degraded = await request.get("/services/pest-control");
     expect(degraded.status()).toBe(200);

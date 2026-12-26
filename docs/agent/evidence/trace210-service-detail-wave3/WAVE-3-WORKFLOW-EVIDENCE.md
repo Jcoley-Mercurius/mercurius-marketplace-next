@@ -10,7 +10,7 @@ Companion to the trace record (`governance/SERVICE-DETAIL-PAGES-WAVE-3.md`), fil
 | Wave 3 candidate discovery, scope, mock-ups, placement review, founder visual decision | As supplied | Package of 2026-12-25; references not committed. |
 | Claude implementation package | Received | 2026-12-26 (UTC). |
 | Claude preflight/implementation | Completed, in draft PR | Base `main` `e015890`; head is the PR's head commit. Signed-out public observation of the five services and Plumbing Repair, 2026-12-26 02:18 UTC. |
-| Independent exact-commit review | Pending | |
+| Independent exact-commit review | Implementer-run independent review done on `2b793eb` (record §4b); Codex review still pending | Not a substitute for Codex |
 | Founder rendered acceptance / governed release | Pending | |
 | Production verification and post-wave review | Pending | |
 
@@ -29,13 +29,13 @@ Companion to the trace record (`governance/SERVICE-DETAIL-PAGES-WAVE-3.md`), fil
 | Distinct logical photo keys | 19 | 19 files in use: 10 new, 9 reused |
 | Production photo placements verified | 0/25 | 25/25 load and are counted in a browser test; 0 of the 10 new photos owner-approved |
 | Existing verified assets reused | Unknown | 9 photos across 15 placements (8 owner-approved; the Gutter Cleaning hero is still recorded as pending owner review from Wave 2) |
-| Newly created production assets | Unknown | 10 Higgsfield generations, 10 used, 0 regenerated; balance 585.46 → 574.21 credits |
+| Newly created production assets | Unknown | 10 Higgsfield generations, 10 used, 0 regenerated |
 | Placements missing, wrong crop, broken or unapproved rights | Unknown | 0 missing or broken; rights rest on the owner's statement, not verified by the implementer |
 | Time from handoff to preflight; elapsed/active time | Unknown | Not tracked |
-| Unit/browser/visual/a11y checks | Pending | `npm run check`: exit 0 (secret scan, lint 0 errors and 7 existing warnings, typecheck, unit 125 files / 2,381 tests, build). Playwright `service-detail services-page pricing.spec homeowners provider-directory provider-profile-route light-only early-access.spec`: 306 passed, 0 failed, 0 skipped. axe passes on the five new pages at 1440, 768, 390 and 320 px. |
+| Unit/browser/visual/a11y checks | Pending | `npm run check`: exit 0 (secret scan, lint 0 errors and 7 existing warnings, typecheck, unit 125 files / 2,385 tests, build), on the tree with `main` `e6da4cf` merged in. Playwright `service-detail services-page pricing.spec homeowners provider-directory provider-profile-route light-only early-access.spec`: 308 passed, 0 failed, 0 skipped. Analytics lane (`playwright.analytics.config.ts`): 29 passed. axe passes on the five new pages at 1440, 768, 390 and 320 px. |
 | Image rework after handoff | n/a | 0 image regenerations |
 | Rendered defects found before review | n/a | 1: the Shrub & Hedge Trimming headline ran off a 320 px screen; fixed and tested |
-| Independent review findings; rework cycles | Pending | Pending |
+| Independent review findings; rework cycles | Pending | Implementer-run review: 0 code blockers, 4 should-fix (all fixed), 5 notes; 1 rework cycle. Codex: pending |
 | Rendered visual exceptions | Pending | Record §4, X-4 and X-5 |
 | Release timestamp and commit/deployment; post-release checks | Pending | Pending |
 | Organic performance | Deferred | Separate scope |
@@ -52,4 +52,4 @@ Companion to the trace record (`governance/SERVICE-DETAIL-PAGES-WAVE-3.md`), fil
 
 ## Improvement review so far
 
-Reused unchanged: route, resolver, pricing panel, provider section, related status, footer, mosaic, Services and Pricing links, sitemap. Changed: registry entries; one headline class (long accents wrap); test fixtures. The 25-row matrix made the image gap exact before generation (10, not 19 or 25), and there was no image rework. The one defect found came from rendered 320 px captures, not from the matrix.
+Reused unchanged: route, resolver, pricing panel, provider section, related status, footer, mosaic, Services and Pricing links, sitemap. Changed: registry entries; one headline class (long accents wrap); test fixtures; and, separately, a readiness attribute on the analytics preferences button with one analytics test waiting for it (record §4a). The 25-row matrix made the image gap exact before generation (10, not 19 or 25), and there was no image rework. The one defect found came from rendered 320 px captures, not from the matrix.
