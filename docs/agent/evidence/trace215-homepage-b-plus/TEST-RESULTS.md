@@ -38,3 +38,12 @@ Safari, Firefox, a screen reader, a physical phone, manual 200%/400% zoom, `npm 
 | `npx playwright test home.spec.ts plan-builder.spec.ts early-access.spec.ts public-white-surfaces.spec.ts light-only.spec.ts` | 167 passed |
 
 The whole browser suite and the analytics lane were not re-run after the merge; CI runs them on the pull request.
+
+## After rebuilding the Cape Coral photo from the full-size copy
+
+| Command | Result |
+|---|---|
+| `npm run check` (same synthetic variables) | exit 0: secret scan passed; lint 0 errors, 7 warnings; typecheck clean; unit 127 files, 2,432 tests passed; build succeeded |
+| `npx playwright test home.spec.ts` | 40 passed |
+
+The after captures and `sharpness.txt` were retaken. `PERFORMANCE.md` was measured with the preview files; the aerial is lazy-loaded and below the first screen, so first-screen figures are unaffected, and its largest file is now 374 kB (2080 px, served to 2x screens).
