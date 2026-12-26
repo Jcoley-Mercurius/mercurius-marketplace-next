@@ -22,9 +22,11 @@ const service = (id: string, patch: Partial<Service> = {}): Service => ({
 const ready = (services: Service[]) => ({ loading: false, error: false, empty: false, services });
 
 describe("the registry", () => {
-  it("holds exactly the four approved catalog ids, which are the featured services", () => {
-    expect([...SERVICE_DETAIL_IDS]).toEqual(["lawn-mowing", "house-cleaning", "pool-service", "handyman"]);
-    expect([...SERVICE_DETAIL_IDS]).toEqual([...FEATURED_SERVICE_IDS]);
+  it("holds exactly the eight approved catalog ids: the featured services, then Wave 2", () => {
+    expect([...SERVICE_DETAIL_IDS]).toEqual(["lawn-mowing", "house-cleaning", "pool-service", "handyman", "deep-cleaning", "window-cleaning", "move-in-cleaning", "gutter-cleaning"]);
+    expect(SERVICE_DETAIL_IDS.slice(0, 4)).toEqual([...FEATURED_SERVICE_IDS]);
+    // Wave 3 and every other catalog service stay off the registry.
+    for (const id of ["lawn-fertilization", "shrub-hedge-trimming", "mulching-bed-care", "pest-control", "painting-interior", "plumbing-repair"]) expect(serviceDetailId(id)).toBeNull();
     expect(Object.keys(SERVICE_DETAIL_REGISTRY)).toEqual([...SERVICE_DETAIL_IDS]);
     const known = new Set(fallbackPublicCatalog().services.map((entry) => entry.id));
     for (const entry of entries) {
@@ -85,7 +87,8 @@ describe("routing", () => {
     }
     expect(serviceDetailHref("pool-service")).toBe("/services/pool-service");
     expect(serviceDetailHrefFor("handyman")).toBe("/services/handyman");
-    expect(serviceDetailHrefFor("gutter-cleaning")).toBeNull();
+    expect(serviceDetailHrefFor("gutter-cleaning")).toBe("/services/gutter-cleaning");
+    expect(serviceDetailHrefFor("pest-control")).toBeNull();
   });
 
   it("is not found for an unapproved id, whatever the catalog holds", () => {
@@ -102,7 +105,7 @@ describe("routing", () => {
     const page = resolveServiceDetail("pool-service", null);
     expect(page).toMatchObject({ status: "ready", catalog: "unavailable", name: "Pool Service" });
     // Only other reviewed pages are linked; a catalog row cannot be confirmed.
-    expect(page.status === "ready" && page.related.map(({ id, kind, href }) => ({ id, kind, href }))).toEqual([{ id: "lawn-mowing", kind: "page", href: "/services/lawn-mowing" }]);
+    expect(page.status === "ready" && page.related.map(({ id, kind, href }) => ({ id, kind, href }))).toEqual([{ id: "lawn-mowing", kind: "page", href: "/services/lawn-mowing" }, { id: "gutter-cleaning", kind: "page", href: "/services/gutter-cleaning" }]);
   });
 
   it("names the service as the catalog does and resolves related services from real catalog ids", () => {

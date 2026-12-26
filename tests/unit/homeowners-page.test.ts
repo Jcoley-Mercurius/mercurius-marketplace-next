@@ -1,5 +1,6 @@
 // TRACE-201: the /homeowners photos against their placement record, and the page's claims.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { serviceDetailHrefFor } from "@/lib/serviceDetail/routes";
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_UPDATE_PHOTO, HOMEOWNERS_CLOSING_IMAGE, HOMEOWNERS_HERO_IMAGE, LANDSCAPE_PAIR, LOCAL_PROFESSIONAL_IMAGE, MOSAIC_PHOTOS, MOSAIC_SERVICE_IDS } from "@/lib/homeownersPage/imagery";
 import { FEATURED_SERVICE_IDS } from "@/lib/servicesPage/catalog";
@@ -50,9 +51,10 @@ describe("/homeowners claims and behaviour", () => {
     expect(sources).toContain("Applications include license, insurance, and background-check documentation for Mercurius to review before a provider joins the network.");
   });
 
-  it("features the services /services features, each linked to its row there", () => {
+  it("features the services /services features, each linked to its reviewed page, or its row when it has none", () => {
     expect([...MOSAIC_SERVICE_IDS].sort()).toEqual([...FEATURED_SERVICE_IDS].sort());
-    expect(sources).toContain("href={`/services${serviceRowHref(id)}`}");
+    expect(sources).toContain("href={serviceDetailHrefFor(id) ?? `/services${serviceRowHref(id)}`}");
+    for (const id of MOSAIC_SERVICE_IDS) expect(serviceDetailHrefFor(id)).toBe(`/services/${id}`);
   });
 
   it("runs no script of its own: no client component, animation library, timer or pointer effect", () => {
