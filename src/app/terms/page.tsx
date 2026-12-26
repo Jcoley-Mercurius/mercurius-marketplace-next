@@ -73,7 +73,7 @@ export default function TermsPage() {
             <article className="rounded-3xl border border-border/40 bg-card px-6 py-2 shadow-xl shadow-foreground/[0.04] sm:px-8 md:px-12">
               <PolicySection id="about" title="1. About Mercurius">
                 <p>
-                  Mercurius (&quot;Mercurius,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) operates a managed home-services platform serving Cape Coral, Fort Myers, and select areas of Southwest Florida. The Platform helps homeowners request services and helps coordinate provider matching, scope, pricing, scheduling, status updates, and support.
+                  Mercurius (&quot;Mercurius,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) operates a managed home-services platform serving Lee County, Florida, including Cape Coral, Fort Myers and Lehigh Acres. The Platform helps homeowners request services and helps coordinate provider matching, scope, pricing, scheduling, status updates, and support.
                 </p>
                 <p>Mercurius is not the contractor performing the underlying home service. Services are performed by independent businesses or professionals (&quot;Service Providers&quot;).</p>
               </PolicySection>

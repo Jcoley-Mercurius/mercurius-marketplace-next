@@ -39,6 +39,8 @@ Recorded in MDS §3.4. It does not approve a site-wide token change.
 
 **Spotlight label and merge (2026-12-26).** Shown the reworded label, "Listed businesses with an introduction and a photo of their work take turns here, one a day, in alphabetical order. Not a ranking, a recommendation or a paid placement.", the owner answered, verbatim: "The new label wording is fine, keep it". Asked whether to merge PR #355 once CI is green and an independent review is clean, the owner answered, verbatim: "Yes please".
 
+**Public wording fixes and readiness target (2026-12-26).** Verbatim: "January 4 is a tentative readiness target, not an official launch date." "Fix the support hours and FAQ wording findings". "Fix the service-area and home page sourcing wording too". Findings and their state: `governance/LAUNCH-READINESS-FINDINGS.md`.
+
 ## Sourcing: requests awaiting a first offer — 2026-12-21
 
 Josh reviewed a draft spec for listing never-offered requests in the admin Sourcing queue and approved it on 2026-12-21 (America/New_York), recorded as [DEC-2026-105](DECISION-LOG.md). The decisions, verbatim:

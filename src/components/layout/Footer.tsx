@@ -64,7 +64,7 @@ export function Footer() {
               </div>
               <div className="flex items-center space-x-3 text-sm text-slate">
                 <MapPin className="h-4 w-4 text-sage-dark" />
-                <span>Cape Coral &amp; Fort Myers, FL</span>
+                <span>Lee County, Florida</span>
               </div>
             </div>
           </div>
