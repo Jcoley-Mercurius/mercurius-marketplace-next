@@ -50,7 +50,7 @@ export function ProviderDirectoryCard({
     data-provider-card={provider.id}
     className={cn("flex h-full min-w-0 flex-col overflow-hidden rounded-xl bg-card ring-1 ring-border-strong", anchorId && "scroll-mt-28")}
   >
-    <ProviderCover name={provider.name} logoUrl={provider.logo_url} photo={photo} className="border-b border-border" />
+    <ProviderCover name={provider.name} logoUrl={provider.logo_url} photo={photo} lazy className="border-b border-border" />
     <div className="flex flex-1 flex-col p-4 sm:p-6">
       <Heading className="text-[1.375rem] font-semibold leading-7 text-foreground [overflow-wrap:anywhere] sm:text-2xl sm:leading-[1.875rem]">{card ? card.offer.name : provider.name}</Heading>
       {card && <p className="mt-2 text-base font-medium leading-[1.375rem] text-foreground [overflow-wrap:anywhere]">{provider.name}</p>}

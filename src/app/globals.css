@@ -674,6 +674,18 @@
     background: var(--surface-band-cream);
   }
 
+  /* Founder direction 2026-12-26 (MDS 3.4): the redesigned public pages sit on pure white.
+     Scoped to the page that opts in; the site-wide background and card tokens are unchanged
+     and their change is a separately reviewed slice. The dark theme keeps its own surfaces. */
+  .public-white {
+    --color-background: var(--surface-band-white);
+    background: var(--surface-band-white);
+  }
+
+  :root:not(.dark) .public-white {
+    --color-card: var(--surface-band-white);
+  }
+
   .band-gray {
     background: var(--surface-band-gray);
   }
