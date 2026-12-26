@@ -1,16 +1,17 @@
 // Generates the static /services photos (TRACE-161, TRACE-199) and, with --set=how-it-works,
-// --set=homeowners, --set=vendors or --set=find-a-pro, the /how-it-works (TRACE-200), /homeowners
-// (TRACE-201), /vendors (TRACE-202) and /providers (TRACE-206) photos from reviewed source
-// files, following the provider-profile pipeline (scripts/build-service-imagery.mjs): it reads
+// --set=homeowners, --set=vendors, --set=find-a-pro or --set=home, the /how-it-works (TRACE-200),
+// /homeowners (TRACE-201), /vendors (TRACE-202), /providers (TRACE-206) and home page (TRACE-215)
+// photos from reviewed source files, following the provider-profile pipeline (scripts/build-service-imagery.mjs): it reads
 // docs/imagery/<set>-imagery-manifest.json, refuses a source whose SHA-256 differs from the
 // recorded one, and never enlarges a source.
 //
-//   node scripts/build-services-page-imagery.mjs [--set=how-it-works|homeowners|vendors|find-a-pro] <directory holding <key>.img source files> [key ...]
+//   node scripts/build-services-page-imagery.mjs [--set=how-it-works|homeowners|vendors|find-a-pro|home] <directory holding <key>.img source files> [key ...]
 //
 // With keys, only those photos are built; without, every photo in the manifest.
 //
 // Output names must stay in step with src/lib/servicesPage/imagery.ts, src/lib/howItWorks/imagery.ts,
-// src/lib/homeownersPage/imagery.ts, src/lib/vendorsPage/imagery.ts and src/lib/findAPro/imagery.ts.
+// src/lib/homeownersPage/imagery.ts, src/lib/vendorsPage/imagery.ts, src/lib/findAPro/imagery.ts
+// and src/lib/homePage/imagery.ts.
 import { createHash } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -59,11 +60,19 @@ const CROPS_BY_ROLE = {
     { name: "wide", ratio: 21 / 9, widths: [960, 1440, 1920, 2880], quality: 62 },
     { name: "banner", ratio: 3 / 2, widths: [640, 960, 1280], quality: 62 },
   ],
+  // Home page (TRACE-215). Each source is resized at its own proportions and never cropped here:
+  // the page crops with the approved object positions (docs/imagery/home-imagery-manifest.json).
+  "home-4x3": [{ name: "full", ratio: 1448 / 1086, widths: [480, 768, 1080, 1448], quality: 76 }],
+  "home-3x2": [{ name: "full", ratio: 3 / 2, widths: [480, 768, 1080, 1536], quality: 76 }],
+  // The two 766 px sources: the largest file keeps every source pixel.
+  "home-3x2-small": [{ name: "full", ratio: 766 / 510, widths: [384, 576, 766], quality: 84 }],
+  // The Cape Coral aerial (CC BY 2.0), from the owner-supplied 2576 px copy of the Commons original.
+  "home-aerial": [{ name: "full", ratio: 4 / 3, widths: [640, 960, 1440, 2080], quality: 76 }],
 };
 
 const args = process.argv.slice(2);
 const set = args.find((arg) => arg.startsWith("--set="))?.slice("--set=".length) ?? "services-page";
-if (!["services-page", "how-it-works", "homeowners", "vendors", "find-a-pro"].includes(set)) throw new Error(`Unknown photo set: ${set}.`);
+if (!["services-page", "how-it-works", "homeowners", "vendors", "find-a-pro", "home"].includes(set)) throw new Error(`Unknown photo set: ${set}.`);
 const [sourceDir, ...keys] = args.filter((arg) => !arg.startsWith("--set="));
 if (!sourceDir) throw new Error("Pass the directory that holds the reviewed source files.");
 const outputDir = path.resolve("public/images", set);

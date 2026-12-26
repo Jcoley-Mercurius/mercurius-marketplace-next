@@ -13,7 +13,21 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
-## Plan Builder 2.0, Concept C+ direction — 2026-12-26
+## Homepage 2.0 B+ composition and photography — 2026-12-26
+
+Recorded from the handoff package the owner supplied with the implementation instruction for TRACE-215 (provisional). The implementer did not witness these statements; they are quoted as the handoff's decision record (`slice-state.json`) gives them.
+
+- **HP2-D01, B+ composition and design.** Verbatim as recorded: "I approve the B+."
+- **HP2-D02, the ten-image photography collection and the updated visuals.** Verbatim as recorded: "Approved !"
+- **Implementation instruction (2026-12-26), verbatim:** "Please follow implementation prompt."
+
+Covered: the composition, section order, copy direction and the ten images in their fourteen placements, as recorded in [`docs/imagery/home-imagery-manifest.json`](../docs/imagery/home-imagery-manifest.json) and [the record](HOMEPAGE-B-PLUS.md).
+
+**Open items (2026-12-26, after the draft PR #364 report), verbatim:** "Yes please request and I approve the other photos and open items." Said in answer to the report's list of open items. The implementer reads this as: (a) go-ahead to request network access to Wikimedia Commons for the Cape Coral original; (b) acceptance of the nine generated images for this page, including the commercial-use item raised for them, on the owner's own authority (the implementer has not read the generation account's terms); (c) acceptance of the two 766 px photos as measured; (d) acceptance of the area wording (record D-1) and deviations D-2 to D-8; (e) acceptance that the Geist and canonical-link findings stay outside this slice. That reading is the implementer's; the owner may correct it.
+
+**Merge (2026-12-26), verbatim:** "Yes please fix any issue and merge once green." Said in answer to the report that the photo gate was closed and that Codex review and the release decision remained. This is the owner's instruction to merge PR #364 once CI is green, which releases it (DEC-2026-037). Given before Codex review, which remains owed along with the trace number; Safari, Firefox, a screen reader, a physical phone and manual zoom were not checked.
+
+On the images: the owner supplied the Cape Coral file in the conversation the same day (2576×1932 as received) and the page is rebuilt from it. The images remain representative; this approval does not allow them to be presented as a Mercurius provider, customer, home or completed job.
 
 Recorded from the implementation handoff the owner supplied in the implementation conversation (TRACE-214, provisional), and from the owner's instruction there, verbatim: "Please follow the implementation prompt."
 

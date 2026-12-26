@@ -1,0 +1,334 @@
+{
+  "purpose": "Provenance and review record for the images on the home page (TRACE-215, Homepage 2.0 B+). The founder approved these ten images and their placements on 2026-12-26 (handoff approvals HP2-D01 and HP2-D02). Nine were generated for this page and are representative only; one is a credited photograph of Cape Coral. Fourteen placements at desktop widths (the four service images repeat as thumbnails in the Plan Builder example) and ten on phones.",
+  "displayRules": {
+    "restrictions": "The nine generated images are representative only. They are never presented as a Mercurius provider, a provider's team, completed work, a customer, a real person or a home Mercurius has served, and never beside a listed business's name.",
+    "delivery": "Each source is resized at its own proportions (scripts/build-services-page-imagery.mjs --set=home) and cropped on the page with the object position recorded per placement. Only the hero loads eagerly with high priority; every other image is lazy. Every image box reserves its aspect ratio.",
+    "captions": "Hero, managed experience and vendor: 'Representative imagery'. Service tiles: 'Representative imagery. Service availability varies by area and provider.' Provider section: 'Representative image; not a listed provider.' The aerial carries its credit. The closing image is decorative.",
+    "altText": "Service tiles, plan thumbnails and the closing image have empty alt text: the service name or the heading beside them carries the meaning."
+  },
+  "generation": {
+    "tool": "OpenAI ImageGen (per the handoff asset manifest)",
+    "suppliedOn": "2026-12-26",
+    "licence": "Commercial-use terms of the generating account were not verified by the implementer; the owner confirms them before release.",
+    "sourceFiles": "Supplied in the Homepage 2.0 B+ handoff package under assets/; not committed. The build checks each SHA-256 against this record."
+  },
+  "approvalStatuses": [
+    "pending_owner_review",
+    "approved_by_owner",
+    "rejected_by_owner"
+  ],
+  "assets": [
+    {
+      "key": "hero",
+      "role": "home-4x3",
+      "altText": "A service professional holding a tablet talks with a homeowner outside a white home with palms and tropical planting.",
+      "sourceLibrary": "OpenAI ImageGen (AI-generated), newly generated for the home page",
+      "handoffFile": "assets/flagship-hero.webp",
+      "sourceDimensions": "1448x1086",
+      "sourceSha256": "524c5c5a890b5b94688f43c424242402afe7d0762bb3f4a72d6b19f9de856435",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placements": [
+        {
+          "id": "HP45-01",
+          "where": "Hero",
+          "desktopBox": "7:5",
+          "mobileBox": "5:3",
+          "desktopObjectPosition": "64% 50%",
+          "mobileObjectPosition": "57% 25%"
+        }
+      ],
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-26",
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
+    },
+    {
+      "key": "service-lawn-care",
+      "role": "home-3x2",
+      "altText": "",
+      "sourceLibrary": "OpenAI ImageGen (AI-generated), newly generated for the home page",
+      "handoffFile": "assets/service-lawn-care.webp",
+      "sourceDimensions": "1536x1024",
+      "sourceSha256": "d9036d7d35c8375681eb9a113ead5f167940984b87bc534c03dd750abbfb85bb",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placements": [
+        {
+          "id": "HP45-02",
+          "where": "Service mosaic, lawn tile",
+          "desktopBox": "4:3",
+          "mobileBox": "4:3",
+          "desktopObjectPosition": "42% 50%",
+          "mobileObjectPosition": "50% 50%"
+        },
+        {
+          "id": "HP45-11",
+          "where": "Plan preview thumbnail (desktop only)",
+          "desktopBox": "4:3",
+          "mobileBox": "not shown",
+          "desktopObjectPosition": "50% 50%",
+          "mobileObjectPosition": "n/a"
+        }
+      ],
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-26",
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
+    },
+    {
+      "key": "service-house-cleaning",
+      "role": "home-3x2-small",
+      "altText": "",
+      "sourceLibrary": "OpenAI ImageGen (AI-generated), newly generated for the home page",
+      "handoffFile": "assets/service-house-cleaning.webp",
+      "sourceDimensions": "766x510",
+      "sourceSha256": "7df28cea9347e897e0a329b7b84616e9234363795d3b64534d8cdbe81663b1fb",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placements": [
+        {
+          "id": "HP45-03",
+          "where": "Service mosaic, cleaning tile",
+          "desktopBox": "21:10",
+          "mobileBox": "4:3",
+          "desktopObjectPosition": "51% 25%",
+          "mobileObjectPosition": "50% 50%"
+        },
+        {
+          "id": "HP45-12",
+          "where": "Plan preview thumbnail (desktop only)",
+          "desktopBox": "4:3",
+          "mobileBox": "not shown",
+          "desktopObjectPosition": "50% 50%",
+          "mobileObjectPosition": "n/a"
+        }
+      ],
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-26",
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
+    },
+    {
+      "key": "service-pool",
+      "role": "home-3x2-small",
+      "altText": "",
+      "sourceLibrary": "OpenAI ImageGen (AI-generated), newly generated for the home page",
+      "handoffFile": "assets/service-pool.webp",
+      "sourceDimensions": "766x510",
+      "sourceSha256": "8a2e3471e5842f0caea654e7d147722323070d6d32476811b404e4b1cca63916",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placements": [
+        {
+          "id": "HP45-04",
+          "where": "Service mosaic, pool tile",
+          "desktopBox": "21:10",
+          "mobileBox": "4:3",
+          "desktopObjectPosition": "50% 35%",
+          "mobileObjectPosition": "50% 50%"
+        },
+        {
+          "id": "HP45-14",
+          "where": "Plan preview thumbnail (desktop only)",
+          "desktopBox": "4:3",
+          "mobileBox": "not shown",
+          "desktopObjectPosition": "50% 50%",
+          "mobileObjectPosition": "n/a"
+        }
+      ],
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-26",
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
+    },
+    {
+      "key": "service-handyman",
+      "role": "home-3x2",
+      "altText": "",
+      "sourceLibrary": "OpenAI ImageGen (AI-generated), newly generated for the home page",
+      "handoffFile": "assets/service-handyman.webp",
+      "sourceDimensions": "1536x1024",
+      "sourceSha256": "74a25847546a4b9660fcf740a4c684d3e9e59a36a65f6e6985a1dfe7fd0e11cd",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placements": [
+        {
+          "id": "HP45-05",
+          "where": "Service mosaic, handyman tile",
+          "desktopBox": "19:10",
+          "mobileBox": "4:3",
+          "desktopObjectPosition": "50% 47%",
+          "mobileObjectPosition": "50% 50%"
+        },
+        {
+          "id": "HP45-13",
+          "where": "Plan preview thumbnail (desktop only)",
+          "desktopBox": "4:3",
+          "mobileBox": "not shown",
+          "desktopObjectPosition": "50% 50%",
+          "mobileObjectPosition": "n/a"
+        }
+      ],
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-26",
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
+    },
+    {
+      "key": "managed-experience",
+      "role": "home-3x2",
+      "altText": "Two people relaxing with coffee on a screened lanai that looks onto a garden.",
+      "sourceLibrary": "OpenAI ImageGen (AI-generated), newly generated for the home page",
+      "handoffFile": "assets/managed-experience.webp",
+      "sourceDimensions": "1536x1024",
+      "sourceSha256": "d7d5a61af3eb5a7e113d56a2793aee4bc22ed00de0684fc112a9a1856b77b0a4",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placements": [
+        {
+          "id": "HP45-06",
+          "where": "More than finding a pro.",
+          "desktopBox": "10:7",
+          "mobileBox": "9:5",
+          "desktopObjectPosition": "55% 50%",
+          "mobileObjectPosition": "50% 50%"
+        }
+      ],
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-26",
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
+    },
+    {
+      "key": "local-professionals",
+      "role": "home-3x2",
+      "altText": "A service professional writing on a clipboard beside an open vehicle packed with supplies.",
+      "sourceLibrary": "OpenAI ImageGen (AI-generated), newly generated for the home page",
+      "handoffFile": "assets/local-professionals-editorial.webp",
+      "sourceDimensions": "1536x1024",
+      "sourceSha256": "816f4a5ce0162fdc7f82ea169f6b9844fd1264064c26ef417168ba51efc0d14b",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placements": [
+        {
+          "id": "HP45-07",
+          "where": "Meet the people behind the work.",
+          "desktopBox": "3:2",
+          "mobileBox": "23:10",
+          "desktopObjectPosition": "55% 50%",
+          "mobileObjectPosition": "55% 13%"
+        }
+      ],
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-26",
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
+    },
+    {
+      "key": "cape-coral-aerial",
+      "role": "home-aerial",
+      "altText": "Aerial view of Cape Coral, Florida: a grid of streets and canals beside open water.",
+      "sourceLibrary": "Wikimedia Commons (photograph)",
+      "handoffFile": "assets/cape-coral-aerial-preview.jpg (review preview, superseded). Built from the owner-supplied copy of the Commons file, 2026-12-26.",
+      "sourceDimensions": "2576x1932",
+      "sourceSha256": "6af5442ca700dfbb3529d2950985f1545c53a659e76b995c55da0dac4832694b",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placements": [
+        {
+          "id": "HP45-08",
+          "where": "Local by design.",
+          "desktopBox": "35:12",
+          "mobileBox": "5:2",
+          "desktopObjectPosition": "50% 50%",
+          "mobileObjectPosition": "43% 50%"
+        }
+      ],
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-26",
+      "productionGate": "Closed 2026-12-26 with one recorded difference: the build source is the copy the owner supplied in the implementation conversation, 2576x1932, which is the same photograph as the Commons original (2816x2112) reduced and re-encoded in transit, so it does not match the Commons SHA-1. It matches the approved preview (mean difference 0.7 of 255 at 200x150). Largest file needed on the page is 1950 px.",
+      "author": "David Wilson",
+      "title": "Cape Coral, Florida (2017)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cape_Coral,_Florida.jpg",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "attribution": "Shown on the page as: “Cape Coral, Florida” by David Wilson, CC BY 2.0, cropped and resized; the title links to the source and the licence name to the licence.",
+      "originalDimensions": "2816x2112 (Commons file record, confirmed 2026-12-26)",
+      "originalSha1": "4fa4aa9608d0583d7dd8b231109072494d5a9679",
+      "sourceVerification": "2026-12-26, Wikimedia Commons file record: title \"Cape Coral, Florida\", author David Wilson, licence CC BY 2.0 (Creative Commons Attribution 2.0), attribution required, taken 2017-02-10, credited there to the author's Flickr photo 44302281040.",
+      "previewSha256": "5050f57edd6523f2e225fe6ba27a81fe678d6bc71bbd1b4ba7f2a2ebedeb5c78"
+    },
+    {
+      "key": "vendor-recruitment",
+      "role": "home-3x2",
+      "altText": "Two service professionals reviewing a clipboard beside a white work van outside a home.",
+      "sourceLibrary": "OpenAI ImageGen (AI-generated), newly generated for the home page",
+      "handoffFile": "assets/vendor-recruitment.webp",
+      "sourceDimensions": "1536x1024",
+      "sourceSha256": "cf6a275c9d31270bf6b10ded3065ee58793c8f0d882062fc6a8c721789c914e7",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placements": [
+        {
+          "id": "HP45-09",
+          "where": "Reach local homeowners, grow on your terms.",
+          "desktopBox": "5:3",
+          "mobileBox": "9:5",
+          "desktopObjectPosition": "55% 32%",
+          "mobileObjectPosition": "57% 22%"
+        }
+      ],
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-26",
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
+    },
+    {
+      "key": "closing-home",
+      "role": "home-3x2",
+      "altText": "",
+      "sourceLibrary": "OpenAI ImageGen (AI-generated), newly generated for the home page",
+      "handoffFile": "assets/closing-home.webp",
+      "sourceDimensions": "1536x1024",
+      "sourceSha256": "d8b33f17f019b60de3b16e4e0531507caa96fc522701f617dce6f258a264fb2e",
+      "focalPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1,
+      "placements": [
+        {
+          "id": "HP45-10",
+          "where": "Closing panel",
+          "desktopBox": "2:1",
+          "mobileBox": "11:4",
+          "desktopObjectPosition": "50% 50%",
+          "mobileObjectPosition": "50% 50%"
+        }
+      ],
+      "approvalStatus": "approved_by_owner",
+      "approvedOn": "2026-12-26",
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
+    }
+  ]
+}
