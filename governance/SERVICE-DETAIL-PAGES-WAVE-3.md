@@ -96,6 +96,8 @@ Synthetic fixtures only; no hosted read or write beyond the signed-out public ob
 
 ## 7. Open before release
 
+**Release authorisation, 2026-12-26:** asked whether to waive the Codex review and merge or keep holding, the owner answered "Yes please commit and merge". The pull request is merged to `main` on that instruction once CI is green on its head. The Codex exact-commit review did not happen before release and remains owed after it, with the trace number confirmation; the implementer-run review in §4b is not a substitute.
+
 **Owner decisions, 2026-12-26:** all ten new photos and the copy for the five pages are approved (owner message: "All 10 photos and copy approved, hold for Codex"). That closes X-2 and X-3 and accepts the copy points listed below as written. The pull request is held for Codex; no release is authorised yet.
 
 Copy points raised in review for the owner to accept or change: "More peace of mind at home." (Pest Control headline); "A healthier lawn. A greener home." (Lawn Fertilization headline); "A technician" in the Pest Control image description; whether the Lawn Fertilization overview should mention local seasonal fertilizer rules (not verified by the implementer). Photos are approved by number from `contact-sheet-new-production-photos.jpg` (1 to 10).

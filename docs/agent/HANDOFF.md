@@ -1,10 +1,10 @@
 # Service detail pages, Wave 3 (TRACE-211, provisional) — 2026-12-26
 
-- **Base:** `main` `e015890` (after Wave 2, #354), with `main` `aeca2e6` (through Early Access, #356) merged in; draft PR, not merged. Display and discovery only; no migration.
+- **Base:** `main` `e015890` (after Wave 2, #354), with `main` `aeca2e6` (through Early Access, #356) merged in; PR #357, merged on the owner's release instruction of 2026-12-26. Display and discovery only; no migration.
 - **Done:** `lawn-fertilization`, `shrub-hedge-trimming`, `mulching-bed-care`, `pest-control`, `painting-interior` added to the reviewed registry (thirteen pages); five incoming related links upgraded; long headline accents wrap. [Record](../../governance/SERVICE-DETAIL-PAGES-WAVE-3.md), [evidence register](evidence/trace211-service-detail-wave3/WAVE-3-WORKFLOW-EVIDENCE.md), [asset matrix](evidence/trace211-service-detail-wave3/ASSET-READINESS-MATRIX.csv).
 - **Also:** the intermittent `analytics-privacy` failure was traced to a click before the page is interactive under `next dev`; the preferences button now signals readiness and the test waits (record §4a).
 - **Images:** 25 placements: 15 reuse existing photos, 10 generated with Higgsfield on the owner's instruction, owner-approved 2026-12-26 ([manifest](../imagery/service-detail-imagery-manifest.json)).
-- **Open:** held for Codex exact-commit review and trace number (owner instruction 2026-12-26; copy and photos are approved); founder acceptance and separate release authorisation (merge releases, DEC-2026-037).
+- **Open:** released without the Codex exact-commit review on the owner's instruction; that review and the trace number confirmation are owed after release. Not checked: Safari, Firefox, screen reader. A timing race in `tests/e2e/services-page.spec.ts:352` (pre-existing on `main`) is noted on the PR.
 
 # Early access page, A+ Premium Welcome (TRACE-210, provisional) — 2026-12-26
 

@@ -11,7 +11,7 @@ Companion to the trace record (`governance/SERVICE-DETAIL-PAGES-WAVE-3.md`), fil
 | Claude implementation package | Received | 2026-12-26 (UTC). |
 | Claude preflight/implementation | Completed, in draft PR | Base `main` `e015890`; head is the PR's head commit. Signed-out public observation of the five services and Plumbing Repair, 2026-12-26 02:18 UTC. |
 | Independent exact-commit review | Implementer-run independent review done on `2b793eb` (record §4b); Codex review still pending | Not a substitute for Codex |
-| Founder rendered acceptance / governed release | Pending | |
+| Founder rendered acceptance / governed release | Owner release instruction 2026-12-26 ("Yes please commit and merge"), without Codex review | PR #357 |
 | Production verification and post-wave review | Pending | |
 
 ## Comparable measurement record
