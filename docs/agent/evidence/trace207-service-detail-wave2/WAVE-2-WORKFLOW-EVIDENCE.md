@@ -43,10 +43,10 @@ Companion to the Marketplace trace record (`governance/SERVICE-DETAIL-PAGES-WAVE
 
 | Service | Supply verified | Final copy | Production imagery/rights | Exact links | Rendered QA | Release |
 |---|---|---|---|---|---|---|
-| Deep Cleaning | Public observation: published one-time rate | Drafted, owner approval pending | Generated, owner-approved 2026-12-26; rights per owner's statement | Pass (fixture) | Captured at 1440/768/390/320 | Pending |
-| Window Cleaning | Public observation: quote available | Drafted, owner approval pending | Generated, owner-approved 2026-12-26; rights per owner's statement | Pass (fixture) | Captured at 1440/768/390/320 | Pending |
-| Move-In Cleaning | Public observation: published one-time rate | Drafted, owner approval pending | Generated, owner-approved 2026-12-26; rights per owner's statement | Pass (fixture) | Captured at 1440/768/390/320 | Pending |
-| Gutter Cleaning | Public observation: quote available | Drafted, owner approval pending | Generated, owner-approved 2026-12-26; rights per owner's statement | Pass (fixture) | Captured at 1440/768/390/320 | Pending |
+| Deep Cleaning | Public observation: published one-time rate | Owner-approved 2026-12-26 | Generated, owner-approved 2026-12-26; rights per owner's statement | Pass (fixture) | Captured at 1440/768/390/320 | Pending |
+| Window Cleaning | Public observation: quote available | Owner-approved 2026-12-26 | Generated, owner-approved 2026-12-26; rights per owner's statement | Pass (fixture) | Captured at 1440/768/390/320 | Pending |
+| Move-In Cleaning | Public observation: published one-time rate | Owner-approved 2026-12-26 | Generated, owner-approved 2026-12-26; rights per owner's statement | Pass (fixture) | Captured at 1440/768/390/320 | Pending |
+| Gutter Cleaning | Public observation: quote available | Owner-approved 2026-12-26 | Generated, owner-approved 2026-12-26; rights per owner's statement | Pass (fixture) | Captured at 1440/768/390/320 | Pending |
 
 ## Post-wave improvement review
 
