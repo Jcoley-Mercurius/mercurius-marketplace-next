@@ -1,3 +1,10 @@
+# Geist applied site-wide (TRACE-216, provisional) — 2026-12-26
+
+- **Base:** `main` `3989e55` (PR #364, Homepage 2.0 B+, merged and deployed 2026-12-26).
+- **Done:** the Geist font variables moved from `<body>` to `<html>` in `src/app/layout.tsx`, so the theme's `--font-sans` and `--font-display` resolve. Before, every page rendered in the system font. No token or component changed. Spec: `tests/e2e/typeface.spec.ts`.
+- **Reach:** every route, portals included (same root layout); the owner asked for public pages, and the cause cannot be fixed for those alone without leaving the portals on the fallback.
+- **Open:** the checked-in visual baselines (`brand`, `mds`, `request` snapshots) predate the change; CI does not run them. Safari and Firefox not checked. Codex review and trace number owed.
+
 # Home page, Homepage 2.0 B+ (TRACE-215, provisional) — 2026-12-26
 
 - **Base:** `main` `f4ac6e7` (PR #362, TRACE-213); branch `claude/festive-ritchie-wodjsn`; draft PR. Presentation and discovery on `/` only; no migration.

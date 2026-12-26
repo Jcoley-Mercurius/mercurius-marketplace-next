@@ -83,7 +83,7 @@ Ten approved assets, fourteen placements from 1024 px (the four service photos r
 
 ## 6. Findings outside this slice
 
-- **Geist is not applied on public pages (pre-existing, site-wide).** `--font-sans` is declared in `@theme` (on `:root`) as `var(--font-geist-sans)`, but that variable is set on `<body>`, so it does not resolve and text falls back to the system stack. Measured on `/`, `/services` and `/vendors`, on the base commit as well; the font file is downloaded and unused. Fixing it changes type on every page and its visual baselines, so it is not done here. **Decision needed:** a separate shared-shell slice.
+- **Geist is not applied on public pages (pre-existing, site-wide).** `--font-sans` is declared in `@theme` (on `:root`) as `var(--font-geist-sans)`, but that variable is set on `<body>`, so it does not resolve and text falls back to the system stack. Measured on `/`, `/services` and `/vendors`, on the base commit as well; the font file is downloaded and unused. Fixing it changes type on every page and its visual baselines, so it was not done in this slice. Fixed separately on the owner's instruction of 2026-12-26 (TRACE-216).
 - `public/how-it-works-pro.jpg` and `public/warranty-illustration.webp` may no longer be referenced. Left in place.
 - `npm run check` needs `NEXT_PUBLIC_SUPABASE_URL` for its build step; without it the build stops (same on the base commit).
 

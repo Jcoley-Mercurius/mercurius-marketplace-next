@@ -26,8 +26,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}>
+    // The font variables sit on <html>: the theme's --font-sans and --font-display are declared on
+    // :root and read --font-geist-sans there. Set on <body>, it did not resolve and text fell back
+    // to the system font (TRACE-216).
+    <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <body className="antialiased">
         <a href="#main-content" className="skip-link">Skip to main content</a>
         <MotionProvider>
           <ThemeProvider>

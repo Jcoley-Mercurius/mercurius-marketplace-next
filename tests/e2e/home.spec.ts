@@ -422,6 +422,7 @@ test("the page is white, with navy for early access and green for the plan and v
   expect(await colour(page.locator("html"), "color-scheme")).toContain("light");
   // Type comes from the shared shell: the page sets no family of its own.
   expect(await colour(page.getByRole("heading", { level: 1 }), "font-family")).toBe(await colour(page.getByRole("banner"), "font-family"));
+  expect(await colour(page.getByRole("heading", { level: 1 }), "font-family")).toMatch(/^"?GeistSans/);
 });
 
 test("nothing on the page moves by itself, with or without reduced motion", async ({ browser }) => {
