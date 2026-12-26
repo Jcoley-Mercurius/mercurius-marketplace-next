@@ -3,7 +3,7 @@
 **Owner instruction (2026-12-26):** implement the Wave 2 package (implementation prompt, master template, four approved full-page mock-ups, workflow evidence register): four more reviewed service pages on the existing route and template, with connected navigation, and return a draft PR for independent review and founder acceptance before release.
 **Status:** implemented in a draft pull request. Not merged, not released, no hosted change. Display and discovery only: no migration, dependency, price logic, fee, eligibility rule, RPC, RLS, checkout, request or booking change.
 **Trace number:** TRACE-206 is the next free number and is provisional until Codex confirms it. It extends TRACE-205 ([record](SERVICE-DETAIL-PAGES.md)), which stays the description of the route, template and rules.
-**Base:** `main` `f447ffc`.
+**Base:** `main` `3ce0d66`.
 
 ## 1. Preflight and admission
 
