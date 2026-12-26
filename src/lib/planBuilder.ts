@@ -1,5 +1,6 @@
 // TRACE-165: presentation logic for the dedicated Plan Builder page (/plan-builder).
-// Record: governance/PLAN-BUILDER-PAGE.md. Nothing here prices, matches or admits a request:
+// TRACE-214 (provisional): Plan Builder 2.0, Concept C+, adds display grouping and catalog filters.
+// Records: governance/PLAN-BUILDER-PAGE.md, governance/PLAN-BUILDER-C-PLUS.md. Nothing here prices, matches or admits a request:
 // the catalog and `find_public_eligible_providers` supply what is shown, and the request and
 // checkout commands decide what can be booked.
 
@@ -23,6 +24,9 @@ export type PlanService = {
   descriptor: string;
   icon: string;
   tags: string[];
+  /** Presentation only (TRACE-214): the catalog category and its "popular" flag. Not in the request draft. */
+  categoryId: string;
+  popular: boolean;
   availability: PlanAvailability;
   defaultFrequency: PricingFrequency;
   frequencies: PricingFrequency[];
@@ -61,6 +65,8 @@ export function toPlanService(service: Service): PlanService {
     descriptor: service.descriptor,
     icon: service.icon,
     tags: service.tags ?? [],
+    categoryId: service.categoryId,
+    popular: Boolean(service.popular),
     availability: availability === "fixed" && priced.length === 0 ? "quote" : availability,
     defaultFrequency: frequencies.includes(service.defaultFrequency) ? service.defaultFrequency : frequencies[0],
     frequencies,
@@ -160,6 +166,61 @@ export function planTotals(lines: readonly PlanLine[]): PlanTotals {
     unavailable,
     pending,
   };
+}
+
+/**
+ * TRACE-214: where a line sits in the C+ plan and review. A line is in a fixed group only while
+ * it has a price to show. A quote, a service with no eligible provider, an unfinished check and a
+ * failed check all sit in "Quotes & coverage to resolve", so none reads as priced or booked.
+ * Display only: `planGroup`, `planTotals` and the request draft are unchanged.
+ */
+export type PlanSection = "recurring" | "one-time" | "unresolved";
+
+export function planSection(line: PlanLine): PlanSection {
+  if (linePrice(line.status) <= 0) return "unresolved";
+  return isRecurring(line.frequency) ? "recurring" : "one-time";
+}
+
+export const PLAN_SECTIONS: readonly { id: PlanSection; title: string }[] = [
+  { id: "recurring", title: "Recurring care" },
+  { id: "one-time", title: "One-time projects" },
+  { id: "unresolved", title: "Quotes & coverage to resolve" },
+];
+
+/** What a line's status amounts to, in the same terms `planTotals` counts. */
+export type LineOutcome = "priced" | "quote" | "unavailable" | "checking" | "error";
+
+export function lineOutcome(status: LineStatus): LineOutcome {
+  if (status.kind === "checking" || status.kind === "error") return status.kind;
+  if (linePrice(status) > 0) return "priced";
+  if (status.kind === "local" ? status.path === "unavailable" : status.availability === "sourcing") return "unavailable";
+  return "quote";
+}
+
+/** The lowest published price of a fixed service across its cadences, for a catalog card. */
+export function lowestPublished(service: PlanService): { frequency: PricingFrequency; price: number; several: boolean } | null {
+  if (service.availability !== "fixed") return null;
+  const prices = service.frequencies.map((frequency) => ({ frequency, price: positive(service.prices[frequency]) })).filter((item) => item.price > 0);
+  const lowest = prices.reduce<(typeof prices)[number] | null>((best, item) => !best || item.price < best.price ? item : best, null);
+  return lowest ? { ...lowest, several: prices.length > 1 } : null;
+}
+
+export const ALL_SERVICES = "all";
+export const SUGGESTED_SERVICES = "suggested";
+
+/**
+ * Catalog filter for the C+ studio. `scope` is every service, the suggestions for the chosen home
+ * details, or one catalog category id. Search looks across every service whatever is chosen.
+ */
+export function matchesCatalog(service: PlanService, scope: string, view: PlanView, query: string, suggestedIds: ReadonlySet<string>): boolean {
+  if (query.trim()) return matchesView(service, "all", query);
+  if (scope === SUGGESTED_SERVICES ? !suggestedIds.has(service.id) : scope !== ALL_SERVICES && service.categoryId !== scope) return false;
+  return matchesView(service, view, "");
+}
+
+/** The catalog's own categories that hold at least one service, in catalog order. */
+export function catalogCategories<T extends { id: string }>(categories: readonly T[], services: readonly PlanService[]): T[] {
+  return categories.filter((category) => services.some((service) => service.categoryId === category.id));
 }
 
 export type PlanHandoff = { kind: "request" } | { kind: "early_access" };

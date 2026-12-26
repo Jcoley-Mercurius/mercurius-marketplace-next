@@ -13,6 +13,14 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Plan Builder 2.0, Concept C+ direction — 2026-12-26
+
+Recorded from the implementation handoff the owner supplied in the implementation conversation (TRACE-214, provisional), and from the owner's instruction there, verbatim: "Please follow the implementation prompt."
+
+The handoff states, verbatim: "**Owner decision:** Approved (Josh Coley, December 26, 2026 ET)." and "**Approved experience direction:** Josh Coley, December 26, 2026 (ET)." It approves the Concept C+ consumer experience for `/plan-builder` (welcome, optional guided discovery, recommendation review, studio, review, mobile views) with the supplied prototype as the visual and interaction reference, and asks for one reviewable draft PR.
+
+Not covered: merge, deployment, opening booking, any hosted change, the finished page's visual acceptance, the implementer's wording choices and deviations (`governance/PLAN-BUILDER-C-PLUS.md` §4), and the new image placements, which are recorded as pending in [`docs/imagery/plan-builder-imagery-manifest.json`](../docs/imagery/plan-builder-imagery-manifest.json). The implementer has the handoff's text only; it did not witness the approval being given.
+
 ## Early access reused images — 2026-12-26
 
 Recorded from the owner's instruction in the implementation conversation for PR #356 (TRACE-210, provisional).
