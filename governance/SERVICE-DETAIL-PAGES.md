@@ -52,14 +52,14 @@ On the owner's instruction (2026-12-25, "generate all those photos to the T of h
 | D-1 | Trace number TRACE-205 is provisional. |
 | D-2 | Related tiles for Lawn Care and House Cleaning now match the mock-ups. A tile appears only when its service is active in the catalog. |
 | D-3 | Closed: The owner approved all images on 2026-12-26 and stated that the Higgsfield terms of service allow their use on websites (owner's statement; the implementer did not read the terms). Pool Service and Handyman had no mock-up; only the Pool Service hero is new. |
-| D-4 | Pool Service and Handyman headlines are the prompt's drafts. At 390 px the Pool Service headline breaks after "well-cared-". |
+| D-4 | Pool Service and Handyman headlines were the prompt's drafts; the owner approved them on 2026-12-26. At 390 px the Pool Service headline breaks after "well-cared-". |
 | D-5 | The sitemap now also depends on the catalog read: if it fails, the sitemap fails (as it already does for the provider read) rather than omitting the service pages. |
 | D-6 | Featured cards on `/services` no longer jump to the catalog row; rows remain reachable by `/services#service-<id>` (used by `/homeowners` and related tiles). `tests/e2e/services-page.spec.ts` and `tests/e2e/pricing.spec.ts` were updated for the new links. |
 | D-7 | The provider section shows at most three cards (listing order) and links to `/providers`, not to a service-filtered directory view. |
 | D-8 | The pricing panel lists every published recurring frequency; the explorer's single recurring column still shows the first. |
 | D-9 | The mock-up's check-mark bullets and underlined section headings are rendered as coral-ruled points and plain headings, using existing tokens only. No new token, dependency or SDK. |
 | D-11 | The analytics page allowlist (`src/lib/analytics/policy.ts`) is unchanged, so no analytics event is recorded for the service pages. The error-reporting route template list gains `/services/[serviceId]` (its unit test requires every App Router route). |
-| D-10 | The overview, factor and question copy is new editorial wording and needs owner approval with the headlines. |
+| D-10 | The overview, factor and question copy is new editorial wording; the owner approved the copy and headlines on 2026-12-26. |
 
 ## 5. Evidence
 
@@ -70,4 +70,4 @@ On the owner's instruction (2026-12-25, "generate all those photos to the T of h
 
 ## 6. Open after release
 
-Released on the owner's instruction without a separate sign-off of each item, so these remain open: owner confirmation of the copy (D-4, D-10); Codex review and the trace number (D-1); the production deployment itself was not checked by the implementer.
+The owner approved the images, copy and headlines on 2026-12-26. Still open: Codex review and the trace number (D-1); the production deployment itself was not checked by the implementer.
