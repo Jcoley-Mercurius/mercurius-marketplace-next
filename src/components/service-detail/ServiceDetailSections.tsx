@@ -6,6 +6,7 @@ import { ServiceProviders } from "@/components/service-detail/ServiceProviders";
 import { earlyAccessHref } from "@/lib/earlyAccessExperience";
 import type { RelatedService } from "@/lib/serviceDetail/model";
 import type { FactorIcon, ServiceDetailEntry } from "@/lib/serviceDetail/registry";
+import { cn } from "@/lib/utils";
 
 // TRACE-205: the sections of a service page, in order. Everything here is in the server HTML:
 // identity, reviewed copy, photos and links. Prices, state and the visitor's action come from the
@@ -34,7 +35,8 @@ export function ServiceHero({ entry, name }: { entry: ServiceDetailEntry; name: 
       <div className="min-w-0">
         <p className="text-sm font-semibold uppercase tracking-[0.11em] text-coral-dark">{name}</p>
         <h1 id="service-title" className="mt-3 text-balance text-[2.25rem] font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl">
-          {entry.headline.lead} <span className="whitespace-nowrap text-coral-dark">{entry.headline.accent}</span>
+          {entry.headline.lead} {/* A short accent stays on one line; a longer one (TRACE-208) may wrap so it never leaves a narrow screen. */}
+          <span data-headline-accent className={cn("text-coral-dark", entry.headline.accent.length <= 16 && "whitespace-nowrap")}>{entry.headline.accent}</span>
         </h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">{entry.intro}</p>
         <ServiceStatus className="mt-5" />

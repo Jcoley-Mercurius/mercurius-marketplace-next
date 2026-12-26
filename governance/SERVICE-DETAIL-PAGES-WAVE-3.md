@@ -1,0 +1,75 @@
+# Service detail pages, Wave 3 (TRACE-208, provisional) — 2026-12-26
+
+**Owner instruction (2026-12-26):** implement the Wave 3 package (implementation prompt, master template, five approved full-page mock-ups, 25-row asset matrix, workflow evidence register): five more reviewed service pages on the existing route and template, connected links, all 25 image placements, prepared for review before merging.
+**Status:** implemented in a draft pull request. Not merged, not released, no hosted change. Display and discovery only: no migration, dependency, price logic, fee, eligibility rule, RPC, RLS, checkout, request or booking change.
+**Trace number:** TRACE-208 is the next free number and is provisional until Codex confirms it. It extends TRACE-205 ([record](SERVICE-DETAIL-PAGES.md)) and TRACE-207 ([Wave 2](SERVICE-DETAIL-PAGES-WAVE-2.md)).
+**Base:** `main` `e015890`.
+
+## 1. Preflight and dependency
+
+Wave 2 (PR #354) was merged to `main` on the owner's instruction on 2026-12-26 (merge `e015890`, every CI check green on head `652812d`) and its four pages answered 200 on the public site afterwards. Wave 3 starts from that commit. Wave 2 items still open and not changed here: owner approval status of its eight photos in the manifest, Codex review, and the fixed footer and mosaic links (W-6).
+
+| Service | Catalog id | Built-in catalog | Public state observed 2026-12-26 02:18 UTC | Admitted |
+|---|---|---|---|---|
+| Lawn Fertilization | `lawn-fertilization` | present | Quote available | Yes |
+| Shrub & Hedge Trimming | `shrub-hedge-trimming` | present | Quote available | Yes |
+| Mulching & Bed Care | `mulching-bed-care` | present | Quote available | Yes |
+| Pest Control | `pest-control` | present | Published one-time starting rate | Yes |
+| Interior Painting | `painting-interior` | present | Quote available | Yes |
+| Plumbing Repair | `plumbing-repair` | present | Not available yet in your area | No (excluded by the package) |
+
+The observation is the public `/services` page read as a signed-out visitor (no account, form or write). It is context for admission, not an authoritative eligibility check: no hosted database was queried. Nothing observed is stored in the registry; rates, cadence and states are read at request time.
+
+## 2. What changed
+
+| Part | Implementation |
+|---|---|
+| Registry | Five entries added to `src/lib/serviceDetail/registry.ts` (`SERVICE_DETAIL_IDS` now thirteen). No new route, page file, icon or dependency. |
+| Copy | From the prompt's §3 briefs: headlines and closing headings as given; overview, three factors, four questions (the fourth is the shared invitation answer), title and description per service. Provider-dependent inclusions are qualified; no efficacy, safety, licensing, material, schedule or result claim. |
+| Related graph | As the prompt's §5 table. All fifteen outgoing tiles and the five incoming ones (Lawn Care ×3, Pool Service → Pest Control, Handyman → Interior Painting) resolve to reviewed pages through the existing resolver. Handyman's Plumbing Repair tile stays a catalog row. |
+| Related photos | Lawn Care, Pest Control and Interior Painting tiles now use that service's own hero, so a tile matches its destination. |
+| Headline | One shared change: a headline's coloured part stays on one line only when it is short (16 characters or fewer). The longer Wave 3 accents wrap; before this the Shrub & Hedge Trimming headline ran off a 320 px screen. Earlier pages are unaffected (their accents are short). |
+| Services and Pricing pages, sitemap, metadata, 404s | No code change. Names, rates and the Details dialog link through `serviceDetailHrefFor`; the sitemap lists the active reviewed pages (thirteen in the fixture). |
+| Test fixtures | `tests/fixtures/service-detail-extra-services.json` adds a synthetic Shrub & Hedge Trimming row (the pricing fixture has none); the fixture server takes `add=` and the browser mock takes `addServices` and `quoteFor`. Test-only. |
+
+## 3. Images: 25 placements
+
+Matrix: `docs/agent/evidence/trace208-service-detail-wave3/ASSET-READINESS-MATRIX.csv` (all 25 rows filled). Fifteen related-tile placements reuse nine existing photos; ten placements (five heroes, five closings) are new. The owner authorised Higgsfield generation in the Wave 3 instruction. Ten images were generated, all ten used, none regenerated; the account balance moved from 585.46 to 574.21 credits. Job ids, models and source hashes are in `docs/imagery/service-detail-imagery-manifest.json`. All ten are AI-generated, captioned "Representative image" and **pending owner review**. Licence basis: the owner's statement of 2026-12-26 that the Higgsfield terms allow website use, not verified by the implementer. The mock-up screenshots are not used. Contact sheets: `contact-sheet-new-production-photos.jpg` and `contact-sheet-reused-related-tiles.jpg` in the evidence folder. Largest file a page can request: hero 222 KB (Lawn Fertilization, 1280 px), closing 382 KB (Mulching & Bed Care, 1920 px).
+
+The Pest Control hero shows an inspection with a flashlight and clipboard; no sprayer, product or treatment is shown.
+
+## 4. Deviations and decisions for review
+
+| # | Item |
+|---|---|
+| X-1 | Trace number is provisional. |
+| X-2 | Copy is new wording from the prompt's briefs and needs owner approval. The mock-up's overview title "Keep your landscaping looking its best" is "Keep your landscaping neatly shaped" because the registry's wording guard refuses "best". |
+| X-3 | The ten photos need owner approval; rights rest on the owner's statement. |
+| X-4 | As in Waves 1 and 2, the pages keep the master template where the mock-ups differ (coral-ruled points, heading style, the existing "What affects your price?" heading on quote pages). |
+| X-5 | The mock-up shows Pest Control as "One-time · From $100", the public state on 2026-12-25. The page shows whatever the catalog read returns; in the synthetic fixture that is a quarterly per-visit rate. |
+| X-6 | Wave 2's fixed footer and mosaic links (W-6) are unchanged. The Wave 2 monthly wording question (W-5) no longer applies: the page and `/pricing` now read "per visit" with the cadence. |
+| X-7 | Photo files are larger than Wave 2's (lawn and planting detail compresses less). |
+
+## 5. Evidence
+
+Synthetic fixtures only; no hosted read or write beyond the signed-out public observation in §1. Commands and results are in the pull request and in `docs/agent/evidence/trace208-service-detail-wave3/WAVE-3-WORKFLOW-EVIDENCE.md`. Captures (26): each new page at 1440, 768, 390 and 320 px; Lawn Care, Pool Service and Handyman with upgraded tiles; not available, lookup error and missing images.
+
+## 6. Link matrix (fixture, browser-tested)
+
+| Source | Target | Result |
+|---|---|---|
+| Lawn Care related ×3 | `/services/lawn-fertilization`, `/services/shrub-hedge-trimming`, `/services/mulching-bed-care` | pass |
+| Pool Service related Pest Control | `/services/pest-control` | pass |
+| Handyman related Interior Painting; Plumbing Repair | `/services/painting-interior`; `/services#service-plumbing-repair` | pass |
+| Each Wave 3 page, related ×3 (15) | the reviewed pages in the prompt's table | pass |
+| `/pricing` names (by search) | all thirteen pages; other rows plain text | pass |
+| `/services` rows | reviewed pages linked, anchors kept | pass |
+| Footer ×4 and homeowner mosaic ×4 | unchanged from Wave 2 | pass |
+| Hero, pricing and closing actions | `/early-access?service=<id>`; no write on page load | pass |
+| Breadcrumb, Back to pricing | `/services`, `/pricing` | pass |
+| `/services/plumbing-repair` and other unreviewed ids; a confirmed-inactive Wave 3 id | 404; incoming tile removed | pass |
+| Failed catalog read | page renders, no state claimed | pass |
+
+## 7. Open before release
+
+Codex exact-commit review and trace number; owner approval of copy (X-2) and photos (X-3); founder acceptance of the rendered pages; separate release authorisation (merge releases, DEC-2026-037). Not checked: Safari, Firefox, screen reader, dark mode (the site is light-only), any hosted environment. Rollback: revert this change; no catalog or provider data is touched.

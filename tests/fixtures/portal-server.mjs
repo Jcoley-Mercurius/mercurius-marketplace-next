@@ -49,6 +49,7 @@ const publicListing = id => {
   return [[]];
 };
 
+const extraServices = JSON.parse(readFileSync(new URL("./service-detail-extra-services.json", import.meta.url), "utf8")).services;
 const pricingCatalog = JSON.parse(readFileSync(new URL("./pricing-explorer-catalog.json", import.meta.url), "utf8"));
 let serverCatalog = { source: "default", omit: [] };
 
@@ -68,14 +69,14 @@ const server = createServer(async (request, response) => {
   // default fixture, the larger pricing fixture, either without some services, or a failure.
   // Specs run one at a time and reset this when they finish.
   if (url.pathname === "/__fixture/public-catalog") {
-    serverCatalog = { source: url.searchParams.get("source") ?? "default", omit: url.searchParams.getAll("omit") };
+    serverCatalog = { source: url.searchParams.get("source") ?? "default", omit: url.searchParams.getAll("omit"), add: url.searchParams.getAll("add") };
     return send(serverCatalog);
   }
   if (!user && request.method === "GET" && !request.headers.origin) {
     const catalog = serverCatalog.source === "pricing" ? pricingCatalog : publicCatalog;
     const failed = serverCatalog.source === "fail";
     if (url.pathname === "/rest/v1/service_categories") return failed ? send({ message: "Synthetic outage" }, 500) : send(catalog.categories.map(({ id, name, icon }) => ({ id, name, icon })));
-    if (url.pathname === "/rest/v1/services_catalog") return failed ? send({ message: "Synthetic outage" }, 500) : send(catalog.services.filter(({ id }) => !serverCatalog.omit.includes(id)));
+    if (url.pathname === "/rest/v1/services_catalog") return failed ? send({ message: "Synthetic outage" }, 500) : send([...catalog.services, ...extraServices.filter(({ id }) => (serverCatalog.add ?? []).includes(id))].filter(({ id }) => !serverCatalog.omit.includes(id)));
   }
   // TRACE-156: the profile's metadata reads one public listing on the server the same way.
   if (!user && request.method === "POST" && !request.headers.origin && url.pathname === "/rest/v1/rpc/r0_public_providers") {

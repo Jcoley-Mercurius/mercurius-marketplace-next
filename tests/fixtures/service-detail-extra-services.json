@@ -1,0 +1,23 @@
+{
+  "purpose": "Synthetic catalog rows a spec can add to the pricing fixture (TRACE-208). Not production data.",
+  "services": [
+    {
+      "id": "shrub-hedge-trimming",
+      "name": "Shrub & Hedge Trimming",
+      "category_id": "lawn-landscape",
+      "icon": "Star",
+      "descriptor": "Shape & maintain bushes and borders",
+      "tags": [],
+      "is_popular": false,
+      "is_active": true,
+      "sort_order": 1,
+      "weekly_price": null,
+      "monthly_price": 999,
+      "one_time_price": 999,
+      "default_frequency": "one-time",
+      "available_frequencies": [
+        "one-time"
+      ]
+    }
+  ]
+}
