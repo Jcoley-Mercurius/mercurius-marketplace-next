@@ -1,7 +1,7 @@
 # Public wording fixes (TRACE-209, provisional) — 2026-12-26
 
 - **Base:** `main` `e6da4cf` (PR #355, spotlight TRACE-208, merged and deployed 2026-12-26).
-- **Done:** support hours, FAQ, service-area and home sourcing wording aligned to CFG-001/002/010/014. Copy only.
+- **Done:** support hours, FAQ and service-area wording aligned to CFG-001/002/010/014; sourcing claims removed from the unrendered `NegotiatedRatesSection`. Copy only. Independent (not Codex) review of `514c103`: no blocking finding.
 - **Tracker:** [launch readiness findings](../../governance/LAUNCH-READINESS-FINDINGS.md); items 7–14 open. January 4 is a tentative readiness target, not a launch date.
 - **Next:** shared white-first public surfaces (separate slice, before-and-after captures for the founder). ZIP matching stays deferred.
 

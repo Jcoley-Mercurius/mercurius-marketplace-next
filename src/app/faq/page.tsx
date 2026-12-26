@@ -51,25 +51,25 @@ const faqs: FAQCategory[] = [
     questions: [
       {
         q: "How does requesting a service work?",
-        a: "Booking is opening by invitation. Lee County homeowners can join early access now, and we invite homeowners in stages as approved providers become available. Once invited, you tell us what you need, where the service will take place, and your preferred timing. If the service has current provider-backed pricing, you can move toward booking more directly by confirming details such as the property, date, and time. If the service requires a quote or provider match, Mercurius coordinates the scope, availability, provider fit, and price with you before the booking is confirmed. We are building toward more automated, AI-assisted matching and booking over time, while keeping launch availability and confirmation steps clear.",
+        a: "Booking is opening by invitation. Lee County homeowners can join early access now, and we invite homeowners in stages as approved providers become available. Once invited, you tell us what you need, where the service will take place, and your preferred timing. If the service has current provider-backed pricing, you can move toward booking more directly by confirming details such as the property, date, and time. If the service needs a quote, Mercurius coordinates the scope, availability, provider fit, and price with you before the booking is confirmed. We are building toward more automated, AI-assisted matching and booking over time, while keeping launch availability and confirmation steps clear.",
         href: "/early-access",
         linkLabel: "Join early access",
       },
       {
         q: "What services can I request?",
-        a: "Our service catalog includes recurring home care and one-time maintenance needs, but not every category has active coverage at launch. The Services and Pricing pages show what is currently available, what requires a quote or provider match, and what is not yet covered. You can still join early access to show interest in a service that is not available yet. A provider, a price or a date is not promised.",
+        a: "Our service catalog includes recurring home care and one-time maintenance needs, but not every category has active coverage at launch. The Services and Pricing pages show what is currently available, what needs a quote, and what is not available yet in your area. You can still join early access to show interest in a service that is not available yet. A provider, a price or a date is not promised.",
         href: "/services",
         linkLabel: "Explore services",
       },
       {
         q: "How does pricing work?",
-        a: "When a provider publishes a current rate for a service, we show that live pricing so you can proceed with fewer manual steps, typically confirming the service details and preferred schedule. Services with variable scope are marked “Quote available”, and services no listed provider offers yet are marked “Not available yet in your area”. We encourage providers to publish pricing so more services can support a direct booking path, but we do not display estimated rates as if they were confirmed. Final scope and price are confirmed before work is scheduled, and any change should be approved before additional work proceeds.",
+        a: "When a provider publishes a current rate for a service, we show that live pricing so you can proceed with fewer manual steps, typically confirming the service details and preferred schedule. Services with variable scope are marked “Quote available,” and services no listed provider offers yet are marked “Not available yet in your area”. We encourage providers to publish pricing so more services can support a direct booking path, but we do not display estimated rates as if they were confirmed. Final scope and price are confirmed before work is scheduled, and any change should be approved before additional work proceeds.",
         href: "/pricing",
         linkLabel: "View pricing and availability",
       },
       {
         q: "What if a service is not available yet?",
-        a: "It is shown as “Not available yet in your area”, which means no listed provider offers it through Mercurius yet. You can still join early access to show interest. A provider, a price or a date is not promised, and nothing moves forward until availability, scope and pricing have been confirmed with you.",
+        a: "It is shown as “Not available yet in your area,” which means no listed provider offers it in your area through Mercurius yet. You can still join early access to show interest. A provider, a price or a date is not promised, and nothing moves forward until availability, scope and pricing have been confirmed with you.",
       },
       {
         q: "Can I reschedule or cancel a confirmed service?",
