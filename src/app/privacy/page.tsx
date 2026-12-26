@@ -67,7 +67,7 @@ export default function PrivacyPolicyPage() {
             <article className="rounded-3xl border border-border/40 bg-card px-6 py-2 shadow-xl shadow-foreground/[0.04] sm:px-8 md:px-12">
               <PolicySection id="scope" title="1. Scope of This Policy">
                 <p>
-                  Mercurius (&quot;Mercurius,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) operates a managed home-services platform serving Cape Coral, Fort Myers, and select areas of Southwest Florida. This Privacy Policy explains how we handle personal information when homeowners, service providers, vendor applicants, and website visitors use our website, accounts, service-request tools, vendor application, and related support services (collectively, the &quot;Platform&quot;).
+                  Mercurius (&quot;Mercurius,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) operates a managed home-services platform serving Lee County, Florida, including Cape Coral, Fort Myers and Lehigh Acres. This Privacy Policy explains how we handle personal information when homeowners, service providers, vendor applicants, and website visitors use our website, accounts, service-request tools, vendor application, and related support services (collectively, the &quot;Platform&quot;).
                 </p>
                 <p>This Policy applies only to information handled by Mercurius. A service provider may have separate privacy practices for information it collects independently.</p>
               </PolicySection>

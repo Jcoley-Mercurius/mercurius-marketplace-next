@@ -33,7 +33,7 @@ export function HeroSection() {
             >
               <span className="h-px w-8 flex-shrink-0 bg-sage" />
               <Shield className="h-3.5 w-3.5 flex-shrink-0" />
-              Managed home services for Cape Coral &amp; Fort Myers
+              Managed home services for Lee County, Florida
             </motion.div>
 
             <motion.h1
@@ -56,8 +56,8 @@ export function HeroSection() {
               className="max-w-lg text-lg leading-relaxed text-muted-foreground md:text-xl"
             >
               No haggling. No chasing. Upfront pricing on fixed packages.
-              Mercurius is the managed home services platform for Cape Coral
-              &amp; Fort Myers — our team picks the vetted pro, manages the job,
+              Mercurius is the managed home services platform for Lee County,
+              Florida — our team picks the vetted pro, manages the job,
               and follows up until it&apos;s right.
             </motion.p>
 
