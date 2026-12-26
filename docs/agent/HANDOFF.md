@@ -1,7 +1,7 @@
-# Service detail pages, Wave 3 (TRACE-208, provisional) — 2026-12-26
+# Service detail pages, Wave 3 (TRACE-210, provisional) — 2026-12-26
 
 - **Base:** `main` `e015890` (after Wave 2, #354); draft PR, not merged. Display and discovery only; no migration.
-- **Done:** `lawn-fertilization`, `shrub-hedge-trimming`, `mulching-bed-care`, `pest-control`, `painting-interior` added to the reviewed registry (thirteen pages); five incoming related links upgraded; long headline accents wrap. [Record](../../governance/SERVICE-DETAIL-PAGES-WAVE-3.md), [evidence register](evidence/trace208-service-detail-wave3/WAVE-3-WORKFLOW-EVIDENCE.md), [asset matrix](evidence/trace208-service-detail-wave3/ASSET-READINESS-MATRIX.csv).
+- **Done:** `lawn-fertilization`, `shrub-hedge-trimming`, `mulching-bed-care`, `pest-control`, `painting-interior` added to the reviewed registry (thirteen pages); five incoming related links upgraded; long headline accents wrap. [Record](../../governance/SERVICE-DETAIL-PAGES-WAVE-3.md), [evidence register](evidence/trace210-service-detail-wave3/WAVE-3-WORKFLOW-EVIDENCE.md), [asset matrix](evidence/trace210-service-detail-wave3/ASSET-READINESS-MATRIX.csv).
 - **Images:** 25 placements: 15 reuse existing photos, 10 generated with Higgsfield on the owner's instruction, pending owner review ([manifest](../imagery/service-detail-imagery-manifest.json)).
 - **Open:** Codex exact-commit review and trace number; owner approval of copy and photos; founder acceptance and separate release authorisation (merge releases, DEC-2026-037).
 

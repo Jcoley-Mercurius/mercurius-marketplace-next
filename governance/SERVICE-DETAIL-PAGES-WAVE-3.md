@@ -1,8 +1,8 @@
-# Service detail pages, Wave 3 (TRACE-208, provisional) — 2026-12-26
+# Service detail pages, Wave 3 (TRACE-210, provisional) — 2026-12-26
 
 **Owner instruction (2026-12-26):** implement the Wave 3 package (implementation prompt, master template, five approved full-page mock-ups, 25-row asset matrix, workflow evidence register): five more reviewed service pages on the existing route and template, connected links, all 25 image placements, prepared for review before merging.
 **Status:** implemented in a draft pull request. Not merged, not released, no hosted change. Display and discovery only: no migration, dependency, price logic, fee, eligibility rule, RPC, RLS, checkout, request or booking change.
-**Trace number:** TRACE-208 is the next free number and is provisional until Codex confirms it. It extends TRACE-205 ([record](SERVICE-DETAIL-PAGES.md)) and TRACE-207 ([Wave 2](SERVICE-DETAIL-PAGES-WAVE-2.md)).
+**Trace number:** TRACE-210, provisional until Codex confirms it. Reconciled against `main` and the open pull requests on 2026-12-26: `main` ends at TRACE-207; three open pull requests each claimed TRACE-208. By the order they were opened, the Find a Pro Spotlight change (#355) keeps 208, the Early Access page (#356) is expected to take 209, and this work (#357) takes 210. If either of the others merges under a different number, this one is checked again before merge. It extends TRACE-205 ([record](SERVICE-DETAIL-PAGES.md)) and TRACE-207 ([Wave 2](SERVICE-DETAIL-PAGES-WAVE-2.md)).
 **Base:** `main` `e015890`.
 
 ## 1. Preflight and dependency
@@ -34,7 +34,7 @@ The observation is the public `/services` page read as a signed-out visitor (no 
 
 ## 3. Images: 25 placements
 
-Matrix: `docs/agent/evidence/trace208-service-detail-wave3/ASSET-READINESS-MATRIX.csv` (all 25 rows filled). Fifteen related-tile placements reuse nine existing photos; ten placements (five heroes, five closings) are new. The owner authorised Higgsfield generation in the Wave 3 instruction. Ten images were generated, all ten used, none regenerated; the account balance moved from 585.46 to 574.21 credits. Job ids, models and source hashes are in `docs/imagery/service-detail-imagery-manifest.json`. All ten are AI-generated, captioned "Representative image" and **pending owner review**. Licence basis: the owner's statement of 2026-12-26 that the Higgsfield terms allow website use, not verified by the implementer. The mock-up screenshots are not used. Contact sheets: `contact-sheet-new-production-photos.jpg` and `contact-sheet-reused-related-tiles.jpg` in the evidence folder. Largest file a page can request: hero 222 KB (Lawn Fertilization, 1280 px), closing 382 KB (Mulching & Bed Care, 1920 px).
+Matrix: `docs/agent/evidence/trace210-service-detail-wave3/ASSET-READINESS-MATRIX.csv` (all 25 rows filled). Fifteen related-tile placements reuse nine existing photos; ten placements (five heroes, five closings) are new. The owner authorised Higgsfield generation in the Wave 3 instruction. Ten images were generated, all ten used, none regenerated; the account balance moved from 585.46 to 574.21 credits. Job ids, models and source hashes are in `docs/imagery/service-detail-imagery-manifest.json`. All ten are AI-generated, captioned "Representative image" and **pending owner review**. Licence basis: the owner's statement of 2026-12-26 that the Higgsfield terms allow website use, not verified by the implementer. The mock-up screenshots are not used. Contact sheets: `contact-sheet-new-production-photos.jpg` and `contact-sheet-reused-related-tiles.jpg` in the evidence folder. Largest file a page can request: hero 222 KB (Lawn Fertilization, 1280 px), closing 382 KB (Mulching & Bed Care, 1920 px).
 
 The Pest Control hero shows an inspection with a flashlight and clipboard; no sprayer, product or treatment is shown.
 
@@ -42,7 +42,7 @@ The Pest Control hero shows an inspection with a flashlight and clipboard; no sp
 
 | # | Item |
 |---|---|
-| X-1 | Trace number is provisional. |
+| X-1 | Trace number is provisional and was renumbered from 208 to 210 (see above). |
 | X-2 | Copy is new wording from the prompt's briefs and needs owner approval. The mock-up's overview title "Keep your landscaping looking its best" is "Keep your landscaping neatly shaped" because the registry's wording guard refuses "best". |
 | X-3 | The ten photos need owner approval; rights rest on the owner's statement. |
 | X-4 | As in Waves 1 and 2, the pages keep the master template where the mock-ups differ (coral-ruled points, heading style, the existing "What affects your price?" heading on quote pages). |
@@ -50,9 +50,13 @@ The Pest Control hero shows an inspection with a flashlight and clipboard; no sp
 | X-6 | Wave 2's fixed footer and mosaic links (W-6) are unchanged. The Wave 2 monthly wording question (W-5) no longer applies: the page and `/pricing` now read "per visit" with the cadence. |
 | X-7 | Photo files are larger than Wave 2's (lawn and planting detail compresses less). |
 
+## 4a. Analytics preferences test (found during review, not a Wave 3 defect)
+
+The `analytics-privacy` check failed once on this pull request and has failed the same way on `main` and other branches since 2026-11-30 (6 of about 100 runs): "browser privacy signals keep tracking off and preferences are usable at 320px" clicks "Analytics preferences" and the panel never appears. **Cause, reproduced:** that lane runs `next dev`, where the page becomes interactive only after the dev server's live-reload socket connects, which can be after the `load` event. In this one test no prompt is rendered first (privacy signal on, choice stored), so nothing showed that the page was interactive; a click before that point is lost. Holding the socket back for 2.5 s makes the old test fail every time with the same message. **Fix:** the button now carries `data-analytics-preferences-ready` (false in the server's HTML, true once it can respond) and the test waits for it before clicking. No assertion was removed or loosened, no retry or timeout was added, and no analytics, consent or tracking behaviour changed. With the socket held back the fixed test passes (3 of 3). A production build does not wait on that socket.
+
 ## 5. Evidence
 
-Synthetic fixtures only; no hosted read or write beyond the signed-out public observation in §1. Commands and results are in the pull request and in `docs/agent/evidence/trace208-service-detail-wave3/WAVE-3-WORKFLOW-EVIDENCE.md`. Captures (26): each new page at 1440, 768, 390 and 320 px; Lawn Care, Pool Service and Handyman with upgraded tiles; not available, lookup error and missing images.
+Synthetic fixtures only; no hosted read or write beyond the signed-out public observation in §1. Commands and results are in the pull request and in `docs/agent/evidence/trace210-service-detail-wave3/WAVE-3-WORKFLOW-EVIDENCE.md`. Captures (26): each new page at 1440, 768, 390 and 320 px; Lawn Care, Pool Service and Handyman with upgraded tiles; not available, lookup error and missing images.
 
 ## 6. Link matrix (fixture, browser-tested)
 

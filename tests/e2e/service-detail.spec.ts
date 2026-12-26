@@ -17,7 +17,7 @@ const pages = [
   { id: "window-cleaning", name: "Window Cleaning", h1: "Clearer windows. Brighter spaces.", title: "Window cleaning in Lee County, Florida | Mercurius Marketplace" },
   { id: "move-in-cleaning", name: "Move-In Cleaning", h1: "A fresh start for your new home.", title: "Move-in cleaning in Lee County, Florida | Mercurius Marketplace" },
   { id: "gutter-cleaning", name: "Gutter Cleaning", h1: "Clear gutters. Better peace of mind.", title: "Gutter cleaning in Lee County, Florida | Mercurius Marketplace" },
-  // TRACE-208, Wave 3.
+  // TRACE-210, Wave 3.
   { id: "lawn-fertilization", name: "Lawn Fertilization", h1: "A healthier lawn. A greener home.", title: "Lawn fertilization in Lee County, Florida | Mercurius Marketplace" },
   { id: "shrub-hedge-trimming", name: "Shrub & Hedge Trimming", h1: "Beautiful landscaping, thoughtfully maintained.", title: "Shrub and hedge trimming in Lee County, Florida | Mercurius Marketplace", questions: "Shrub and hedge trimming questions" },
   { id: "mulching-bed-care", name: "Mulching & Bed Care", h1: "Fresh beds. A more inviting home.", title: "Mulching and bed care in Lee County, Florida | Mercurius Marketplace", questions: "Mulching and bed care questions" },
@@ -28,7 +28,7 @@ const wave3 = ["lawn-fertilization", "shrub-hedge-trimming", "mulching-bed-care"
 
 /**
  * What the server's own catalog read returns until the next call. The pricing fixture has no
- * Shrub & Hedge Trimming row, so the synthetic one is added on both sides (TRACE-208).
+ * Shrub & Hedge Trimming row, so the synthetic one is added on both sides (TRACE-210).
  */
 const serverCatalog = (request: APIRequestContext, query = "source=pricing&add=shrub-hedge-trimming") => request.get(`${supabase}/__fixture/public-catalog?${query}`);
 
@@ -340,7 +340,7 @@ test.describe("navigation", () => {
     const shown = await page.locator("[data-pricing-row] [data-service-page-link]").evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")!))]);
     expect(shown.length).toBeGreaterThanOrEqual(7);
     for (const href of shown) expect(reviewed).toContain(href);
-    // Some rows are further down the list; found by search, each reviewed service links to its page (TRACE-207, TRACE-208).
+    // Some rows are further down the list; found by search, each reviewed service links to its page (TRACE-207, TRACE-210).
     for (const { id, name } of pages) {
       await page.getByRole("searchbox").fill(name);
       await expect(row(id).getByRole("link", { name: `${name}: view service`, exact: true }), id).toHaveAttribute("href", `/services/${id}`);
@@ -449,7 +449,7 @@ test.describe("Wave 2 navigation and related status (TRACE-207)", () => {
   }
 });
 
-test.describe("Wave 3 pages, links and states (TRACE-208)", () => {
+test.describe("Wave 3 pages, links and states (TRACE-210)", () => {
   const relatedOf = (page: Page) => page.locator("[data-related-service]").evaluateAll((links) => links.map((link) => `${link.getAttribute("data-related-service")}:${link.getAttribute("href")}`));
   const statusOf = (page: Page, id: string) => page.locator(`[data-related-service="${id}"] [data-related-status]`);
   const loaded = async (page: Page, selector: string) => {
