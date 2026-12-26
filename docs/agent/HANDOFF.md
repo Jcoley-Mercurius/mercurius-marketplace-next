@@ -1,10 +1,16 @@
-# Early access page, A+ Premium Welcome (TRACE-208, provisional) — 2026-12-26
+# Early access page, A+ Premium Welcome (TRACE-209, provisional) — 2026-12-26
 
 - **Base:** branch `claude/vigilant-fermi-gvz00e` from `main` `3ce0d66` (#353 merge). Presentation and interaction of `/early-access` only; no migration.
 - **Done:** white split page, photo shortcuts for active catalog services, in-form full catalog with search, selected summary, one "What happens next", in-place confirmed-save result. Record, mapping, deviations and evidence: [record](../../governance/EARLY-ACCESS-PAGE-A-PLUS.md).
 - **Images:** none added. The `/homeowners` hero and the four `/services` featured photos are reused; the owner approved their use on this route on 2026-12-26 ([manifest](../imagery/early-access-imagery-manifest.json)).
 - **For Codex:** confirm the trace number; `ServiceInterestPicker` now calls shared functions in `src/lib/interestSelection.ts` (markup unchanged); `surface-pure-white` overrides two tokens under this route's `<main>` in the light theme; inbound service context is no longer applied over a choice made before the catalog arrived.
 - **Open:** PR #356, merged to `main` on the owner's instruction once CI is green (design approved 2026-12-26), which releases it (DEC-2026-037). Still open: Codex review and trace number; D-1 to D-14 in the record; Safari, Firefox, screen reader, physical phone and dark rendering not checked.
+# Find a Pro spotlight (TRACE-208, provisional) — 2026-12-26
+
+- **Base:** branch `claude/dazzling-franklin-sfomdx` restarted from `main` `149e550` (PR #352, TRACE-206, merged and deployed 2026-12-26).
+- **Done:** "Discover local businesses" on `/providers` under the owner-approved daily alphabetical rotation. Rule, label, limits and evidence: [record §7](../../governance/FIND-A-PRO-C-PLUS.md).
+- **For Codex:** confirm the trace number; the modulo rule shifts turns when the candidate list changes; day boundary is America/New_York.
+- **Open:** ZIP matching stays a follow-up with no specification started; site-wide white tokens are a separate slice; the January 4 launch experience audit named by the owner was not found in the repository; live acceptance of TRACE-206 (Hermes) not recorded. Not merged.
 # Service detail pages, Wave 2 (TRACE-207, provisional) — 2026-12-26
 
 - **Base:** `main` `3ce0d66`; draft PR, not merged. Display and discovery only; no migration.

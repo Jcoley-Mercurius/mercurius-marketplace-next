@@ -37,6 +37,8 @@ Recorded in MDS §3.4. It does not approve a site-wide token change.
 
 **Spotlight (2026-12-26), verbatim:** "I approve spotlight rotation rule, build it next." The rule approved is the one proposed in `governance/FIND-A-PRO-C-PLUS.md` D-2: every listed provider with a bio and a service-linked photo is a candidate; alphabetical order, one per day; labelled as a rotation, not a ranking or placement; every provider stays in the grid. The same instruction keeps ZIP matching as a follow-up without a separate specification now.
 
+**Spotlight label and merge (2026-12-26).** Shown the reworded label, "Listed businesses with an introduction and a photo of their work take turns here, one a day, in alphabetical order. Not a ranking, a recommendation or a paid placement.", the owner answered, verbatim: "The new label wording is fine, keep it". Asked whether to merge PR #355 once CI is green and an independent review is clean, the owner answered, verbatim: "Yes please".
+
 ## Sourcing: requests awaiting a first offer — 2026-12-21
 
 Josh reviewed a draft spec for listing never-offered requests in the admin Sourcing queue and approved it on 2026-12-21 (America/New_York), recorded as [DEC-2026-105](DECISION-LOG.md). The decisions, verbatim:

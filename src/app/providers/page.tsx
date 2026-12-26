@@ -11,10 +11,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://www.mercuriusmarketplace.com/providers" },
 };
 
-// TRACE-206: the approved C+ composition. The hero, service tiles and results are one client
-// component because they drive the same list; the listing is read in the browser from the public
-// listing exactly as before (TRACE-104, TRACE-156). "Discover local businesses" is not rendered:
-// no selection rule is approved (see governance/FIND-A-PRO-C-PLUS.md).
+// TRACE-206: the approved C+ composition. The hero, service tiles, spotlight and results are one
+// client component because they are drawn from the same listing, which is read in the browser
+// from the public listing exactly as before (TRACE-104, TRACE-156). TRACE-208: "Discover local
+// businesses" shows one listed business a day under the owner-approved rotation, and is absent
+// when no listed business qualifies (see governance/FIND-A-PRO-C-PLUS.md).
 export default function ProvidersPage() {
   return (
     <MarketingShell>
