@@ -13,7 +13,7 @@
       "ac-maintenance: a category photo used for one service",
       "all other rows: new placement of an owner-approved photo"
     ],
-    "status": "pending_owner_confirmation"
+    "status": "approved_by_owner, 2026-12-26"
   },
   "placements": [
     {
@@ -27,7 +27,8 @@
       "creator": "Christopher Moon",
       "licence": "Pexels License",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_confirmation"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
     },
     {
       "slot": "service: lawn-mowing; benefit 'Build your routine'",
@@ -40,7 +41,8 @@
       "creator": "Magic K",
       "licence": "Pexels License",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_confirmation"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
     },
     {
       "slot": "service: house-cleaning",
@@ -53,7 +55,8 @@
       "creator": "Jason Deines",
       "licence": "Pexels License",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_confirmation"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
     },
     {
       "slot": "service: pool-service; detail 'Swimming pool'",
@@ -66,7 +69,8 @@
       "creator": "An Flamand",
       "licence": "Pexels License",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_confirmation"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
     },
     {
       "slot": "service: handyman",
@@ -79,7 +83,8 @@
       "creator": "Bidvine",
       "licence": "Pexels License",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_confirmation"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
     },
     {
       "slot": "service: pressure-washing; benefit 'Plan one-time projects'",
@@ -91,8 +96,9 @@
       "source": "Higgsfield (AI-generated)",
       "licence": "Higgsfield terms as recorded in the source manifest; AI-generated",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_confirmation",
-      "note": "Approved by the owner on 2026-12-25 for /providers only. This is a new placement and needs the owner's confirmation before release."
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)",
+      "note": "Approved by the owner on 2026-12-25 for /providers only. This new placement was approved by the owner on 2026-12-26."
     },
     {
       "slot": "service: ac-maintenance",
@@ -105,7 +111,8 @@
       "creator": "Lisa Anna",
       "licence": "Unsplash License",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_confirmation",
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)",
       "note": "A room with a wall air-conditioning unit, used here for one service, not a category."
     },
     {
@@ -119,7 +126,8 @@
       "creator": "Tessa Edmiston",
       "licence": "Unsplash License",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_confirmation"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
     },
     {
       "slot": "detail 'Indoor living'; benefit 'Understand your costs'",
@@ -132,7 +140,8 @@
       "creator": "Bailey Alexander",
       "licence": "Unsplash License",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_confirmation"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
     },
     {
       "slot": "detail 'Outdoor spaces'",
@@ -145,7 +154,8 @@
       "creator": "Sean Foster",
       "licence": "Unsplash License",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_confirmation"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
     }
   ]
 }

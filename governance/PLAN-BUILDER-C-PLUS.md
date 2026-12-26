@@ -1,7 +1,7 @@
 # Plan Builder 2.0, Concept C+ (TRACE-214, provisional) — 2026-12-26
 
 **Owner decision:** the handoff states "Owner decision: Approved (Josh Coley, December 26, 2026 ET)" for the Concept C+ experience direction, and the owner instructed in the implementation session: "Please follow the implementation prompt." Recorded in [`OWNER-APPROVALS.md`](OWNER-APPROVALS.md).
-**Status:** implemented on branch `claude/magical-pasteur-oyk3nf` from `main` `f4ac6e7` (PR #362) for Codex review, as one draft PR. No migration, hosted action, merge or deploy. Public booking is **not** opened (`PUBLIC_BOOKING_OPEN` stays `false`).
+**Status:** implemented on branch `claude/magical-pasteur-oyk3nf` from `main` `f4ac6e7` (PR #362) as PR #363. On 2026-12-26 the owner approved the built page, the image placements and the wording in D-4 and D-14, and instructed the merge once CI is green (see `OWNER-APPROVALS.md`); the Codex exact-commit review is owed after release. No migration or hosted action. Public booking is **not** opened (`PUBLIC_BOOKING_OPEN` stays `false`).
 **Trace number:** TRACE-214 is provisional. A home page redesign running in another session may also claim 214; the owner or Codex confirms the number.
 **Relation to TRACE-165:** this changes the presentation and flow of `/plan-builder`. The contract in [`PLAN-BUILDER-PAGE.md`](PLAN-BUILDER-PAGE.md) §2 to §4 (catalog projection, per-line ZIP lookup, totals by cadence, handoff, admission) is unchanged and still governs.
 
@@ -64,8 +64,8 @@ Evidence: `tests/unit/plan-builder.test.ts` (U), `tests/e2e/plan-builder.spec.ts
 | A22 | S at 1440, 1280, 1024, 768, 390, 320 for every view; overflow measured 0 px in all 64 captures; E reflow tests at 320, 390, 768 | Met for the listed states. Long service names and the loading state were not captured |
 | A23, A24 | E axe WCAG 2.2 AA on welcome, guide, suggestions, studio, plan, details dialog and review; 44 px targets asserted on every visible control at 320, 390, 768; focus moves to the view heading; dialog returns focus; S 12 (focus ring). Tests run with reduced motion. | Automated checks met. **Not checked:** screen reader, real phone, Safari, Firefox, browser zoom |
 | A25 | E "the header and the homepage callout…" (title, one main, footer, current-page link, callout anchor); sitemap and metadata files untouched | Met |
-| A26 | Prototype opened in Chromium at 1440, 768, 390, 320 before coding; S compared by eye | Met in the implementer's judgement; founder visual acceptance is owed |
-| A27 | Manifest; E hero image decodes; U "C+ imagery" | Met, with two placements awaiting the owner (§5) |
+| A26 | Prototype opened in Chromium at 1440, 768, 390, 320 before coding; S compared by eye | Met; founder visual acceptance given 2026-12-26 from the captures |
+| A27 | Manifest; E hero image decodes; U "C+ imagery" | Met; placements owner-approved 2026-12-26 (§5) |
 | A28 | §6 | Met |
 
 ## 4. Deviations and decisions for review
@@ -75,7 +75,7 @@ Evidence: `tests/unit/plan-builder.test.ts` (U), `tests/e2e/plan-builder.spec.ts
 | D-1 | The ZIP is checked automatically once it has five digits. The prototype's "check" button and sample ZIP are not built. | The existing lookup is automatic; the button was a fixture control. |
 | D-2 | A line that is being checked or whose check failed sits in "Quotes & coverage to resolve" until it has a price. A line can therefore move between groups when its cadence or ZIP answer changes. Focus stays on the cadence control. | Requirement PB2-P07: only a priced line is shown as fixed. |
 | D-3 | Before a ZIP, a priced line reads "Lowest published price. Your area isn’t checked yet." (TRACE-165 said "Available now".) | No local claim before a valid ZIP. |
-| D-4 | Prices read "$35.00 per visit" (TRACE-165: "per week"). A same-cadence total of several services reads "$80.00 for 2 visits". | DEC-2026-035: a price is per visit; the cadence says how often. Wording for the combined row is the implementer's and needs approval. |
+| D-4 | Prices read "$35.00 per visit" (TRACE-165: "per week"). A same-cadence total of several services reads "$80.00 for 2 visits". | DEC-2026-035: a price is per visit; the cadence says how often. Wording for the combined row is the implementer's; owner-approved 2026-12-26. |
 | D-5 | When the catalog read fails or is empty, the page shows the failure and a retry, not the hook's built-in fallback list. After one good read, a failed refresh keeps the last good catalog and says so. | No stand-in catalog; a plan is not wiped by a failed refresh. |
 | D-6 | A selected service that the catalog no longer lists is flagged and is not handed on. | It cannot be priced or requested. |
 | D-7 | Step buttons use the navy `default` style; the handoff uses the sage `commitment` style. No coral button. | Founder direction recorded in MDS §3.4. |
@@ -85,18 +85,18 @@ Evidence: `tests/unit/plan-builder.test.ts` (U), `tests/e2e/plan-builder.spec.ts
 | D-11 | The page's `h1` changes with the view. The document title is unchanged. | Each view is a screen with its own heading for focus. |
 | D-12 | The "Suggested" filter is always offered; with no answers it says so and links to the guide. | One stable filter row. |
 | D-13 | A sourcing service with no published cadence reads "Schedule to be confirmed"; only a quote path says "Schedule agreed with your quote". | A service with no provider promises no quote. |
-| D-14 | The detail-to-service mapping and its reason sentences are in `src/lib/planBuilderGuide.ts`: lawn → lawn-mowing; pool → pool-service; indoor, pets → house-cleaning; outdoor → pressure-washing; seasonal → lawn-mowing, ac-maintenance; projects → handyman. | Taken from the handoff's requirement; the sentences are the implementer's and need approval. |
+| D-14 | The detail-to-service mapping and its reason sentences are in `src/lib/planBuilderGuide.ts`: lawn → lawn-mowing; pool → pool-service; indoor, pets → house-cleaning; outdoor → pressure-washing; seasonal → lawn-mowing, ac-maintenance; projects → handyman. | Taken from the handoff's requirement; the sentences are the implementer's; owner-approved 2026-12-26. |
 
 No blocking product, privacy, commercial or architectural conflict was found.
 
 ## 5. Imagery
 
-No image was sourced, generated or requested from outside. All placements reuse files in `public/images/`; see [`docs/imagery/plan-builder-imagery-manifest.json`](../docs/imagery/plan-builder-imagery-manifest.json). Two placements need the owner's word before release:
+No image was sourced, generated or requested from outside. All placements reuse files in `public/images/`; see [`docs/imagery/plan-builder-imagery-manifest.json`](../docs/imagery/plan-builder-imagery-manifest.json). Two placements needed the owner's word; both, and the other new placements, were approved on 2026-12-26:
 
 1. **Pressure washing tile** (AI-generated, approved for Find a Pro only) as the Pressure Washing service photo and the "Plan one-time projects" benefit photo.
 2. **HVAC category photo** as the A/C Maintenance service photo.
 
-The other placements are new uses of owner-approved photos and are listed as `pending_owner_confirmation` for this page.
+The other placements are new uses of owner-approved photos.
 
 ## 6. Verification (2026-12-26, container: Node 22.24.0, npm 10.9.9; the repository asks for Node 24, npm 11)
 

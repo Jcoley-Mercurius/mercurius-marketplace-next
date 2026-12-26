@@ -21,6 +21,8 @@ The handoff states, verbatim: "**Owner decision:** Approved (Josh Coley, Decembe
 
 Not covered: merge, deployment, opening booking, any hosted change, the finished page's visual acceptance, the implementer's wording choices and deviations (`governance/PLAN-BUILDER-C-PLUS.md` §4), and the new image placements, which are recorded as pending in [`docs/imagery/plan-builder-imagery-manifest.json`](../docs/imagery/plan-builder-imagery-manifest.json). The implementer has the handoff's text only; it did not witness the approval being given.
 
+**Built page, images, wording and merge (2026-12-26).** Shown PR #363 with four items listed as needing the owner's word (the two image placements: the AI-generated pressure-washing tile outside Find a Pro and the HVAC category photo for A/C Maintenance; the wording "$80.00 for 2 visits" and the suggestion reason sentences; visual acceptance of the built page from the captures in `docs/agent/evidence/trace214-plan-builder-c-plus/`; and the provisional trace number), the owner answered, verbatim: "Approved. Yes please watch PR and merge once green." This approves the image placements in [`docs/imagery/plan-builder-imagery-manifest.json`](../docs/imagery/plan-builder-imagery-manifest.json), the wording in deviations D-4 and D-14, and the built page as captured, and instructs the merge of PR #363 once CI is green. The answer names no trace number, so TRACE-214 stays provisional. Released on the owner's instruction without the Codex exact-commit review, which is owed after release. Not approved: opening booking or any hosted change.
+
 ## Early access reused images — 2026-12-26
 
 Recorded from the owner's instruction in the implementation conversation for PR #356 (TRACE-210, provisional).
