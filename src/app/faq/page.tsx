@@ -37,11 +37,11 @@ const faqs: FAQCategory[] = [
     questions: [
       {
         q: "What is Mercurius?",
-        a: "Mercurius is a managed home services platform for homeowners in Southwest Florida. You tell us what your home needs, and we help confirm the scope, pricing, availability, and fit with a local service provider. We stay involved in the service experience instead of simply giving you a list of contractors to contact on your own.",
+        a: "Mercurius is a managed home services platform for homeowners in Lee County, Florida. You tell us what your home needs, and we help confirm the scope, pricing, availability, and fit with a local service provider. We stay involved in the service experience instead of simply giving you a list of contractors to contact on your own.",
       },
       {
         q: "Where is Mercurius available?",
-        a: "We are launching in Cape Coral and Fort Myers, with selective coverage across Southwest Florida. Availability depends on the service, property location, and current provider capacity. Submitting a request lets us confirm coverage for your specific home; it does not guarantee that a provider is immediately available.",
+        a: "Mercurius serves Lee County, Florida, including Cape Coral, Fort Myers, Lehigh Acres and the Lee County part of Bonita Springs. Availability depends on the service, property location, and current provider capacity. Joining early access tells us where you are and which services you want; it does not promise a provider, a price or a date.",
       },
     ],
   },
@@ -57,19 +57,19 @@ const faqs: FAQCategory[] = [
       },
       {
         q: "What services can I request?",
-        a: "Our service catalog includes recurring home care and one-time maintenance needs, but not every category has active coverage at launch. The Services and Pricing pages show what is currently available, what requires a quote or provider match, and what is not yet covered. You can still express interest in an unavailable service, and we will let you know whether we can source a qualified pro.",
+        a: "Our service catalog includes recurring home care and one-time maintenance needs, but not every category has active coverage at launch. The Services and Pricing pages show what is currently available, what requires a quote or provider match, and what is not yet covered. You can still join early access to show interest in a service that is not available yet. A provider, a price or a date is not promised.",
         href: "/services",
         linkLabel: "Explore services",
       },
       {
         q: "How does pricing work?",
-        a: "When a provider publishes a current rate for a service, we show that live pricing so you can proceed with fewer manual steps, typically confirming the service details and preferred schedule. Services with variable scope or limited coverage are marked as quote or matching required, which means more coordination is needed before booking. We encourage providers to publish pricing so more services can support a direct booking path, but we do not display estimated rates as if they were confirmed. Final scope and price are confirmed before work is scheduled, and any change should be approved before additional work proceeds.",
+        a: "When a provider publishes a current rate for a service, we show that live pricing so you can proceed with fewer manual steps, typically confirming the service details and preferred schedule. Services with variable scope are marked “Quote available”, and services no listed provider offers yet are marked “Not available yet in your area”. We encourage providers to publish pricing so more services can support a direct booking path, but we do not display estimated rates as if they were confirmed. Final scope and price are confirmed before work is scheduled, and any change should be approved before additional work proceeds.",
         href: "/pricing",
         linkLabel: "View pricing and availability",
       },
       {
         q: "What if a service is not available yet?",
-        a: "You can still submit a request or register your interest. We may be able to source and review a local provider, but we cannot promise a match or a specific timeline. We will only move forward after availability, provider fit, scope, and pricing have been confirmed with you.",
+        a: "It is shown as “Not available yet in your area”, which means no listed provider offers it through Mercurius yet. You can still join early access to show interest. A provider, a price or a date is not promised, and nothing moves forward until availability, scope and pricing have been confirmed with you.",
       },
       {
         q: "Can I reschedule or cancel a confirmed service?",

@@ -158,10 +158,10 @@ const NegotiatedRatesSection = () => {
               },
               {
                 icon: Tag,
-                title: "Request Any Service",
-                desc: "If coverage is not live yet, submit your need and our team can source a qualified local pro.",
-                stat: "Still open",
-                statLabel: "interest and sourcing requests",
+                title: "Show Interest in Any Service",
+                desc: "If a service is not available yet in your area, join early access to show interest. A provider, a price or a date is not promised.",
+                stat: "Early access",
+                statLabel: "interest in unavailable services",
               },
             ].map((pillar, idx) => (
               <motion.div

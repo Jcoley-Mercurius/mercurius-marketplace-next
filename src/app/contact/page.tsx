@@ -59,7 +59,7 @@ function ContactPageContent() {
       form.reset();
       setIsSubmitted(true);
       toast.success("Message sent!", {
-        description: "We'll get back to you within 1 business day.",
+        description: "We'll get back to you within one business day.",
       });
     } catch (error) {
       console.error("Unable to submit contact form", error);
@@ -115,7 +115,7 @@ function ContactPageContent() {
                     <span className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-accent">Thank you</span>
                     <h2 className="mb-4 text-3xl font-bold text-foreground">Message Sent!</h2>
                     <p className="mb-8 max-w-md text-base leading-relaxed text-muted-foreground">
-                      Thank you for reaching out. We&apos;ll get back to you within 1 business day.
+                      Thank you for reaching out. We&apos;ll get back to you within one business day.
                     </p>
                     <Button variant="outline" size="lg" className="h-11 px-6" onClick={() => setIsSubmitted(false)}>
                       Send Another Message
@@ -221,29 +221,26 @@ function ContactPageContent() {
                       <a href="mailto:hello@mercuriusmarketplace.com" className="text-primary-foreground/80 transition-colors hover:text-accent">
                         hello@mercuriusmarketplace.com
                       </a>
-                      <p className="mt-1 text-sm text-primary-foreground/50">We respond within 24 hours</p>
+                      <p className="mt-1 text-sm text-primary-foreground/50">We reply within one business day</p>
                     </ContactItem>
 
                     <ContactItem icon={Phone} title="Phone">
                       <a href="tel:+12393393895" className="text-primary-foreground/80 transition-colors hover:text-accent">
                         239-339-3895
                       </a>
-                      <p className="mt-1 text-sm text-primary-foreground/50">Monday - Friday: 8am - 6pm EST</p>
-                      <p className="text-sm text-primary-foreground/50">Saturday: 9am - 2pm EST</p>
-                      <p className="text-sm text-primary-foreground/50">Sunday: Closed</p>
+                      <p className="mt-1 text-sm text-primary-foreground/50">Monday–Friday, 9 a.m.–5 p.m. Eastern Time</p>
                     </ContactItem>
 
                     <ContactItem icon={MapPin} title="Service Areas">
-                      <p className="text-primary-foreground/80">Cape Coral &amp; Fort Myers, FL</p>
+                      <p className="text-primary-foreground/80">Lee County, Florida</p>
                       <Link href="/plan-builder" className="mt-1 inline-block text-sm font-medium text-accent hover:underline">
                         Check if we&apos;re in your area →
                       </Link>
                     </ContactItem>
 
                     <ContactItem icon={Clock} title="Business Hours">
-                      <p className="text-primary-foreground/80">Monday - Friday: 8am - 6pm EST</p>
-                      <p className="text-primary-foreground/80">Saturday: 9am - 2pm EST</p>
-                      <p className="text-primary-foreground/80">Sunday: Closed</p>
+                      <p className="text-primary-foreground/80">Monday–Friday, 9 a.m.–5 p.m. Eastern Time</p>
+                      <p className="text-primary-foreground/80">Saturday and Sunday: Closed</p>
                     </ContactItem>
                   </div>
                 </div>

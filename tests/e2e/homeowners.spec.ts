@@ -36,7 +36,7 @@ for (const width of widths) {
 test("title, description, one h1, heading order and section order", async ({ page }) => {
   await open(page);
   await expect(page).toHaveTitle("For homeowners | Mercurius Marketplace");
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /opening by invitation in Cape Coral and Fort Myers/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /opening by invitation across Lee County, Florida/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("More time for the home you love.");
   await expect(main(page).getByRole("heading", { level: 2 })).toHaveText([
     "Home services, without the runaround.", "Featured services", "Your home services, in one place.", "Local professionals. Greater clarity.", "Getting started", "A better way to care for your home.",
@@ -50,7 +50,7 @@ test("actions keep their destinations", async ({ page }) => {
   await expect(hero.getByRole("link")).toHaveText(["Join early access", "Browse services"]);
   await expect(hero.getByRole("link").nth(0)).toHaveAttribute("href", "/early-access");
   await expect(hero.getByRole("link").nth(1)).toHaveAttribute("href", "/services");
-  await expect(hero).toContainText("Opening by invitation in Cape Coral & Fort Myers.");
+  await expect(hero).toContainText("Opening by invitation across Lee County, Florida.");
   const tiles = section(page, "Featured services").getByRole("link");
   await expect(tiles).toHaveCount(4);
   for (const [index, [label, id]] of [["Lawn Care", "lawn-mowing"], ["Pool Service", "pool-service"], ["House Cleaning", "house-cleaning"], ["Handyman", "handyman"]].entries()) {
