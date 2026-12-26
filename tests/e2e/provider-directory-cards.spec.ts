@@ -529,11 +529,39 @@ test("service tiles exist only for active catalog services and filter to the exa
   await expect(cards(page)).toHaveCount(6);
 });
 
+test("typing before the listing has loaded keeps the filter the address asked for", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
+  await page.route("**/rest/v1/service_categories?*", (route) => route.fulfill({ json: categories }));
+  await page.route("**/rest/v1/services_catalog?*", (route) => route.fulfill({ json: servicesCatalog }));
+  await page.route("**/rpc/r0_public_providers", async (route) => { await held; await route.fulfill({ json: providers }); });
+  await page.goto("/providers?category=interior");
+  await expect(page.getByRole("status").filter({ hasText: "Checking local availability" })).toBeVisible();
+  await search(page).fill("Harbor");
+  await expect(page).toHaveURL(/\/providers\?q=Harbor&category=interior$/);
+  release();
+  await expect(chip(page, /^Interior & Repair/)).toHaveAttribute("aria-pressed", "true");
+  await expect(summary(page)).toHaveText("1 professional for Interior & Repair matching “Harbor”");
+});
+
+test("a filter nobody is listed in still shows as the pressed filter, and removing it keeps focus", async ({ page }) => {
+  await open(page, { path: "/providers?category=outdoor", providers: [provider(HARBOR, "Harborline Remodeling", ["svc-remodel"])] });
+  const pressed = chip(page, /^Outdoor Care/);
+  await expect(pressed).toHaveAttribute("aria-pressed", "true");
+  await expect(chip(page, "All services")).toHaveAttribute("aria-pressed", "false");
+  await pressed.click();
+  await expect(page).toHaveURL(/\/providers$/);
+  await expect(page.getByRole("heading", { level: 2, name: "Find a professional" })).toBeFocused();
+});
+
 test("an address naming an unknown or malformed filter shows All services", async ({ page }) => {
   for (const path of ["/providers?service=not-in-catalog", "/providers?category=%2F%2Fevil", "/providers?category=more-active-providers"]) {
     await open(page, { path });
     await expect(chip(page, "All services")).toHaveAttribute("aria-pressed", "true");
     await expect(cards(page)).toHaveCount(5);
+    // The address is tidied to match what is shown.
+    await expect(page).toHaveURL(/\/providers$/);
   }
 });
 
@@ -644,7 +672,7 @@ test("the page has its own title, real destinations and the existing early-acces
   await expect(closing.getByRole("link", { name: "Join early access" })).toHaveAttribute("href", "/early-access");
   await expect(main).not.toContainText(/Book now/i);
   // Generated images are captioned, and never sit on a provider's card.
-  await expect(main.getByText("Representative image", { exact: true })).toHaveCount(2);
+  await expect(main.getByText("Representative image", { exact: true })).toHaveCount(3);
   await expect(page.locator('[data-provider-card] img[src*="/images/find-a-pro/"]')).toHaveCount(0);
 });
 

@@ -198,6 +198,7 @@ describe("/providers claims and boundaries", () => {
     expect(copy).not.toMatch(/Representative photo/);
     expect(component("FindAProDirectory")).toContain("Representative image</figcaption>");
     expect(component("GetToKnowYourPro")).toContain(">Representative image</figcaption>");
+    expect(component("FindAProClosing")).toContain(">Representative image</figcaption>");
     expect(read("src/components/provider-profile/ProviderDirectoryCard.tsx")).not.toMatch(/findAPro|find-a-pro/);
   });
 });

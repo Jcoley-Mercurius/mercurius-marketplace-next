@@ -2,7 +2,7 @@
 
 **Owner instruction (2026-12-25):** implement the approved Find a Pro C+ full-page composition on `/providers` from the supplied handoff (mockup and implementation prompt), plan first, then build in slices; draft PR for Codex review and founder acceptance; no merge, deployment or launch-gate change.
 **Owner decisions on the plan (2026-12-25), verbatim:** "Yes, I approve the plan with the recommended 1, 2, and 4. And then for imagery, please use the Higgs field. And then with Higgs field, you can create any new images that you need. Please move forward with plan." The four numbered items are in §4.
-**Status:** implemented; CI green. The owner instructed the merge on 2026-12-25 ("merge once CI is green"), which is the release approval under DEC-2026-037. Codex review is not recorded. The trace number is provisional until Codex confirms it. Presentation, discovery and page metadata only: no migration, no change to which providers are listed, to a price, fee, eligibility rule, sign-in or analytics event. The mockup is in [the evidence folder](../docs/agent/evidence/trace206-find-a-pro-c-plus/approved-mockup.jpg); its serif type, logos, businesses, photos, coral buttons, ZIP field and the "Pondyman" label are not authoritative (handoff prompt).
+**Status:** implemented. The owner instructed the merge on 2026-12-25 ("merge once CI is green") and, on 2026-12-26, an independent review of the exact commit first (§6). DEC-2026-037 makes merging a reviewed PR the release approval; the review here is the independent one in §6, not a Codex review, which is not recorded. Live public acceptance follows release (Hermes). CI and release state are reported in the pull request, not here. The trace number is provisional until Codex confirms it. Presentation, discovery and page metadata only: no migration, no change to which providers are listed, to a price, fee, eligibility rule, sign-in or analytics event. The mockup is in [the evidence folder](../docs/agent/evidence/trace206-find-a-pro-c-plus/approved-mockup.jpg); its serif type, logos, businesses, photos, coral buttons, ZIP field and the "Pondyman" label are not authoritative (handoff prompt).
 
 ## 1. What changed
 
@@ -63,3 +63,18 @@ Run locally on 2026-12-25 against the production build with synthetic fixtures o
 - Captures with made-up businesses: [evidence folder](../docs/agent/evidence/trace206-find-a-pro-c-plus/).
 
 **Not verified:** Safari, Firefox, a screen reader, dark theme, real devices, production data, Core Web Vitals in the field, and visual fidelity beyond the captures. Chromium only. No preview deployment exists (DEC-2026-037).
+
+## 6. Independent review (2026-12-26)
+
+A separate reviewer session, with no part in the implementation, read commit `d6715a6` against its merge base with `main`, read-only. No blocking finding.
+
+| Area | Result |
+|---|---|
+| Public photo access | No finding. Both gallery tables are public to read by existing policy and hold no hidden or approval column; the read asks only for ids the public listing returned and the profile's own columns plus `contractor_id`; a failed read leaves logo covers. The listed-ids limit is in the client, as public read of every gallery row predates this change. |
+| Filter and return addresses | Every value reaching a link is validated; no value reaches a query; no open redirect. One should-fix: typing before the listing loaded dropped the address's filter. Fixed, with a browser test. Also fixed: stale parameters are tidied from the address; a category nobody is listed in shows as the pressed filter; Back and Forward restart paging; a control that removes itself hands focus to the results heading. |
+| Privacy | No finding. No personal data, email or secret added. The evidence images were not opened by the reviewer; they were captured from made-up fixtures. |
+| SEO | No finding. Canonical matches the site origin and sitemap entry; the gated prototype is `noindex` and absent without the gate. |
+| TRACE numbering | No finding. TRACE-206 throughout; table rows intact. |
+| Claim boundaries | One gap: the generated closing image had no label. Fixed: it is captioned "Representative image". |
+
+The fixes above were made after the reviewed commit and are covered by the tests named in §5; they were not themselves re-reviewed by the independent session.

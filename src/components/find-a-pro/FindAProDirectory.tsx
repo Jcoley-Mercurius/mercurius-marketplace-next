@@ -120,8 +120,10 @@ export function FindAProDirectory() {
     // The address is outside React; this reads it once on arrival and again on Back and Forward.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     readAddress();
-    window.addEventListener("popstate", readAddress);
-    return () => window.removeEventListener("popstate", readAddress);
+    // Back and Forward show another list, so paging starts again.
+    const onPop = () => { setVisibleCount(RESULTS_PAGE); readAddress(); };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
   }, [readAddress]);
 
   useEffect(() => {
@@ -218,11 +220,31 @@ export function FindAProDirectory() {
     else window.history.replaceState(null, "", address);
   }, []);
 
+  // Before the catalog is read the requested filter is unchecked but still the visitor's: typing
+  // must not drop it from the address.
+  const addressFilter = useMemo<DirectoryFilter>(() => {
+    if (data) return filter;
+    if (requested.serviceId) return { kind: "service", serviceId: requested.serviceId };
+    if (requested.categoryId) return { kind: "category", categoryId: requested.categoryId };
+    return ALL_FILTER;
+  }, [data, filter, requested]);
+
   const updateSearch = useCallback((value: string) => {
     setSearch(value);
     setVisibleCount(RESULTS_PAGE);
-    writeAddress({ search: value, filter }, "replace");
-  }, [filter, writeAddress]);
+    writeAddress({ search: value, filter: addressFilter }, "replace");
+  }, [addressFilter, writeAddress]);
+
+  // Once the catalog can check it, an unknown or doubled filter is dropped from the address too.
+  useEffect(() => {
+    if (!data) return;
+    const url = new URL(window.location.href);
+    const address = directoryAddress(url.href, { search: url.searchParams.get("q") ?? "", filter });
+    if (address !== `${url.pathname}${url.search}${url.hash}`) window.history.replaceState(null, "", address);
+  }, [data, filter]);
+
+  /** A control that removes itself hands focus to the results, not to the top of the page. */
+  const focusResults = useCallback(() => resultsHeading.current?.focus({ preventScroll: true }), []);
 
   const applyFilter = useCallback((next: DirectoryFilter) => {
     setVisibleCount(RESULTS_PAGE);
@@ -239,7 +261,8 @@ export function FindAProDirectory() {
     setRequested({ categoryId: null, serviceId: null });
     setVisibleCount(RESULTS_PAGE);
     writeAddress({ search: "", filter: ALL_FILTER }, filter.kind === "all" ? "replace" : "push");
-  }, [filter, writeAddress]);
+    focusResults();
+  }, [filter, writeAddress, focusResults]);
 
   const goToResults = useCallback(() => {
     document.getElementById(RESULTS_ANCHOR)?.scrollIntoView({ block: "start" });
@@ -434,8 +457,9 @@ export function FindAProDirectory() {
                 <p id="directory-filter-label" className="shrink-0 text-base text-muted-foreground">Explore professionals by service.</p>
                 <ul aria-labelledby="directory-filter-label" data-directory-filters className="flex flex-wrap gap-2">
                   <li><FilterChip pressed={filter.kind === "all"} onClick={() => applyFilter(ALL_FILTER)}>All services</FilterChip></li>
-                  {filter.kind === "service" && activeLabel && (
-                    <li><FilterChip pressed onClick={() => applyFilter(ALL_FILTER)} removable>{activeLabel}</FilterChip></li>
+                  {/* A service, or a category nobody is listed in, has no chip of its own. */}
+                  {activeLabel && (filter.kind === "service" || (filter.kind === "category" && !chips.some(({ category }) => category.id === filter.categoryId))) && (
+                    <li><FilterChip pressed onClick={() => { applyFilter(ALL_FILTER); focusResults(); }} removable>{activeLabel}</FilterChip></li>
                   )}
                   {chips.map(({ category, count }) => (
                     <li key={category.id}>
