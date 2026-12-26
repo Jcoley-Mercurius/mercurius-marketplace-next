@@ -407,7 +407,7 @@
     @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
   }
 
-  /* TRACE-209: a route-scoped pure white page and panel surface (used by /early-access).
+  /* TRACE-210: a route-scoped pure white page and panel surface (used by /early-access).
      Light theme only: under .dark the shared dark tokens apply unchanged. The shared
      --color-background and --color-card tokens keep their values for every other route. */
   :root:not(.dark) .surface-pure-white {

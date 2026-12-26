@@ -41,7 +41,7 @@ const TIMEOUT_MS = 15_000;
 // TRACE-103 (R0.3): the approved early-access form and result. The TRACE-102 route owns the
 // Lee County boundary, deduplication, consent and limits; a duplicate address gets the same
 // saved answer, so this page never reveals whether someone already joined or has an account.
-// TRACE-209: A+ presentation (white panel, photo-led interest choice, in-place result). The
+// TRACE-210: A+ presentation (white panel, photo-led interest choice, in-place result). The
 // fields, validation, payload, timeout, outcome mapping and recovery are unchanged.
 export function EarlyAccessForm({ preselected, onSaved }: { preselected: string[]; onSaved?: (kind: InterestKind) => void }) {
   const { user } = useAuth();
