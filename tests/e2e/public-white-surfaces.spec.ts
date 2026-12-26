@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // TRACE-213: light-theme pages that render the public header sit on pure white (MDS 3.4).
 // Pages without it keep the site's own surface tokens.
 const WHITE = "rgb(255, 255, 255)";
-const publicRoutes = ["/", "/homeowners", "/vendors", "/providers", "/services", "/pricing", "/how-it-works", "/early-access", "/plan-builder", "/contact", "/faq", "/terms", "/privacy"];
+const publicRoutes = ["/", "/homeowners", "/vendors", "/providers", "/services", "/pricing", "/how-it-works", "/early-access", "/plan-builder", "/contact", "/faq", "/terms", "/privacy", "/vendors/apply", "/reschedule-policy"];
 
 for (const path of publicRoutes) {
   test(`${path} sits on pure white`, async ({ page }) => {

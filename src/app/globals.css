@@ -914,3 +914,9 @@
   --surface-band-slate: hsl(0 0% 100%);
   --gradient-hero: linear-gradient(hsl(0 0% 100%), hsl(0 0% 100%));
 }
+
+/* On white the half-strength section rule all but disappears, so within the same scope the
+   divider between sections uses the full border colour. */
+:root:not(.dark):has(header[data-public-header]) .band-divider {
+  border-top-color: var(--color-border);
+}

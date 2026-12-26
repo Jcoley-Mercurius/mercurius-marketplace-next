@@ -13,11 +13,21 @@ One CSS rule and one attribute.
 
 No layout, copy, image, component or behaviour change. No page file edited.
 
+## Where it applies
+
+Every route that renders the public header: `/`, `/homeowners`, `/vendors`, `/vendors/apply`, `/providers`, `/providers/[id]`, `/services`, `/services/[id]`, `/pricing`, `/how-it-works`, `/early-access`, `/plan-builder`, `/contact`, `/faq`, `/terms`, `/privacy`, `/reschedule-policy`, and **`/request`**, the invitation-gated request flow, which a signed-in homeowner uses under the public header. The gated `/mds/*` review galleries that render the header also show the white tokens.
+
 ## What did not change
 
-- **Portals** (homeowner, vendor, admin) and sign-in pages do not render the public header; they keep the site tokens. Tested on `/login`.
-- **Dark theme:** the rule applies only when `.dark` is absent; dark tokens are untouched. The site currently ships light-only (DEC-2026-026), so dark was not exercised in a browser.
-- **Accents:** navy panels, the sage feature card, sage and slate chips, coral markers and the approved green buttons are as before.
+- **Portals** (homeowner, vendor, admin dashboards) and the sign-in pages do not render the public header; they keep the site tokens. Tested on `/login`; no portal page is tested directly.
+- **Dark theme:** the rule applies only when `.dark` is absent; dark tokens are untouched. Dark is applied only by that class and the site ships light-only (`LIGHT_ONLY_LAUNCH`), so dark was not exercised in a browser.
+- **Accents:** navy panels, the sage feature card, coral markers and the approved green buttons are as before. The light sage, coral and slate tints and the hover surfaces are mixed over the background token, so they are marginally lighter.
+
+## Separation on white (independent review, commit `e23b424`, not Codex; no blocking finding)
+
+- The section divider was half-strength border colour, close to invisible on white. Within the same scope it now uses the full border colour.
+- Cards in the former tinted bands (testimonials, trust section) have faint borders and now stand on their shadow alone. Left as is; a matter for the home page redesign.
+- `--gradient-card` keeps its warm stop.
 
 ## Decided by the owner (shown the captures, 2026-12-26: white everywhere)
 
@@ -28,8 +38,8 @@ No layout, copy, image, component or behaviour change. No page file edited.
 
 Before-and-after pairs (left before, right after), production build, synthetic fixtures, Chromium: `docs/agent/evidence/trace213-white-first-public-surfaces/` — twelve pages at 1440 px (home, homeowners, vendors, providers, services, service detail, pricing, how it works, early access, plan builder, contact, FAQ) and three at 390 px (home, services, contact).
 
-`tests/e2e/public-white-surfaces.spec.ts`: on thirteen public routes the body, footer and the seven surface tokens compute to `rgb(255, 255, 255)`; `/login` does not.
+`tests/e2e/public-white-surfaces.spec.ts`: on fifteen public routes the body, footer and the seven surface tokens compute to `rgb(255, 255, 255)`; `/login` does not.
 
-Contrast: every surface moved from near-white to white, so text contrast on those surfaces is equal or higher. The existing axe suites for the public pages pass.
+Contrast: every surface moved from near-white to white, so text contrast on those surfaces is equal or higher; no light foreground sits on a whitened surface. Non-text separation is weaker, as described above. The existing axe suites for the public pages pass.
 
 **Not verified:** Safari and Firefox (the rule uses `:has()`, supported in current versions of both; a browser without it keeps today's near-white surfaces), dark theme in a browser, `/services/[id]` and `/providers/[id]` beyond the captures, screen reader.
