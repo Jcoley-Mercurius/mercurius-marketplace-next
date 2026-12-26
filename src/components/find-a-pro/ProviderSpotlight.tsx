@@ -15,7 +15,7 @@ export type SpotlightProvider = {
 };
 
 /**
- * TRACE-207: "Discover local businesses", one wide business introduction. The business is chosen
+ * TRACE-208: "Discover local businesses", one wide business introduction. The business is chosen
  * by the owner-approved rotation (`spotlightFor`): listed providers with their own introduction
  * and service-linked photo take turns alphabetically, one per day. It shows only what the public
  * listing and the provider's own photo supply, says how the business was chosen, and adds no

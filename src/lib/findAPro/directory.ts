@@ -144,7 +144,7 @@ export function pageSizeToReveal(index: number, current: number): number {
 }
 
 // ---------------------------------------------------------------------------------------------
-// "Discover local businesses" (TRACE-207). Owner-approved rule, 2026-12-26: every listed provider
+// "Discover local businesses" (TRACE-208). Owner-approved rule, 2026-12-26: every listed provider
 // with its own introduction and a photo of its own linked to a service it lists is a candidate;
 // candidates take turns in alphabetical order, one per day. Nothing is ranked, weighted, paid
 // for or personalised, and the business keeps its ordinary card in the results.

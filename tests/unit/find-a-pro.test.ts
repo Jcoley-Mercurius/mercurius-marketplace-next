@@ -87,7 +87,7 @@ describe("the directory filter", () => {
   });
 });
 
-describe("the spotlight rotation (TRACE-207)", () => {
+describe("the spotlight rotation (TRACE-208)", () => {
   const photo = (serviceId: string, order = 0) => ({ service_ids: [serviceId], sort_order: order });
   const listed = [
     { id: "3", name: "cedar Repairs", bio: "We fix things.", services: ["handy"] },

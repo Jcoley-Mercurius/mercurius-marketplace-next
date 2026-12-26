@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 // TRACE-206: the approved C+ composition. The hero, service tiles, spotlight and results are one
 // client component because they are drawn from the same listing, which is read in the browser
-// from the public listing exactly as before (TRACE-104, TRACE-156). TRACE-207: "Discover local
+// from the public listing exactly as before (TRACE-104, TRACE-156). TRACE-208: "Discover local
 // businesses" shows one listed business a day under the owner-approved rotation, and is absent
 // when no listed business qualifies (see governance/FIND-A-PRO-C-PLUS.md).
 export default function ProvidersPage() {

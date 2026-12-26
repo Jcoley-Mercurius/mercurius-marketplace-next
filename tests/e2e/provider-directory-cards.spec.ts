@@ -722,7 +722,7 @@ test("page sections, fields and provider cards sit on pure white (founder direct
 });
 
 // ---------------------------------------------------------------------------------------------
-// Discover local businesses (TRACE-207): the owner-approved daily alphabetical rotation
+// Discover local businesses (TRACE-208): the owner-approved daily alphabetical rotation
 // ---------------------------------------------------------------------------------------------
 
 test("the spotlight shows one qualifying listed business a day, in alphabetical turn, and says how", async ({ page }) => {

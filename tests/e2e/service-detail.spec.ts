@@ -12,6 +12,11 @@ const pages = [
   { id: "house-cleaning", name: "House Cleaning", h1: "A cleaner home. More time for you.", title: "House cleaning in Lee County, Florida | Mercurius Marketplace" },
   { id: "pool-service", name: "Pool Service", h1: "A well-cared-for pool. More time to enjoy it.", title: "Pool service in Lee County, Florida | Mercurius Marketplace" },
   { id: "handyman", name: "Handyman", h1: "Get those home projects taken care of.", title: "Handyman services in Lee County, Florida | Mercurius Marketplace" },
+  // TRACE-207, Wave 2.
+  { id: "deep-cleaning", name: "Deep Cleaning", h1: "A deeper clean. A fresher home.", title: "Deep cleaning in Lee County, Florida | Mercurius Marketplace" },
+  { id: "window-cleaning", name: "Window Cleaning", h1: "Clearer windows. Brighter spaces.", title: "Window cleaning in Lee County, Florida | Mercurius Marketplace" },
+  { id: "move-in-cleaning", name: "Move-In Cleaning", h1: "A fresh start for your new home.", title: "Move-in cleaning in Lee County, Florida | Mercurius Marketplace" },
+  { id: "gutter-cleaning", name: "Gutter Cleaning", h1: "Clear gutters. Better peace of mind.", title: "Gutter cleaning in Lee County, Florida | Mercurius Marketplace" },
 ] as const;
 
 /** What the server's own catalog read returns until the next call. */
@@ -58,7 +63,7 @@ test.describe("initial HTML", () => {
       expect(html).not.toContain("application/ld+json");
       // Breadcrumb, sections and the way back.
       expect(html).toMatch(/<nav aria-label="Breadcrumb"[\s\S]*?href="\/services"[\s\S]*?aria-current="page"/);
-      for (const heading of ["Explore related services", "What affects your price?", `${name === "Handyman" ? "Handyman work" : name.replace(/ (C|S)/, (match) => match.toLowerCase())} questions`]) expect(body).toContain(heading);
+      for (const heading of ["Explore related services", "What affects your price?", `${name === "Handyman" ? "Handyman work" : name.charAt(0) + name.slice(1).toLowerCase()} questions`]) expect(body).toContain(heading);
       expect(html).toContain('href="/pricing"');
       // The action in the HTML is early access with this service selected, for every visitor.
       expect(html.match(new RegExp(`href="/early-access\\?service=${id}"`, "g"))!.length).toBeGreaterThanOrEqual(3);
@@ -70,7 +75,7 @@ test.describe("initial HTML", () => {
     });
   }
 
-  test("the four pages do not share their copy", async ({ request }) => {
+  test("the pages do not share their copy", async ({ request }) => {
     const bodies = await Promise.all(pages.map(async ({ id }) => {
       const html = await (await request.get(`/services/${id}`)).text();
       const main = html.slice(html.indexOf("data-service-detail"), html.indexOf("<footer"));
@@ -87,7 +92,7 @@ test.describe("initial HTML", () => {
 });
 
 test.describe("addresses that are not a service page", () => {
-  for (const path of ["/services/not-a-service", "/services/tree-trimming", "/services/Lawn-Mowing", "/services/lawn-mowing/extra", "/services/constructor", "/services/%3Cscript%3E", "/pricing/lawn-mowing", "/services/lawn-mowing/fort-myers"]) {
+  for (const path of ["/services/not-a-service", "/services/tree-trimming", "/services/pest-control", "/services/lawn-fertilization", "/services/plumbing-repair", "/services/Lawn-Mowing", "/services/lawn-mowing/extra", "/services/constructor", "/services/%3Cscript%3E", "/pricing/lawn-mowing", "/services/lawn-mowing/fort-myers"]) {
     test(`${path} is a 404`, async ({ request }) => {
       const response = await request.get(path);
       expect(response.status()).toBe(404);
@@ -102,8 +107,11 @@ test.describe("addresses that are not a service page", () => {
     expect((await request.get("/services/pool-service")).status()).toBe(404);
     expect((await request.get("/services/handyman")).status()).toBe(200);
     // A related service that is inactive loses its tile; nothing links to the missing page.
-    const html = await (await request.get("/services/lawn-mowing")).text();
-    expect(html).not.toContain('href="/services/pool-service"');
+    // (The footer's fixed link is outside the page's own content; see the record's known limits.)
+    const html = await (await request.get("/services/gutter-cleaning")).text();
+    const main = html.slice(html.indexOf("data-service-detail"), html.indexOf("<footer"));
+    expect(main).toContain('data-related-service="handyman"');
+    expect(main).not.toContain('href="/services/pool-service"');
   });
 
   test("a failed catalog read is not a 404: the reviewed page renders and claims nothing", async ({ request, page }) => {
@@ -115,7 +123,7 @@ test.describe("addresses that are not a service page", () => {
     expect(text(html)).toContain("A well-cared-for pool. More time to enjoy it.");
     expect(html).toContain(`<link rel="canonical" href="${origin}/services/pool-service"`);
     // Only another reviewed page is linked as related; no catalog row is asserted.
-    expect([...html.matchAll(/data-related-service="([^"]+)" data-related-kind="([^"]+)"/g)].map((match) => `${match[1]}:${match[2]}`)).toEqual(["lawn-mowing:page"]);
+    expect([...html.matchAll(/data-related-service="([^"]+)" data-related-kind="([^"]+)"/g)].map((match) => `${match[1]}:${match[2]}`)).toEqual(["lawn-mowing:page", "gutter-cleaning:page"]);
     // In the browser, a failed lookup is an honest error with its own retry, not "not available".
     await mockServiceReads(page, { fail: (path, attempt) => path === "/rest/v1/services_catalog" && attempt === 1 });
     await page.goto("/services/pool-service");
@@ -143,7 +151,7 @@ test.describe("sitemap", () => {
     expect(code).toBe(200);
     for (const path of ["/", "/services", "/providers", "/plan-builder", ...pages.map(({ id }) => `/services/${id}`)]) expect(urls).toContain(new URL(path, origin).href.replace(/\/$/, path === "/" ? "/" : ""));
     expect(new Set(urls).size).toBe(urls.length);
-    expect(urls.filter((url) => /\/services\/./.test(url))).toHaveLength(4);
+    expect(urls.filter((url) => /\/services\/./.test(url))).toHaveLength(8);
     expect(urls.some((url) => /\/pricing\//.test(url))).toBe(false);
   });
 
@@ -151,7 +159,7 @@ test.describe("sitemap", () => {
     await serverCatalog(request, "source=pricing&omit=handyman");
     const { urls } = await locs(request);
     expect(urls).not.toContain(`${origin}/services/handyman`);
-    expect(urls.filter((url) => /\/services\/./.test(url))).toHaveLength(3);
+    expect(urls.filter((url) => /\/services\/./.test(url))).toHaveLength(7);
   });
 
   test("fails rather than serving a partial sitemap when the catalog cannot be read", async ({ request }) => {
@@ -285,7 +293,7 @@ test.describe("navigation", () => {
     await expect(related).toHaveCount(3);
     await expect(page.locator('[data-related-service="lawn-mowing"]')).toHaveAttribute("href", "/services/lawn-mowing");
     await expect(page.locator('[data-related-service="pest-control"]')).toHaveAttribute("href", "/services#service-pest-control");
-    await expect(page.locator('[data-related-service="gutter-cleaning"]')).toHaveAttribute("href", "/services#service-gutter-cleaning");
+    await expect(page.locator('[data-related-service="gutter-cleaning"]')).toHaveAttribute("href", "/services/gutter-cleaning");
     for (const id of await related.evaluateAll((links) => links.map((link) => link.getAttribute("data-related-service")!))) expect(fixture.services.map((service) => service.id)).toContain(id);
     for (const image of await related.locator("img").all()) {
       await image.scrollIntoViewIfNeeded();
@@ -318,12 +326,112 @@ test.describe("navigation", () => {
     // A fixed service without a reviewed page keeps plain text.
     await expect(row("trash-can-cleaning").getByRole("link")).toHaveCount(0);
     await expect(page.locator("[data-pricing-row] [data-service-page-link]").evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")))].sort()))
-      .resolves.toEqual(["/services/house-cleaning", "/services/lawn-mowing", "/services/pool-service", "/services/handyman"].sort());
+      .resolves.toEqual(pages.map(({ id }) => `/services/${id}`).filter((href) => href !== "/services/move-in-cleaning").sort());
+    // Move-In Cleaning is further down the list; found by search, it links to its page too, with the CFG-002 wording.
+    await page.getByRole("searchbox").fill("Move-In");
+    await expect(row("move-in-cleaning").getByRole("link", { name: "Move-In Cleaning: view service" })).toHaveAttribute("href", "/services/move-in-cleaning");
+    await page.getByRole("searchbox").fill("");
     // The page and the explorer show the same rate from the same response.
     await row("house-cleaning").getByRole("link", { name: "House Cleaning: view service" }).click();
     await expect(page).toHaveURL(/\/services\/house-cleaning$/, { timeout: 15_000 });
     await expect(panel(page).locator("[data-rate]").nth(1)).toHaveText("RecurringFrom $120/visit (weekly)");
   });
+});
+
+test.describe("Wave 2 navigation and related status (TRACE-207)", () => {
+  const relatedOf = (page: Page) => page.locator("[data-related-service]").evaluateAll((links) => links.map((link) => `${link.getAttribute("data-related-service")}:${link.getAttribute("href")}`));
+  const statusOf = (page: Page, id: string) => page.locator(`[data-related-service="${id}"] [data-related-status]`);
+
+  test("House Cleaning, Pool Service and Handyman now open the Wave 2 pages from their related tiles", async ({ page }) => {
+    await open(page, "house-cleaning");
+    expect(await relatedOf(page)).toEqual(["deep-cleaning:/services/deep-cleaning", "window-cleaning:/services/window-cleaning", "move-in-cleaning:/services/move-in-cleaning"]);
+    await open(page, "handyman");
+    expect(await relatedOf(page)).toEqual(["plumbing-repair:/services#service-plumbing-repair", "painting-interior:/services#service-painting-interior", "gutter-cleaning:/services/gutter-cleaning"]);
+  });
+
+  test("each Wave 2 page links its three related services to their reviewed pages, with photos that load", async ({ page }) => {
+    const graph: Record<string, string[]> = {
+      "deep-cleaning": ["house-cleaning", "move-in-cleaning", "window-cleaning"], "window-cleaning": ["house-cleaning", "deep-cleaning", "gutter-cleaning"],
+      "move-in-cleaning": ["house-cleaning", "deep-cleaning", "window-cleaning"], "gutter-cleaning": ["handyman", "pool-service", "window-cleaning"],
+    };
+    for (const [id, related] of Object.entries(graph)) {
+      await open(page, id);
+      expect(await relatedOf(page), id).toEqual(related.map((target) => `${target}:/services/${target}`));
+      for (const image of await page.locator("[data-related-service] img").all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+      }
+    }
+    await page.locator('[data-related-service="window-cleaning"]').click();
+    await expect(page).toHaveURL(/\/services\/window-cleaning$/, { timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Clearer windows. Brighter spaces.");
+  });
+
+  test("a related tile names that service's state from the page's one catalog read, in the pricing page's words", async ({ page }) => {
+    const { backend, writes } = await open(page, "deep-cleaning");
+    await expect(statusOf(page, "house-cleaning")).toHaveText(", Live price");
+    // One catalog read serves the status, the panel and every tile, and loading the page writes nothing.
+    expect(backend.filter((call) => call.includes("services_catalog")), backend.join("\n")).toHaveLength(1);
+    expect(writes).toEqual([]);
+    await expect(statusOf(page, "house-cleaning")).toHaveAttribute("data-related-status", "fixed");
+    await expect(statusOf(page, "move-in-cleaning")).toHaveText(", Not available yet in your area");
+    await open(page, "window-cleaning");
+    await expect(statusOf(page, "gutter-cleaning")).toHaveText(", Quote available");
+    // No amount is squeezed into a tile, and the state is part of the one link's name.
+    for (const tile of await page.locator("[data-related-service]").all()) await expect(tile).not.toContainText(/\$\d/);
+    await expect(page.getByRole("link", { name: "Gutter Cleaning , Quote available" })).toHaveAttribute("href", "/services/gutter-cleaning");
+    await expect(page.locator("[data-related-service] a, [data-related-service] button")).toHaveCount(0);
+  });
+
+  test("while the catalog is loading or after it fails, a tile claims no state and does not move", async ({ page }) => {
+    await mockServiceReads(page, { fail: (path, attempt) => path === "/rest/v1/services_catalog" && attempt === 1 });
+    await page.goto("/services/deep-cleaning");
+    await expect(panel(page)).toHaveAttribute("data-pricing-panel", "error");
+    for (const id of ["house-cleaning", "move-in-cleaning", "window-cleaning"]) {
+      await expect(statusOf(page, id)).toHaveAttribute("data-related-status", "unknown");
+      await expect(statusOf(page, id)).toHaveText("");
+    }
+    const before = (await page.locator('[data-related-service="house-cleaning"]').boundingBox())!.height;
+    await panel(page).getByRole("button", { name: "Try again" }).click();
+    await expect(statusOf(page, "house-cleaning")).toHaveText(", Live price");
+    expect(Math.abs((await page.locator('[data-related-service="house-cleaning"]').boundingBox())!.height - before)).toBeLessThanOrEqual(1);
+  });
+
+  test("Wave 2 pricing states: a published rate, a quote and not available yet, each with early access for that service", async ({ page }) => {
+    await open(page, "deep-cleaning");
+    await expect(status(page)).toHaveText("Live price");
+    await expect(panel(page).locator("[data-rate]").first()).toContainText("From $");
+    await open(page, "gutter-cleaning");
+    await expect(status(page)).toHaveText("Quote available");
+    await expect(page.locator("[data-service-pricing]")).not.toContainText(/\$\d/);
+    await open(page, "move-in-cleaning");
+    await expect(status(page)).toHaveText("Not available yet in your area");
+    await expect(page.locator("[data-service-pricing]")).not.toContainText(/\$\d/);
+    for (const action of await actions(page).all()) await expect(action).toHaveAttribute("href", "/early-access?service=move-in-cleaning");
+    await expect(page.getByRole("link", { name: "Back to pricing" })).toHaveAttribute("href", "/pricing");
+  });
+
+  test("the footer's four named services open their pages and All Services stays the directory", async ({ page }) => {
+    await open(page, "gutter-cleaning");
+    const footer = page.locator("footer");
+    for (const [name, href] of [["Lawn Care", "/services/lawn-mowing"], ["Pool Service", "/services/pool-service"], ["House Cleaning", "/services/house-cleaning"], ["Handyman", "/services/handyman"], ["All Services", "/services"]]) {
+      await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+    }
+    await expect(footer.locator('a[href^="/services/"]')).toHaveCount(4);
+  });
+
+  for (const width of [1440, 390, 320]) {
+    test(`${width}px: the Wave 2 pages have no horizontal overflow, pass axe and keep 44 px targets`, async ({ page }) => {
+      for (const id of ["deep-cleaning", "window-cleaning", "move-in-cleaning", "gutter-cleaning"]) {
+        await open(page, id, { width });
+        await expect(status(page)).not.toHaveText("");
+        await expect(providers(page)).not.toHaveAttribute("data-service-providers", "loading");
+        await expectNoHorizontalOverflow(page);
+        await expectAccessible(page);
+        for (const target of await page.locator("[data-service-detail] a, [data-service-detail] button, [data-service-detail] summary").all()) expect((await target.boundingBox())!.height, await target.textContent() ?? "").toBeGreaterThanOrEqual(44);
+      }
+    });
+  }
 });
 
 test.describe("the visitor's action", () => {

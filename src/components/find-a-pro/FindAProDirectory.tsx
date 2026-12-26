@@ -214,7 +214,7 @@ export function FindAProDirectory() {
   const inFilter = useMemo(() => (data ? providersForFilter(data.contractors, filter, data.services) : []), [data, filter]);
   const results = useMemo(() => inFilter.filter((provider) => matchesSearch(provider, search, serviceName)), [inFilter, search, serviceName]);
   const context = useMemo(() => cardContextFor(filter, data?.services ?? []), [filter, data]);
-  // TRACE-207: today's business in the owner-approved rotation. It is not affected by the search
+  // TRACE-208: today's business in the owner-approved rotation. It is not affected by the search
   // or the filter, and the business keeps its ordinary card below.
   const spotlight = useMemo(() => (data ? spotlightFor(data.contractors, data.photos, spotlightDay(new Date())) : null), [data]);
   const totalVendors = data?.contractors.length ?? 0;

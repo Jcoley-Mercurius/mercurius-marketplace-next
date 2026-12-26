@@ -1,9 +1,15 @@
-# Find a Pro spotlight (TRACE-207, provisional) — 2026-12-26
+# Find a Pro spotlight (TRACE-208, provisional) — 2026-12-26
 
 - **Base:** branch `claude/dazzling-franklin-sfomdx` restarted from `main` `149e550` (PR #352, TRACE-206, merged and deployed 2026-12-26).
 - **Done:** "Discover local businesses" on `/providers` under the owner-approved daily alphabetical rotation. Rule, label, limits and evidence: [record §7](../../governance/FIND-A-PRO-C-PLUS.md).
 - **For Codex:** confirm the trace number; the modulo rule shifts turns when the candidate list changes; day boundary is America/New_York.
 - **Open:** ZIP matching stays a follow-up with no specification started; site-wide white tokens are a separate slice; the January 4 launch experience audit named by the owner was not found in the repository; live acceptance of TRACE-206 (Hermes) not recorded. Not merged.
+# Service detail pages, Wave 2 (TRACE-207, provisional) — 2026-12-26
+
+- **Base:** `main` `3ce0d66`; draft PR, not merged. Display and discovery only; no migration.
+- **Done:** `deep-cleaning`, `window-cleaning`, `move-in-cleaning`, `gutter-cleaning` added to the reviewed registry (eight pages); related tiles show each service's state from the page's catalog read; footer and homeowner mosaic link to reviewed pages. [Record](../../governance/SERVICE-DETAIL-PAGES-WAVE-2.md), [evidence register](evidence/trace207-service-detail-wave2/WAVE-2-WORKFLOW-EVIDENCE.md).
+- **Images:** eight generated with Higgsfield on the owner's go-ahead (2026-12-26), pending owner review ([manifest](../imagery/service-detail-imagery-manifest.json)).
+- **Open:** Codex exact-commit review and trace number; owner approval of copy and photos; the monthly rate wording (W-5) and fixed footer links (W-6); founder acceptance before merge (merge releases, DEC-2026-037).
 
 # Service detail pages (TRACE-205, provisional) — 2026-12-25
 
