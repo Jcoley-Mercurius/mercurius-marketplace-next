@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useServiceCatalog } from "@/hooks/useServiceCatalog";
 import { useTrialAccess } from "@/hooks/useTrialAccess";
 import { NOT_OFFERED, type Availability, type PublicPriceCell } from "@/lib/pricingPage/model";
+import type { Service } from "@/lib/serviceData";
 import { PRICING_PANEL_COPY as copy, pricingStatus, servicePricing, type ServicePricing } from "@/lib/serviceDetail/model";
 import { serviceAction, type ServiceAction } from "@/lib/servicesPage/catalog";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,7 @@ import { cn } from "@/lib/utils";
  * only after the catalog read succeeds; an invited account's action changes to the request only
  * after its own admission read succeeds (TRACE-171). Nothing here writes, requests or books.
  */
-type Live = { pricing: ServicePricing; action: ServiceAction; retry: () => void; serviceName: string };
+type Live = { pricing: ServicePricing; action: ServiceAction; retry: () => void; serviceName: string; read: { loading: boolean; error: boolean; empty: boolean; services: readonly Service[] } };
 
 const LiveContext = createContext<Live | null>(null);
 
@@ -39,6 +40,7 @@ export function ServiceLiveProvider({ serviceId, serviceName, children }: { serv
     action: serviceAction(serviceId, access),
     retry,
     serviceName,
+    read: { loading, error, empty, services },
   }), [serviceId, serviceName, services, loading, error, empty, access, retry]);
   return <LiveContext.Provider value={value}>{children}</LiveContext.Provider>;
 }
@@ -57,6 +59,21 @@ export function ServiceStatus({ className }: { className?: string }) {
         <><Loader2 aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" /><span className="font-normal">{copy.loading}</span></>
       ) : null}
     </p>
+  );
+}
+
+/**
+ * TRACE-206: the state of a related service, under its name, from the page's one catalog read.
+ * It is shown only when that read holds the service; while loading, after a failed read or when
+ * the service is not in it, the line stays empty (and keeps its height) and nothing is claimed.
+ */
+export function RelatedServiceStatus({ serviceId }: { serviceId: string }) {
+  const { read } = useLive();
+  const status = pricingStatus(servicePricing(serviceId, read));
+  return (
+    <span data-related-status={status?.availability ?? "unknown"} className={cn("mt-1 flex min-h-5 items-start gap-2 px-1 text-sm font-semibold leading-5", status ? statusTone[status.availability] : "text-slate")}>
+      {status && <><span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-current" /><span><span className="sr-only">, </span>{status.label}</span></>}
+    </span>
   );
 }
 

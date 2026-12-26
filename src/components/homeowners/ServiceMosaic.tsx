@@ -1,11 +1,13 @@
 /* eslint-disable @next/next/no-img-element -- Reviewed, pre-generated WebP crops with their own srcset, as on /services. */
 import Link from "next/link";
 import { MOSAIC_PHOTOS, type MosaicServiceId } from "@/lib/homeownersPage/imagery";
+import { serviceDetailHrefFor } from "@/lib/serviceDetail/routes";
 import { serviceRowHref } from "@/lib/servicesPage/rowAnchor";
 import { cn } from "@/lib/utils";
 
-// TRACE-201: the photographic mosaic. Each tile is one link to that service's row on /services,
-// where its early-access (or, for an invited account, request) action lives. From 1024 px the four
+// TRACE-201: the photographic mosaic. Each tile is one link to that service's reviewed page
+// (TRACE-206), or to its row on /services when it has none; both carry its early-access (or, for
+// an invited account, request) action. From 1024 px the four
 // tiles interlock along three parallel diagonals; below that the first two stack and the last two
 // share a row with one diagonal between them. `--s` is the horizontal run of a full-height diagonal
 // from 1024 px, and twice the run of the half-height ones.
@@ -39,13 +41,13 @@ export function ServiceMosaic() {
             const photo = MOSAIC_PHOTOS[id];
             return (
               <li key={id} className={cn("relative lg:absolute lg:aspect-auto", box)}>
-                <Link href={`/services${serviceRowHref(id)}`} data-mosaic-service={id} className="group absolute inset-0 block overflow-hidden bg-secondary outline-none">
+                <Link href={serviceDetailHrefFor(id) ?? `/services${serviceRowHref(id)}`} data-mosaic-service={id} className="group absolute inset-0 block overflow-hidden bg-secondary outline-none">
                   <img src={photo.src} srcSet={photo.srcSet} sizes={sizes} width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async"
                     className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100", focus)} />
                   <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                   <span aria-hidden="true" className="absolute inset-0 group-focus-visible:shadow-[inset_0_0_0_4px_#fff,inset_0_0_0_8px_#163e2b]" />
                   <span className="absolute bottom-3 left-4 text-lg font-bold tracking-tight text-white group-hover:underline group-hover:underline-offset-4 sm:bottom-4 sm:left-5 sm:text-xl">{label}</span>
-                  <span className="sr-only">, view on the services page</span>
+                  <span className="sr-only">, view service</span>
                 </Link>
               </li>
             );

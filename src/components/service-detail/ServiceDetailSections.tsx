@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- Reviewed, pre-generated WebP crops with their own srcset, as on /services and /homeowners. */
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ChevronDown, Home, ListChecks, Package, Ruler, Wrench, type LucideIcon } from "lucide-react";
-import { ServiceActionLink, ServicePricingPanel, ServiceStatus } from "@/components/service-detail/ServiceLive";
+import { ArrowRight, ArrowUpFromLine, CalendarDays, ChevronDown, Grid2x2, Home, ListChecks, Package, Ruler, Wrench, type LucideIcon } from "lucide-react";
+import { RelatedServiceStatus, ServiceActionLink, ServicePricingPanel, ServiceStatus } from "@/components/service-detail/ServiceLive";
 import { ServiceProviders } from "@/components/service-detail/ServiceProviders";
 import { earlyAccessHref } from "@/lib/earlyAccessExperience";
 import type { RelatedService } from "@/lib/serviceDetail/model";
@@ -90,6 +90,7 @@ export function RelatedServices({ related }: { related: RelatedService[] }) {
                   <span className="text-lg font-semibold text-foreground group-hover:underline group-hover:underline-offset-4">{service.name}</span>
                   <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-commitment" />
                 </span>
+                <RelatedServiceStatus serviceId={service.id} />
                 {service.kind === "catalog_row" && <span className="sr-only">, view in All home services</span>}
               </Link>
             </li>
@@ -101,7 +102,7 @@ export function RelatedServices({ related }: { related: RelatedService[] }) {
   );
 }
 
-const factorIcons: Record<FactorIcon, LucideIcon> = { size: Ruler, frequency: CalendarDays, condition: Home, scope: ListChecks, equipment: Package, access: Wrench };
+const factorIcons: Record<FactorIcon, LucideIcon> = { size: Ruler, frequency: CalendarDays, condition: Home, scope: ListChecks, equipment: Package, access: Wrench, windows: Grid2x2, height: ArrowUpFromLine };
 
 export function ServiceFactors({ entry }: { entry: ServiceDetailEntry }) {
   return (

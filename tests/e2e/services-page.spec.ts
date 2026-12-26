@@ -70,6 +70,8 @@ async function open(page: Page, setup: Setup) {
 const catalog = (page: Page) => page.getByRole("region", { name: "All home services" });
 const row = (page: Page, id: string) => page.locator(`[data-service-row="${id}"]`);
 const featured = ["lawn-mowing", "house-cleaning", "pool-service", "handyman"] as const;
+// TRACE-206: every reviewed service page this fixture catalog holds (the featured four, then Wave 2).
+const reviewedIds = ["lawn-mowing", "house-cleaning", "pool-service", "handyman", "deep-cleaning", "window-cleaning", "move-in-cleaning", "gutter-cleaning"].filter((id) => fixture.services.some((service) => service.id === id));
 const nameOf = (id: string) => fixture.services.find((service) => service.id === id)!.name;
 const card = (page: Page, id: string) => page.getByRole("link", { name: new RegExp(`^${nameOf(id)}\\s*,\\s*view service$`) });
 const panel = (page: Page, name: string) => page.locator("[data-category-panel]").filter({ has: page.getByRole("heading", { name, exact: true }) });
@@ -172,7 +174,7 @@ test.describe("initial HTML", () => {
       expect(anchor(html, `data-featured-service="${id}"`)).toContain(`href="/services/${id}"`);
       expect(anchor(html, `data-service-page-link="${id}"`)).toContain(`href="/services/${id}"`);
     }
-    expect(html.match(/data-service-page-link=/g)).toHaveLength(featured.length);
+    expect(html.match(/data-service-page-link=/g)).toHaveLength(reviewedIds.length);
     // Every catalog service's row (with its stable anchor), name, description and link is in the
     // HTML before any script runs.
     for (const service of fixture.services) {
@@ -370,7 +372,7 @@ for (const viewport of [{ name: "desktop", width: 1440, height: 900 }, { name: "
       await expectCategoryOpen(page, "Repairs & Trades", 1);
       await expectNoHorizontalOverflow(page);
       // A service without a reviewed page has no such link.
-      await expect(page.locator("[data-service-page-link]")).toHaveCount(featured.length);
+      await expect(page.locator("[data-service-page-link]")).toHaveCount(reviewedIds.length);
       // The card opens the service page.
       await page.evaluate(() => window.scrollTo(0, 0));
       await card(page, "handyman").click();

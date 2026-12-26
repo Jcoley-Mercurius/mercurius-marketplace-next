@@ -157,6 +157,118 @@
       "sourceSha256": "74556a8345a99a925bafefeff160ce028f4d2dc050486c099a0c02e887c0b0fe",
       "crops": "3:2 [640,960,1280]",
       "approvalStatus": "approved_by_owner"
+    },
+    {
+      "key": "deep-cleaning-hero",
+      "wave": "TRACE-206 (Wave 2)",
+      "files": "public/images/service-detail/deep-cleaning-hero-<width>.webp",
+      "placement": "/services/deep-cleaning hero",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "model": "seedream_5_5",
+      "jobId": "cc97da30-6bfb-4e0e-9965-8dddb5bc87c7",
+      "generatedOn": "2026-12-26",
+      "sourceDimensions": "2496x1664",
+      "sourceSha256": "c0f8605a18995ca4ae470e4a1f5972355387cd611cb1e8d8865078cf5d6134b9",
+      "crops": "3:2 [640,960,1280]",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "deep-cleaning-closing",
+      "wave": "TRACE-206 (Wave 2)",
+      "files": "public/images/service-detail/deep-cleaning-closing-<width>.webp",
+      "placement": "/services/deep-cleaning closing",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "model": "nano_banana_3",
+      "jobId": "142ed83f-9ce1-4324-bc0c-4a14f4414811",
+      "generatedOn": "2026-12-26",
+      "sourceDimensions": "3061x1312",
+      "sourceSha256": "b7d4cbf9bfa448e5aa832d4794456ceef98eaceb240fab262a571a4a370ec6e9",
+      "crops": "21:9 [960,1440,1920]",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "window-cleaning-hero",
+      "wave": "TRACE-206 (Wave 2)",
+      "files": "public/images/service-detail/window-cleaning-hero-<width>.webp",
+      "placement": "/services/window-cleaning hero",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "model": "seedream_5_5",
+      "jobId": "0b28ccdc-d6f9-4a45-9619-e1a1c9fa249f",
+      "generatedOn": "2026-12-26",
+      "sourceDimensions": "2496x1664",
+      "sourceSha256": "705f67fb033a3909a12abd6d9f0d0ed7db481b3ea63f84a8331f9582b6f54ca9",
+      "crops": "3:2 [640,960,1280]",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "window-cleaning-closing",
+      "wave": "TRACE-206 (Wave 2)",
+      "files": "public/images/service-detail/window-cleaning-closing-<width>.webp",
+      "placement": "/services/window-cleaning closing",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "model": "nano_banana_3",
+      "jobId": "6487f8bc-1b63-4539-82f5-079f46b72fe9",
+      "generatedOn": "2026-12-26",
+      "sourceDimensions": "3061x1312",
+      "sourceSha256": "141433636c059697681ff71fb0e493dab5f40d7803fc799d0fb7286b625821e2",
+      "crops": "21:9 [960,1440,1920]",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "move-in-cleaning-hero",
+      "wave": "TRACE-206 (Wave 2)",
+      "files": "public/images/service-detail/move-in-cleaning-hero-<width>.webp",
+      "placement": "/services/move-in-cleaning hero",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "model": "seedream_5_5",
+      "jobId": "f5c0f441-0a3f-4ccc-9de3-3d996a17a8db",
+      "generatedOn": "2026-12-26",
+      "sourceDimensions": "2496x1664",
+      "sourceSha256": "1274201650dca4580f61f6ab01191113aa5b6b376f8b701e616399a09455a589",
+      "crops": "3:2 [640,960,1280]",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "move-in-cleaning-closing",
+      "wave": "TRACE-206 (Wave 2)",
+      "files": "public/images/service-detail/move-in-cleaning-closing-<width>.webp",
+      "placement": "/services/move-in-cleaning closing",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "model": "nano_banana_3",
+      "jobId": "98498541-25c0-489e-8a53-c563f8b0bf82",
+      "generatedOn": "2026-12-26",
+      "sourceDimensions": "3061x1312",
+      "sourceSha256": "3df90eebdeb91da3b062c4c58fbc3210724bfb158ed5aa81999064119f949393",
+      "crops": "21:9 [960,1440,1920]",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "gutter-cleaning-hero",
+      "wave": "TRACE-206 (Wave 2)",
+      "files": "public/images/service-detail/gutter-cleaning-hero-<width>.webp",
+      "placement": "/services/gutter-cleaning hero; related tile on other pages",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "model": "seedream_5_5",
+      "jobId": "8ddb9654-876e-4558-8d1b-0a9d6b873670",
+      "generatedOn": "2026-12-26",
+      "sourceDimensions": "2496x1664",
+      "sourceSha256": "faf379a82756728633c100c3705730cb20d7c7c72fb0298600b5482051c9df04",
+      "crops": "3:2 [640,960,1280]",
+      "approvalStatus": "pending_owner_review"
+    },
+    {
+      "key": "gutter-cleaning-closing",
+      "wave": "TRACE-206 (Wave 2)",
+      "files": "public/images/service-detail/gutter-cleaning-closing-<width>.webp",
+      "placement": "/services/gutter-cleaning closing",
+      "sourceLibrary": "Higgsfield (AI-generated)",
+      "model": "nano_banana_3",
+      "jobId": "b39934c5-0ed5-4d95-a6a6-0cacb57ffd26",
+      "generatedOn": "2026-12-26",
+      "sourceDimensions": "3061x1312",
+      "sourceSha256": "98654648c8fe1b1f74dc970f7580973efe7fafc03d3b2e72b2b22b9ec081c9c9",
+      "crops": "21:9 [960,1440,1920]",
+      "approvalStatus": "pending_owner_review"
     }
   ],
   "existingFilePlacements": [
@@ -234,5 +346,22 @@
     }
   ],
   "release": "Released with PR #351 (merge f447ffc, 2026-12-25) on the owner's instruction.",
-  "approval": "Owner, 2026-12-26: \"All images are approved.\" Applies to every asset and placement in this file."
+  "approval": "Owner, 2026-12-26: \"All images are approved.\" Applies to every asset and placement in this file.",
+  "wave2": {
+    "trace": "TRACE-206 (provisional)",
+    "generationInstruction": "Owner, 2026-12-26, answering the implementer's question: generate the Wave 2 heroes and closing banners with Higgsfield.",
+    "licence": "Owner, 2026-12-26: the Higgsfield terms of service allow use on websites. Not independently verified by the implementer.",
+    "unusedGenerations": [
+      "9f126ace-4172-475b-87da-10e7eb16f068 (first gutter hero: worker too small in frame)",
+      "ff14f9f3-6a87-4b4c-a130-2a95eb88f21d (first window hero: dark, wall filled a third of the frame)"
+    ],
+    "reusedAsRelatedTiles": [
+      "house-cleaning-hero",
+      "pool-service-hero",
+      "gutter-cleaning-hero",
+      "homeowners/mosaic-handyman-tile"
+    ],
+    "approval": "The eight Wave 2 assets are pending owner review; contact sheet in docs/agent/evidence/trace206-service-detail-wave2/contact-sheet-production-photos.jpg.",
+    "note": "The design handoff's mock-up screenshots are not used as assets."
+  }
 }

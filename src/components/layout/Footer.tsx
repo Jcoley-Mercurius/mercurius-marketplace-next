@@ -2,13 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 import { AnalyticsPreferencesButton } from "@/components/analytics/AnalyticsConsent";
+import { serviceDetailHref } from "@/lib/serviceDetail/routes";
 
+// TRACE-206: the four named services open their reviewed pages; "All Services" stays the directory.
 const footerLinks = {
   services: [
-    { name: "Lawn Care", href: "/services" },
-    { name: "Pool Service", href: "/services" },
-    { name: "House Cleaning", href: "/services" },
-    { name: "Handyman", href: "/services" },
+    { name: "Lawn Care", href: serviceDetailHref("lawn-mowing") },
+    { name: "Pool Service", href: serviceDetailHref("pool-service") },
+    { name: "House Cleaning", href: serviceDetailHref("house-cleaning") },
+    { name: "Handyman", href: serviceDetailHref("handyman") },
     { name: "All Services", href: "/services" },
   ],
   company: [
