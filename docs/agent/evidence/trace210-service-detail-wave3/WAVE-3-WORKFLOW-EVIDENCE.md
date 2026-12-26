@@ -27,7 +27,7 @@ Companion to the trace record (`governance/SERVICE-DETAIL-PAGES-WAVE-3.md`), fil
 | New related placements planned | 15 | 15, all to reviewed pages |
 | Design photo placements present | 25/25 | 25/25 |
 | Distinct logical photo keys | 19 | 19 files in use: 10 new, 9 reused |
-| Production photo placements verified | 0/25 | 25/25 load and are counted in a browser test; 0 of the 10 new photos owner-approved |
+| Production photo placements verified | 0/25 | 25/25 load and are counted in a browser test; all 10 new photos owner-approved on 2026-12-26 |
 | Existing verified assets reused | Unknown | 9 photos across 15 placements (8 owner-approved; the Gutter Cleaning hero is still recorded as pending owner review from Wave 2) |
 | Newly created production assets | Unknown | 10 Higgsfield generations, 10 used, 0 regenerated |
 | Placements missing, wrong crop, broken or unapproved rights | Unknown | 0 missing or broken; rights rest on the owner's statement, not verified by the implementer |
@@ -44,11 +44,11 @@ Companion to the trace record (`governance/SERVICE-DETAIL-PAGES-WAVE-3.md`), fil
 
 | Service | Supply verified | Final copy | Production imagery + rights | Exact links | Rendered QA | Release |
 |---|---|---|---|---|---|---|
-| Lawn Fertilization | Public observation: quote available | Drafted, owner approval pending | 5/5 placements load; 2 new pending review; rights per owner's statement | Pass (fixture) | 1440/768/390/320 | Pending |
-| Shrub & Hedge Trimming | Public observation: quote available | Drafted, owner approval pending | 5/5; 2 new pending review | Pass (fixture) | 1440/768/390/320 | Pending |
-| Mulching & Bed Care | Public observation: quote available | Drafted, owner approval pending | 5/5; 2 new pending review | Pass (fixture) | 1440/768/390/320 | Pending |
-| Pest Control | Public observation: published one-time rate | Drafted, owner approval pending | 5/5; 2 new pending review | Pass (fixture) | 1440/768/390/320 | Pending |
-| Interior Painting | Public observation: quote available | Drafted, owner approval pending | 5/5; 2 new pending review | Pass (fixture) | 1440/768/390/320 | Pending |
+| Lawn Fertilization | Public observation: quote available | Owner-approved 2026-12-26 | 5/5 placements load; 2 new, owner-approved; rights per owner's statement | Pass (fixture) | 1440/768/390/320 | Pending |
+| Shrub & Hedge Trimming | Public observation: quote available | Owner-approved 2026-12-26 | 5/5; 2 new, owner-approved | Pass (fixture) | 1440/768/390/320 | Pending |
+| Mulching & Bed Care | Public observation: quote available | Owner-approved 2026-12-26 | 5/5; 2 new, owner-approved | Pass (fixture) | 1440/768/390/320 | Pending |
+| Pest Control | Public observation: published one-time rate | Owner-approved 2026-12-26 | 5/5; 2 new, owner-approved | Pass (fixture) | 1440/768/390/320 | Pending |
+| Interior Painting | Public observation: quote available | Owner-approved 2026-12-26 | 5/5; 2 new, owner-approved | Pass (fixture) | 1440/768/390/320 | Pending |
 
 ## Improvement review so far
 

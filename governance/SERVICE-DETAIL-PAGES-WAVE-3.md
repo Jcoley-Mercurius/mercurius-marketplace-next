@@ -35,7 +35,7 @@ The observation is the public `/services` page read as a signed-out visitor (no 
 
 ## 3. Images: 25 placements
 
-Matrix: `docs/agent/evidence/trace210-service-detail-wave3/ASSET-READINESS-MATRIX.csv` (all 25 rows filled). Fifteen related-tile placements reuse nine existing photos; ten placements (five heroes, five closings) are new. The owner authorised Higgsfield generation in the Wave 3 instruction. Ten images were generated, all ten used, none regenerated. Job ids, models and source hashes are in `docs/imagery/service-detail-imagery-manifest.json`. All ten are AI-generated, captioned "Representative image" and **pending owner review**. Licence basis: the owner's statement of 2026-12-26 that the Higgsfield terms allow website use, not verified by the implementer. The mock-up screenshots are not used. Contact sheets: `contact-sheet-new-production-photos.jpg` and `contact-sheet-reused-related-tiles.jpg` in the evidence folder. Largest file a page can request: hero 222 KB (Lawn Fertilization, 1280 px), closing 382 KB (Mulching & Bed Care, 1920 px).
+Matrix: `docs/agent/evidence/trace210-service-detail-wave3/ASSET-READINESS-MATRIX.csv` (all 25 rows filled). Fifteen related-tile placements reuse nine existing photos; ten placements (five heroes, five closings) are new. The owner authorised Higgsfield generation in the Wave 3 instruction. Ten images were generated, all ten used, none regenerated. Job ids, models and source hashes are in `docs/imagery/service-detail-imagery-manifest.json`. All ten are AI-generated, captioned "Representative image" and **approved by the owner on 2026-12-26 ("All 10 photos and copy approved")**. Licence basis: the owner's statement of 2026-12-26 that the Higgsfield terms allow website use, not verified by the implementer. The mock-up screenshots are not used. Contact sheets: `contact-sheet-new-production-photos.jpg` and `contact-sheet-reused-related-tiles.jpg` in the evidence folder. Largest file a page can request: hero 222 KB (Lawn Fertilization, 1280 px), closing 382 KB (Mulching & Bed Care, 1920 px).
 
 The Pest Control hero shows an inspection with a flashlight and clipboard; no sprayer, product or treatment is shown.
 
@@ -44,8 +44,8 @@ The Pest Control hero shows an inspection with a flashlight and clipboard; no sp
 | # | Item |
 |---|---|
 | X-1 | Trace number is provisional and was renumbered from 208 to 210 (see above). |
-| X-2 | Copy is new wording from the prompt's briefs and needs owner approval. The mock-up's overview title "Keep your landscaping looking its best" is "Keep your landscaping neatly shaped" because the registry's wording guard refuses "best". |
-| X-3 | The ten photos need owner approval; rights rest on the owner's statement. |
+| X-2 | Copy is new wording from the prompt's briefs; **approved by the owner 2026-12-26**. The mock-up's overview title "Keep your landscaping looking its best" is "Keep your landscaping neatly shaped" because the registry's wording guard refuses "best". |
+| X-3 | The ten photos were **approved by the owner 2026-12-26**; rights rest on the owner's statement. |
 | X-4 | As in Waves 1 and 2, the pages keep the master template where the mock-ups differ (coral-ruled points, heading style, the existing "What affects your price?" heading on quote pages). |
 | X-5 | The mock-up shows Pest Control as "One-time · From $100", the public state on 2026-12-25. The page shows whatever the catalog read returns; in the synthetic fixture that is a quarterly per-visit rate. |
 | X-6 | Wave 2's fixed footer and mosaic links (W-6) are unchanged. The Wave 2 monthly wording question (W-5) no longer applies: the page and `/pricing` now read "per visit" with the cadence. |
@@ -96,6 +96,8 @@ Synthetic fixtures only; no hosted read or write beyond the signed-out public ob
 
 ## 7. Open before release
 
+**Owner decisions, 2026-12-26:** all ten new photos and the copy for the five pages are approved (owner message: "All 10 photos and copy approved, hold for Codex"). That closes X-2 and X-3 and accepts the copy points listed below as written. The pull request is held for Codex; no release is authorised yet.
+
 Copy points raised in review for the owner to accept or change: "More peace of mind at home." (Pest Control headline); "A healthier lawn. A greener home." (Lawn Fertilization headline); "A technician" in the Pest Control image description; whether the Lawn Fertilization overview should mention local seasonal fertilizer rules (not verified by the implementer). Photos are approved by number from `contact-sheet-new-production-photos.jpg` (1 to 10).
 
-Codex exact-commit review and trace number; owner approval of copy (X-2) and photos (X-3); founder acceptance of the rendered pages; separate release authorisation (merge releases, DEC-2026-037). Not checked: Safari, Firefox, screen reader, dark mode (the site is light-only), any hosted environment. Rollback: revert this change; no catalog or provider data is touched.
+Codex exact-commit review and trace number; founder acceptance of the rendered pages; separate release authorisation (merge releases, DEC-2026-037). Not checked: Safari, Firefox, screen reader, dark mode (the site is light-only), any hosted environment. Rollback: revert this change; no catalog or provider data is touched.

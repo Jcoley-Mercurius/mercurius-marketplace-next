@@ -282,7 +282,7 @@
       "sourceDimensions": "2496x1664",
       "sourceSha256": "966d070772e5fe3a2a999c8e02cda75bc436a2134a9f5bf4005a02e31333813d",
       "crops": "3:2 [640,960,1280]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "lawn-fertilization-closing",
@@ -296,7 +296,7 @@
       "sourceDimensions": "3061x1312",
       "sourceSha256": "1ff20a06a2bc9b9962da36d9eaaf54da34da7ddb6e440dd30b5c5305d4da4c08",
       "crops": "21:9 [960,1440,1920]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "shrub-hedge-trimming-hero",
@@ -310,7 +310,7 @@
       "sourceDimensions": "2496x1664",
       "sourceSha256": "7dbd04525ceadb446beb792cd93a8fab94a17f5d31747c63e5d265025c426aa0",
       "crops": "3:2 [640,960,1280]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "shrub-hedge-trimming-closing",
@@ -324,7 +324,7 @@
       "sourceDimensions": "3061x1312",
       "sourceSha256": "635fe033a108dd5903a4e56a4eb8d20c9eaf830aed350e2520c8fd6015ba089f",
       "crops": "21:9 [960,1440,1920]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "mulching-bed-care-hero",
@@ -338,7 +338,7 @@
       "sourceDimensions": "2496x1664",
       "sourceSha256": "4236f388d790f2146146233a78217e8c8347ed55ae26ec96bd8c6710c57347e9",
       "crops": "3:2 [640,960,1280]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "mulching-bed-care-closing",
@@ -352,7 +352,7 @@
       "sourceDimensions": "3061x1312",
       "sourceSha256": "9621dd54f00e653691150f795a1eafeffaa764d168ec0426fe5d594058c902d2",
       "crops": "21:9 [960,1440,1920]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "pest-control-hero",
@@ -366,7 +366,7 @@
       "sourceDimensions": "2496x1664",
       "sourceSha256": "0c5bd18c048322a425e4c73106f9b20e5d4a1fd4426a7e949d20a21383203259",
       "crops": "3:2 [640,960,1280]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "pest-control-closing",
@@ -380,7 +380,7 @@
       "sourceDimensions": "3061x1312",
       "sourceSha256": "1d5730ed07240593c8203be34bb83477f5c9f839227bbd29b1fb618dcba00c40",
       "crops": "21:9 [960,1440,1920]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "painting-interior-hero",
@@ -394,7 +394,7 @@
       "sourceDimensions": "2496x1664",
       "sourceSha256": "ed842b594d8a567b198e68bb53b1f2f360f580d50650a61569a1b06700d077cd",
       "crops": "3:2 [640,960,1280]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "painting-interior-closing",
@@ -408,7 +408,7 @@
       "sourceDimensions": "3061x1312",
       "sourceSha256": "ec60097e86e6427b7e8f96b546f01121eb6def62d55ef5d68a4f8312a6fd5bcb",
       "crops": "21:9 [960,1440,1920]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     }
   ],
   "existingFilePlacements": [
