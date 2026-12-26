@@ -39,7 +39,7 @@ The owner authorised generation on 2026-12-26 in answer to the implementer's que
 |---|---|
 | W-1 | Trace number is provisional. |
 | W-2 | The mock-ups show three questions, check-mark points and a coral rule under headings; the pages keep the master template's four questions, coral-ruled points and heading style, as the prompt directs. |
-| W-3 | Copy is new wording from the prompt's direction and needs owner approval. |
+| W-3 | Copy is new wording from the prompt's direction; **approved by the owner on 2026-12-26** ("Wave 2 copy is approved too"). |
 | W-4 | The eight photos were **approved by the owner on 2026-12-26 ("Wave 2 photos are approved too")**. The gutter hero shows a worker on the ground with a pole brush; the roofline and gutter were checked by eye only. |
 | W-5 | Recurring wording was inspected, not changed. `/pricing` and the service page show a monthly-cadence rate as "/month"; a provider card shows the same rate as "monthly, per visit" (`providerProfile/model.ts`: recurring prices are billed per visit). The amount is the same either way, so this is a wording difference, not a wrong figure. Aligning it changes money wording on `/pricing`, `/services` and their tests, so it is left for an owner decision. |
 | W-6 | The footer and mosaic links are fixed addresses. If one of those four services is later confirmed inactive, its page is a 404 and these links would point to it until the registry or the links are changed. A catalog read on every page for the footer was not added. |
@@ -68,4 +68,4 @@ Synthetic fixtures only; no hosted read or write beyond the signed-out public ob
 
 ## 7. Open before release
 
-Codex exact-commit review and trace number; owner approval of copy (W-3) (the photos, W-4, were approved 2026-12-26); decision on W-5 and W-6; founder acceptance of the rendered pages. Not checked: Safari, Firefox, screen reader, dark mode (the site is light-only), any hosted environment. Rollback: revert this change; no catalog or provider data is touched.
+Codex exact-commit review and trace number; (the copy, W-3, and the photos, W-4, were approved by the owner on 2026-12-26); decision on W-5 and W-6; founder acceptance of the rendered pages. Not checked: Safari, Firefox, screen reader, dark mode (the site is light-only), any hosted environment. Rollback: revert this change; no catalog or provider data is touched.
