@@ -1,7 +1,7 @@
 # Service detail pages (TRACE-205, provisional) — 2026-12-25
 
 **Owner instruction (2026-12-25):** build one reusable, indexable public service page, first for Lawn Care, House Cleaning, Pool Service and Handyman, from the supplied master template, design handoff (three reference images) and implementation prompt; keep the Concept C pricing explorer (TRACE-203) as the comparison tool and link eligible services from it and from `/services`.
-**Status:** implemented for founder and Codex review in a draft pull request. Not merged, not released, no hosted action. Editorial, pricing display and discovery only: no migration, no change to a price, fee, eligibility rule, published/active filter, promotion, policy, RPC, RLS, checkout, sign-in or analytics event. The page creates no request, account change or booking.
+**Status:** merged to `main` on the owner's instruction (PR #351, merge `f447ffc`, 2026-12-25), which released it (DEC-2026-037). No other hosted action. Codex review, the trace number and the items in §§3, 4 and 6 remain open. Editorial, pricing display and discovery only: no migration, no change to a price, fee, eligibility rule, published/active filter, promotion, policy, RPC, RLS, checkout, sign-in or analytics event. The page creates no request, account change or booking.
 **Trace number:** TRACE-205 is the next free number and is provisional until Codex confirms it.
 
 ## 1. What changed
@@ -43,7 +43,7 @@
 
 ## 3. Images
 
-On the owner's instruction (2026-12-25, "generate all those photos to the T of how it was delivered … and get them on the website"), eleven photos were generated with Higgsfield to match the mock-ups: hero and closing for Lawn Care and House Cleaning, the six related tiles the mock-ups show (Lawn Fertilization, Shrub & Hedge Trimming, Mulching & Bed Care; Deep Cleaning, Window Cleaning, Move-In Cleaning), and a Pool Service hero. Crops are in `public/images/service-detail/`; job ids, models, source hashes and status are in `docs/imagery/service-detail-imagery-manifest.json`. Each is AI-generated, captioned "Representative image", and **pending owner review**; licence terms are the owner's to confirm. Handyman, the Pool Service closing and the Pool Service and Handyman related tiles use existing reviewed files (no mock-up was supplied for those pages). The handoff's own screenshots are not used. Largest file a page can request: hero 171 KB (1280 px), closing 347 KB (Lawn Care, 1920 px), related tiles 15–99 KB at 720 px; closing and tiles load lazily.
+On the owner's instruction (2026-12-25, "generate all those photos to the T of how it was delivered … and get them on the website"), eleven photos were generated with Higgsfield to match the mock-ups: hero and closing for Lawn Care and House Cleaning, the six related tiles the mock-ups show (Lawn Fertilization, Shrub & Hedge Trimming, Mulching & Bed Care; Deep Cleaning, Window Cleaning, Move-In Cleaning), and a Pool Service hero. Crops are in `public/images/service-detail/`; job ids, models, source hashes and status are in `docs/imagery/service-detail-imagery-manifest.json`. Each is AI-generated and captioned "Representative image". The owner approved all images on 2026-12-26 and stated that the Higgsfield terms of service allow their use on websites (owner's statement; the implementer did not read the terms). Handyman, the Pool Service closing and the Pool Service and Handyman related tiles use existing reviewed files (no mock-up was supplied for those pages). The handoff's own screenshots are not used. Largest file a page can request: hero 171 KB (1280 px), closing 347 KB (Lawn Care, 1920 px), related tiles 15–99 KB at 720 px; closing and tiles load lazily.
 
 ## 4. Deviations and decisions for review
 
@@ -51,15 +51,15 @@ On the owner's instruction (2026-12-25, "generate all those photos to the T of h
 |---|---|
 | D-1 | Trace number TRACE-205 is provisional. |
 | D-2 | Related tiles for Lawn Care and House Cleaning now match the mock-ups. A tile appears only when its service is active in the catalog. |
-| D-3 | New AI-generated images need owner approval and licence confirmation before release. Pool Service and Handyman had no mock-up; only the Pool Service hero is new. |
-| D-4 | Pool Service and Handyman headlines are the prompt's drafts. At 390 px the Pool Service headline breaks after "well-cared-". |
+| D-3 | Closed: The owner approved all images on 2026-12-26 and stated that the Higgsfield terms of service allow their use on websites (owner's statement; the implementer did not read the terms). Pool Service and Handyman had no mock-up; only the Pool Service hero is new. |
+| D-4 | Pool Service and Handyman headlines were the prompt's drafts; the owner approved them on 2026-12-26. At 390 px the Pool Service headline breaks after "well-cared-". |
 | D-5 | The sitemap now also depends on the catalog read: if it fails, the sitemap fails (as it already does for the provider read) rather than omitting the service pages. |
 | D-6 | Featured cards on `/services` no longer jump to the catalog row; rows remain reachable by `/services#service-<id>` (used by `/homeowners` and related tiles). `tests/e2e/services-page.spec.ts` and `tests/e2e/pricing.spec.ts` were updated for the new links. |
 | D-7 | The provider section shows at most three cards (listing order) and links to `/providers`, not to a service-filtered directory view. |
 | D-8 | The pricing panel lists every published recurring frequency; the explorer's single recurring column still shows the first. |
 | D-9 | The mock-up's check-mark bullets and underlined section headings are rendered as coral-ruled points and plain headings, using existing tokens only. No new token, dependency or SDK. |
 | D-11 | The analytics page allowlist (`src/lib/analytics/policy.ts`) is unchanged, so no analytics event is recorded for the service pages. The error-reporting route template list gains `/services/[serviceId]` (its unit test requires every App Router route). |
-| D-10 | The overview, factor and question copy is new editorial wording and needs owner approval with the headlines. |
+| D-10 | The overview, factor and question copy is new editorial wording; the owner approved the copy and headlines on 2026-12-26. |
 
 ## 5. Evidence
 
@@ -68,6 +68,6 @@ On the owner's instruction (2026-12-25, "generate all those photos to the T of h
 - Captures: `docs/agent/evidence/trace205-service-detail/` (22 JPEGs).
 - Not checked: Safari, Firefox, a screen reader, Node 24 locally, the full browser suite locally (CI runs it), any hosted environment.
 
-## 6. Remaining approvals
+## 6. Open after release
 
-Founder visual acceptance; owner review of the copy (D-4, D-10) and image placements (§3, D-2, D-3); Codex review and trace number; release is a separate owner decision (DEC-2026-037).
+The owner approved the images, copy and headlines on 2026-12-26. Still open: Codex review and the trace number (D-1); the production deployment itself was not checked by the implementer.
