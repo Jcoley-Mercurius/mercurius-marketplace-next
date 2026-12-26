@@ -1,7 +1,7 @@
 # Home page: "Homepage 2.0 — B+" (TRACE-215, provisional) — 2026-12-26
 
 **Owner instruction (2026-12-26, Josh):** implement the founder-approved B+ home page on `/` from the supplied implementation prompt and handoff package (two canonical visuals, composition specification, ten approved images, placement register, QA matrix).
-**Status:** implemented on branch `claude/festive-ritchie-wodjsn` as a **draft** pull request. **REVIEW REQUIRED** — not approved for release. Open gates are in §7. Not merged; merging to `main` releases (DEC-2026-037).
+**Status:** implemented on branch `claude/festive-ritchie-wodjsn` as a **draft** pull request (#364). **REVIEW REQUIRED**: Codex review and the owner's separate release decision are owed (§7). Not merged; merging to `main` releases (DEC-2026-037).
 **Scope:** presentation, composition and discovery on one public route. No migration; no change to an API route, RPC, RLS policy, catalog rule, admission rule, price, fee, promotion, matching, payout, spotlight selection rule, analytics event, consent behaviour, shared header, shared footer or any other route.
 **Trace number:** TRACE-215 is the next free number (TRACE-214 is taken by Plan Builder 2.0, PR #363) and is provisional until Codex confirms it. No DEC number is taken: the handoff's local ids (HP2-D01, HP2-D02, HP2-R01 to R10) are the owner's decisions and requirements for this slice.
 **Base:** `main` `f4ac6e7717c8f4d0130e36bde0b0f33f6d2d6348` (PR #362, TRACE-213), with `main` `e1a5934` (PR #363, Plan Builder 2.0, TRACE-214) merged in afterwards. Captures and the performance comparison were taken before that merge; `npm run check` and the home, Plan Builder, early-access and white-surface browser suites were re-run after it.
@@ -64,9 +64,9 @@ No longer shown here: completed-job count (and its extra read), tier, headline, 
 Ten approved assets, fourteen placements from 1024 px (the four service photos repeat as plan thumbnails), ten below. Record: [`docs/imagery/home-imagery-manifest.json`](../docs/imagery/home-imagery-manifest.json); filled placement matrix: [`ASSET-PLACEMENT-MATRIX.csv`](../docs/agent/evidence/trace215-homepage-b-plus/ASSET-PLACEMENT-MATRIX.csv). Handoff checksums verified (`sha256sum -c`: all OK). Files are built to `public/images/home/` (37 WebP files, 2.8 MB) by `node scripts/build-services-page-imagery.mjs --set=home <sources>` at each source's own proportions; the page crops with the approved object positions. No stock image, regeneration or other page's photo is used.
 
 - **Nine generated images** are captioned as representative and never presented as a provider, customer, home or completed work. The owner accepted them for this page on 2026-12-26 ([OWNER-APPROVALS](OWNER-APPROVALS.md)); the implementer has not read the generation account's terms (gate G-2, closed on the owner's statement).
-- **Cape Coral aerial:** "Cape Coral, Florida" by David Wilson, CC BY 2.0, as recorded in the handoff. The page credits it with a link to the source and to the licence and states "Cropped and resized." **The committed files are built from the 1000×750 review preview.** **Source confirmed on 2026-12-26** from the Commons file record: 2816×2112, author David Wilson, CC BY 2.0, attribution required, SHA-1 `4fa4aa9608d0583d7dd8b231109072494d5a9679`. **The file itself is not yet retrieved:** the file host (`upload.wikimedia.org`) answered 429 "Too many requests" to this build environment for the original and for its standard thumbnail, on three attempts (gate G-1, part open).
+- **Cape Coral aerial:** "Cape Coral, Florida" by David Wilson, CC BY 2.0, as recorded in the handoff. The page credits it with a link to the source and to the licence and states "Cropped and resized." **Source confirmed on 2026-12-26** from the Commons file record: 2816×2112, author David Wilson, CC BY 2.0, attribution required, SHA-1 `4fa4aa9608d0583d7dd8b231109072494d5a9679`. The file host answered 429 to this build environment, so the owner supplied the file in the conversation. The copy received is **2576×1932**: the same photograph, reduced and re-encoded in transit, so it does not match the Commons SHA-1. It matches the approved preview (mean difference 0.7 of 255 at 200×150). The page files (640, 960, 1440, 2080 px) are built from it; the largest size the page needs is 1950 px (gate G-1, closed with this difference recorded).
 - **Sharpness of the two 766×510 photos (cleaning, pool)**, measured in Chromium ([`sharpness.txt`](../docs/agent/evidence/trace215-homepage-b-plus/sharpness.txt)): at 2× the tile needs 747 px at 1440 (source 766: adequate), 392 px at 390 (adequate), 794 px at 768 (1.04× enlargement) and 1081 px at 1023 (1.41× enlargement, the widest two-column layout). At 3×, 584 px at 390 (adequate) and 864 px at 320 single-column (1.13×). Adequate at the two approved design widths; soft on 2× tablets between about 780 and 1023 px. No replacement was made; the owner accepted them as measured on 2026-12-26 (gate G-3, closed).
-- The aerial preview is enlarged about 1.3× at 1440 on a 2× screen and up to 1.95× at 1023; resolved by G-1.
+- The aerial is not enlarged at any width or density measured.
 
 ## 5. Deviations from the approved visuals (accepted by the owner 2026-12-26)
 
@@ -95,11 +95,11 @@ Ten approved assets, fourteen placements from 1024 px (the four service photos r
 | MDS fidelity | **PASS WITH APPROVED EXCEPTIONS** | Section-by-section comparison done at 1440 and 390; the owner accepted D-1 to D-8 on 2026-12-26. |
 | MDS product quality | **REVIEW REQUIRED** | axe: no violations at 320 and 1440 and in the empty and error states; reflow at 320/390/768/1024/1440; keyboard order and focus; 44 px targets. Not checked: Safari, Firefox, a screen reader, a physical phone, 200%/400% zoom by hand. |
 | MPS | **PASS WITH APPROVED EXCEPTIONS** | No product rule changed. D-1 accepted by the owner. |
-| MTS | **REVIEW REQUIRED** | Checks pass (PR evidence). G-1 part open: the aerial is still the preview file. |
+| MTS | **PASS WITH APPROVED EXCEPTIONS** | Checks pass (PR evidence). The aerial source is a 2576 px copy of the original. Codex review owed. |
 
 Open gates:
 
-- **G-1 (blocks release, part open):** author, licence, attribution and dimensions are confirmed on the source page. Still owed: the 2816×2112 file itself (its SHA-1 must be `4fa4aa96…a9679`), a rebuild at 640/960/1440/2080 px, and its checksum in the manifest.
+- **G-1:** closed 2026-12-26. Source, author, licence and attribution confirmed; rebuilt from the owner-supplied 2576×1932 copy (not byte-identical to the 2816×2112 Commons file).
 - **G-2:** closed on the owner's statement of 2026-12-26.
 - **G-3:** closed; accepted as measured, 2026-12-26.
 - **G-4:** closed; the owner accepted D-1 to D-8 on 2026-12-26 (the reading of that statement is recorded in OWNER-APPROVALS).

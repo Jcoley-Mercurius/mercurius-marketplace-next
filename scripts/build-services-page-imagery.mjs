@@ -66,8 +66,8 @@ const CROPS_BY_ROLE = {
   "home-3x2": [{ name: "full", ratio: 3 / 2, widths: [480, 768, 1080, 1536], quality: 76 }],
   // The two 766 px sources: the largest file keeps every source pixel.
   "home-3x2-small": [{ name: "full", ratio: 766 / 510, widths: [384, 576, 766], quality: 84 }],
-  // The 1000 px review preview of the Cape Coral aerial. Rebuild from the 2816 px original before release.
-  "home-aerial-preview": [{ name: "full", ratio: 4 / 3, widths: [480, 750, 1000], quality: 78 }],
+  // The Cape Coral aerial (CC BY 2.0), from the owner-supplied 2576 px copy of the Commons original.
+  "home-aerial": [{ name: "full", ratio: 4 / 3, widths: [640, 960, 1440, 2080], quality: 76 }],
 };
 
 const args = process.argv.slice(2);

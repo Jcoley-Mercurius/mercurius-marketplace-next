@@ -241,12 +241,12 @@
     },
     {
       "key": "cape-coral-aerial",
-      "role": "home-aerial-preview",
+      "role": "home-aerial",
       "altText": "Aerial view of Cape Coral, Florida: a grid of streets and canals beside open water.",
       "sourceLibrary": "Wikimedia Commons (photograph)",
-      "handoffFile": "assets/cape-coral-aerial-preview.jpg",
-      "sourceDimensions": "1000x750",
-      "sourceSha256": "5050f57edd6523f2e225fe6ba27a81fe678d6bc71bbd1b4ba7f2a2ebedeb5c78",
+      "handoffFile": "assets/cape-coral-aerial-preview.jpg (review preview, superseded). Built from the owner-supplied copy of the Commons file, 2026-12-26.",
+      "sourceDimensions": "2576x1932",
+      "sourceSha256": "6af5442ca700dfbb3529d2950985f1545c53a659e76b995c55da0dac4832694b",
       "focalPoint": {
         "x": 0.5,
         "y": 0.5
@@ -264,16 +264,17 @@
       ],
       "approvalStatus": "approved_by_owner",
       "approvedOn": "2026-12-26",
-      "productionGate": "REVIEW REQUIRED. This file is the 1000x750 review preview. Before release, rebuild from the 2816x2112 original (same scene and crop) and record its checksum here. The original must match the Commons SHA-1 recorded below.",
+      "productionGate": "Closed 2026-12-26 with one recorded difference: the build source is the copy the owner supplied in the implementation conversation, 2576x1932, which is the same photograph as the Commons original (2816x2112) reduced and re-encoded in transit, so it does not match the Commons SHA-1. It matches the approved preview (mean difference 0.7 of 255 at 200x150). Largest file needed on the page is 1950 px.",
       "author": "David Wilson",
       "title": "Cape Coral, Florida (2017)",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cape_Coral,_Florida.jpg",
       "licence": "CC BY 2.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
       "attribution": "Shown on the page as: “Cape Coral, Florida” by David Wilson, CC BY 2.0, cropped and resized; the title links to the source and the licence name to the licence.",
-      "originalDimensions": "2816x2112 (confirmed on the source page 2026-12-26; file not yet retrieved: the file host answered 429 Too Many Requests to this build environment)",
+      "originalDimensions": "2816x2112 (Commons file record, confirmed 2026-12-26)",
       "originalSha1": "4fa4aa9608d0583d7dd8b231109072494d5a9679",
-      "sourceVerification": "2026-12-26, Wikimedia Commons file record: title \"Cape Coral, Florida\", author David Wilson, licence CC BY 2.0 (Creative Commons Attribution 2.0), attribution required, taken 2017-02-10, credited there to the author's Flickr photo 44302281040."
+      "sourceVerification": "2026-12-26, Wikimedia Commons file record: title \"Cape Coral, Florida\", author David Wilson, licence CC BY 2.0 (Creative Commons Attribution 2.0), attribution required, taken 2017-02-10, credited there to the author's Flickr photo 44302281040.",
+      "previewSha256": "5050f57edd6523f2e225fe6ba27a81fe678d6bc71bbd1b4ba7f2a2ebedeb5c78"
     },
     {
       "key": "vendor-recruitment",

@@ -57,14 +57,15 @@ describe("home page images", () => {
     expect(HOME_VENDOR_IMAGE.alt).toBe(alt("vendor-recruitment"));
   });
 
-  it("credit the Cape Coral photograph to its author, source and licence, and keep its release gate open", () => {
+  it("credit the Cape Coral photograph to its author, source and licence, from the full-size copy", () => {
     const record = manifest.assets.find((asset: { key: string }) => asset.key === "cape-coral-aerial");
     expect(HOME_REGION_IMAGE.credit).toEqual({
       title: "Cape Coral, Florida", author: record.author, sourceUrl: record.sourceUrl, licence: record.licence, licenceUrl: record.licenceUrl,
     });
     expect(record.author).toBe("David Wilson");
     expect(record.licence).toBe("CC BY 2.0");
-    expect(record.productionGate).toMatch(/^REVIEW REQUIRED/);
+    expect(record.sourceDimensions).toBe("2576x1932");
+    expect(record.productionGate).toMatch(/^Closed 2026-12-26/);
     const section = component("LocalByDesign");
     expect(section).toContain("credit.sourceUrl");
     expect(section).toContain("credit.licenceUrl");

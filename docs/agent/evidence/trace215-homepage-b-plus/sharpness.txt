@@ -1,78 +1,78 @@
-# TRACE-215: device pixels needed by the two 766x510 photos and the aerial preview, against the file the browser chose.
-# Chromium, synthetic fixtures, measured after a full scroll. enlargement 1.00x = not enlarged.
+# TRACE-215: device pixels needed by the two 766x510 photos and the Cape Coral aerial, against the file the browser chose.
+# Chromium, synthetic fixtures, measured after a full scroll, with the aerial built from the 2576 px copy. enlargement 1.00x = not enlarged.
 dpr1 w320:
   service-house-cleaning-full-384.webp | box 288x144 css px | needs 288 px wide | file 384 px | enlargement 1.00x
   service-pool-full-384.webp | box 288x144 css px | needs 288 px wide | file 384 px | enlargement 1.00x
-  cape-coral-aerial-full-480.webp | box 288x115 css px | needs 288 px wide | file 480 px | enlargement 1.00x
+  cape-coral-aerial-full-640.webp | box 288x115 css px | needs 288 px wide | file 640 px | enlargement 1.00x
 dpr1 w390:
   service-house-cleaning-full-384.webp | box 173x130 css px | needs 195 px wide | file 384 px | enlargement 1.00x
   service-pool-full-384.webp | box 173x130 css px | needs 195 px wide | file 384 px | enlargement 1.00x
-  cape-coral-aerial-full-480.webp | box 358x143 css px | needs 358 px wide | file 480 px | enlargement 1.00x
+  cape-coral-aerial-full-640.webp | box 358x143 css px | needs 358 px wide | file 640 px | enlargement 1.00x
 dpr1 w768:
   service-house-cleaning-full-576.webp | box 352x264 css px | needs 398 px wide | file 576 px | enlargement 1.00x
   service-pool-full-576.webp | box 352x264 css px | needs 398 px wide | file 576 px | enlargement 1.00x
-  cape-coral-aerial-full-750.webp | box 720x288 css px | needs 720 px wide | file 750 px | enlargement 1.00x
+  cape-coral-aerial-full-960.webp | box 720x288 css px | needs 720 px wide | file 960 px | enlargement 1.00x
 dpr1 w1023:
   service-house-cleaning-full-576.webp | box 480x360 css px | needs 542 px wide | file 576 px | enlargement 1.00x
   service-pool-full-576.webp | box 480x360 css px | needs 542 px wide | file 576 px | enlargement 1.00x
-  cape-coral-aerial-full-1000.webp | box 975x390 css px | needs 975 px wide | file 1000 px | enlargement 1.00x
+  cape-coral-aerial-full-1440.webp | box 975x390 css px | needs 975 px wide | file 1440 px | enlargement 1.00x
 dpr1 w1024:
   service-house-cleaning-full-384.webp | box 292x139 css px | needs 292 px wide | file 384 px | enlargement 1.00x
   service-pool-full-384.webp | box 292x139 css px | needs 292 px wide | file 384 px | enlargement 1.00x
   service-house-cleaning-full-384.webp | box 56x42 css px | needs 64 px wide | file 384 px | enlargement 1.00x
   service-pool-full-384.webp | box 56x42 css px | needs 64 px wide | file 384 px | enlargement 1.00x
-  cape-coral-aerial-full-750.webp | box 512x176 css px | needs 512 px wide | file 750 px | enlargement 1.00x
+  cape-coral-aerial-full-640.webp | box 512x176 css px | needs 512 px wide | file 640 px | enlargement 1.00x
 dpr1 w1440:
   service-house-cleaning-full-576.webp | box 373x178 css px | needs 373 px wide | file 576 px | enlargement 1.00x
   service-pool-full-576.webp | box 373x178 css px | needs 373 px wide | file 576 px | enlargement 1.00x
   service-house-cleaning-full-384.webp | box 56x42 css px | needs 64 px wide | file 384 px | enlargement 1.00x
   service-pool-full-384.webp | box 56x42 css px | needs 64 px wide | file 384 px | enlargement 1.00x
-  cape-coral-aerial-full-1000.webp | box 658x226 css px | needs 658 px wide | file 1000 px | enlargement 1.00x
+  cape-coral-aerial-full-960.webp | box 658x226 css px | needs 658 px wide | file 960 px | enlargement 1.00x
 dpr1 w1920:
   service-house-cleaning-full-766.webp | box 373x178 css px | needs 373 px wide | file 766 px | enlargement 1.00x
   service-pool-full-766.webp | box 373x178 css px | needs 373 px wide | file 766 px | enlargement 1.00x
   service-house-cleaning-full-384.webp | box 56x42 css px | needs 64 px wide | file 384 px | enlargement 1.00x
   service-pool-full-384.webp | box 56x42 css px | needs 64 px wide | file 384 px | enlargement 1.00x
-  cape-coral-aerial-full-1000.webp | box 658x226 css px | needs 658 px wide | file 1000 px | enlargement 1.00x
+  cape-coral-aerial-full-960.webp | box 658x226 css px | needs 658 px wide | file 960 px | enlargement 1.00x
 dpr2 w320:
   service-house-cleaning-full-576.webp | box 288x144 css px | needs 576 px wide | file 576 px | enlargement 1.00x
   service-pool-full-576.webp | box 288x144 css px | needs 576 px wide | file 576 px | enlargement 1.00x
-  cape-coral-aerial-full-750.webp | box 288x115 css px | needs 576 px wide | file 750 px | enlargement 1.00x
+  cape-coral-aerial-full-640.webp | box 288x115 css px | needs 576 px wide | file 640 px | enlargement 1.00x
 dpr2 w390:
   service-house-cleaning-full-576.webp | box 173x130 css px | needs 392 px wide | file 576 px | enlargement 1.00x
   service-pool-full-576.webp | box 173x130 css px | needs 392 px wide | file 576 px | enlargement 1.00x
-  cape-coral-aerial-full-750.webp | box 358x143 css px | needs 716 px wide | file 750 px | enlargement 1.00x
+  cape-coral-aerial-full-960.webp | box 358x143 css px | needs 716 px wide | file 960 px | enlargement 1.00x
 dpr2 w768:
   service-house-cleaning-full-766.webp | box 352x264 css px | needs 794 px wide | file 766 px | enlargement 1.04x
   service-pool-full-766.webp | box 352x264 css px | needs 794 px wide | file 766 px | enlargement 1.04x
-  cape-coral-aerial-full-1000.webp | box 720x288 css px | needs 1440 px wide | file 1000 px | enlargement 1.44x
+  cape-coral-aerial-full-2080.webp | box 720x288 css px | needs 1440 px wide | file 2080 px | enlargement 1.00x
 dpr2 w1023:
   service-house-cleaning-full-766.webp | box 480x360 css px | needs 1081 px wide | file 766 px | enlargement 1.41x
   service-pool-full-766.webp | box 480x360 css px | needs 1081 px wide | file 766 px | enlargement 1.41x
-  cape-coral-aerial-full-1000.webp | box 975x390 css px | needs 1950 px wide | file 1000 px | enlargement 1.95x
+  cape-coral-aerial-full-2080.webp | box 975x390 css px | needs 1950 px wide | file 2080 px | enlargement 1.00x
 dpr2 w1024:
   service-house-cleaning-full-766.webp | box 292x139 css px | needs 585 px wide | file 766 px | enlargement 1.00x
   service-pool-full-766.webp | box 292x139 css px | needs 585 px wide | file 766 px | enlargement 1.00x
   service-house-cleaning-full-384.webp | box 56x42 css px | needs 128 px wide | file 384 px | enlargement 1.00x
   service-pool-full-384.webp | box 56x42 css px | needs 128 px wide | file 384 px | enlargement 1.00x
-  cape-coral-aerial-full-1000.webp | box 512x176 css px | needs 1024 px wide | file 1000 px | enlargement 1.02x
+  cape-coral-aerial-full-1440.webp | box 512x176 css px | needs 1024 px wide | file 1440 px | enlargement 1.00x
 dpr2 w1440:
   service-house-cleaning-full-766.webp | box 373x178 css px | needs 747 px wide | file 766 px | enlargement 1.00x
   service-pool-full-766.webp | box 373x178 css px | needs 747 px wide | file 766 px | enlargement 1.00x
   service-house-cleaning-full-384.webp | box 56x42 css px | needs 128 px wide | file 384 px | enlargement 1.00x
   service-pool-full-384.webp | box 56x42 css px | needs 128 px wide | file 384 px | enlargement 1.00x
-  cape-coral-aerial-full-1000.webp | box 658x226 css px | needs 1317 px wide | file 1000 px | enlargement 1.32x
+  cape-coral-aerial-full-2080.webp | box 658x226 css px | needs 1317 px wide | file 2080 px | enlargement 1.00x
 dpr2 w1920:
   service-house-cleaning-full-766.webp | box 373x178 css px | needs 747 px wide | file 766 px | enlargement 1.00x
   service-pool-full-766.webp | box 373x178 css px | needs 747 px wide | file 766 px | enlargement 1.00x
   service-house-cleaning-full-384.webp | box 56x42 css px | needs 128 px wide | file 384 px | enlargement 1.00x
   service-pool-full-384.webp | box 56x42 css px | needs 128 px wide | file 384 px | enlargement 1.00x
-  cape-coral-aerial-full-1000.webp | box 658x226 css px | needs 1317 px wide | file 1000 px | enlargement 1.32x
+  cape-coral-aerial-full-2080.webp | box 658x226 css px | needs 1317 px wide | file 2080 px | enlargement 1.00x
 dpr3 w320:
   service-house-cleaning-full-766.webp | box 288x144 css px | needs 864 px wide | file 766 px | enlargement 1.13x
   service-pool-full-766.webp | box 288x144 css px | needs 864 px wide | file 766 px | enlargement 1.13x
-  cape-coral-aerial-full-1000.webp | box 288x115 css px | needs 864 px wide | file 1000 px | enlargement 1.00x
+  cape-coral-aerial-full-960.webp | box 288x115 css px | needs 864 px wide | file 960 px | enlargement 1.00x
 dpr3 w390:
   service-house-cleaning-full-766.webp | box 173x130 css px | needs 584 px wide | file 766 px | enlargement 1.00x
   service-pool-full-766.webp | box 173x130 css px | needs 584 px wide | file 766 px | enlargement 1.00x
-  cape-coral-aerial-full-1000.webp | box 358x143 css px | needs 1074 px wide | file 1000 px | enlargement 1.07x
+  cape-coral-aerial-full-1440.webp | box 358x143 css px | needs 1074 px wide | file 1440 px | enlargement 1.00x

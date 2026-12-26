@@ -41,12 +41,12 @@ export const HOME_PROFESSIONALS_IMAGE: HomePhoto = {
 };
 
 /**
- * "Cape Coral, Florida" by David Wilson, CC BY 2.0, cropped and resized. The files are built from
- * the 1000 px review preview: the 2816 px original replaces them before release (manifest gate).
+ * "Cape Coral, Florida" by David Wilson, CC BY 2.0, cropped and resized. Built from the
+ * owner-supplied 2576 px copy of the Commons original (manifest).
  */
 export const HOME_REGION_IMAGE = {
   alt: "Aerial view of Cape Coral, Florida: a grid of streets and canals beside open water.",
-  ...image("cape-coral-aerial", [480, 750, 1000], 4 / 3),
+  ...image("cape-coral-aerial", [640, 960, 1440, 2080], 4 / 3),
   credit: {
     title: "Cape Coral, Florida",
     author: "David Wilson",
