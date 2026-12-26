@@ -63,7 +63,7 @@ export function ServiceStatus({ className }: { className?: string }) {
 }
 
 /**
- * TRACE-206: the state of a related service, under its name, from the page's one catalog read.
+ * TRACE-207: the state of a related service, under its name, from the page's one catalog read.
  * It is shown only when that read holds the service; while loading, after a failed read or when
  * the service is not in it, the line stays empty (and keeps its height) and nothing is claimed.
  */

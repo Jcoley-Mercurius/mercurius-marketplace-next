@@ -4,7 +4,7 @@ import { Mail, MapPin } from "lucide-react";
 import { AnalyticsPreferencesButton } from "@/components/analytics/AnalyticsConsent";
 import { serviceDetailHref } from "@/lib/serviceDetail/routes";
 
-// TRACE-206: the four named services open their reviewed pages; "All Services" stays the directory.
+// TRACE-207: the four named services open their reviewed pages; "All Services" stays the directory.
 const footerLinks = {
   services: [
     { name: "Lawn Care", href: serviceDetailHref("lawn-mowing") },

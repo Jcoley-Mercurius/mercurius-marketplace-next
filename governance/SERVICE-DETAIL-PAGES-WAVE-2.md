@@ -1,8 +1,8 @@
-# Service detail pages, Wave 2 (TRACE-206, provisional) — 2026-12-26
+# Service detail pages, Wave 2 (TRACE-207, provisional) — 2026-12-26
 
 **Owner instruction (2026-12-26):** implement the Wave 2 package (implementation prompt, master template, four approved full-page mock-ups, workflow evidence register): four more reviewed service pages on the existing route and template, with connected navigation, and return a draft PR for independent review and founder acceptance before release.
-**Status:** implemented in a draft pull request. Not merged, not released, no hosted change. Display and discovery only: no migration, dependency, price logic, fee, eligibility rule, RPC, RLS, checkout, request or booking change.
-**Trace number:** TRACE-206 is the next free number and is provisional until Codex confirms it. It extends TRACE-205 ([record](SERVICE-DETAIL-PAGES.md)), which stays the description of the route, template and rules.
+**Status:** implemented in pull request #354. On 2026-12-26 the owner instructed: watch the pull request, fix issues and merge when ready. Merging releases it (DEC-2026-037), and is taken as the owner's acceptance of the Wave 2 copy and the eight photos; Codex review had not happened at that point. No other hosted change. Display and discovery only: no migration, dependency, price logic, fee, eligibility rule, RPC, RLS, checkout, request or booking change.
+**Trace number:** TRACE-207 is provisional until Codex confirms it. The work was first numbered TRACE-206; the Find a Pro change (#352) merged first with that number, so this was renumbered before merge. It extends TRACE-205 ([record](SERVICE-DETAIL-PAGES.md)), which stays the description of the route, template and rules.
 **Base:** `main` `3ce0d66`.
 
 ## 1. Preflight and admission
@@ -31,7 +31,7 @@ The observation is the public `/services` page read as a signed-out visitor (no 
 
 ## 3. Images
 
-The owner authorised generation on 2026-12-26 in answer to the implementer's question. Ten images were generated with Higgsfield; eight are used (hero and closing per service), two first attempts were replaced. Job ids, models, source hashes and status: `docs/imagery/service-detail-imagery-manifest.json`. All eight are AI-generated, captioned "Representative image" and **pending owner review**; contact sheet: `docs/agent/evidence/trace206-service-detail-wave2/contact-sheet-production-photos.jpg`. Licence basis: the owner's statement of 2026-12-26 that the Higgsfield terms allow website use, not verified by the implementer. Related tiles reuse approved photos: the House Cleaning and Pool Service heroes, the homeowner mosaic's Handyman photo, the existing Deep, Window and Move-In tiles, and the new Gutter Cleaning hero. The mock-up screenshots are not used. Largest file a page can request: hero 69 KB (1280 px), closing 272 KB (Gutter Cleaning, 1920 px).
+The owner authorised generation on 2026-12-26 in answer to the implementer's question. Ten images were generated with Higgsfield; eight are used (hero and closing per service), two first attempts were replaced. Job ids, models, source hashes and status: `docs/imagery/service-detail-imagery-manifest.json`. All eight are AI-generated, captioned "Representative image" and **pending owner review**; contact sheet: `docs/agent/evidence/trace207-service-detail-wave2/contact-sheet-production-photos.jpg`. Licence basis: the owner's statement of 2026-12-26 that the Higgsfield terms allow website use, not verified by the implementer. Related tiles reuse approved photos: the House Cleaning and Pool Service heroes, the homeowner mosaic's Handyman photo, the existing Deep, Window and Move-In tiles, and the new Gutter Cleaning hero. The mock-up screenshots are not used. Largest file a page can request: hero 69 KB (1280 px), closing 272 KB (Gutter Cleaning, 1920 px).
 
 ## 4. Deviations and decisions for review
 
@@ -48,7 +48,7 @@ The owner authorised generation on 2026-12-26 in answer to the implementer's que
 
 ## 5. Evidence
 
-Synthetic fixtures only; no hosted read or write beyond the signed-out public observation in §1. Commands and results are in the pull request and in `docs/agent/evidence/trace206-service-detail-wave2/WAVE-2-WORKFLOW-EVIDENCE.md`. Captures (23) are in the same folder: each new page at 1440, 768, 390 and 320 px, the three older pages with upgraded related links, a lookup error, missing images, the footer and the mosaic.
+Synthetic fixtures only; no hosted read or write beyond the signed-out public observation in §1. Commands and results are in the pull request and in `docs/agent/evidence/trace207-service-detail-wave2/WAVE-2-WORKFLOW-EVIDENCE.md`. Captures (23) are in the same folder: each new page at 1440, 768, 390 and 320 px, the three older pages with upgraded related links, a lookup error, missing images, the footer and the mosaic.
 
 ## 6. Link matrix (fixture, browser-tested)
 

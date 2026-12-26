@@ -160,7 +160,7 @@
     },
     {
       "key": "deep-cleaning-hero",
-      "wave": "TRACE-206 (Wave 2)",
+      "wave": "TRACE-207 (Wave 2)",
       "files": "public/images/service-detail/deep-cleaning-hero-<width>.webp",
       "placement": "/services/deep-cleaning hero",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -174,7 +174,7 @@
     },
     {
       "key": "deep-cleaning-closing",
-      "wave": "TRACE-206 (Wave 2)",
+      "wave": "TRACE-207 (Wave 2)",
       "files": "public/images/service-detail/deep-cleaning-closing-<width>.webp",
       "placement": "/services/deep-cleaning closing",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -188,7 +188,7 @@
     },
     {
       "key": "window-cleaning-hero",
-      "wave": "TRACE-206 (Wave 2)",
+      "wave": "TRACE-207 (Wave 2)",
       "files": "public/images/service-detail/window-cleaning-hero-<width>.webp",
       "placement": "/services/window-cleaning hero",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -202,7 +202,7 @@
     },
     {
       "key": "window-cleaning-closing",
-      "wave": "TRACE-206 (Wave 2)",
+      "wave": "TRACE-207 (Wave 2)",
       "files": "public/images/service-detail/window-cleaning-closing-<width>.webp",
       "placement": "/services/window-cleaning closing",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -216,7 +216,7 @@
     },
     {
       "key": "move-in-cleaning-hero",
-      "wave": "TRACE-206 (Wave 2)",
+      "wave": "TRACE-207 (Wave 2)",
       "files": "public/images/service-detail/move-in-cleaning-hero-<width>.webp",
       "placement": "/services/move-in-cleaning hero",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -230,7 +230,7 @@
     },
     {
       "key": "move-in-cleaning-closing",
-      "wave": "TRACE-206 (Wave 2)",
+      "wave": "TRACE-207 (Wave 2)",
       "files": "public/images/service-detail/move-in-cleaning-closing-<width>.webp",
       "placement": "/services/move-in-cleaning closing",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -244,7 +244,7 @@
     },
     {
       "key": "gutter-cleaning-hero",
-      "wave": "TRACE-206 (Wave 2)",
+      "wave": "TRACE-207 (Wave 2)",
       "files": "public/images/service-detail/gutter-cleaning-hero-<width>.webp",
       "placement": "/services/gutter-cleaning hero; related tile on other pages",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -258,7 +258,7 @@
     },
     {
       "key": "gutter-cleaning-closing",
-      "wave": "TRACE-206 (Wave 2)",
+      "wave": "TRACE-207 (Wave 2)",
       "files": "public/images/service-detail/gutter-cleaning-closing-<width>.webp",
       "placement": "/services/gutter-cleaning closing",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -348,7 +348,7 @@
   "release": "Released with PR #351 (merge f447ffc, 2026-12-25) on the owner's instruction.",
   "approval": "Owner, 2026-12-26: \"All images are approved.\" Applies to every asset and placement in this file.",
   "wave2": {
-    "trace": "TRACE-206 (provisional)",
+    "trace": "TRACE-207 (provisional)",
     "generationInstruction": "Owner, 2026-12-26, answering the implementer's question: generate the Wave 2 heroes and closing banners with Higgsfield.",
     "licence": "Owner, 2026-12-26: the Higgsfield terms of service allow use on websites. Not independently verified by the implementer.",
     "unusedGenerations": [
@@ -361,7 +361,7 @@
       "gutter-cleaning-hero",
       "homeowners/mosaic-handyman-tile"
     ],
-    "approval": "The eight Wave 2 assets are pending owner review; contact sheet in docs/agent/evidence/trace206-service-detail-wave2/contact-sheet-production-photos.jpg.",
+    "approval": "The eight Wave 2 assets are pending owner review; contact sheet in docs/agent/evidence/trace207-service-detail-wave2/contact-sheet-production-photos.jpg.",
     "note": "The design handoff's mock-up screenshots are not used as assets."
   }
 }

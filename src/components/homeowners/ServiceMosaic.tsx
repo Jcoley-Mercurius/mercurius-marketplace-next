@@ -6,7 +6,7 @@ import { serviceRowHref } from "@/lib/servicesPage/rowAnchor";
 import { cn } from "@/lib/utils";
 
 // TRACE-201: the photographic mosaic. Each tile is one link to that service's reviewed page
-// (TRACE-206), or to its row on /services when it has none; both carry its early-access (or, for
+// (TRACE-207), or to its row on /services when it has none; both carry its early-access (or, for
 // an invited account, request) action. From 1024 px the four
 // tiles interlock along three parallel diagonals; below that the first two stack and the last two
 // share a row with one diagonal between them. `--s` is the horizontal run of a full-height diagonal

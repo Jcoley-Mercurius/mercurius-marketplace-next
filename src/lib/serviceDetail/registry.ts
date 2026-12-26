@@ -1,4 +1,4 @@
-// TRACE-205, extended by TRACE-206 (Wave 2): the reviewed editorial content of the public service pages (/services/<id>).
+// TRACE-205, extended by TRACE-207 (Wave 2): the reviewed editorial content of the public service pages (/services/<id>).
 //
 // A service has a page only when it has an entry here. Each entry is written and reviewed for that
 // service; nothing is generated from the catalog. No price, rate, provider, count or availability

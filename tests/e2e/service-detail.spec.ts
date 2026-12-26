@@ -12,7 +12,7 @@ const pages = [
   { id: "house-cleaning", name: "House Cleaning", h1: "A cleaner home. More time for you.", title: "House cleaning in Lee County, Florida | Mercurius Marketplace" },
   { id: "pool-service", name: "Pool Service", h1: "A well-cared-for pool. More time to enjoy it.", title: "Pool service in Lee County, Florida | Mercurius Marketplace" },
   { id: "handyman", name: "Handyman", h1: "Get those home projects taken care of.", title: "Handyman services in Lee County, Florida | Mercurius Marketplace" },
-  // TRACE-206, Wave 2.
+  // TRACE-207, Wave 2.
   { id: "deep-cleaning", name: "Deep Cleaning", h1: "A deeper clean. A fresher home.", title: "Deep cleaning in Lee County, Florida | Mercurius Marketplace" },
   { id: "window-cleaning", name: "Window Cleaning", h1: "Clearer windows. Brighter spaces.", title: "Window cleaning in Lee County, Florida | Mercurius Marketplace" },
   { id: "move-in-cleaning", name: "Move-In Cleaning", h1: "A fresh start for your new home.", title: "Move-in cleaning in Lee County, Florida | Mercurius Marketplace" },
@@ -338,7 +338,7 @@ test.describe("navigation", () => {
   });
 });
 
-test.describe("Wave 2 navigation and related status (TRACE-206)", () => {
+test.describe("Wave 2 navigation and related status (TRACE-207)", () => {
   const relatedOf = (page: Page) => page.locator("[data-related-service]").evaluateAll((links) => links.map((link) => `${link.getAttribute("data-related-service")}:${link.getAttribute("href")}`));
   const statusOf = (page: Page, id: string) => page.locator(`[data-related-service="${id}"] [data-related-status]`);
 

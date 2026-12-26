@@ -70,7 +70,7 @@ async function open(page: Page, setup: Setup) {
 const catalog = (page: Page) => page.getByRole("region", { name: "All home services" });
 const row = (page: Page, id: string) => page.locator(`[data-service-row="${id}"]`);
 const featured = ["lawn-mowing", "house-cleaning", "pool-service", "handyman"] as const;
-// TRACE-206: every reviewed service page this fixture catalog holds (the featured four, then Wave 2).
+// TRACE-207: every reviewed service page this fixture catalog holds (the featured four, then Wave 2).
 const reviewedIds = ["lawn-mowing", "house-cleaning", "pool-service", "handyman", "deep-cleaning", "window-cleaning", "move-in-cleaning", "gutter-cleaning"].filter((id) => fixture.services.some((service) => service.id === id));
 const nameOf = (id: string) => fixture.services.find((service) => service.id === id)!.name;
 const card = (page: Page, id: string) => page.getByRole("link", { name: new RegExp(`^${nameOf(id)}\\s*,\\s*view service$`) });
