@@ -188,7 +188,8 @@ function useCatalogTarget(groups: Group[]) {
 
 /**
  * Focuses an element, first scrolling it (or the element named by `scrollTo`) to the top, where its
- * scroll margin clears the sticky header. `null` scrolls only as far as needed to show it.
+ * scroll margin clears the sticky header. `null` scrolls only as far as needed to show it. Returns
+ * whether the element took focus.
  */
 function reveal(id: string, scrollTo: string | null = id): boolean {
   const element = document.getElementById(id);
@@ -196,7 +197,10 @@ function reveal(id: string, scrollTo: string | null = id): boolean {
   if (scrollTo) document.getElementById(scrollTo)?.scrollIntoView({ block: "start" });
   else element.scrollIntoView({ block: "nearest" });
   element.focus({ preventScroll: true });
-  return true;
+  // TRACE-198 fix: a row or heading in a category that is not shown yet cannot take focus. That happens when the
+  // catalog read arrives between a request and the render that opens its category: the effect of
+  // the earlier render runs first. Reporting it as not done keeps it pending for the next render.
+  return document.activeElement === element;
 }
 
 function CatalogStatus({ children }: { children: ReactNode }) {
