@@ -19,7 +19,9 @@ Recorded from the owner's instruction in the implementation conversation for PR 
 
 **Verbatim:** "I approve the reused images for early access". This approves the five existing images in their `/early-access` placements as recorded in [`docs/imagery/early-access-imagery-manifest.json`](../docs/imagery/early-access-imagery-manifest.json): the `/homeowners` hero (also used on the confirmed-save result) and the four `/services` featured photos used as the Lawn Care, Pool Service, House Cleaning and Handyman shortcuts.
 
-Not covered: any other placement or new image, the page design itself (founder visual acceptance remains open), Codex review, and merge or release of PR #356. The images remain representative; this approval does not allow them to be presented as a Mercurius provider, customer, home or completed job.
+Not covered: any other placement or new image. The images remain representative; this approval does not allow them to be presented as a Mercurius provider, customer, home or completed job.
+
+**Design and merge (2026-12-26), verbatim:** "I approve the design, merge once CI is green". This is the founder's visual acceptance of the `/early-access` A+ page as shown in PR #356 (captures in `docs/agent/evidence/trace208-early-access-a-plus/`, deviations D-1 to D-14 in [the record](EARLY-ACCESS-PAGE-A-PLUS.md)) and the instruction to merge PR #356 once CI is green, which releases it (DEC-2026-037). Given before Codex review, which remains open along with the trace number; Safari, Firefox, screen reader, physical phone and dark rendering were not checked.
 
 ## Public redesign surfaces, Find a Pro images and spotlight rule — 2026-12-26
 
