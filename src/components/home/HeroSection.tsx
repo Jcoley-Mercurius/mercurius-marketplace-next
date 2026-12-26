@@ -1,178 +1,74 @@
-"use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  CheckCircle2,
-  CreditCard,
-  Lock,
-  Shield,
-} from "lucide-react";
+import { ArrowRight, ClipboardCheck, MapPin, Tag } from "lucide-react";
+import { CAPTION, Eyebrow, Photo } from "@/components/home/HomeParts";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { EARLY_ACCESS_CTA, EARLY_ACCESS_PATH } from "@/lib/earlyAccessExperience";
+import { HOME_HERO_IMAGE } from "@/lib/homePage/imagery";
+import { cn } from "@/lib/utils";
+
+// TRACE-215 (Homepage 2.0 B+): split hero. Text and both actions come first; the photo follows on
+// small screens and sits beside them from 1024 px. The primary action is the R0 early-access link
+// (TRACE-103); nothing here opens a request. The service area is worded as CFG-001 and TRACE-209
+// approved it, in place of the composition's "Cape Coral & Fort Myers" (record, deviation D-1).
+const values = [
+  { icon: MapPin, title: "Local professionals", short: "Local pros", detail: "Discover businesses in your area." },
+  { icon: Tag, title: "Pricing clarity", short: "Clear pricing", detail: "Published rates or a scope-based quote." },
+  { icon: ClipboardCheck, title: "Managed service", short: "Managed care", detail: "Coordination and documentation, when admitted." },
+];
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-hero bg-noise">
-      <div className="bg-pattern absolute inset-0 opacity-20" />
-      <div className="bg-motif-lines pointer-events-none absolute inset-0 opacity-60" />
-      <div className="pointer-events-none absolute left-1/4 top-0 h-[400px] w-[600px] rounded-full bg-accent/8 blur-3xl" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-background" />
-
-      <div className="container-wide relative">
-        <div className="grid items-center gap-12 py-12 md:py-16 lg:grid-cols-2 lg:py-20">
-          <div className="space-y-8">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="flex items-center gap-2.5 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-sage-dark"
-            >
-              <span className="h-px w-8 flex-shrink-0 bg-sage" />
-              <Shield className="h-3.5 w-3.5 flex-shrink-0" />
-              Managed home services for Lee County, Florida
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.25 }}
-              className="text-5xl font-bold leading-[1.08] tracking-tight text-foreground md:text-6xl lg:text-7xl"
-            >
-              Home Services,
-              <br />
-              <span className="hero-gradient-text">
-                Without the Awkward Parts.
-              </span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.45 }}
-              className="max-w-lg text-lg leading-relaxed text-muted-foreground md:text-xl"
-            >
-              No haggling. No chasing. Upfront pricing on fixed packages.
-              Mercurius is the managed home services platform for Lee County,
-              Florida — our team picks the vetted pro, manages the job,
-              and follows up until it&apos;s right.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground"
-            >
-              <span className="flex items-center gap-1.5">
-                <CreditCard className="h-4 w-4 text-coral" />
-                Upfront, Transparent Pricing
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Shield className="h-4 w-4 text-sage" />
-                Hands-On Job Management
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-sage" />
-                Photo Proof of Completed Work
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Lock className="h-4 w-4 text-coral" />
-                Platform-Managed Communication
-              </span>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.75 }}
-              className="flex flex-col gap-x-4 gap-y-3 sm:flex-row sm:flex-wrap"
-            >
-              <Link
-                href={EARLY_ACCESS_PATH}
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "btn-hero-primary h-11 gap-2 rounded-md bg-accent px-8 text-base shadow-md shadow-accent/25 transition-all duration-300 hover:shadow-lg hover:shadow-accent/30",
-                )}
-              >
-                {EARLY_ACCESS_CTA} <ArrowRight className="ml-2 h-5 w-5" />
-              </Link>
-              <Link
-                href="/plan-builder"
-                className={cn(
-                  buttonVariants({ size: "lg", variant: "outline" }),
-                  "h-11 gap-2 rounded-md border-border bg-card px-8 text-base text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-md",
-                )}
-              >
-                Build my home plan
-              </Link>
-              <Link
-                href="/services"
-                className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-md text-base font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:basis-full"
-              >
-                Browse Services <ArrowRight aria-hidden="true" className="h-4 w-4" />
-              </Link>
-            </motion.div>
-
+    <section aria-labelledby="home-hero-title" className="container-wide">
+      <div className="grid items-center gap-7 pb-8 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10 lg:pb-11 lg:pt-14">
+        <div>
+          <Eyebrow>Lee County&rsquo;s managed marketplace</Eyebrow>
+          <h1 id="home-hero-title" className="mt-4 text-[2.375rem] font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] xl:leading-[1.06]">
+            Local home services. <span className="block">One managed <span className="text-commitment">experience.</span></span>
+          </h1>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground sm:mt-5">
+            Discover local professionals, explore transparent pricing, and organize your home&rsquo;s care in one place.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href={EARLY_ACCESS_PATH} className={cn(buttonVariants({ size: "lg" }), "h-12 flex-auto whitespace-nowrap px-3 text-[0.9375rem] sm:flex-none sm:px-6 sm:text-base")}>
+              {EARLY_ACCESS_CTA}<ArrowRight aria-hidden="true" />
+            </Link>
+            <Link href="/services" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 flex-auto whitespace-nowrap px-3 text-[0.9375rem] sm:flex-none sm:px-6 sm:text-base")}>
+              Explore services<ArrowRight aria-hidden="true" />
+            </Link>
           </div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-            className="relative lg:h-[560px] lg:rotate-[1.5deg]"
-          >
-            <div className="pointer-events-none absolute -inset-3 rounded-[2rem] border border-accent-border lg:-rotate-[2.5deg]" />
-            <Image
-              src="/hero-home-duotone.jpg"
-              alt="Stylized duotone illustration of a managed Southwest Florida home"
-              width={1200}
-              height={1408}
-              priority
-              className="h-full w-full rounded-[1.75rem] object-cover shadow-xl shadow-slate/10"
-            />
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.7 }}
-              className="theme-glass absolute -bottom-6 -left-6 rounded-2xl border p-4 backdrop-blur-xl"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sage-light">
-                  <CheckCircle2 className="h-6 w-6 text-sage" />
-                </div>
-                <div>
-                  <p className="font-semibold text-foreground">Completion update</p>
-                  <p className="text-sm text-muted-foreground">
-                    Photo proof received
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: -16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.85 }}
-              className="theme-glass absolute -right-4 -top-4 rounded-2xl border px-4 py-3 backdrop-blur-xl"
-            >
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sage-light">
-                  <Shield className="h-4 w-4 text-sage" />
-                </div>
-                <span className="text-sm font-semibold text-foreground">Mercurius managed</span>
-              </div>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Protected service coordination
-              </p>
-            </motion.div>
-          </motion.div>
+          <p className="mt-5 flex items-start gap-2.5 text-sm leading-6">
+            <MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-commitment" />
+            <span>
+              <span className="block font-semibold text-foreground">Lee County, Florida</span>
+              <span className="block text-muted-foreground">Booking opens by invitation as services are ready.</span>
+            </span>
+          </p>
         </div>
+        <figure>
+          <Photo
+            photo={HOME_HERO_IMAGE}
+            alt={HOME_HERO_IMAGE.alt}
+            sizes="(min-width: 1280px) 620px, (min-width: 1024px) 50vw, calc(100vw - 2rem)"
+            frame="aspect-[5/3] lg:aspect-[7/5]"
+            position="object-[57%_25%] lg:object-[64%_50%]"
+            priority
+          />
+          <figcaption className={CAPTION}>Representative imagery</figcaption>
+        </figure>
       </div>
+
+      <ul aria-label="What Mercurius brings together" className="grid grid-cols-3 divide-x divide-border border-y border-border py-4 sm:gap-6 sm:divide-x-0 sm:py-7">
+        {values.map(({ icon: Icon, title, short, detail }) => (
+          <li key={title} className="flex flex-col items-center gap-2 px-1 text-center sm:flex-row sm:items-start sm:gap-4 sm:px-0 sm:text-left">
+            <Icon aria-hidden="true" className="size-7 shrink-0 text-commitment sm:mt-0.5 sm:size-8" strokeWidth={1.5} />
+            <span>
+              <span className="block text-[0.8125rem] font-semibold leading-5 text-foreground sm:hidden">{short}</span>
+              <span className="hidden text-lg font-semibold leading-6 text-foreground sm:block">{title}</span>
+              <span className="hidden text-[0.9375rem] leading-6 text-muted-foreground sm:block">{detail}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

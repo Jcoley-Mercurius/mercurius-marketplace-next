@@ -216,10 +216,10 @@ test("the header and the homepage callout lead to the Plan Builder", async ({ pa
   await page.goto("/");
   await expect(page.getByRole("banner").getByRole("link", { name: "Plan Builder" })).toHaveAttribute("href", "/plan-builder");
   await expect(page.getByRole("main").getByRole("link", { name: "Build my home plan" }).first()).toHaveAttribute("href", "/plan-builder");
-  const callout = page.getByRole("region", { name: "Build your home service plan" });
+  const callout = page.getByRole("region", { name: "Your home. Your plan." });
   await expect(callout).toHaveAttribute("id", "bundle-builder");
-  // The example sheet shows the plan's shape and never states an amount.
-  await expect(callout.getByText("Example plan")).toBeVisible();
+  // TRACE-215: the illustrative preview shows the plan's shape and never states an amount.
+  await expect(callout.getByText("Illustrative preview")).toBeVisible();
   await expect(callout).not.toContainText("$");
   await callout.getByRole("link", { name: "Build my home plan" }).click();
   await expect(page).toHaveURL(/\/plan-builder$/);

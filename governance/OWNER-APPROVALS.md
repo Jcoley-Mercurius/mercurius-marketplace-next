@@ -13,6 +13,18 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Homepage 2.0 B+ composition and photography — 2026-12-26
+
+Recorded from the handoff package the owner supplied with the implementation instruction for TRACE-215 (provisional). The implementer did not witness these statements; they are quoted as the handoff's decision record (`slice-state.json`) gives them.
+
+- **HP2-D01, B+ composition and design.** Verbatim as recorded: "I approve the B+."
+- **HP2-D02, the ten-image photography collection and the updated visuals.** Verbatim as recorded: "Approved !"
+- **Implementation instruction (2026-12-26), verbatim:** "Please follow implementation prompt."
+
+Covered: the composition, section order, copy direction and the ten images in their fourteen placements, as recorded in [`docs/imagery/home-imagery-manifest.json`](../docs/imagery/home-imagery-manifest.json) and [the record](HOMEPAGE-B-PLUS.md).
+
+Not covered, and still open: release of the implemented page; the area wording the page uses in place of the visuals' two-city wording (record D-1); commercial-use entitlement for the nine generated images; the full-resolution Cape Coral original and its source-page confirmation; the two 766 px photos on high-density tablets. The images remain representative; this approval does not allow them to be presented as a Mercurius provider, customer, home or completed job.
+
 ## Early access reused images — 2026-12-26
 
 Recorded from the owner's instruction in the implementation conversation for PR #356 (TRACE-210, provisional).

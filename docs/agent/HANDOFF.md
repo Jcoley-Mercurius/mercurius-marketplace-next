@@ -1,3 +1,11 @@
+# Home page, Homepage 2.0 B+ (TRACE-215, provisional) — 2026-12-26
+
+- **Base:** `main` `f4ac6e7` (PR #362, TRACE-213); branch `claude/festive-ritchie-wodjsn`; draft PR. Presentation and discovery on `/` only; no migration.
+- **Done:** the nine approved sections, service tiles from the `/services` featured rules, static Plan Builder gateway, provider rows under the unchanged spotlight selection, ten approved images. [Record](../../governance/HOMEPAGE-B-PLUS.md), [evidence](evidence/trace215-homepage-b-plus/), [manifest](../imagery/home-imagery-manifest.json).
+- **REVIEW REQUIRED, not for release:** the Cape Coral photo is built from the 1000 px preview (original not retrieved, source page unconfirmed); commercial use of the nine generated images is unconfirmed; the page says "Lee County" where the visuals say "Cape Coral & Fort Myers" (record D-1, owner decision).
+- **For Codex:** confirm the trace number; `/` is now rendered per request; the spotlight rows no longer read completed-job counts; six unused home components were removed.
+- **Found, not fixed:** Geist is downloaded but not applied on public pages (record §6). PR #363 (TRACE-214) touches the same governance files and `tests/e2e/plan-builder.spec.ts`.
+
 # White-first public surfaces (TRACE-213, provisional) — 2026-12-26
 
 - **Base:** `main` `7c39592` (PR #359, Find a Pro early access links, TRACE-212).
