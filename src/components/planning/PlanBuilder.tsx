@@ -65,7 +65,8 @@ export function PlanBuilder() {
   const [announcement, setAnnouncement] = useState("");
   const [detailId, setDetailId] = useState<string | null>(null);
   const [focusTick, setFocusTick] = useState(0);
-  const inFlight = useRef(new Set<string>());
+  // Every combination already asked for. A key leaves only when the homeowner retries its line.
+  const requested = useRef(new Set<string>());
   const focusTarget = useRef<string | null>(null);
   const stickyFocus = useRef<string | null>(null);
 
@@ -101,12 +102,11 @@ export function PlanBuilder() {
     if (!zipReady) return;
     for (const { service, frequency } of lines) {
       const key = lineKey(service.id, frequency, zip);
-      if (results[key] || inFlight.current.has(key)) continue;
-      inFlight.current.add(key);
-      const settle = (status: LineStatus) => {
-        inFlight.current.delete(key);
-        setResults((current) => ({ ...current, [key]: status }));
-      };
+      // The key stays recorded after its answer arrives: a render that began before the answer
+      // was stored would otherwise find neither the result nor the request and ask a second time.
+      if (results[key] || requested.current.has(key)) continue;
+      requested.current.add(key);
+      const settle = (status: LineStatus) => setResults((current) => ({ ...current, [key]: status }));
       void createClient()
         .rpc("find_public_eligible_providers", { _service_id: service.id, _frequency: frequency, _zip_code: zip })
         .then(
@@ -178,11 +178,15 @@ export function PlanBuilder() {
     setFrequencies((current) => ({ ...current, [service.id]: frequency }));
   };
 
-  const retryLine = (line: PlanLine) => setResults((current) => {
-    const next = { ...current };
-    delete next[lineKey(line.service.id, line.frequency, zip)];
-    return next;
-  });
+  const retryLine = (line: PlanLine) => {
+    const key = lineKey(line.service.id, line.frequency, zip);
+    requested.current.delete(key);
+    setResults((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
 
   const toggleSignal = (signal: HomeSignal) => setSignals((current) => current.includes(signal) ? current.filter((id) => id !== signal) : [...current, signal]);
 
