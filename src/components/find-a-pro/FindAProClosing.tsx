@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { EARLY_ACCESS_CTA, EARLY_ACCESS_PATH } from "@/lib/earlyAccessExperience";
+import { EarlyAccessLink } from "@/components/find-a-pro/EarlyAccessLink";
+import { EARLY_ACCESS_CTA } from "@/lib/earlyAccessExperience";
 import { FIND_A_PRO_CLOSING_IMAGE as photo } from "@/lib/findAPro/imagery";
 import { cn } from "@/lib/utils";
 
@@ -25,9 +25,9 @@ export function FindAProClosing() {
           <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
             Join early access and we&apos;ll invite Lee County homeowners in stages as approved providers and services are ready in their area.
           </p>
-          <Link href={EARLY_ACCESS_PATH} className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "mt-7 h-12 w-full px-7 text-base sm:w-auto")}>
+          <EarlyAccessLink className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "mt-7 h-12 w-full px-7 text-base sm:w-auto")}>
             {EARLY_ACCESS_CTA}<ArrowRight aria-hidden="true" />
-          </Link>
+          </EarlyAccessLink>
         </div>
       </div>
     </section>

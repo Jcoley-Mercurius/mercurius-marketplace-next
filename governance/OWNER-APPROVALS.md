@@ -41,6 +41,8 @@ Recorded in MDS §3.4. It does not approve a site-wide token change.
 
 **Public wording fixes and readiness target (2026-12-26).** Verbatim: "January 4 is a tentative readiness target, not an official launch date." "Fix the support hours and FAQ wording findings". "Fix the service-area and home page sourcing wording too". Findings and their state: `governance/LAUNCH-READINESS-FINDINGS.md`.
 
+**Scope and white-first (2026-12-26).** Verbatim: "Keep this focused on find a pro page… We are working on a home page redesign in another chat." Then: "Ok to commit the pure white for every where else on the site.  And good to fix number 2 as well" (number 2 = Find a Pro early-access links carrying the chosen service).
+
 ## Sourcing: requests awaiting a first offer — 2026-12-21
 
 Josh reviewed a draft spec for listing never-offered requests in the admin Sourcing queue and approved it on 2026-12-21 (America/New_York), recorded as [DEC-2026-105](DECISION-LOG.md). The decisions, verbatim:

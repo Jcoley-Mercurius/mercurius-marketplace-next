@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Search, ShieldCheck, X } from "lucide-react";
 import { ProviderSpotlight } from "@/components/find-a-pro/ProviderSpotlight";
+import { EarlyAccessLink } from "@/components/find-a-pro/EarlyAccessLink";
 import { ProviderDirectoryCard } from "@/components/provider-profile/ProviderDirectoryCard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
@@ -624,7 +625,7 @@ function DirectoryUnavailable() {
         We couldn&apos;t confirm current directory coverage. Please try again later. Booking is opening by invitation, and you can join early access now.
       </p>
       <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-        <Link href={EARLY_ACCESS_PATH} className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "h-12 px-7 text-base")}>{EARLY_ACCESS_CTA}</Link>
+        <EarlyAccessLink className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "h-12 px-7 text-base")}>{EARLY_ACCESS_CTA}</EarlyAccessLink>
         <Link href="/contact" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 border-2 border-commitment px-7 text-base text-commitment hover:text-commitment")}>Contact Us</Link>
       </div>
     </div>
@@ -640,7 +641,7 @@ function GrowingNetwork() {
         We don&apos;t have public provider profiles to show in your area yet. Join early access to tell us what you need, and we&apos;ll let you know when services are ready in your area.
       </p>
       <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-        <Link href={EARLY_ACCESS_PATH} className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "h-12 px-7 text-base")}>{EARLY_ACCESS_CTA}</Link>
+        <EarlyAccessLink className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "h-12 px-7 text-base")}>{EARLY_ACCESS_CTA}</EarlyAccessLink>
         <Link href="/vendors/apply" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 border-2 border-commitment px-7 text-base text-commitment hover:text-commitment")}>Join as a Provider</Link>
       </div>
     </div>
