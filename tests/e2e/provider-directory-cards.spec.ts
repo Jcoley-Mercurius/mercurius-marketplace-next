@@ -241,7 +241,8 @@ for (const width of widths) {
     await expectNoOverflow(page);
     expect(errors).toEqual([]);
 
-    // One H1, then the sections in the approved order. No spotlight: no selection rule is approved.
+    // One H1, then the sections in the approved order. No listed business here has a photo of
+    // its own, so nobody qualifies for the spotlight and the section is absent.
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     expect(await page.locator("main h2").allTextContents()).toEqual([
       "Explore by service", "Find a professional", "Get to know your pro.", "Booking is opening by invitation.",
@@ -693,11 +694,12 @@ test("keyboard order runs search, tiles, filters, then cards", async ({ page }) 
   expect(order.at(-1)).toMatch(/^View profile/);
 });
 
-test("the spotlight exists only as a gated prototype with a made-up business", async ({ page }) => {
+test("the gated review copy of the spotlight uses a made-up business", async ({ page }) => {
   await page.goto("/mds/find-a-pro-spotlight");
   await expect(page.getByRole("heading", { level: 2, name: "Discover local businesses" })).toBeVisible();
   await expect(page.getByText("Example spotlight")).toBeVisible();
-  await expect(page.getByText("The business is made up.")).toBeVisible();
+  await expect(page.getByText("The business is made up.", { exact: false })).toBeVisible();
+  await expect(page.locator("[data-spotlight-note]")).toContainText("Not a ranking");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   expect(await axe(page)).toEqual([]);
 });
@@ -717,4 +719,58 @@ test("page sections, fields and provider cards sit on pure white (founder direct
   expect(await page.locator('[data-public-surface="white"]').evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(255, 255, 255)");
   for (const colour of colours) expect(["rgb(255, 255, 255)", "rgba(0, 0, 0, 0)"]).toContain(colour);
   expect(colours.filter((colour) => colour === "rgb(255, 255, 255)").length).toBeGreaterThan(8);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Discover local businesses (TRACE-207): the owner-approved daily alphabetical rotation
+// ---------------------------------------------------------------------------------------------
+
+test("the spotlight shows one qualifying listed business a day, in alphabetical turn, and says how", async ({ page }) => {
+  // Three businesses have a photo linked to a service they list. Sparse-bio Northside does not
+  // qualify once its introduction is blank; Coastline has no photo at all.
+  const listed = providers.map((item) => ((item as { id: string }).id === SPARSE ? { ...(item as object), bio: "  " } : item));
+  const gallery = [photoRow("g-green", GREEN, "svc-lawn"), photoRow("g-harbor", HARBOR, "svc-remodel"), photoRow("g-sparse", SPARSE, "svc-handy"),
+    // A photo linked to a service the business does not list does not qualify it.
+    photoRow("g-coast", COAST, "svc-handy")];
+  const names: string[] = [];
+  for (const day of ["2026-03-10", "2026-03-11", "2026-03-12"]) {
+    await page.clock.setFixedTime(new Date(`${day}T16:00:00Z`));
+    await open(page, { providers: listed, gallery });
+    const spotlight = page.locator("[data-provider-spotlight]");
+    await expect(spotlight).toHaveCount(1);
+    names.push((await spotlight.getByRole("heading", { level: 3 }).textContent()) ?? "");
+  }
+  // Two candidates, alphabetical, taking turns; never the blank-introduction or wrong-photo business.
+  expect(new Set(names)).toEqual(new Set(["Greenline Yard Care", "Harborline Remodeling"]));
+  expect(names[0]).toBe(names[2]);
+  expect(names[0]).not.toBe(names[1]);
+
+  expect(await page.locator("main h2").allTextContents()).toEqual([
+    "Explore by service", "Discover local businesses", "Find a professional", "Get to know your pro.", "Booking is opening by invitation.",
+  ]);
+  const spotlight = page.locator("[data-provider-spotlight]");
+  await expect(page.locator("[data-spotlight-note]")).toHaveText("A different listed business each day, in alphabetical order. Not a ranking, a recommendation or a paid placement.");
+  const id = (await spotlight.getAttribute("data-provider-spotlight"))!;
+  await expect(spotlight.getByRole("link", { name: /^View profile/ })).toHaveAttribute("href", `/providers/${id}`);
+  await expect(spotlight.locator('[data-cover="photo"]')).toHaveCount(1);
+  await expect(spotlight).not.toContainText(/rated|review|featured|sponsored|verified|book now/i);
+  // The business keeps its ordinary card, and a search or filter does not change the spotlight.
+  await expect(card(page, id)).toHaveCount(1);
+  await search(page).fill("zzz no match");
+  await expect(cards(page)).toHaveCount(0);
+  await expect(spotlight).toHaveAttribute("data-provider-spotlight", id);
+  await search(page).fill("");
+  expect(await axe(page)).toEqual([]);
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoOverflow(page);
+  }
+  await page.screenshot({ path: `${shots}/directory-spotlight-1440.png`, fullPage: true });
+});
+
+test("the spotlight is absent when photos cannot be read or nobody qualifies", async ({ page }) => {
+  await open(page, { fail: "gallery", gallery: [photoRow("g-green", GREEN, "svc-lawn")] });
+  await expect(page.locator("[data-provider-spotlight]")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Discover local businesses" })).toHaveCount(0);
+  await expect(cards(page)).toHaveCount(5);
 });

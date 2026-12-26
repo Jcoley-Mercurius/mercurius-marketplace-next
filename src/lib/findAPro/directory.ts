@@ -142,3 +142,49 @@ export function pageSizeToReveal(index: number, current: number): number {
   if (index < current) return current;
   return Math.ceil((index + 1) / RESULTS_PAGE) * RESULTS_PAGE;
 }
+
+// ---------------------------------------------------------------------------------------------
+// "Discover local businesses" (TRACE-207). Owner-approved rule, 2026-12-26: every listed provider
+// with its own introduction and a photo of its own linked to a service it lists is a candidate;
+// candidates take turns in alphabetical order, one per day. Nothing is ranked, weighted, paid
+// for or personalised, and the business keeps its ordinary card in the results.
+// ---------------------------------------------------------------------------------------------
+
+type SpotlightPhoto = { service_ids?: readonly string[]; sort_order: number };
+
+/** The provider's first own photo linked to a service it currently lists, or null. */
+export function spotlightPhotoFor<P extends SpotlightPhoto>(provider: { services: string[] | null }, photos: readonly P[] | undefined): P | null {
+  const listed = new Set(provider.services ?? []);
+  const linked = (photos ?? []).filter((photo) => photo.service_ids?.some((id) => listed.has(id)));
+  return linked.length ? [...linked].sort((a, b) => a.sort_order - b.sort_order)[0] : null;
+}
+
+/** Candidates in the rotation's order: business name, then id so two equal names keep one order. */
+export function spotlightCandidates<T extends { id: string; name: string; bio: string | null; services: string[] | null }>(
+  providers: readonly T[],
+  photos: ReadonlyMap<string, readonly SpotlightPhoto[]> | null,
+): T[] {
+  if (!photos) return [];
+  return providers
+    .filter((provider) => Boolean(provider.bio?.trim()) && spotlightPhotoFor(provider, photos.get(provider.id)) !== null)
+    .sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }) || a.id.localeCompare(b.id));
+}
+
+/** The calendar day in Lee County, Florida, as a whole number of days, so every visitor sees the same business. */
+export function spotlightDay(now: Date): number {
+  const [year, month, day] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" })
+    .format(now).split("-").map(Number);
+  return Math.floor(Date.UTC(year, month - 1, day) / 86_400_000);
+}
+
+/** Today's business, or null when no listed provider qualifies. */
+export function spotlightFor<T extends { id: string; name: string; bio: string | null; services: string[] | null }>(
+  providers: readonly T[],
+  photos: ReadonlyMap<string, readonly SpotlightPhoto[]> | null,
+  day: number,
+): T | null {
+  const candidates = spotlightCandidates(providers, photos);
+  return candidates.length ? candidates[((day % candidates.length) + candidates.length) % candidates.length] : null;
+}
+
+export const SPOTLIGHT_NOTE = "A different listed business each day, in alphabetical order. Not a ranking, a recommendation or a paid placement.";

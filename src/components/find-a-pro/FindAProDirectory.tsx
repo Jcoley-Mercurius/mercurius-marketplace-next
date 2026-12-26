@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormE
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Search, ShieldCheck, X } from "lucide-react";
+import { ProviderSpotlight } from "@/components/find-a-pro/ProviderSpotlight";
 import { ProviderDirectoryCard } from "@/components/provider-profile/ProviderDirectoryCard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
@@ -25,6 +26,9 @@ import {
   resolveFilter,
   resultsSummary,
   sameFilter,
+  spotlightDay,
+  spotlightFor,
+  spotlightPhotoFor,
   type DirectoryFilter,
 } from "@/lib/findAPro/directory";
 import { EXPLORE_SERVICE_IDS, EXPLORE_SERVICE_PHOTOS, FIND_A_PRO_HERO_IMAGE as hero } from "@/lib/findAPro/imagery";
@@ -210,6 +214,9 @@ export function FindAProDirectory() {
   const inFilter = useMemo(() => (data ? providersForFilter(data.contractors, filter, data.services) : []), [data, filter]);
   const results = useMemo(() => inFilter.filter((provider) => matchesSearch(provider, search, serviceName)), [inFilter, search, serviceName]);
   const context = useMemo(() => cardContextFor(filter, data?.services ?? []), [filter, data]);
+  // TRACE-207: today's business in the owner-approved rotation. It is not affected by the search
+  // or the filter, and the business keeps its ordinary card below.
+  const spotlight = useMemo(() => (data ? spotlightFor(data.contractors, data.photos, spotlightDay(new Date())) : null), [data]);
   const totalVendors = data?.contractors.length ?? 0;
   const narrowed = filter.kind !== "all" || search.trim() !== "";
 
@@ -437,6 +444,15 @@ export function FindAProDirectory() {
           <p className="mt-3 text-sm text-muted-foreground">Representative images</p>
         </div>
       </section>
+
+      {spotlight && data && (
+        <ProviderSpotlight
+          provider={spotlight}
+          photo={spotlightPhotoFor(spotlight, data.photos?.get(spotlight.id))}
+          services={(spotlight.services ?? []).map(serviceName)}
+          href={providerProfileHref(spotlight.id, {})}
+        />
+      )}
 
       <section id={RESULTS_ANCHOR} aria-labelledby="find-a-professional-title" aria-busy={isLoading} className="scroll-mt-20 bg-background pb-12 pt-6 md:pb-16 md:pt-8">
         <div className="container-wide">

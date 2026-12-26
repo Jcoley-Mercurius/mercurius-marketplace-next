@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { ProviderCover, ProviderLogo } from "@/components/provider-profile/ProviderCover";
 import { buttonVariants } from "@/components/ui/button";
+import { SPOTLIGHT_NOTE } from "@/lib/findAPro/directory";
 import type { ProfileMedia } from "@/lib/providerProfile/model";
 import { cn } from "@/lib/utils";
 
@@ -14,12 +15,12 @@ export type SpotlightProvider = {
 };
 
 /**
- * TRACE-206: "Discover local businesses", one wide business introduction. NOT on /providers: no
- * rule for choosing the business is approved, so the live page omits the section and this
- * component is shown only in the gated review gallery (/mds/find-a-pro-spotlight) with a made-up
- * business. It takes what a public listing row and the provider's own service-linked photo would
- * supply, and adds no rating, badge, endorsement or availability claim. `example` labels a
- * fixture; a real business would be labelled by the approved wording, which does not exist yet.
+ * TRACE-207: "Discover local businesses", one wide business introduction. The business is chosen
+ * by the owner-approved rotation (`spotlightFor`): listed providers with their own introduction
+ * and service-linked photo take turns alphabetically, one per day. It shows only what the public
+ * listing and the provider's own photo supply, says how the business was chosen, and adds no
+ * rating, badge, endorsement or availability claim. `example` labels the made-up fixture in the
+ * gated review gallery.
  */
 export function ProviderSpotlight({ provider, photo, services, href, example = false }: {
   provider: SpotlightProvider;
@@ -34,12 +35,13 @@ export function ProviderSpotlight({ provider, photo, services, href, example = f
     <section aria-labelledby="discover-local-businesses-title" className="bg-background py-8 md:py-10">
       <div className="container-wide">
         <h2 id="discover-local-businesses-title" className="text-[1.75rem] font-bold leading-tight tracking-tight text-foreground sm:text-4xl">Discover local businesses</h2>
-        <article data-provider-spotlight={provider.id} className="mt-5 grid overflow-hidden rounded-2xl bg-card ring-1 ring-border-strong lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          <div className="relative">
+        <p data-spotlight-note className="mt-2 max-w-3xl text-base text-muted-foreground">{SPOTLIGHT_NOTE}</p>
+        <article data-provider-spotlight={provider.id} className="mt-5 grid overflow-hidden rounded-2xl bg-card ring-1 ring-border-strong grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+          <div className="relative min-w-0">
             <ProviderCover name={provider.name} logoUrl={photo ? null : provider.logo_url} photo={photo} lazy className="h-full min-h-48 lg:aspect-auto" />
             {example && <p className="absolute left-3 top-3 rounded-md bg-card px-2.5 py-1 text-sm font-semibold text-foreground ring-1 ring-border">Example spotlight</p>}
           </div>
-          <div className="flex flex-col justify-center p-6 sm:p-8">
+          <div className="flex min-w-0 flex-col justify-center p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               <ProviderLogo name={provider.name} logoUrl={provider.logo_url} size="header" />
               <h3 className="min-w-0 text-2xl font-bold leading-tight text-foreground [overflow-wrap:anywhere] sm:text-3xl">{provider.name}</h3>

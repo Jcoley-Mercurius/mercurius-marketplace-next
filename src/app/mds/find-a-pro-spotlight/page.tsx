@@ -5,7 +5,7 @@ import { ProviderSpotlight } from "@/components/find-a-pro/ProviderSpotlight";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Find a Pro spotlight prototype | Mercurius", robots: { index: false, follow: false } };
 
-// TRACE-206. Same gate as /mds: a local review surface, never a public route. The business below
+// TRACE-206, TRACE-207. Same gate as /mds: a local review surface, never a public route. The business below
 // is made up; it has no logo or photo, so the cover shows the initials fallback.
 export default function FindAProSpotlightPage() {
   if (process.env.MDS_CATALOG_ENABLED !== "1") notFound();
@@ -14,7 +14,7 @@ export default function FindAProSpotlightPage() {
       <div className="container-wide">
         <h1 className="text-2xl font-bold text-foreground">Find a Pro spotlight prototype</h1>
         <p className="mt-2 max-w-3xl text-base text-muted-foreground">
-          Not on the live directory. The business is made up. The section stays off /providers until the owner approves which businesses may appear, in what order and how often it changes.
+          A review copy of the section on /providers. The business is made up. On the live page the business comes from the daily alphabetical rotation the owner approved on 2026-12-26.
         </p>
       </div>
       <ProviderSpotlight
