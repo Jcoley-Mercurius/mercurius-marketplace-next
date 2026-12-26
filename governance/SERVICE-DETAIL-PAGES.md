@@ -43,7 +43,7 @@
 
 ## 3. Images
 
-On the owner's instruction (2026-12-25, "generate all those photos to the T of how it was delivered … and get them on the website"), eleven photos were generated with Higgsfield to match the mock-ups: hero and closing for Lawn Care and House Cleaning, the six related tiles the mock-ups show (Lawn Fertilization, Shrub & Hedge Trimming, Mulching & Bed Care; Deep Cleaning, Window Cleaning, Move-In Cleaning), and a Pool Service hero. Crops are in `public/images/service-detail/`; job ids, models, source hashes and status are in `docs/imagery/service-detail-imagery-manifest.json`. Each is AI-generated and captioned "Representative image". They were released on the owner's instruction to merge; an image-by-image approval is not recorded, and licence terms are the owner's to confirm. Handyman, the Pool Service closing and the Pool Service and Handyman related tiles use existing reviewed files (no mock-up was supplied for those pages). The handoff's own screenshots are not used. Largest file a page can request: hero 171 KB (1280 px), closing 347 KB (Lawn Care, 1920 px), related tiles 15–99 KB at 720 px; closing and tiles load lazily.
+On the owner's instruction (2026-12-25, "generate all those photos to the T of how it was delivered … and get them on the website"), eleven photos were generated with Higgsfield to match the mock-ups: hero and closing for Lawn Care and House Cleaning, the six related tiles the mock-ups show (Lawn Fertilization, Shrub & Hedge Trimming, Mulching & Bed Care; Deep Cleaning, Window Cleaning, Move-In Cleaning), and a Pool Service hero. Crops are in `public/images/service-detail/`; job ids, models, source hashes and status are in `docs/imagery/service-detail-imagery-manifest.json`. Each is AI-generated and captioned "Representative image". The owner approved all images on 2026-12-26 and stated that the Higgsfield terms of service allow their use on websites (owner's statement; the implementer did not read the terms). Handyman, the Pool Service closing and the Pool Service and Handyman related tiles use existing reviewed files (no mock-up was supplied for those pages). The handoff's own screenshots are not used. Largest file a page can request: hero 171 KB (1280 px), closing 347 KB (Lawn Care, 1920 px), related tiles 15–99 KB at 720 px; closing and tiles load lazily.
 
 ## 4. Deviations and decisions for review
 
@@ -51,7 +51,7 @@ On the owner's instruction (2026-12-25, "generate all those photos to the T of h
 |---|---|
 | D-1 | Trace number TRACE-205 is provisional. |
 | D-2 | Related tiles for Lawn Care and House Cleaning now match the mock-ups. A tile appears only when its service is active in the catalog. |
-| D-3 | New AI-generated images need owner approval and licence confirmation before release. Pool Service and Handyman had no mock-up; only the Pool Service hero is new. |
+| D-3 | Closed: The owner approved all images on 2026-12-26 and stated that the Higgsfield terms of service allow their use on websites (owner's statement; the implementer did not read the terms). Pool Service and Handyman had no mock-up; only the Pool Service hero is new. |
 | D-4 | Pool Service and Handyman headlines are the prompt's drafts. At 390 px the Pool Service headline breaks after "well-cared-". |
 | D-5 | The sitemap now also depends on the catalog read: if it fails, the sitemap fails (as it already does for the provider read) rather than omitting the service pages. |
 | D-6 | Featured cards on `/services` no longer jump to the catalog row; rows remain reachable by `/services#service-<id>` (used by `/homeowners` and related tiles). `tests/e2e/services-page.spec.ts` and `tests/e2e/pricing.spec.ts` were updated for the new links. |
@@ -70,4 +70,4 @@ On the owner's instruction (2026-12-25, "generate all those photos to the T of h
 
 ## 6. Open after release
 
-Released on the owner's instruction without a separate sign-off of each item, so these remain open: owner confirmation of the copy (D-4, D-10) and of each image and its Higgsfield licence terms (§3, D-3); Codex review and the trace number (D-1); the production deployment itself was not checked by the implementer.
+Released on the owner's instruction without a separate sign-off of each item, so these remain open: owner confirmation of the copy (D-4, D-10); Codex review and the trace number (D-1); the production deployment itself was not checked by the implementer.

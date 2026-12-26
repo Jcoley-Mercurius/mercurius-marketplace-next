@@ -2,9 +2,9 @@
 
 - **Base:** branch `claude/pensive-franklin-vugtan` restarted from `main` `81caaf0` (after #350). Display and discovery only; no migration.
 - **Done:** `/services/<id>` for `lawn-mowing`, `house-cleaning`, `pool-service`, `handyman` from one template and an editorial registry; links from `/services` and `/pricing`; canonical metadata and sitemap entries. Record, sources, deviations and evidence: [record](../../governance/SERVICE-DETAIL-PAGES.md).
-- **Images:** eleven generated with Higgsfield on the owner's instruction (2026-12-25) to match the mock-ups, plus existing files for Handyman and parts of Pool Service; released on the owner's instruction, image-by-image approval not recorded ([manifest](../imagery/service-detail-imagery-manifest.json)).
+- **Images:** eleven generated with Higgsfield on the owner's instruction (2026-12-25) to match the mock-ups, plus existing files for Handyman and parts of Pool Service; all approved by the owner on 2026-12-26, who also confirmed the Higgsfield terms allow website use ([manifest](../imagery/service-detail-imagery-manifest.json)).
 - **For Codex:** confirm the trace number; the sitemap now fails when the catalog read fails; `/services` featured cards link to the pages instead of the catalog rows; `recurringPrices` added beside `recurringPrice`; the fixture server has a test-only server-catalog control.
-- **Open:** merged to `main` on the owner's instruction (PR #351, merge `f447ffc`, 2026-12-25), which released it (DEC-2026-037). Still open: Codex review and trace number; owner confirmation of copy, draft headlines, images and image licence; D-1 to D-11 in the record; Safari, Firefox, screen reader and the production deployment not checked.
+- **Open:** merged to `main` on the owner's instruction (PR #351, merge `f447ffc`, 2026-12-25), which released it (DEC-2026-037). Still open: Codex review and trace number; owner confirmation of copy and draft headlines; D-1 to D-11 in the record; Safari, Firefox, screen reader and the production deployment not checked.
 
 # Six remaining event emails (TRACE-204) — 2026-12-23
 
