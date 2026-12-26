@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CheckCircle2, CircleAlert, Loader2, RefreshCw } from "lucide-react";
+import { CircleAlert, CircleCheck, Loader2, Mail, RefreshCw, Search } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { IntakeTrapField, useIntakeGuard } from "@/components/marketing/IntakeGuard";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -10,8 +10,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FormErrorSummary, FormErrorsContext, type FormErrors } from "@/components/ui/form-errors";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { ServiceInterestPicker, useInterestCatalog } from "@/components/early-access/ServiceInterestPicker";
+import { PhotoInterestPicker } from "@/components/early-access/PhotoInterestPicker";
+import { useInterestCatalog } from "@/components/early-access/ServiceInterestPicker";
 import { EARLY_ACCESS_EMAIL_KEY, joinOutcome, type InterestKind } from "@/lib/earlyAccessExperience";
+import { isShortcutServiceId } from "@/lib/earlyAccessPage/imagery";
 import { cn } from "@/lib/utils";
 
 type Phase =
@@ -39,7 +41,9 @@ const TIMEOUT_MS = 15_000;
 // TRACE-103 (R0.3): the approved early-access form and result. The TRACE-102 route owns the
 // Lee County boundary, deduplication, consent and limits; a duplicate address gets the same
 // saved answer, so this page never reveals whether someone already joined or has an account.
-export function EarlyAccessForm({ preselected }: { preselected: string[] }) {
+// TRACE-206: A+ presentation (white panel, photo-led interest choice, in-place result). The
+// fields, validation, payload, timeout, outcome mapping and recovery are unchanged.
+export function EarlyAccessForm({ preselected, onSaved }: { preselected: string[]; onSaved?: (kind: InterestKind) => void }) {
   const { user } = useAuth();
   const catalog = useInterestCatalog();
   const { trapRef, intakePayload } = useIntakeGuard();
@@ -48,6 +52,7 @@ export function EarlyAccessForm({ preselected }: { preselected: string[] }) {
   const [firstName, setFirstName] = useState("");
   const [serviceIds, setServiceIds] = useState<string[]>([]);
   const [stillExploring, setStillExploring] = useState(false);
+  const [browseOpen, setBrowseOpen] = useState(false);
   const [marketing, setMarketing] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [phase, setPhase] = useState<Phase>({ kind: "editing" });
@@ -60,12 +65,20 @@ export function EarlyAccessForm({ preselected }: { preselected: string[] }) {
   // Keep only preselected services that exist in the live catalog.
   const known = useMemo(() => new Set(catalog.status === "ready" ? catalog.services.map((service) => service.id) : []), [catalog]);
   const appliedPreselection = useRef(false);
+  // A choice made while the catalog is still loading (or failing) is the person's own; the
+  // inbound service context is then never applied over it.
+  const interestTouched = useRef(false);
   useEffect(() => {
     if (appliedPreselection.current || catalog.status !== "ready") return;
     appliedPreselection.current = true;
+    if (interestTouched.current) return;
     const valid = preselected.filter((id) => known.has(id));
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (valid.length) setServiceIds(valid);
+    if (!valid.length) return;
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time application of the inbound service context once the catalog is known */
+    setServiceIds(valid);
+    // An inbound service without a photo shortcut is shown ticked in the full list.
+    if (valid.some((id) => !isShortcutServiceId(id))) setBrowseOpen(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [catalog.status, known, preselected]);
 
   useEffect(() => {
@@ -103,6 +116,7 @@ export function EarlyAccessForm({ preselected }: { preselected: string[] }) {
         case "saved":
           try { window.sessionStorage.setItem(EARLY_ACCESS_EMAIL_KEY, payload.email); } catch { /* The account step works without the prefill. */ }
           setPhase({ kind: "saved", interestKind: outcome.interestKind, zipCode: payload.zip_code });
+          onSaved?.(outcome.interestKind);
           break;
         case "boundary":
           setPhase({ kind: "boundary", zipCode: payload.zip_code });
@@ -146,9 +160,9 @@ export function EarlyAccessForm({ preselected }: { preselected: string[] }) {
   const zipBoundary = phase.kind === "boundary";
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-lg sm:p-8">
-      <h2 id="early-access-form-heading" className="text-2xl font-semibold tracking-tight">Join early access</h2>
-      <p className="mt-2 text-sm text-muted-foreground">No password or payment needed. Fields marked required must be filled in.</p>
+    <div className={panelClass}>
+      <h2 id="early-access-form-heading" className="text-[1.75rem] font-bold leading-tight tracking-tight sm:text-3xl">Join early access</h2>
+      <p className="mt-1.5 text-base text-muted-foreground">Tell us a little about your home.</p>
       {user && (
         <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm">
           You’re signed in. You can also update your interests from{" "}
@@ -193,32 +207,35 @@ export function EarlyAccessForm({ preselected }: { preselected: string[] }) {
         <form noValidate onSubmit={submit} aria-labelledby="early-access-form-heading" aria-busy={busy} className="mt-6 space-y-5">
           <FormErrorSummary errors={errors} />
           <IntakeTrapField inputRef={trapRef} />
-          <FormField id="ea-email" label="Email address" required>
-            {(control) => <Input {...control} type="email" inputMode="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} disabled={busy} className="h-11" />}
-          </FormField>
-          <FormField id="ea-zip" label="ZIP code" required help="Early access is for Lee County, Florida." error={zipBoundary ? "This ZIP code is outside Lee County." : undefined}>
-            {(control) => <Input {...control} aria-invalid={zipBoundary || control["aria-invalid"] ? true : undefined} inputMode="numeric" autoComplete="postal-code" maxLength={5} value={zipCode} onChange={(event) => { setZipCode(event.target.value.replace(/\D/g, "").slice(0, 5)); if (zipBoundary) setPhase({ kind: "editing" }); }} disabled={busy} className="h-11 max-w-40" />}
-          </FormField>
-          <ServiceInterestPicker
+          <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)] sm:gap-4">
+            <FormField id="ea-email" label="Email address" required>
+              {(control) => <Input {...control} type="email" inputMode="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} disabled={busy} className="h-11" />}
+            </FormField>
+            <FormField id="ea-zip" label="ZIP code" required help="Early access is for Lee County, Florida." error={zipBoundary ? "This ZIP code is outside Lee County." : undefined}>
+              {(control) => <Input {...control} aria-invalid={zipBoundary || control["aria-invalid"] ? true : undefined} inputMode="numeric" autoComplete="postal-code" maxLength={5} value={zipCode} onChange={(event) => { setZipCode(event.target.value.replace(/\D/g, "").slice(0, 5)); if (zipBoundary) setPhase({ kind: "editing" }); }} disabled={busy} className="h-11 max-w-40 sm:max-w-none" />}
+            </FormField>
+          </div>
+          <PhotoInterestPicker
             id="ea-services"
             catalog={catalog}
             selected={serviceIds}
             stillExploring={stillExploring}
+            browseOpen={browseOpen}
             disabled={busy}
             error={errors["ea-services"]}
-            onChange={(next) => { setServiceIds(next.serviceIds); setStillExploring(next.stillExploring); }}
+            onChange={(next) => { interestTouched.current = true; setServiceIds(next.serviceIds); setStillExploring(next.stillExploring); }}
           />
           <FormField id="ea-first-name" label="First name (optional)">
             {(control) => <Input {...control} autoComplete="given-name" maxLength={100} value={firstName} onChange={(event) => setFirstName(event.target.value)} disabled={busy} className="h-11" />}
           </FormField>
-          <div className="rounded-xl border border-border p-3">
+          <div>
             <Checkbox label="Also send me Mercurius news, offers and product updates (optional)" checked={marketing} onChange={(event) => setMarketing(event.target.checked)} disabled={busy} aria-describedby="ea-marketing-help" />
             <p id="ea-marketing-help" className="pl-8 text-xs text-muted-foreground">Separate from early access. You can unsubscribe at any time.</p>
           </div>
           <Button type="submit" variant="commitment" size="lg" className="h-12 w-full text-base" disabled={busy} aria-describedby="ea-joining-note">
             {busy ? <><Loader2 aria-hidden="true" className="animate-spin" />Saving…</> : "Join early access"}
           </Button>
-          <p id="ea-joining-note" className="text-sm text-muted-foreground">
+          <p id="ea-joining-note" className="text-center text-sm text-muted-foreground">
             Joining does not create a service request or guarantee an invitation.{" "}
             <Link href="/privacy" className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4">Privacy policy</Link>
           </p>
@@ -228,34 +245,53 @@ export function EarlyAccessForm({ preselected }: { preselected: string[] }) {
   );
 }
 
+const panelClass = "rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-[0_1px_2px_rgb(16_20_27/0.04),0_12px_32px_-12px_rgb(16_20_27/0.12)] sm:p-8";
+
+// Shown in place of the form only after the route confirms a save. The early-access result
+// carries the one "What happens next" on the page (the entry's own is removed with the form)
+// and the optional account step; the expansion result keeps its separate, shorter answer.
 function SavedResult({ phase, headingRef }: { phase: Extract<Phase, { kind: "saved" }>; headingRef: React.RefObject<HTMLHeadingElement | null> }) {
   const expansion = phase.interestKind === "expansion";
   return (
-    <section aria-labelledby="early-access-result-heading" className="rounded-2xl border border-accent-border bg-card p-5 text-card-foreground shadow-lg sm:p-8">
+    <section aria-labelledby="early-access-result-heading" data-early-access-result={phase.interestKind} className={panelClass}>
       <div role="status" className="sr-only">{expansion ? "Your interest in your area was saved." : "Your early-access interest was saved."}</div>
-      <CheckCircle2 aria-hidden="true" className="mb-4 size-9 text-sage-dark" />
-      <h2 id="early-access-result-heading" ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight">
+      <CircleCheck aria-hidden="true" strokeWidth={1.75} className="mb-4 size-14 text-commitment" />
+      <h2 id="early-access-result-heading" ref={headingRef} tabIndex={-1} className="text-[1.75rem] font-bold leading-tight tracking-tight sm:text-3xl">
         {expansion ? "We’ve saved your interest in your area." : "You’re on the early-access list."}
       </h2>
       {expansion ? (
-        <p className="mt-3 leading-7 text-muted-foreground">
-          Mercurius is opening in Lee County, Florida first. We’ve noted that you’d like us in {phase.zipCode}. This doesn’t make you eligible for an early-access invitation, and it didn’t book a service.
-        </p>
-      ) : (
         <>
           <p className="mt-3 leading-7 text-muted-foreground">
+            Mercurius is opening in Lee County, Florida first. We’ve noted that you’d like us in {phase.zipCode}. This doesn’t make you eligible for an early-access invitation, and it didn’t book a service.
+          </p>
+          <Link href="/services" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-6 h-12 w-full text-base sm:w-auto sm:px-7")}>Continue exploring</Link>
+        </>
+      ) : (
+        <>
+          <p className="mt-3 text-lg leading-7 text-muted-foreground">
             We’ll invite homeowners in stages when services are ready in their area. Joining did not book a service.
           </p>
-          <div className="mt-5 rounded-xl bg-muted p-4 text-sm">
-            <p className="font-medium">Optional: create an account</p>
-            <p className="mt-1 text-muted-foreground">Keep your account ready and see your early-access status. You don’t need an account to stay on the list, and creating one doesn’t move you up or guarantee an invitation.</p>
+          <div className="mt-6 rounded-xl border border-border p-4 sm:p-5">
+            <h3 className="text-lg font-semibold tracking-tight">What happens next</h3>
+            <ul className="mt-2 divide-y divide-border">
+              <li className="flex items-start gap-4 py-3">
+                <Search aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-commitment" />
+                <span><span className="block font-semibold text-foreground">Explore services</span><span className="block text-sm leading-6 text-muted-foreground">Browse the full catalog of home services.</span></span>
+              </li>
+              <li className="flex items-start gap-4 pt-3">
+                <Mail aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-commitment" />
+                <span><span className="block font-semibold text-foreground">Wait for a possible invitation</span><span className="block text-sm leading-6 text-muted-foreground">Invitations open in stages, by area and service. An invitation isn’t guaranteed.</span></span>
+              </li>
+            </ul>
           </div>
+          <div className="mt-4 rounded-xl border border-border p-4 sm:p-5">
+            <h3 className="text-lg font-semibold tracking-tight">Optional: create an account</h3>
+            <p className="mt-1.5 text-sm leading-6 text-muted-foreground">Keep your account ready and see your early-access status. You don’t need an account to stay on the list, and creating one doesn’t move you up or guarantee an invitation.</p>
+            <Link href="/register?from=early-access" className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "mt-4 h-12 w-full text-base")}>Create my account</Link>
+          </div>
+          <Link href="/services" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-4 h-12 w-full border-2 border-commitment text-base text-commitment hover:text-commitment")}>Continue exploring</Link>
         </>
       )}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        {!expansion && <Link href="/register?from=early-access" className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "h-12")}>Create my account</Link>}
-        <Link href="/services" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12")}>Continue exploring</Link>
-      </div>
     </section>
   );
 }
