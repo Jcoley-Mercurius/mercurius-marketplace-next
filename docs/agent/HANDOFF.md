@@ -1,4 +1,4 @@
-# Early access page, A+ Premium Welcome (TRACE-206, provisional) — 2026-12-26
+# Early access page, A+ Premium Welcome (TRACE-207, provisional) — 2026-12-26
 
 - **Base:** branch `claude/vigilant-fermi-gvz00e` from `main` `3ce0d66` (#353 merge). Presentation and interaction of `/early-access` only; no migration.
 - **Done:** white split page, photo shortcuts for active catalog services, in-form full catalog with search, selected summary, one "What happens next", in-place confirmed-save result. Record, mapping, deviations and evidence: [record](../../governance/EARLY-ACCESS-PAGE-A-PLUS.md).

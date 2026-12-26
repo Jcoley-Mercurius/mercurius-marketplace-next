@@ -20,7 +20,7 @@ const SHORTCUT_ICONS: Record<ShortcutServiceId, LucideIcon> = {
 
 const checkboxClass = "size-5 shrink-0 accent-commitment";
 
-// TRACE-206: the public, photo-led presentation of the early-access interest choice. Same
+// TRACE-207: the public, photo-led presentation of the early-access interest choice. Same
 // contract as ServiceInterestPicker (TRACE-103), which the account card keeps: the catalog is
 // the live read from useInterestCatalog, the selection is the one list the form owns, and the
 // rules are the shared ones in src/lib/interestSelection.ts. The four shortcuts, the full list

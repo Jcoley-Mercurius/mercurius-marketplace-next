@@ -1,5 +1,5 @@
 {
-  "purpose": "TRACE-206 (provisional): images on /early-access. No new image was sourced, generated, purchased or committed: each placement reuses an existing reviewed file. The design handoff's two generated reference boards are not used as assets.",
+  "purpose": "TRACE-207 (provisional): images on /early-access. No new image was sourced, generated, purchased or committed: each placement reuses an existing reviewed file. The design handoff's two generated reference boards are not used as assets.",
   "displayRules": [
     "Representative images only. None is presented as a Mercurius provider, customer, real person, home or completed job, and a shortcut's photo says nothing about availability.",
     "Hero: one image, used on the entry and on the confirmed-save result (same element; never repeated in another section). Descriptive alt text; captioned 'Representative image'. Beside the form from 1024 px; below the form or result on smaller screens.",
