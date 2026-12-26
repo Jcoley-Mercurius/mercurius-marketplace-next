@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -41,7 +41,14 @@ export function AnalyticsConsent() {
   </section>;
 }
 
+const noStore = () => () => undefined;
+
 export function AnalyticsPreferencesButton() {
+  // False in the server's HTML and true once this button has hydrated. A click before that does
+  // nothing. The panel's listener (AnalyticsConsent, above) is registered in the same root-layout
+  // commit, so "hydrated" also means "the panel will open"; that stops holding if the two are ever
+  // split across a boundary that hydrates later. The analytics browser lane waits for this.
+  const ready = useSyncExternalStore(noStore, () => true, () => false);
   if (!analyticsConfigured()) return null;
-  return <button type="button" className="min-h-11 text-sm text-muted-foreground underline-offset-4 hover:underline" onClick={() => window.dispatchEvent(new Event(PREFERENCES_EVENT))}>Analytics preferences</button>;
+  return <button type="button" data-analytics-preferences-ready={ready} className="min-h-11 text-sm text-muted-foreground underline-offset-4 hover:underline" onClick={() => window.dispatchEvent(new Event(PREFERENCES_EVENT))}>Analytics preferences</button>;
 }

@@ -143,7 +143,14 @@ test("browser privacy signals keep tracking off and preferences are usable at 32
   await page.addInitScript(() => Object.defineProperty(navigator, "globalPrivacyControl", { value: true }));
   await page.context().addCookies([{ name: CONSENT_COOKIE, value: "v1-granted", url: host }]);
   await page.goto("/faq");
-  await page.getByRole("button", { name: "Analytics preferences", exact: true }).click();
+  // With the privacy signal on and a stored choice, no prompt is rendered, so nothing on the page
+  // shows that it has become interactive. Under `next dev` the page becomes interactive only once
+  // the dev server's live-reload socket connects, which can be after `load`; a click before that
+  // is lost and the panel never opens (the intermittent failure of this test since 2026-11-30).
+  // The button says when it can respond.
+  const preferences = page.getByRole("button", { name: "Analytics preferences", exact: true });
+  await expect(preferences).toHaveAttribute("data-analytics-preferences-ready", "true");
+  await preferences.click();
   const panel = page.getByRole("region", { name: "Usage analytics preferences" });
   await expect(panel).toBeVisible();
   await expect(panel.getByRole("button", { name: "Allow analytics", exact: true })).toBeDisabled();
