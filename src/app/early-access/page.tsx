@@ -20,7 +20,7 @@ const steps = [
   { icon: Mail, title: "Invitations open in stages", body: "Eligible homeowners may be invited as their area and services are ready. An invitation isn’t guaranteed." },
 ];
 
-// TRACE-103 (R0.3): the public early-access entry. TRACE-207: the approved A+ composition
+// TRACE-103 (R0.3): the public early-access entry. TRACE-208: the approved A+ composition
 // (governance/EARLY-ACCESS-PAGE-A-PLUS.md). `surface-pure-white` makes this route's page and
 // panel surfaces #fff in the light theme only; the shared tokens are untouched.
 export default async function EarlyAccessPage({ searchParams }: {

@@ -4,7 +4,7 @@ import { chooseService, chooseStillExploring, filterInterestGroups, groupInteres
 import { EARLY_ACCESS_HERO_IMAGE, SHORTCUT_SERVICE_IDS, isShortcutServiceId, shortcutPhoto } from "@/lib/earlyAccessPage/imagery";
 import { FEATURED_PHOTO_KEYS } from "@/lib/servicesPage/imagery";
 
-// TRACE-103 / TRACE-207: the selection rules shared by the account picker and the public
+// TRACE-103 / TRACE-208: the selection rules shared by the account picker and the public
 // photo-led picker, and the reviewed images the public page reuses.
 const categories = [{ id: "outdoor", name: "Outdoor" }, { id: "indoor", name: "Indoor" }, { id: "empty", name: "Empty" }];
 const services = [

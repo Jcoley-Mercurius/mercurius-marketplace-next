@@ -2,7 +2,7 @@ import { test, expect, type Page, type Route } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { syntheticSession } from "../fixtures/browser-session";
 
-// TRACE-103 (R0.3): public early-access form, result and account continuation. TRACE-207: the
+// TRACE-103 (R0.3): public early-access form, result and account continuation. TRACE-208: the
 // A+ presentation (photo shortcuts, in-form full catalog, selected summary, in-place result). Scripted
 // route and Supabase responses only; the TRACE-102 route and database contracts are proven
 // by tests/unit/early-access.test.ts, SQL 069 and scripts/r0-interest-concurrency.mjs.
@@ -194,7 +194,7 @@ test.describe("form composition and validation", () => {
   });
 });
 
-test.describe("photo-led service selection (TRACE-207)", () => {
+test.describe("photo-led service selection (TRACE-208)", () => {
   test("a shortcut appears only for an active catalog service, under the catalog's name", async ({ page }) => {
     await open(page, { catalog: [
       { id: "lawn-mowing", name: "Lawn Care (renamed in catalog)", category_id: "outdoor" },
@@ -342,7 +342,7 @@ test.describe("photo-led service selection (TRACE-207)", () => {
   });
 });
 
-test.describe("A+ composition (TRACE-207)", () => {
+test.describe("A+ composition (TRACE-208)", () => {
   test("light theme surfaces are pure white, on this route only", async ({ page }) => {
     await open(page, { width: 1440 });
     const white = "rgb(255, 255, 255)";
@@ -396,7 +396,7 @@ test.describe("submission results", () => {
     await expect(page.getByRole("status").filter({ hasText: "Your early-access interest was saved." })).toHaveCount(1);
     await expect(page.getByRole("link", { name: "Create my account" })).toHaveAttribute("href", "/register?from=early-access");
     await expect(page.getByRole("link", { name: "Continue exploring" })).toHaveAttribute("href", "/services");
-    // TRACE-207: the result replaces the form in place and carries the page's only next steps.
+    // TRACE-208: the result replaces the form in place and carries the page's only next steps.
     const result = page.locator("[data-early-access-result=early_access]");
     await expect(form(page)).toHaveCount(0);
     await expect(result.getByRole("heading", { level: 3 })).toHaveText(["What happens next", "Optional: create an account"]);
