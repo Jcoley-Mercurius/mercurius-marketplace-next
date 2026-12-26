@@ -2,7 +2,7 @@
 
 - **Base:** `main` `f4ac6e7` (PR #362, TRACE-213); branch `claude/festive-ritchie-wodjsn`; draft PR. Presentation and discovery on `/` only; no migration.
 - **Done:** the nine approved sections, service tiles from the `/services` featured rules, static Plan Builder gateway, provider rows under the unchanged spotlight selection, ten approved images. [Record](../../governance/HOMEPAGE-B-PLUS.md), [evidence](evidence/trace215-homepage-b-plus/), [manifest](../imagery/home-imagery-manifest.json).
-- **REVIEW REQUIRED, not for release:** the Cape Coral photo is built from the 1000 px preview (original not retrieved, source page unconfirmed); commercial use of the nine generated images is unconfirmed; the page says "Lee County" where the visuals say "Cape Coral & Fort Myers" (record D-1, owner decision).
+- **REVIEW REQUIRED, not for release:** the Cape Coral photo is still built from the 1000 px preview. Its source, author and licence are confirmed, but the file host refused the download (429) from the build environment. The owner accepted the other images, the two 766 px photos and deviations D-1 to D-8 on 2026-12-26.
 - **For Codex:** confirm the trace number; `/` is now rendered per request; the spotlight rows no longer read completed-job counts; six unused home components were removed.
 - **Found, not fixed:** Geist is downloaded but not applied on public pages (record §6). `main` `e1a5934` (#363, TRACE-214) is merged into the branch.
 # Plan Builder 2.0, Concept C+ (TRACE-214, provisional) — 2026-12-26

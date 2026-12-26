@@ -43,7 +43,7 @@
       ],
       "approvalStatus": "approved_by_owner",
       "approvedOn": "2026-12-26",
-      "productionGate": "Confirm the image-generation account's commercial-use entitlement before release."
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
     },
     {
       "key": "service-lawn-care",
@@ -78,7 +78,7 @@
       ],
       "approvalStatus": "approved_by_owner",
       "approvedOn": "2026-12-26",
-      "productionGate": "Confirm the image-generation account's commercial-use entitlement before release."
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
     },
     {
       "key": "service-house-cleaning",
@@ -113,7 +113,7 @@
       ],
       "approvalStatus": "approved_by_owner",
       "approvedOn": "2026-12-26",
-      "productionGate": "Check 2x sharpness: the source is 766 px wide. Measured in docs/agent/evidence/trace215-homepage-b-plus/ASSET-PLACEMENT-MATRIX.csv. If inadequate, ask the owner to approve a same-direction higher-resolution replacement; never substitute silently. Confirm the image-generation account's commercial-use entitlement before release."
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
     },
     {
       "key": "service-pool",
@@ -148,7 +148,7 @@
       ],
       "approvalStatus": "approved_by_owner",
       "approvedOn": "2026-12-26",
-      "productionGate": "Check 2x sharpness: the source is 766 px wide. Measured in docs/agent/evidence/trace215-homepage-b-plus/ASSET-PLACEMENT-MATRIX.csv. If inadequate, ask the owner to approve a same-direction higher-resolution replacement; never substitute silently. Confirm the image-generation account's commercial-use entitlement before release."
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
     },
     {
       "key": "service-handyman",
@@ -183,7 +183,7 @@
       ],
       "approvalStatus": "approved_by_owner",
       "approvedOn": "2026-12-26",
-      "productionGate": "Confirm the image-generation account's commercial-use entitlement before release."
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
     },
     {
       "key": "managed-experience",
@@ -210,7 +210,7 @@
       ],
       "approvalStatus": "approved_by_owner",
       "approvedOn": "2026-12-26",
-      "productionGate": "Confirm the image-generation account's commercial-use entitlement before release."
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
     },
     {
       "key": "local-professionals",
@@ -237,7 +237,7 @@
       ],
       "approvalStatus": "approved_by_owner",
       "approvedOn": "2026-12-26",
-      "productionGate": "Confirm the image-generation account's commercial-use entitlement before release."
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
     },
     {
       "key": "cape-coral-aerial",
@@ -264,14 +264,16 @@
       ],
       "approvalStatus": "approved_by_owner",
       "approvedOn": "2026-12-26",
-      "productionGate": "REVIEW REQUIRED. This file is the 1000x750 review preview. Before release, rebuild from the 2816x2112 original at the source address (same scene and crop), record its checksum here, and confirm the author, licence and attribution on the source page.",
+      "productionGate": "REVIEW REQUIRED. This file is the 1000x750 review preview. Before release, rebuild from the 2816x2112 original (same scene and crop) and record its checksum here. The original must match the Commons SHA-1 recorded below.",
       "author": "David Wilson",
       "title": "Cape Coral, Florida (2017)",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cape_Coral,_Florida.jpg",
       "licence": "CC BY 2.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
       "attribution": "Shown on the page as: “Cape Coral, Florida” by David Wilson, CC BY 2.0, cropped and resized; the title links to the source and the licence name to the licence.",
-      "originalDimensions": "2816x2112 (per the handoff manifest; not retrieved or verified in this session)"
+      "originalDimensions": "2816x2112 (confirmed on the source page 2026-12-26; file not yet retrieved: the file host answered 429 Too Many Requests to this build environment)",
+      "originalSha1": "4fa4aa9608d0583d7dd8b231109072494d5a9679",
+      "sourceVerification": "2026-12-26, Wikimedia Commons file record: title \"Cape Coral, Florida\", author David Wilson, licence CC BY 2.0 (Creative Commons Attribution 2.0), attribution required, taken 2017-02-10, credited there to the author's Flickr photo 44302281040."
     },
     {
       "key": "vendor-recruitment",
@@ -298,7 +300,7 @@
       ],
       "approvalStatus": "approved_by_owner",
       "approvedOn": "2026-12-26",
-      "productionGate": "Confirm the image-generation account's commercial-use entitlement before release."
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
     },
     {
       "key": "closing-home",
@@ -325,7 +327,7 @@
       ],
       "approvalStatus": "approved_by_owner",
       "approvedOn": "2026-12-26",
-      "productionGate": "Confirm the image-generation account's commercial-use entitlement before release."
+      "productionGate": "Owner accepted on 2026-12-26 (governance/OWNER-APPROVALS.md). The implementer has not read the generation account's terms."
     }
   ]
 }

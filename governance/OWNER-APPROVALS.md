@@ -23,8 +23,9 @@ Recorded from the handoff package the owner supplied with the implementation ins
 
 Covered: the composition, section order, copy direction and the ten images in their fourteen placements, as recorded in [`docs/imagery/home-imagery-manifest.json`](../docs/imagery/home-imagery-manifest.json) and [the record](HOMEPAGE-B-PLUS.md).
 
-Not covered, and still open: release of the implemented page; the area wording the page uses in place of the visuals' two-city wording (record D-1); commercial-use entitlement for the nine generated images; the full-resolution Cape Coral original and its source-page confirmation; the two 766 px photos on high-density tablets. The images remain representative; this approval does not allow them to be presented as a Mercurius provider, customer, home or completed job.
-## Plan Builder 2.0, Concept C+ direction — 2026-12-26
+**Open items (2026-12-26, after the draft PR #364 report), verbatim:** "Yes please request and I approve the other photos and open items." Said in answer to the report's list of open items. The implementer reads this as: (a) go-ahead to request network access to Wikimedia Commons for the Cape Coral original; (b) acceptance of the nine generated images for this page, including the commercial-use item raised for them, on the owner's own authority (the implementer has not read the generation account's terms); (c) acceptance of the two 766 px photos as measured; (d) acceptance of the area wording (record D-1) and deviations D-2 to D-8; (e) acceptance that the Geist and canonical-link findings stay outside this slice. That reading is the implementer's; the owner may correct it.
+
+Not covered, and still open: release of the implemented page (a separate owner decision after Codex review); the full-resolution Cape Coral file, which is still the review preview. The images remain representative; this approval does not allow them to be presented as a Mercurius provider, customer, home or completed job.
 
 Recorded from the implementation handoff the owner supplied in the implementation conversation (TRACE-214, provisional), and from the owner's instruction there, verbatim: "Please follow the implementation prompt."
 

@@ -63,16 +63,16 @@ No longer shown here: completed-job count (and its extra read), tier, headline, 
 
 Ten approved assets, fourteen placements from 1024 px (the four service photos repeat as plan thumbnails), ten below. Record: [`docs/imagery/home-imagery-manifest.json`](../docs/imagery/home-imagery-manifest.json); filled placement matrix: [`ASSET-PLACEMENT-MATRIX.csv`](../docs/agent/evidence/trace215-homepage-b-plus/ASSET-PLACEMENT-MATRIX.csv). Handoff checksums verified (`sha256sum -c`: all OK). Files are built to `public/images/home/` (37 WebP files, 2.8 MB) by `node scripts/build-services-page-imagery.mjs --set=home <sources>` at each source's own proportions; the page crops with the approved object positions. No stock image, regeneration or other page's photo is used.
 
-- **Nine generated images** are captioned as representative and never presented as a provider, customer, home or completed work. **Commercial-use entitlement is not verified by the implementer** (gate G-2).
-- **Cape Coral aerial:** "Cape Coral, Florida" by David Wilson, CC BY 2.0, as recorded in the handoff. The page credits it with a link to the source and to the licence and states "Cropped and resized." **The committed files are built from the 1000×750 review preview.** The 2816×2112 original could not be retrieved in this session (the source host is outside the session's network allowlist), and the author, licence and attribution were not confirmed on the source page (gate G-1).
-- **Sharpness of the two 766×510 photos (cleaning, pool)**, measured in Chromium ([`sharpness.txt`](../docs/agent/evidence/trace215-homepage-b-plus/sharpness.txt)): at 2× the tile needs 747 px at 1440 (source 766: adequate), 392 px at 390 (adequate), 794 px at 768 (1.04× enlargement) and 1081 px at 1023 (1.41× enlargement, the widest two-column layout). At 3×, 584 px at 390 (adequate) and 864 px at 320 single-column (1.13×). Adequate at the two approved design widths; soft on 2× tablets between about 780 and 1023 px. No replacement was made (gate G-3).
+- **Nine generated images** are captioned as representative and never presented as a provider, customer, home or completed work. The owner accepted them for this page on 2026-12-26 ([OWNER-APPROVALS](OWNER-APPROVALS.md)); the implementer has not read the generation account's terms (gate G-2, closed on the owner's statement).
+- **Cape Coral aerial:** "Cape Coral, Florida" by David Wilson, CC BY 2.0, as recorded in the handoff. The page credits it with a link to the source and to the licence and states "Cropped and resized." **The committed files are built from the 1000×750 review preview.** **Source confirmed on 2026-12-26** from the Commons file record: 2816×2112, author David Wilson, CC BY 2.0, attribution required, SHA-1 `4fa4aa9608d0583d7dd8b231109072494d5a9679`. **The file itself is not yet retrieved:** the file host (`upload.wikimedia.org`) answered 429 "Too many requests" to this build environment for the original and for its standard thumbnail, on three attempts (gate G-1, part open).
+- **Sharpness of the two 766×510 photos (cleaning, pool)**, measured in Chromium ([`sharpness.txt`](../docs/agent/evidence/trace215-homepage-b-plus/sharpness.txt)): at 2× the tile needs 747 px at 1440 (source 766: adequate), 392 px at 390 (adequate), 794 px at 768 (1.04× enlargement) and 1081 px at 1023 (1.41× enlargement, the widest two-column layout). At 3×, 584 px at 390 (adequate) and 864 px at 320 single-column (1.13×). Adequate at the two approved design widths; soft on 2× tablets between about 780 and 1023 px. No replacement was made; the owner accepted them as measured on 2026-12-26 (gate G-3, closed).
 - The aerial preview is enlarged about 1.3× at 1440 on a 2× screen and up to 1.95× at 1023; resolved by G-1.
 
-## 5. Deviations from the approved visuals, for owner review
+## 5. Deviations from the approved visuals (accepted by the owner 2026-12-26)
 
 | # | Item | Reason |
 |---|---|---|
-| D-1 | **Area wording.** The visuals say "Southwest Florida's managed marketplace", "Cape Coral & Fort Myers, Florida" and an "initial Marketplace focus" on those two cities. The page says "Lee County's managed marketplace", "Lee County, Florida", and "Mercurius serves Lee County, Florida, including Cape Coral and Fort Myers. Service availability varies by location and provider." The eyebrow "Rooted in Southwest Florida" is kept. | CFG-001 (all Lee County ZIPs) and the owner's instruction of the same day (TRACE-209, launch-readiness finding 6) replaced the two-city wording on the home hero with "Lee County, Florida". A higher authority conflicts with the composition's copy; the page follows the authority. **Owner decision needed.** |
+| D-1 | **Area wording.** The visuals say "Southwest Florida's managed marketplace", "Cape Coral & Fort Myers, Florida" and an "initial Marketplace focus" on those two cities. The page says "Lee County's managed marketplace", "Lee County, Florida", and "Mercurius serves Lee County, Florida, including Cape Coral and Fort Myers. Service availability varies by location and provider." The eyebrow "Rooted in Southwest Florida" is kept. | CFG-001 (all Lee County ZIPs) and the owner's instruction of the same day (TRACE-209, launch-readiness finding 6) replaced the two-city wording on the home hero with "Lee County, Florida". A higher authority conflicts with the composition's copy; the page follows the authority. Accepted by the owner 2026-12-26. |
 | D-2 | Tile names are the catalog's ("Lawn Care", "House Cleaning", "Pool Service"), not the visuals' casing. | Names come from the catalog (HP2-R02). |
 | D-3 | Header and footer are the shared ones, which differ from the shell drawn in the visuals. | Prompt: keep the shared shell. |
 | D-4 | Provider rows carry the existing disclosure "Approved providers selected by Mercurius"; the visuals' business names and "listing examples" footnote are not published. | Real records only; review text is not published. |
@@ -92,17 +92,17 @@ Ten approved assets, fourteen placements from 1024 px (the four service photos r
 | Gate | Status | Note |
 |---|---|---|
 | MDS foundation | **REVIEW REQUIRED** | White surfaces, tokens, navy/green/coral roles verified by computed style. Geist is not applied site-wide (§6). |
-| MDS fidelity | **REVIEW REQUIRED** | Section-by-section comparison done at 1440 and 390; deviations D-1 to D-8 need the owner's acceptance. |
+| MDS fidelity | **PASS WITH APPROVED EXCEPTIONS** | Section-by-section comparison done at 1440 and 390; the owner accepted D-1 to D-8 on 2026-12-26. |
 | MDS product quality | **REVIEW REQUIRED** | axe: no violations at 320 and 1440 and in the empty and error states; reflow at 320/390/768/1024/1440; keyboard order and focus; 44 px targets. Not checked: Safari, Firefox, a screen reader, a physical phone, 200%/400% zoom by hand. |
-| MPS | **REVIEW REQUIRED** | No product rule changed. D-1 needs a decision. |
-| MTS | **REVIEW REQUIRED** | Checks pass (PR evidence). Image gates G-1 to G-3 open. |
+| MPS | **PASS WITH APPROVED EXCEPTIONS** | No product rule changed. D-1 accepted by the owner. |
+| MTS | **REVIEW REQUIRED** | Checks pass (PR evidence). G-1 part open: the aerial is still the preview file. |
 
 Open gates:
 
-- **G-1 (blocks release):** retrieve the 2816×2112 aerial original, confirm author, licence and attribution on the source page, rebuild, record its checksum.
-- **G-2 (blocks release):** the owner confirms the commercial-use entitlement for the nine generated images.
-- **G-3:** accept the two 766×510 photos as measured, or approve same-direction higher-resolution replacements.
-- **G-4:** owner decision on D-1; acceptance of D-2 to D-8.
+- **G-1 (blocks release, part open):** author, licence, attribution and dimensions are confirmed on the source page. Still owed: the 2816×2112 file itself (its SHA-1 must be `4fa4aa96…a9679`), a rebuild at 640/960/1440/2080 px, and its checksum in the manifest.
+- **G-2:** closed on the owner's statement of 2026-12-26.
+- **G-3:** closed; accepted as measured, 2026-12-26.
+- **G-4:** closed; the owner accepted D-1 to D-8 on 2026-12-26 (the reading of that statement is recorded in OWNER-APPROVALS).
 - **G-5:** Codex exact-commit review and trace number confirmation.
 - **G-6:** owner release acceptance, separately. PR #363 (TRACE-214) merged first; its records and the Plan Builder test are reconciled in this branch.
 
