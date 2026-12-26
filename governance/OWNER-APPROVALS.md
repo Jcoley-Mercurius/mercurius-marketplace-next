@@ -13,6 +13,20 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Public redesign surfaces, Find a Pro images and spotlight rule — 2026-12-26
+
+Recorded from the owner's instructions in the implementation conversation for PR #352 (TRACE-206, provisional).
+
+**Images (2026-12-25), verbatim:** "Yes, I approve the images, merge once CI is green". This approves the four generated Find a Pro images in `docs/imagery/find-a-pro-imagery-manifest.json` and instructs the merge of PR #352 once CI is green.
+
+**Design direction (2026-12-26), verbatim:**
+
+> Founder-approved design direction: Pure white (#FFFFFF) backgrounds and primary surfaces are mandatory for Marketplace's redesigned public experience. Coral buttons are not required. Retain approved button styles and use the full Mercurius palette, including coral, deep slate, navy and sage, intentionally for accents, typography, hierarchy and emphasis. Avoid cream- or sage-dominant backgrounds. Record this direction in MDS and keep any site-wide token changes separately reviewed.
+
+Recorded in MDS §3.4. It does not approve a site-wide token change.
+
+**Spotlight (2026-12-26), verbatim:** "I approve spotlight rotation rule, build it next." The rule approved is the one proposed in `governance/FIND-A-PRO-C-PLUS.md` D-2: every listed provider with a bio and a service-linked photo is a candidate; alphabetical order, one per day; labelled as a rotation, not a ranking or placement; every provider stays in the grid. The same instruction keeps ZIP matching as a follow-up without a separate specification now.
+
 ## Sourcing: requests awaiting a first offer — 2026-12-21
 
 Josh reviewed a draft spec for listing never-offered requests in the admin Sourcing queue and approved it on 2026-12-21 (America/New_York), recorded as [DEC-2026-105](DECISION-LOG.md). The decisions, verbatim:

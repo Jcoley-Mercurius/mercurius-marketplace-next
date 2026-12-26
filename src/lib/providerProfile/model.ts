@@ -808,25 +808,39 @@ export function validSearch(value: string | null | undefined): string | null {
   return text || null;
 }
 
-/** Where a profile was opened from in the directory. Every field is validated, never a URL. */
-export type DirectoryContext = { search: string | null; categoryId: string | null };
+/**
+ * Where a profile was opened from in the directory. Every field is validated, never a URL.
+ * `serviceId` is the directory's own service filter (TRACE-206). On a profile address it travels
+ * as `from_service`, because `service` there is the profile's selected view and changes as the
+ * visitor looks around.
+ */
+export type DirectoryContext = { search: string | null; categoryId: string | null; serviceId: string | null };
 
 export function directoryContextFrom(params: Pick<URLSearchParams, "get">): DirectoryContext {
-  return { search: validSearch(params.get("q")), categoryId: validSlug(params.get("category")) };
+  return {
+    search: validSearch(params.get("q")),
+    categoryId: validSlug(params.get("category")),
+    serviceId: validSlug(params.get("from_service")),
+  };
 }
 
 /**
  * The profile link a directory card opens. `service` is the card's lead service (validated);
  * `q` and `category` carry the directory's state so the profile can build its return link.
  */
-export function providerProfileHref(providerId: string, options: { serviceId?: string | null } & Partial<DirectoryContext> = {}): string {
+export function providerProfileHref(
+  providerId: string,
+  options: { serviceId?: string | null; directoryServiceId?: string | null } & Partial<Omit<DirectoryContext, "serviceId">> = {},
+): string {
   const params = new URLSearchParams();
   const service = validSlug(options.serviceId);
   const search = validSearch(options.search);
   const category = validSlug(options.categoryId);
+  const fromService = validSlug(options.directoryServiceId);
   if (service) params.set("service", service);
   if (search) params.set("q", search);
   if (category) params.set("category", category);
+  if (fromService) params.set("from_service", fromService);
   const query = params.toString();
   return `/providers/${encodeURIComponent(providerId)}${query ? `?${query}` : ""}`;
 }
@@ -841,8 +855,11 @@ export function providerDirectoryHref(context: Partial<DirectoryContext> & { pro
   const search = validSearch(context.search);
   const category = validSlug(context.categoryId);
   const provider = validProviderId(context.providerId);
+  const service = validSlug(context.serviceId);
   if (search) params.set("q", search);
-  if (category) params.set("category", category);
+  // The directory shows one filter at a time, and a service is the narrower of the two.
+  if (service) params.set("service", service);
+  else if (category) params.set("category", category);
   if (provider) params.set("provider", provider);
   const query = params.toString();
   return `/providers${query ? `?${query}` : ""}`;
