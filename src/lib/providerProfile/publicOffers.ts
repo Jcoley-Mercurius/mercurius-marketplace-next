@@ -93,7 +93,7 @@ export type ProviderOffers =
   /** A required read failed. No amount is shown for anyone, and no absence is asserted. */
   | { status: "unavailable" };
 
-function chunk<T>(items: readonly T[], size = BATCH): T[][] {
+export function chunk<T>(items: readonly T[], size = BATCH): T[][] {
   const batches: T[][] = [];
   for (let index = 0; index < items.length; index += size) batches.push(items.slice(index, index + size));
   return batches;
