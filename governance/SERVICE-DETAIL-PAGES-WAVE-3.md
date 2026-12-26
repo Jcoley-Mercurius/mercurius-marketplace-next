@@ -1,8 +1,8 @@
-# Service detail pages, Wave 3 (TRACE-210, provisional) — 2026-12-26
+# Service detail pages, Wave 3 (TRACE-211, provisional) — 2026-12-26
 
 **Owner instruction (2026-12-26):** implement the Wave 3 package (implementation prompt, master template, five approved full-page mock-ups, 25-row asset matrix, workflow evidence register): five more reviewed service pages on the existing route and template, connected links, all 25 image placements, prepared for review before merging.
 **Status:** implemented in a draft pull request. Not merged, not released, no hosted change. Display and discovery only: no migration, dependency, price logic, fee, eligibility rule, RPC, RLS, checkout, request or booking change.
-**Trace number:** TRACE-210, provisional until Codex confirms it. Reconciled on 2026-12-26: `main` then ended at TRACE-207 and three open pull requests each claimed TRACE-208. By the order they were opened, the Find a Pro Spotlight change (#355) merged as 208 (`e6da4cf`), the public wording fixes (#358) then merged as 209 (`a8765ff`), and this work (#357) takes 210. The Early Access page (#356) is still open and will need the next free number. If either of the others merges under a different number, this one is checked again before merge. It extends TRACE-205 ([record](SERVICE-DETAIL-PAGES.md)) and TRACE-207 ([Wave 2](SERVICE-DETAIL-PAGES-WAVE-2.md)).
+**Trace number:** TRACE-211, provisional until Codex confirms it. On 2026-12-26 `main` ended at TRACE-207 and three open pull requests each claimed 208. They merged while this one was held for review: Find a Pro Spotlight (#355) as 208 (`e6da4cf`), the public wording fixes (#358) as 209 (`a8765ff`) and the Early Access page (#356) as 210 (`aeca2e6`). This work (#357) was renumbered 208 → 210 → 211. It extends TRACE-205 ([record](SERVICE-DETAIL-PAGES.md)) and TRACE-207 ([Wave 2](SERVICE-DETAIL-PAGES-WAVE-2.md)).
 **Base:** `main` `e015890`.
 
 ## 1. Preflight and dependency
@@ -35,7 +35,7 @@ The observation is the public `/services` page read as a signed-out visitor (no 
 
 ## 3. Images: 25 placements
 
-Matrix: `docs/agent/evidence/trace210-service-detail-wave3/ASSET-READINESS-MATRIX.csv` (all 25 rows filled). Fifteen related-tile placements reuse nine existing photos; ten placements (five heroes, five closings) are new. The owner authorised Higgsfield generation in the Wave 3 instruction. Ten images were generated, all ten used, none regenerated. Job ids, models and source hashes are in `docs/imagery/service-detail-imagery-manifest.json`. All ten are AI-generated, captioned "Representative image" and **approved by the owner on 2026-12-26 ("All 10 photos and copy approved")**. Licence basis: the owner's statement of 2026-12-26 that the Higgsfield terms allow website use, not verified by the implementer. The mock-up screenshots are not used. Contact sheets: `contact-sheet-new-production-photos.jpg` and `contact-sheet-reused-related-tiles.jpg` in the evidence folder. Largest file a page can request: hero 222 KB (Lawn Fertilization, 1280 px), closing 382 KB (Mulching & Bed Care, 1920 px).
+Matrix: `docs/agent/evidence/trace211-service-detail-wave3/ASSET-READINESS-MATRIX.csv` (all 25 rows filled). Fifteen related-tile placements reuse nine existing photos; ten placements (five heroes, five closings) are new. The owner authorised Higgsfield generation in the Wave 3 instruction. Ten images were generated, all ten used, none regenerated. Job ids, models and source hashes are in `docs/imagery/service-detail-imagery-manifest.json`. All ten are AI-generated, captioned "Representative image" and **approved by the owner on 2026-12-26 ("All 10 photos and copy approved")**. Licence basis: the owner's statement of 2026-12-26 that the Higgsfield terms allow website use, not verified by the implementer. The mock-up screenshots are not used. Contact sheets: `contact-sheet-new-production-photos.jpg` and `contact-sheet-reused-related-tiles.jpg` in the evidence folder. Largest file a page can request: hero 222 KB (Lawn Fertilization, 1280 px), closing 382 KB (Mulching & Bed Care, 1920 px).
 
 The Pest Control hero shows an inspection with a flashlight and clipboard; no sprayer, product or treatment is shown.
 
@@ -43,7 +43,7 @@ The Pest Control hero shows an inspection with a flashlight and clipboard; no sp
 
 | # | Item |
 |---|---|
-| X-1 | Trace number is provisional and was renumbered from 208 to 210 (see above). |
+| X-1 | Trace number is provisional and was renumbered from 208 to 210 to 211 (see above). |
 | X-2 | Copy is new wording from the prompt's briefs; **approved by the owner 2026-12-26**. The mock-up's overview title "Keep your landscaping looking its best" is "Keep your landscaping neatly shaped" because the registry's wording guard refuses "best". |
 | X-3 | The ten photos were **approved by the owner 2026-12-26**; rights rest on the owner's statement. |
 | X-4 | As in Waves 1 and 2, the pages keep the master template where the mock-ups differ (coral-ruled points, heading style, the existing "What affects your price?" heading on quote pages). |
@@ -76,7 +76,7 @@ Held on review: Plumbing Repair excluded (registry, 404, sitemap); no price, cad
 
 ## 5. Evidence
 
-Synthetic fixtures only; no hosted read or write beyond the signed-out public observation in §1. Commands and results are in the pull request and in `docs/agent/evidence/trace210-service-detail-wave3/WAVE-3-WORKFLOW-EVIDENCE.md`. Captures (26): each new page at 1440, 768, 390 and 320 px; Lawn Care, Pool Service and Handyman with upgraded tiles; not available, lookup error and missing images.
+Synthetic fixtures only; no hosted read or write beyond the signed-out public observation in §1. Commands and results are in the pull request and in `docs/agent/evidence/trace211-service-detail-wave3/WAVE-3-WORKFLOW-EVIDENCE.md`. Captures (26): each new page at 1440, 768, 390 and 320 px; Lawn Care, Pool Service and Handyman with upgraded tiles; not available, lookup error and missing images.
 
 ## 6. Link matrix (fixture, browser-tested)
 

@@ -35,7 +35,7 @@ export function ServiceHero({ entry, name }: { entry: ServiceDetailEntry; name: 
       <div className="min-w-0">
         <p className="text-sm font-semibold uppercase tracking-[0.11em] text-coral-dark">{name}</p>
         <h1 id="service-title" className="mt-3 text-balance text-[2.25rem] font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl">
-          {entry.headline.lead} {/* A short accent stays on one line; a longer one (TRACE-210) may wrap so it never leaves a narrow screen. */}
+          {entry.headline.lead} {/* A short accent stays on one line; a longer one (TRACE-211) may wrap so it never leaves a narrow screen. */}
           <span data-headline-accent className={cn("text-coral-dark", entry.headline.accent.length <= 16 && "whitespace-nowrap")}>{entry.headline.accent}</span>
         </h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">{entry.intro}</p>

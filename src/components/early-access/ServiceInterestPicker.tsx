@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { chooseService, chooseStillExploring, groupInterestServices, type InterestCategory, type InterestGroup, type InterestService } from "@/lib/interestSelection";
 import { createClient } from "@/lib/supabase/client";
 
-export type InterestService = { id: string; name: string; categoryId: string };
-export type InterestCategory = { id: string; name: string };
+export type { InterestCategory, InterestService };
 export type InterestCatalog =
   | { status: "loading" }
   | { status: "error"; retry: () => void }
@@ -53,22 +53,11 @@ export function ServiceInterestPicker({ id, catalog, selected, stillExploring, d
   // Groups holding a selection start open; after any interaction the person's choice stands.
   const [openIds, setOpenIds] = useState<Set<string> | null>(null);
 
-  let groups: { category: InterestCategory; services: InterestService[] }[] = [];
-  if (catalog.status === "ready") {
-    const categories = [...catalog.categories];
-    const known = new Set(categories.map((category) => category.id));
-    if (catalog.services.some((service) => !known.has(service.categoryId))) categories.push({ id: "", name: "Other services" });
-    groups = categories
-      .map((category) => ({ category, services: catalog.services.filter((service) => (known.has(service.categoryId) ? service.categoryId : "") === category.id) }))
-      .filter((group) => group.services.length > 0);
-  }
+  const groups: InterestGroup[] = catalog.status === "ready" ? groupInterestServices(catalog.categories, catalog.services) : [];
   const open = openIds ?? new Set(groups.filter((group) => group.services.some((service) => selected.includes(service.id))).map((group) => group.category.id));
   const toggle = (serviceId: string, checked: boolean) => {
     if (!openIds) setOpenIds(open);
-    onChange({
-      serviceIds: checked ? [...new Set([...selected, serviceId])] : selected.filter((item) => item !== serviceId),
-      stillExploring: false,
-    });
+    onChange(chooseService(selected, serviceId, checked));
   };
 
   return (
@@ -77,7 +66,7 @@ export function ServiceInterestPicker({ id, catalog, selected, stillExploring, d
       <p id={`${id}-help`} className="text-sm text-muted-foreground">Choose any that apply, or tell us you’re still exploring.</p>
       <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg bg-muted px-3 py-2 text-sm font-medium">
         <input type="checkbox" className="size-5 shrink-0 accent-commitment" checked={stillExploring} disabled={disabled}
-          onChange={(event) => { if (!openIds) setOpenIds(open); onChange({ serviceIds: event.target.checked ? [] : selected, stillExploring: event.target.checked }); }} />
+          onChange={(event) => { if (!openIds) setOpenIds(open); onChange(chooseStillExploring(selected, event.target.checked)); }} />
         I’m still exploring
       </label>
       {catalog.status === "loading" && (

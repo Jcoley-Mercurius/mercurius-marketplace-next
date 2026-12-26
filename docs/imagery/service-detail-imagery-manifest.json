@@ -272,7 +272,7 @@
     },
     {
       "key": "lawn-fertilization-hero",
-      "wave": "TRACE-210 (Wave 3)",
+      "wave": "TRACE-211 (Wave 3)",
       "files": "public/images/service-detail/lawn-fertilization-hero-<width>.webp",
       "placement": "/services/lawn-fertilization hero",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -286,7 +286,7 @@
     },
     {
       "key": "lawn-fertilization-closing",
-      "wave": "TRACE-210 (Wave 3)",
+      "wave": "TRACE-211 (Wave 3)",
       "files": "public/images/service-detail/lawn-fertilization-closing-<width>.webp",
       "placement": "/services/lawn-fertilization closing",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -300,7 +300,7 @@
     },
     {
       "key": "shrub-hedge-trimming-hero",
-      "wave": "TRACE-210 (Wave 3)",
+      "wave": "TRACE-211 (Wave 3)",
       "files": "public/images/service-detail/shrub-hedge-trimming-hero-<width>.webp",
       "placement": "/services/shrub-hedge-trimming hero",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -314,7 +314,7 @@
     },
     {
       "key": "shrub-hedge-trimming-closing",
-      "wave": "TRACE-210 (Wave 3)",
+      "wave": "TRACE-211 (Wave 3)",
       "files": "public/images/service-detail/shrub-hedge-trimming-closing-<width>.webp",
       "placement": "/services/shrub-hedge-trimming closing",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -328,7 +328,7 @@
     },
     {
       "key": "mulching-bed-care-hero",
-      "wave": "TRACE-210 (Wave 3)",
+      "wave": "TRACE-211 (Wave 3)",
       "files": "public/images/service-detail/mulching-bed-care-hero-<width>.webp",
       "placement": "/services/mulching-bed-care hero",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -342,7 +342,7 @@
     },
     {
       "key": "mulching-bed-care-closing",
-      "wave": "TRACE-210 (Wave 3)",
+      "wave": "TRACE-211 (Wave 3)",
       "files": "public/images/service-detail/mulching-bed-care-closing-<width>.webp",
       "placement": "/services/mulching-bed-care closing",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -356,7 +356,7 @@
     },
     {
       "key": "pest-control-hero",
-      "wave": "TRACE-210 (Wave 3)",
+      "wave": "TRACE-211 (Wave 3)",
       "files": "public/images/service-detail/pest-control-hero-<width>.webp",
       "placement": "/services/pest-control hero; related tile on other pages",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -370,7 +370,7 @@
     },
     {
       "key": "pest-control-closing",
-      "wave": "TRACE-210 (Wave 3)",
+      "wave": "TRACE-211 (Wave 3)",
       "files": "public/images/service-detail/pest-control-closing-<width>.webp",
       "placement": "/services/pest-control closing",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -384,7 +384,7 @@
     },
     {
       "key": "painting-interior-hero",
-      "wave": "TRACE-210 (Wave 3)",
+      "wave": "TRACE-211 (Wave 3)",
       "files": "public/images/service-detail/painting-interior-hero-<width>.webp",
       "placement": "/services/painting-interior hero; related tile on other pages",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -398,7 +398,7 @@
     },
     {
       "key": "painting-interior-closing",
-      "wave": "TRACE-210 (Wave 3)",
+      "wave": "TRACE-211 (Wave 3)",
       "files": "public/images/service-detail/painting-interior-closing-<width>.webp",
       "placement": "/services/painting-interior closing",
       "sourceLibrary": "Higgsfield (AI-generated)",
@@ -505,7 +505,7 @@
     "note": "The design handoff's mock-up screenshots are not used as assets."
   },
   "wave3": {
-    "trace": "TRACE-210 (provisional)",
+    "trace": "TRACE-211 (provisional)",
     "generationInstruction": "Owner, 2026-12-26: complete all 25 placements, using the authorized Higgsfield workflow where approved assets are missing.",
     "licence": "Owner's statement of 2026-12-26 that the Higgsfield terms of service allow website use. Not independently verified by the implementer.",
     "generations": "10 generated, 10 used, 0 regenerated",
@@ -520,7 +520,7 @@
       "house-cleaning-hero",
       "move-in-cleaning-tile"
     ],
-    "placementMatrix": "docs/agent/evidence/trace210-service-detail-wave3/ASSET-READINESS-MATRIX.csv",
+    "placementMatrix": "docs/agent/evidence/trace211-service-detail-wave3/ASSET-READINESS-MATRIX.csv",
     "approval": "The ten Wave 3 assets were approved by the owner on 2026-12-26 (owner message: 'All 10 photos and copy approved').",
     "note": "The design handoff's mock-up screenshots are not used as assets."
   }

@@ -1,5 +1,5 @@
 {
-  "purpose": "Synthetic catalog rows a spec can add to the pricing fixture (TRACE-210). Not production data.",
+  "purpose": "Synthetic catalog rows a spec can add to the pricing fixture (TRACE-211). Not production data.",
   "services": [
     {
       "id": "shrub-hedge-trimming",

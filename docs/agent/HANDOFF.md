@@ -1,11 +1,18 @@
-# Service detail pages, Wave 3 (TRACE-210, provisional) — 2026-12-26
+# Service detail pages, Wave 3 (TRACE-211, provisional) — 2026-12-26
 
-- **Base:** `main` `e015890` (after Wave 2, #354), with `main` `e6da4cf` (Spotlight, #355) merged in; draft PR, not merged. Display and discovery only; no migration.
-- **Done:** `lawn-fertilization`, `shrub-hedge-trimming`, `mulching-bed-care`, `pest-control`, `painting-interior` added to the reviewed registry (thirteen pages); five incoming related links upgraded; long headline accents wrap. [Record](../../governance/SERVICE-DETAIL-PAGES-WAVE-3.md), [evidence register](evidence/trace210-service-detail-wave3/WAVE-3-WORKFLOW-EVIDENCE.md), [asset matrix](evidence/trace210-service-detail-wave3/ASSET-READINESS-MATRIX.csv).
+- **Base:** `main` `e015890` (after Wave 2, #354), with `main` `aeca2e6` (through Early Access, #356) merged in; draft PR, not merged. Display and discovery only; no migration.
+- **Done:** `lawn-fertilization`, `shrub-hedge-trimming`, `mulching-bed-care`, `pest-control`, `painting-interior` added to the reviewed registry (thirteen pages); five incoming related links upgraded; long headline accents wrap. [Record](../../governance/SERVICE-DETAIL-PAGES-WAVE-3.md), [evidence register](evidence/trace211-service-detail-wave3/WAVE-3-WORKFLOW-EVIDENCE.md), [asset matrix](evidence/trace211-service-detail-wave3/ASSET-READINESS-MATRIX.csv).
 - **Also:** the intermittent `analytics-privacy` failure was traced to a click before the page is interactive under `next dev`; the preferences button now signals readiness and the test waits (record §4a).
 - **Images:** 25 placements: 15 reuse existing photos, 10 generated with Higgsfield on the owner's instruction, owner-approved 2026-12-26 ([manifest](../imagery/service-detail-imagery-manifest.json)).
 - **Open:** held for Codex exact-commit review and trace number (owner instruction 2026-12-26; copy and photos are approved); founder acceptance and separate release authorisation (merge releases, DEC-2026-037).
 
+# Early access page, A+ Premium Welcome (TRACE-210, provisional) — 2026-12-26
+
+- **Base:** branch `claude/vigilant-fermi-gvz00e` from `main` `3ce0d66` (#353 merge). Presentation and interaction of `/early-access` only; no migration.
+- **Done:** white split page, photo shortcuts for active catalog services, in-form full catalog with search, selected summary, one "What happens next", in-place confirmed-save result. Record, mapping, deviations and evidence: [record](../../governance/EARLY-ACCESS-PAGE-A-PLUS.md).
+- **Images:** none added. The `/homeowners` hero and the four `/services` featured photos are reused; the owner approved their use on this route on 2026-12-26 ([manifest](../imagery/early-access-imagery-manifest.json)).
+- **For Codex:** confirm the trace number; `ServiceInterestPicker` now calls shared functions in `src/lib/interestSelection.ts` (markup unchanged); `surface-pure-white` overrides two tokens under this route's `<main>` in the light theme; inbound service context is no longer applied over a choice made before the catalog arrived.
+- **Open:** PR #356, merged to `main` on the owner's instruction once CI is green (design approved 2026-12-26), which releases it (DEC-2026-037). Still open: Codex review and trace number; D-1 to D-14 in the record; Safari, Firefox, screen reader, physical phone and dark rendering not checked.
 # Public wording fixes (TRACE-209, provisional) — 2026-12-26
 
 - **Base:** `main` `e6da4cf` (PR #355, spotlight TRACE-208, merged and deployed 2026-12-26).
