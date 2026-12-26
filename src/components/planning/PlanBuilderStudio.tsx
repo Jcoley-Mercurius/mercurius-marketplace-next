@@ -54,7 +54,7 @@ export function PlanBuilderStudio({ model }: { model: PlanBuilderModel }) {
 
       <div className="mt-6 flex flex-col gap-5 border-y border-border py-4 md:flex-row md:items-start md:justify-between md:gap-10">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="block size-12 shrink-0 overflow-hidden rounded-xl bg-slate-soft"><Photo image={PLAN_HERO_IMAGE.banner} sizes="48px" className="object-[60%_60%]" /></span>
+          <span className="block size-12 shrink-0 overflow-hidden rounded-xl bg-slate-soft"><Photo image={PLAN_HERO_IMAGE.banner} sizes="48px" eager className="object-[60%_60%]" /></span>
           <div className="min-w-0">
             <p className="font-semibold">Your home</p>
             <p className="text-sm leading-6 text-muted-foreground">{chosen.length > 0 ? chosen.map(signalLabel).join(" · ") : "Add optional home details to see suggestions."}</p>
