@@ -536,7 +536,10 @@ test("typing before the listing has loaded keeps the filter the address asked fo
   await page.route("**/rest/v1/service_categories?*", (route) => route.fulfill({ json: categories }));
   await page.route("**/rest/v1/services_catalog?*", (route) => route.fulfill({ json: servicesCatalog }));
   await page.route("**/rpc/r0_public_providers", async (route) => { await held; await route.fulfill({ json: providers }); });
+  // The held listing request is the sign that the page has hydrated and is still loading.
+  const listing = page.waitForRequest("**/rpc/r0_public_providers");
   await page.goto("/providers?category=interior");
+  await listing;
   await expect(page.getByRole("status").filter({ hasText: "Checking local availability" })).toBeVisible();
   await search(page).fill("Harbor");
   await expect(page).toHaveURL(/\/providers\?q=Harbor&category=interior$/);
@@ -602,6 +605,8 @@ test("search filters providers, services and cities and survives a visit to a pr
   await expect(page.locator('[data-directory-state="no-matches"]')).toContainText("No professionals match your search.");
   await page.locator('[data-directory-state="no-matches"]').getByRole("button", { name: "Clear search and filters" }).click();
   await expect(cards(page)).toHaveCount(5);
+  // The button removed itself; focus goes to the results, not to the top of the page.
+  await expect(page.getByRole("heading", { level: 2, name: "Find a professional" })).toBeFocused();
   await expect(page).toHaveURL(/\/providers$/);
 });
 

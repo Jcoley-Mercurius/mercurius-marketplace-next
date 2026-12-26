@@ -2,7 +2,7 @@
 
 **Owner instruction (2026-12-25):** implement the approved Find a Pro C+ full-page composition on `/providers` from the supplied handoff (mockup and implementation prompt), plan first, then build in slices; draft PR for Codex review and founder acceptance; no merge, deployment or launch-gate change.
 **Owner decisions on the plan (2026-12-25), verbatim:** "Yes, I approve the plan with the recommended 1, 2, and 4. And then for imagery, please use the Higgs field. And then with Higgs field, you can create any new images that you need. Please move forward with plan." The four numbered items are in §4.
-**Status:** implemented. The owner instructed the merge on 2026-12-25 ("merge once CI is green") and, on 2026-12-26, an independent review of the exact commit first (§6). DEC-2026-037 makes merging a reviewed PR the release approval; the review here is the independent one in §6, not a Codex review, which is not recorded. Live public acceptance follows release (Hermes). CI and release state are reported in the pull request, not here. The trace number is provisional until Codex confirms it. Presentation, discovery and page metadata only: no migration, no change to which providers are listed, to a price, fee, eligibility rule, sign-in or analytics event. The mockup is in [the evidence folder](../docs/agent/evidence/trace206-find-a-pro-c-plus/approved-mockup.jpg); its serif type, logos, businesses, photos, coral buttons, ZIP field and the "Pondyman" label are not authoritative (handoff prompt).
+**Status:** implemented. The owner instructed the merge on 2026-12-25 ("merge once CI is green") and, on 2026-12-26, an independent review first (§6, which names the commits reviewed). DEC-2026-037 makes merging a reviewed PR the release approval; the review here is the independent one in §6, not a Codex review, which is not recorded. Live public acceptance follows release (Hermes). CI and release state are reported in the pull request, not here. The trace number is provisional until Codex confirms it. Presentation, discovery and page metadata only: no migration, no change to which providers are listed, to a price, fee, eligibility rule, sign-in or analytics event. The mockup is in [the evidence folder](../docs/agent/evidence/trace206-find-a-pro-c-plus/approved-mockup.jpg); its serif type, logos, businesses, photos, coral buttons, ZIP field and the "Pondyman" label are not authoritative (handoff prompt).
 
 ## 1. What changed
 
@@ -55,7 +55,7 @@ Four generated with Higgsfield on the owner's instruction, recorded in [the mani
 
 ## 5. Evidence
 
-Run locally on 2026-12-25 against the production build with synthetic fixtures only (no production data, no hosted call):
+Run locally on 2026-12-25 and 2026-12-26 against the production build with synthetic fixtures only (no production data, no hosted call):
 
 - `npm run scan:secrets`, `npm run lint` (0 errors), `npm run typecheck`, `npm run test:unit`, `next build`: results in the pull request.
 - `tests/e2e/provider-directory-cards.spec.ts`: composition, axe (WCAG 2.2 AA rules) and reflow at 320, 390, 768, 1024 and 1440 px; measured contrast at rest, hover, focus and pressed; offers; category and service filters with reload and Back; unknown filters; search and profile return with focus; loading, unavailable, empty and no-match states; paging; tap sizes and link names; service-linked photos and a failed photo read; title, links and absence of a ZIP field, spotlight and "Book now"; keyboard order; the gated prototype.
@@ -77,4 +77,6 @@ A separate reviewer session, with no part in the implementation, read commit `d6
 | TRACE numbering | No finding. TRACE-206 throughout; table rows intact. |
 | Claim boundaries | One gap: the generated closing image had no label. Fixed: it is captioned "Representative image". |
 
-The fixes above were made after the reviewed commit and are covered by the tests named in §5; they were not themselves re-reviewed by the independent session.
+**Second pass.** The fixes were made in commit `2747db0`. A second independent session read `d6715a6..2747db0`, read-only: no blocking finding in the code. It verified that the address-tidying effect keeps the profile return marker and the hash and cannot loop or overwrite a search being typed, that focus moves only from controls that remove themselves, and that the new chip and caption are correct. It raised a timing weakness in one new browser test and inaccurate wording in this record; both were corrected in the following commit, which changes tests and documents only. So the production code that merges is the code reviewed through `2747db0`.
+
+Left as recorded, not fixed: before the listing loads, an address carrying both a valid category and an unknown service loses the category on the first keystroke (no link on the site produces such an address); the tidying rewrites parameter order and encoding once. Not covered by a test: the paging restart on Back and Forward.
