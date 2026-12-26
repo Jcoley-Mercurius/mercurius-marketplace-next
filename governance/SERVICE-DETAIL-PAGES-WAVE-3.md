@@ -69,7 +69,7 @@ Codex cannot be run from the implementer's environment, so its exact-commit revi
 | The readiness attribute means "hydrated", which equals "panel will open" only while both sit in the root layout | Note | Comment corrected to say so |
 | Credit balance figures in the record | Note | Removed |
 | Captions and headlines for the new pages checked only in part | Note | Both captions per page and all five headlines are now asserted |
-| Copy for the owner to judge: "More peace of mind at home." (Pest Control), "A healthier lawn. A greener home." (Lawn Fertilization), "A technician" in the Pest Control image description; whether the Lawn Fertilization overview should mention local seasonal fertilizer rules (not verified) | Owner decision | Open, see §6 |
+| Copy for the owner to judge: "More peace of mind at home." (Pest Control), "A healthier lawn. A greener home." (Lawn Fertilization), "A technician" in the Pest Control image description; whether the Lawn Fertilization overview should mention local seasonal fertilizer rules (not verified) | Owner decision | Open, see §7 |
 | Shrub & Hedge Trimming page title is 71 characters and may be cut short in search results | Note | Open; follows the shared title pattern |
 
 Held on review: Plumbing Repair excluded (registry, 404, sitemap); no price, cadence or status in the new entries and no change to the catalog read or pricing code; the shared invitation answer and unchanged calls to action; every related id and photo file resolves; no older page's links changed beyond the five intended upgrades; the headline change cannot affect the eight older pages (their accents are 16 characters or fewer); the analytics change alters no consent, cookie or capture behaviour.
@@ -95,5 +95,7 @@ Synthetic fixtures only; no hosted read or write beyond the signed-out public ob
 | Failed catalog read | page renders, no state claimed | pass |
 
 ## 7. Open before release
+
+Copy points raised in review for the owner to accept or change: "More peace of mind at home." (Pest Control headline); "A healthier lawn. A greener home." (Lawn Fertilization headline); "A technician" in the Pest Control image description; whether the Lawn Fertilization overview should mention local seasonal fertilizer rules (not verified by the implementer). Photos are approved by number from `contact-sheet-new-production-photos.jpg` (1 to 10).
 
 Codex exact-commit review and trace number; owner approval of copy (X-2) and photos (X-3); founder acceptance of the rendered pages; separate release authorisation (merge releases, DEC-2026-037). Not checked: Safari, Firefox, screen reader, dark mode (the site is light-only), any hosted environment. Rollback: revert this change; no catalog or provider data is touched.
