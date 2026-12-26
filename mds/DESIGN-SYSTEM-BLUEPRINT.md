@@ -84,6 +84,16 @@ Use three layers:
 - Status tokens must define light/dark foreground, background, border, and icon values.
 - Focus indication must meet WCAG 2.2 focus appearance requirements.
 
+#### Public redesign surfaces (founder direction, 2026-12-26)
+
+Recorded from the founder's instruction of 2026-12-26 (`governance/OWNER-APPROVALS.md`):
+
+- Pure white (`#FFFFFF`) is mandatory for the background and primary surfaces of the redesigned public Marketplace pages.
+- Do not use cream- or sage-dominant backgrounds on those pages.
+- Coral buttons are not required. Keep the approved button styles.
+- Use the full Mercurius palette (coral, deep slate, navy and sage) deliberately for accents, typography, hierarchy and emphasis. The contrast rules above still apply.
+- A page adopts white through a page-scoped surface (`.public-white`). Changing the site-wide `background` or `card` tokens, the shared header or footer, or the dark theme is a separate, separately reviewed slice.
+
 ### 3.5 Spacing and density
 
 Use the existing 4px-based Tailwind scale with approved aliases:
@@ -256,7 +266,7 @@ Group the flat navigation into:
 
 ### Marketing page
 
-Header → Hero → evidence/value content → optional decision aid → one final CTA → Footer. Do not repeat equivalent CTA sections.
+Header → Hero → evidence/value content → optional decision aid → one final CTA → Footer. Do not repeat equivalent CTA sections. Redesigned public pages use pure white surfaces (§3.4).
 
 ### Portal list/queue
 

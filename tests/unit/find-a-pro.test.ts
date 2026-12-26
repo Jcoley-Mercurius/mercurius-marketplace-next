@@ -186,6 +186,14 @@ describe("/providers claims and boundaries", () => {
     expect(component("GetToKnowYourPro")).toContain("Providers apply with license, insurance, and background-check documentation that Mercurius reviews before they join the network.");
   });
 
+  it("sits on the page-scoped white surface and names one canonical address", () => {
+    expect(page).toContain('className="public-white"');
+    expect(page).toContain('alternates: { canonical: "https://www.mercuriusmarketplace.com/providers" }');
+    const css = read("src/app/globals.css");
+    expect(css).toMatch(/\.public-white \{\s+--color-background: var\(--surface-band-white\);/);
+    expect(css).toMatch(/--surface-band-white: hsl\(0 0% 100%\);/);
+  });
+
   it("captions its generated images and keeps them off provider cards", () => {
     expect(copy).not.toMatch(/Representative photo/);
     expect(component("FindAProDirectory")).toContain("Representative image</figcaption>");

@@ -633,6 +633,11 @@ test("the page has its own title, real destinations and the existing early-acces
   await open(page);
   await expect(page).toHaveTitle("Find a Pro | Mercurius Marketplace");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Booking is opening by invitation\./);
+  // One canonical address, whatever the filter or search.
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.mercuriusmarketplace.com/providers");
+  await page.goto("/providers?service=svc-lawn&q=green");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.mercuriusmarketplace.com/providers");
+  await expect(page.locator("[data-provider-card]")).toHaveCount(1);
   const main = page.locator("main");
   await expect(main.getByRole("link", { name: "How Mercurius works" })).toHaveAttribute("href", "/how-it-works");
   const closing = main.locator("section", { has: page.getByRole("heading", { name: "Booking is opening by invitation." }) });
@@ -662,4 +667,21 @@ test("the spotlight exists only as a gated prototype with a made-up business", a
   await expect(page.getByText("The business is made up.")).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   expect(await axe(page)).toEqual([]);
+});
+
+test("page sections, fields and provider cards sit on pure white (founder direction, MDS 3.4)", async ({ page }) => {
+  await open(page);
+  const colours = await page.evaluate(() => {
+    const white = (element: Element) => getComputedStyle(element).backgroundColor;
+    return [
+      ...[...document.querySelectorAll("main section")].map(white),
+      white(document.querySelector("#find-a-pro-search")!),
+      ...[...document.querySelectorAll("[data-provider-card]")].map(white),
+    ];
+  });
+  expect(colours.length).toBeGreaterThan(8);
+  // Transparent is allowed only because the wrapper behind it is itself white.
+  expect(await page.locator('[data-public-surface="white"]').evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(255, 255, 255)");
+  for (const colour of colours) expect(["rgb(255, 255, 255)", "rgba(0, 0, 0, 0)"]).toContain(colour);
+  expect(colours.filter((colour) => colour === "rgb(255, 255, 255)").length).toBeGreaterThan(8);
 });

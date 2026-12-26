@@ -7,6 +7,8 @@ import { MarketingShell } from "@/components/marketing/MarketingShell";
 export const metadata: Metadata = {
   title: "Find a Pro | Mercurius Marketplace",
   description: "Find local home-service professionals in Lee County, Florida. Explore their services, published prices and work. Booking is opening by invitation.",
+  // One address for search engines: a filter or search is a view of this page, not another page.
+  alternates: { canonical: "https://www.mercuriusmarketplace.com/providers" },
 };
 
 // TRACE-206: the approved C+ composition. The hero, service tiles and results are one client
@@ -16,9 +18,12 @@ export const metadata: Metadata = {
 export default function ProvidersPage() {
   return (
     <MarketingShell>
-      <FindAProDirectory />
-      <GetToKnowYourPro />
-      <FindAProClosing />
+      {/* Pure white surfaces for the redesigned public pages (founder direction, MDS 3.4). */}
+      <div className="public-white" data-public-surface="white">
+        <FindAProDirectory />
+        <GetToKnowYourPro />
+        <FindAProClosing />
+      </div>
     </MarketingShell>
   );
 }

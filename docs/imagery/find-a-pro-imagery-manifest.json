@@ -12,7 +12,7 @@
     "model": "seedream_5_5 for the three images with people, nano_banana_3 for the closing home (each selected by the service for model \"auto\")",
     "generatedOn": "2026-12-25",
     "account": "The owner's Higgsfield account",
-    "licence": "Subject to the Higgsfield terms that apply to the owner's plan. Commercial-use terms were not verified by the implementer; the owner confirms them before release (the same open item as TRACE-201 D-1 and TRACE-202 D-1).",
+    "licence": "Higgsfield's official guidance, \"Who owns my generations, and can I use them commercially?\" (https://higgsfield.ai/creator-hub/help-center/account/who-owns-my-generations-and-can-i-use-them-commercially), read 2026-12-26: Higgsfield does not claim ownership of outputs and does not restrict their commercial use, on any plan, with no separate commercial licence (Terms of Use section 4.4; Terms last updated 2026-12-16). Outputs are not guaranteed to be exclusive. Outputs may not be used to train an AI model (sections 5.1(iii), 5.2(iv)). AI-generated content is disclosed where the law requires it (section 5.5); the page labels these images \"Representative image(s)\". Supplemental terms (section 1.3): none was presented in the generation flow used; the models are provided by third parties, whose acceptable-use policies also apply and were not read individually; whether an Enterprise Agreement applies to the owner's account is not known to the implementer.",
     "sourceFiles": "Kept in the owner's Higgsfield library under each jobId; not committed. scripts/build-services-page-imagery.mjs --set=find-a-pro rebuilds the crops from them and checks each SHA-256."
   },
   "approvalStatuses": [
