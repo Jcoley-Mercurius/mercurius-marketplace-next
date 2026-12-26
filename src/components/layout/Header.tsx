@@ -141,7 +141,7 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border-strong bg-background/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header data-public-header className="sticky top-0 z-50 w-full border-b border-border-strong bg-background/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="container mx-auto flex h-16 items-center px-4 relative">
         {/* Logo */}
         <Link href="/" className="flex items-center space-x-2 flex-shrink-0">

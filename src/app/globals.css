@@ -896,3 +896,21 @@
     }
   }
 }
+
+/* White-first public surfaces (MDS 3.4, founder direction 2026-12-26). Any light-theme page
+   that renders the public header sits on pure white: page background, cards, the footer, hero
+   washes and the alternating section bands. Colour stays in accents, type, borders and
+   controls. Signed-in portals do not render the public header and keep their own surfaces;
+   the dark theme is untouched. Unlayered so it also outranks the unlayered
+   band tokens on :root. */
+:root:not(.dark):has(header[data-public-header]) {
+  --color-background: hsl(0 0% 100%);
+  --color-card: hsl(0 0% 100%);
+  --color-warm-white: hsl(0 0% 100%);
+  --color-cream: hsl(0 0% 100%);
+  --surface-band-cream: hsl(0 0% 100%);
+  --surface-band-gray: hsl(0 0% 100%);
+  --surface-band-mint: hsl(0 0% 100%);
+  --surface-band-slate: hsl(0 0% 100%);
+  --gradient-hero: linear-gradient(hsl(0 0% 100%), hsl(0 0% 100%));
+}
