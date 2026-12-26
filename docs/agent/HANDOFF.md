@@ -1,3 +1,11 @@
+# Service detail pages, Wave 3 (TRACE-211, provisional) — 2026-12-26
+
+- **Base:** `main` `e015890` (after Wave 2, #354), with `main` `aeca2e6` (through Early Access, #356) merged in; PR #357, merged on the owner's release instruction of 2026-12-26. Display and discovery only; no migration.
+- **Done:** `lawn-fertilization`, `shrub-hedge-trimming`, `mulching-bed-care`, `pest-control`, `painting-interior` added to the reviewed registry (thirteen pages); five incoming related links upgraded; long headline accents wrap. [Record](../../governance/SERVICE-DETAIL-PAGES-WAVE-3.md), [evidence register](evidence/trace211-service-detail-wave3/WAVE-3-WORKFLOW-EVIDENCE.md), [asset matrix](evidence/trace211-service-detail-wave3/ASSET-READINESS-MATRIX.csv).
+- **Also:** the intermittent `analytics-privacy` failure was traced to a click before the page is interactive under `next dev`; the preferences button now signals readiness and the test waits (record §4a).
+- **Images:** 25 placements: 15 reuse existing photos, 10 generated with Higgsfield on the owner's instruction, owner-approved 2026-12-26 ([manifest](../imagery/service-detail-imagery-manifest.json)).
+- **Open:** released without the Codex exact-commit review on the owner's instruction; that review and the trace number confirmation are owed after release. Not checked: Safari, Firefox, screen reader. A timing race in `tests/e2e/services-page.spec.ts:352` (pre-existing on `main`) is noted on the PR.
+
 # Early access page, A+ Premium Welcome (TRACE-210, provisional) — 2026-12-26
 
 - **Base:** branch `claude/vigilant-fermi-gvz00e` from `main` `3ce0d66` (#353 merge). Presentation and interaction of `/early-access` only; no migration.
@@ -18,12 +26,13 @@
 - **Done:** "Discover local businesses" on `/providers` under the owner-approved daily alphabetical rotation. Rule, label, limits and evidence: [record §7](../../governance/FIND-A-PRO-C-PLUS.md).
 - **For Codex:** confirm the trace number; the modulo rule shifts turns when the candidate list changes; day boundary is America/New_York.
 - **Open:** ZIP matching stays a follow-up with no specification started; site-wide white tokens are a separate slice; the January 4 launch experience audit named by the owner was not found in the repository; live acceptance of TRACE-206 (Hermes) not recorded. Not merged.
+
 # Service detail pages, Wave 2 (TRACE-207, provisional) — 2026-12-26
 
 - **Base:** `main` `3ce0d66`; draft PR, not merged. Display and discovery only; no migration.
 - **Done:** `deep-cleaning`, `window-cleaning`, `move-in-cleaning`, `gutter-cleaning` added to the reviewed registry (eight pages); related tiles show each service's state from the page's catalog read; footer and homeowner mosaic link to reviewed pages. [Record](../../governance/SERVICE-DETAIL-PAGES-WAVE-2.md), [evidence register](evidence/trace207-service-detail-wave2/WAVE-2-WORKFLOW-EVIDENCE.md).
-- **Images:** eight generated with Higgsfield on the owner's go-ahead (2026-12-26), pending owner review ([manifest](../imagery/service-detail-imagery-manifest.json)).
-- **Open:** Codex exact-commit review and trace number; owner approval of copy and photos; the monthly rate wording (W-5) and fixed footer links (W-6); founder acceptance before merge (merge releases, DEC-2026-037).
+- **Images:** eight generated with Higgsfield on the owner's go-ahead (2026-12-26), owner-approved 2026-12-26 ([manifest](../imagery/service-detail-imagery-manifest.json)).
+- **Open:** Codex exact-commit review and trace number; owner approval of copy (photos approved 2026-12-26); the monthly rate wording (W-5) and fixed footer links (W-6); founder acceptance before merge (merge releases, DEC-2026-037).
 
 # Service detail pages (TRACE-205, provisional) — 2026-12-25
 

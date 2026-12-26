@@ -1,4 +1,4 @@
-// TRACE-205, extended by TRACE-207 (Wave 2): the reviewed editorial content of the public service pages (/services/<id>).
+// TRACE-205, extended by TRACE-207 (Wave 2) and TRACE-211 (Wave 3): the reviewed editorial content of the public service pages (/services/<id>).
 //
 // A service has a page only when it has an entry here. Each entry is written and reviewed for that
 // service; nothing is generated from the catalog. No price, rate, provider, count or availability
@@ -6,7 +6,8 @@
 // time (model.ts, ServiceLive.tsx, ServiceProviders.tsx). Sources for each claim are listed in
 // governance/SERVICE-DETAIL-PAGES.md §2.
 
-export const SERVICE_DETAIL_IDS = ["lawn-mowing", "house-cleaning", "pool-service", "handyman", "deep-cleaning", "window-cleaning", "move-in-cleaning", "gutter-cleaning"] as const;
+export const SERVICE_DETAIL_IDS = ["lawn-mowing", "house-cleaning", "pool-service", "handyman", "deep-cleaning", "window-cleaning", "move-in-cleaning", "gutter-cleaning",
+  "lawn-fertilization", "shrub-hedge-trimming", "mulching-bed-care", "pest-control", "painting-interior"] as const;
 export type ServiceDetailId = (typeof SERVICE_DETAIL_IDS)[number];
 
 export type DetailPhoto = {
@@ -62,7 +63,7 @@ export const RELATED_TILE_PHOTOS: Readonly<Record<string, DetailPhoto>> = {
       .map((id) => [id, photo(DETAIL, id, "tile", [480, 720, 960], 3 / 2)]),
   ),
   // The same photo as that service's own page, so a tile and its destination match.
-  ...Object.fromEntries(["house-cleaning", "pool-service", "gutter-cleaning"].map((id) => [id, photo(DETAIL, id, "hero", [640, 960, 1280], 3 / 2)])),
+  ...Object.fromEntries(["lawn-mowing", "house-cleaning", "pool-service", "gutter-cleaning", "pest-control", "painting-interior"].map((id) => [id, photo(DETAIL, id, "hero", [640, 960, 1280], 3 / 2)])),
   handyman: photo("homeowners", "mosaic-handyman", "tile", [480, 720, 960], 3 / 2),
 };
 
@@ -331,6 +332,171 @@ export const SERVICE_DETAIL_REGISTRY: Readonly<Record<ServiceDetailId, ServiceDe
     photos: {
       hero: photo(DETAIL, "gutter-cleaning", "hero", [640, 960, 1280], 3 / 2, "A worker in a grey polo, cap and gloves standing on the ground and reaching a long pole brush up to the white gutter of a stucco home with a tile roof, palm trees behind."),
       closing: photo(DETAIL, "gutter-cleaning", "closing", [960, 1440, 1920], 21 / 9),
+    },
+  },
+  "lawn-fertilization": {
+    id: "lawn-fertilization",
+    noun: "lawn fertilization",
+    headline: { lead: "A healthier lawn.", accent: "A greener home." },
+    intro: "Explore lawn fertilization from local providers in Lee County.",
+    overview: {
+      title: "Care for your lawn’s health",
+      body: "Lawn fertilization is feeding and ongoing care for the lawn itself, separate from mowing. What is applied, and when, depends on your lawn and on the provider’s program; where a provider offers repeat visits, the schedule is agreed with you.",
+      points: ["Lawn feeding, separate from mowing", "Program and timing set by the provider", "Scope and price confirmed before work begins"],
+    },
+    related: ["lawn-mowing", "shrub-hedge-trimming", "mulching-bed-care"],
+    factors: [
+      { icon: "size", title: "Lawn area", body: "How much lawn there is to treat." },
+      { icon: "condition", title: "Turf type and condition", body: "The kind of grass and the state it is in." },
+      { icon: "scope", title: "Scope and schedule", body: "What the provider’s program covers, and how often, where repeat visits are offered." },
+    ],
+    providers: { title: "Explore local lawn fertilization providers", intro: "Providers listed on Mercurius for lawn fertilization. Open a profile to see what each one publishes." },
+    faqs: [
+      { question: "How is fertilization different from mowing?", answer: "Mowing cuts and tidies the lawn. Fertilization is feeding and care for the grass itself. They are separate services on Mercurius, and a provider may offer one or both." },
+      { question: "What affects a fertilization quote?", answer: "A provider looks at the lawn area, the type of grass and its condition, and the scope of their program, then confirms your scope and price before work begins." },
+      { question: "Can ongoing care be discussed?", answer: "Yes, where a provider offers it. Whether visits repeat, and how often, is the provider’s to offer and is agreed with you before work begins." },
+      { question: "When can I book?", answer: INVITATION_ANSWER },
+    ],
+    closing: { title: "Ready to care for your lawn?" },
+    meta: {
+      title: "Lawn fertilization in Lee County, Florida | Mercurius Marketplace",
+      description: "Lawn fertilization from local providers in Lee County, Florida: how it differs from mowing, what affects a quote, and listed providers. Booking opens by invitation.",
+    },
+    photos: {
+      hero: photo(DETAIL, "lawn-fertilization", "hero", [640, 960, 1280], 3 / 2, "A lawn care worker in a green polo and cap pushing a green broadcast spreader across a lawn in front of a white stucco home with palm trees."),
+      closing: photo(DETAIL, "lawn-fertilization", "closing", [960, 1440, 1920], 21 / 9),
+    },
+  },
+  "shrub-hedge-trimming": {
+    id: "shrub-hedge-trimming",
+    noun: "shrub and hedge trimming",
+    headline: { lead: "Beautiful landscaping,", accent: "thoughtfully maintained." },
+    intro: "Explore shrub and hedge trimming from local providers in Lee County.",
+    overview: {
+      title: "Keep your landscaping neatly shaped",
+      body: "Shrub and hedge trimming shapes and maintains established shrubs and hedges. How much is trimmed, how it is reached and what happens to the clippings depend on what you agree with the provider. Removing plants and installing new landscaping are separate work.",
+      points: ["Shaping and upkeep of established shrubs and hedges", "Debris handling agreed with the provider", "Scope and price confirmed before work begins"],
+    },
+    related: ["lawn-mowing", "lawn-fertilization", "mulching-bed-care"],
+    factors: [
+      { icon: "size", title: "Size and extent", body: "How many shrubs and hedges there are, and how large." },
+      { icon: "height", title: "Height and access", body: "How tall they are and how they can be reached." },
+      { icon: "condition", title: "Condition and scope", body: "How overgrown they are, and what you agree should be done." },
+    ],
+    providers: { title: "Explore local shrub and hedge trimming providers", intro: "Providers listed on Mercurius for shrub and hedge trimming. Open a profile to see what each one publishes." },
+    faqs: [
+      { question: "What types of shrubs can providers trim?", answer: "It varies by provider. Describe what you have, and a provider confirms whether they can take it on before work begins." },
+      { question: "How do size and access affect a quote?", answer: "Taller, longer or harder-to-reach hedges take more time and may need different equipment. A provider confirms your scope and price before work begins." },
+      { question: "Is debris handling included?", answer: "It varies by provider. Whether clippings are collected and removed is confirmed with you, and may be priced separately, before work begins." },
+      { question: "When can I book?", answer: INVITATION_ANSWER },
+    ],
+    closing: { title: "Ready for a more polished landscape?" },
+    meta: {
+      title: "Shrub and hedge trimming in Lee County, Florida | Mercurius Marketplace",
+      description: "Shrub and hedge trimming from local providers in Lee County, Florida: what affects a quote, what is agreed first, and listed providers. Booking opens by invitation.",
+    },
+    photos: {
+      hero: photo(DETAIL, "shrub-hedge-trimming", "hero", [640, 960, 1280], 3 / 2, "A landscaper in a grey polo, cap, safety glasses and gloves trimming the top of a green hedge with a hedge trimmer in front of a white stucco home."),
+      closing: photo(DETAIL, "shrub-hedge-trimming", "closing", [960, 1440, 1920], 21 / 9),
+    },
+  },
+  "mulching-bed-care": {
+    id: "mulching-bed-care",
+    noun: "mulching and bed care",
+    headline: { lead: "Fresh beds.", accent: "A more inviting home." },
+    intro: "Explore mulching and bed care from local providers in Lee County.",
+    overview: {
+      title: "Care for your landscape beds",
+      body: "Mulching and bed care refreshes established planting beds. The material, how deep it goes and any preparation of the bed vary by provider and are confirmed with you; weeding and plant care are not assumed to be part of it.",
+      points: ["Fresh mulch for established beds", "Materials and preparation agreed with the provider", "Scope and price confirmed before work begins"],
+    },
+    related: ["lawn-mowing", "shrub-hedge-trimming", "lawn-fertilization"],
+    factors: [
+      { icon: "size", title: "Bed size", body: "The total area of the beds to be covered." },
+      { icon: "equipment", title: "Materials and depth", body: "The mulch or other material chosen, and how deep it is laid." },
+      { icon: "scope", title: "Preparation and scope", body: "Any preparation the beds need, and what you agree should be done." },
+    ],
+    providers: { title: "Explore local mulching and bed care providers", intro: "Providers listed on Mercurius for mulching and bed care. Open a profile to see what each one publishes." },
+    faqs: [
+      { question: "Is mulch included?", answer: "It varies by provider. Whether the material is supplied, which kind and how much are confirmed with you before work begins." },
+      { question: "What affects a mulching quote?", answer: "A provider looks at the size of the beds, the material and depth, and any preparation needed, then confirms your scope and price before work begins." },
+      { question: "Can existing beds be refreshed?", answer: "Yes, that is what this service is for. Tell the provider what is there now, and they confirm what they would do before work begins." },
+      { question: "When can I book?", answer: INVITATION_ANSWER },
+    ],
+    closing: { title: "Ready to refresh your landscape?" },
+    meta: {
+      title: "Mulching and bed care in Lee County, Florida | Mercurius Marketplace",
+      description: "Mulching and bed care from local providers in Lee County, Florida: what affects a quote, what is agreed first, and listed providers. Booking opens by invitation.",
+    },
+    photos: {
+      hero: photo(DETAIL, "mulching-bed-care", "hero", [640, 960, 1280], 3 / 2, "A landscaper in a grey polo, cap and gloves kneeling in a planting bed and spreading brown mulch around tropical plants, a wheelbarrow of mulch beside him."),
+      closing: photo(DETAIL, "mulching-bed-care", "closing", [960, 1440, 1920], 21 / 9),
+    },
+  },
+  "pest-control": {
+    id: "pest-control",
+    noun: "pest control",
+    headline: { lead: "More", accent: "peace of mind at home." },
+    intro: "Explore pest control from local providers in Lee County.",
+    overview: {
+      title: "Pest control that fits your home",
+      body: "Pest control on Mercurius is offered by local providers for homes. What is looked at and done depends on your property, your concern and the provider; the scope and any follow-up visits are agreed with you. No result is promised here.",
+      points: ["Your concern discussed with the provider", "Follow-up visits only where a provider offers them", "Scope and price confirmed before work begins"],
+    },
+    related: ["lawn-mowing", "gutter-cleaning", "pool-service"],
+    factors: [
+      { icon: "size", title: "Property size", body: "The size and layout of the home and the area concerned." },
+      { icon: "condition", title: "Your concern", body: "What you have noticed, and how far it extends." },
+      { icon: "access", title: "Access and visits", body: "How the areas can be reached, and whether repeat visits are offered and agreed." },
+    ],
+    providers: { title: "Explore local pest control providers", intro: "Providers listed on Mercurius for pest control. Open a profile to see what each one publishes." },
+    faqs: [
+      { question: "What should I share about my concern?", answer: "What you have seen, where and for how long, and anything about the home that affects access. The provider uses it to confirm what they would do." },
+      { question: "What affects the price?", answer: "The size of the property, the concern and the scope agreed with the provider. A published starting rate is where pricing begins, not a final quote." },
+      { question: "Is follow-up service available?", answer: "Only where a provider offers it. Whether visits repeat, and how often, is confirmed with you before work begins." },
+      { question: "When can I book?", answer: INVITATION_ANSWER },
+    ],
+    closing: { title: "Ready to explore pest control?" },
+    meta: {
+      title: "Pest control in Lee County, Florida | Mercurius Marketplace",
+      description: "Pest control from local providers in Lee County, Florida: what to share, what affects the price, and listed providers. Booking opens by invitation.",
+    },
+    photos: {
+      hero: photo(DETAIL, "pest-control", "hero", [640, 960, 1280], 3 / 2, "A technician in a navy polo and cap crouching beside the outside wall of a white stucco home, holding a flashlight and a clipboard."),
+      closing: photo(DETAIL, "pest-control", "closing", [960, 1440, 1920], 21 / 9),
+    },
+  },
+  "painting-interior": {
+    id: "painting-interior",
+    noun: "interior painting",
+    headline: { lead: "A fresh look for the place", accent: "you call home." },
+    intro: "Explore interior painting from local providers in Lee County.",
+    overview: {
+      title: "Refresh the rooms you live in",
+      body: "Interior painting covers the surfaces you choose inside your home. The provider looks at their condition and the preparation needed and discusses the finish with you. Paint, materials and timing are not assumed: they are confirmed with you first.",
+      points: ["Rooms and surfaces you choose", "Preparation and finish discussed with the provider", "Scope and price confirmed before work begins"],
+    },
+    related: ["handyman", "house-cleaning", "move-in-cleaning"],
+    factors: [
+      { icon: "size", title: "Surface area and layout", body: "How much is to be painted, and the shape of the rooms." },
+      { icon: "condition", title: "Condition and preparation", body: "The state of the surfaces and any preparation they need." },
+      { icon: "scope", title: "Finishes and scope", body: "The finish you want, and what you agree should be done." },
+    ],
+    providers: { title: "Explore local interior painting providers", intro: "Providers listed on Mercurius for interior painting. Open a profile to see what each one publishes." },
+    faqs: [
+      { question: "What surfaces can I request?", answer: "Tell the provider which rooms and surfaces you have in mind, such as walls, ceilings or trim. They confirm what they can take on before work begins." },
+      { question: "How do preparation and finishes affect a quote?", answer: "Surfaces that need more preparation, and some finishes, take more time and materials. A provider confirms your scope and price before work begins." },
+      { question: "Do providers supply paint?", answer: "It varies by provider. Who supplies the paint, and which, is confirmed with you before work begins." },
+      { question: "When can I book?", answer: INVITATION_ANSWER },
+    ],
+    closing: { title: "Ready to refresh your home?" },
+    meta: {
+      title: "Interior painting in Lee County, Florida | Mercurius Marketplace",
+      description: "Interior painting from local providers in Lee County, Florida: what affects a quote, what is agreed first, and listed providers. Booking opens by invitation.",
+    },
+    photos: {
+      hero: photo(DETAIL, "painting-interior", "hero", [640, 960, 1280], 3 / 2, "A painter in white rolling paint onto a living room wall, with a drop cloth on the floor and covered furniture."),
+      closing: photo(DETAIL, "painting-interior", "closing", [960, 1440, 1920], 21 / 9),
     },
   },
 };

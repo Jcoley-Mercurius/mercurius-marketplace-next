@@ -6,6 +6,7 @@ import { syntheticSession } from "./browser-session";
 // TRACE-205: synthetic browser reads for the service pages. The catalog, packages and levels are
 // the pricing explorer's fixture, so a service page and /pricing are checked against the same
 // response. Two made-up providers are listed. No production data.
+const extra = JSON.parse(readFileSync(join(process.cwd(), "tests/fixtures/service-detail-extra-services.json"), "utf8")) as { services: { id: string }[] };
 export const app = "http://127.0.0.1:3103";
 export const supabase = "http://127.0.0.1:55831";
 
@@ -33,6 +34,10 @@ export type Setup = {
   fail?: (path: string, attempt: number) => boolean;
   /** Holds the browser catalog's package read until this settles. */
   hold?: Promise<void>;
+  /** Synthetic catalog rows added to the browser read (service-detail-extra-services.json), by id. */
+  addServices?: string[];
+  /** Services given one synthetic quote-only package from the first provider. */
+  quoteFor?: string[];
   /** Services with no package at all, so they read "Not available yet". */
   noPackagesFor?: string[];
   /** The public provider listing lists nobody. */
@@ -69,7 +74,9 @@ export async function mockServiceReads(page: Page, setup: Setup = {}) {
   const backend: string[] = [];
   const writes: string[] = [];
   let listingReads = 0;
-  const packages = [...fixture.packages, packageB as Package].filter((item) => !setup.noPackages && !setup.noPackagesFor?.includes(item.service_id));
+  const quoted = (setup.quoteFor ?? []).map((service_id, index): Package => ({ ...(packageB as Package), id: `00000000-0000-4000-8000-000000000c${String(index).padStart(2, "0")}`, contractor_id: providerA, service_id, name: "Synthetic quote", pricing_mode: "custom_quote", contractors: { id: providerA, name: "Synthetic Home Services", logo_url: null, marketing_enabled: false, is_active: true } }));
+  const services = [...fixture.services, ...extra.services.filter(({ id }) => setup.addServices?.includes(id))];
+  const packages = [...fixture.packages, packageB as Package, ...quoted].filter((item) => !setup.noPackages && !setup.noPackagesFor?.includes(item.service_id));
   const tiers = [...fixture.tiers, tierB];
   // With no package nobody is listed for a service, as in the listing function itself.
   const listing = setup.listing === "empty" ? [] : [
@@ -117,7 +124,7 @@ export async function mockServiceReads(page: Page, setup: Setup = {}) {
     if (path === "/rest/v1/vendor_packages") await setup.hold;
     if (setup.fail?.(path, attempt)) return route.fulfill({ status: 500, json: { message: "Synthetic outage" } });
     if (path === "/rest/v1/service_categories") return route.fulfill({ json: fixture.categories });
-    if (path === "/rest/v1/services_catalog") return route.fulfill({ json: fixture.services });
+    if (path === "/rest/v1/services_catalog") return route.fulfill({ json: services });
     if (path === "/rest/v1/vendor_packages") return route.fulfill({ json: packages });
     if (path === "/rest/v1/package_tiers") return route.fulfill({ json: tiers });
     if (path === "/rest/v1/package_qualifying_questions") return route.fulfill({ json: [] });
