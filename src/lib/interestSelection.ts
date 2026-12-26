@@ -1,4 +1,4 @@
-// TRACE-103 / TRACE-208: the one set of rules for choosing early-access service interests.
+// TRACE-103 / TRACE-209: the one set of rules for choosing early-access service interests.
 // Both presentations of the picker (the account card and the public photo-led form) call
 // these, so "still exploring" and service choices stay mutually exclusive in the same way
 // and neither presentation keeps a second copy of the selection.

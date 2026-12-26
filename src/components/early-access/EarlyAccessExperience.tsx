@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { EarlyAccessForm } from "@/components/early-access/EarlyAccessForm";
 import { cn } from "@/lib/utils";
 
-// TRACE-208: the A+ page frame. One DOM order at every width: introduction, registration (or
+// TRACE-209: the A+ page frame. One DOM order at every width: introduction, registration (or
 // its result), photograph, then "What happens next". From 1024 px the introduction and the
 // photograph share the left column and the registration panel spans the right, so the visual
 // order, the DOM order and the focus order agree and no photograph precedes a contact field.

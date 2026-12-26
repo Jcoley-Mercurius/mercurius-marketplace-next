@@ -2,7 +2,7 @@ import { HOMEOWNERS_HERO_IMAGE } from "@/lib/homeownersPage/imagery";
 import { FEATURED_PHOTO_KEYS, featuredPhoto, type ResponsiveImage } from "@/lib/servicesPage/imagery";
 
 /**
- * Images for /early-access (TRACE-208). No new file: every image is an existing reviewed asset
+ * Images for /early-access (TRACE-209). No new file: every image is an existing reviewed asset
  * in a new placement, recorded in docs/imagery/early-access-imagery-manifest.json.
  *
  * - Hero: the owner-approved /homeowners hero (AI-generated with Higgsfield; not a real person or

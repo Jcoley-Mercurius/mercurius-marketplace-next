@@ -1,9 +1,9 @@
-# Early access page: "A+ — Premium Welcome" (TRACE-208, provisional) — 2026-12-26
+# Early access page: "A+ — Premium Welcome" (TRACE-209, provisional) — 2026-12-26
 
 **Owner instruction (2026-12-25, Josh):** implement the approved A+ direction on `/early-access` from the supplied implementation prompt, design handoff (two reference boards, decision record, acceptance checklist, asset register): Concept A's premium welcome and two-column registration, Concept B's compact photo-led service shortcuts, the existing single-page flow, and the approved confirmed-save state. Draft PR for review; no merge, deployment or policy change.
 **Status:** implemented on branch `claude/vigilant-fermi-gvz00e`, PR #356. On 2026-12-26 the owner approved the reused images (§3) and then the design, with the instruction to merge once CI is green ([OWNER-APPROVALS](OWNER-APPROVALS.md)); merging releases it (DEC-2026-037). Independent Codex review had not happened and remains open, with the trace number.
 **Scope:** presentation and interaction of one public route. No migration; no change to an API route, payload, validation rule, limit, consent wording, outcome mapping, analytics event, auth step, metadata, URL contract or any booking, invitation or admission rule.
-**Trace number:** TRACE-208 is the next free number (206 and 207 were taken by the Find a Pro and Wave 2 service-page slices, PRs #352 and #354, while this was in review) and is provisional until Codex confirms it. No DEC number is taken: the handoff's local ids (EA-D01 to EA-D07) are the owner's approved decisions for this slice and are mapped in §2.
+**Trace number:** TRACE-209 is the next free number (206, 207 and 208 were taken by PRs #352, #354 and #355 while this was in review) and is provisional until Codex confirms it. No DEC number is taken: the handoff's local ids (EA-D01 to EA-D07) are the owner's approved decisions for this slice and are mapped in §2.
 **Supersedes:** the public-page composition in [HOMEOWNER-EARLY-ACCESS-EXPERIENCE](HOMEOWNER-EARLY-ACCESS-EXPERIENCE.md) §1 (cream surface, three facts, category-first picker) and its H1 and helper copy. Every other section of that record, [the reconciliation](HOMEOWNER-EARLY-ACCESS-RECONCILIATION.md), TRACE-102 and TRACE-103 stand.
 
 ## 1. What changed
@@ -59,7 +59,7 @@ The hero carries descriptive alt text and the caption "Representative image"; th
 
 | # | Item |
 |---|---|
-| D-1 | Trace number TRACE-208 is provisional. |
+| D-1 | Trace number TRACE-209 is provisional. |
 | D-2 | **Images reused, new placement (owner).** All five were approved for other pages; the hero is the same image as the `/homeowners` hero. **Approved by the owner for `/early-access` on 2026-12-26** ([OWNER-APPROVALS](OWNER-APPROVALS.md)). |
 | D-3 | **Shortcut photos are the reviewed stock crops**, not the boards' scenes: they show hands, a mower and a pool, with no identifiable worker, so they cannot be read as a Mercurius provider. |
 | D-4 | **Required markers** stay as the words "(required)" and "(optional)" in each label (the MDS form-field pattern and the existing accessible names), not the boards' red asterisks. |
@@ -82,7 +82,7 @@ The hero carries descriptive alt text and the caption "Representative image"; th
 
 - Unit: `tests/unit/interest-selection.test.ts` (new: shared rules, shortcut ids against reviewed photos, manifest, both pickers on the shared rules, no service name in the component); existing `early-access` and `early-access-experience` unchanged and passing.
 - Browser, synthetic fixtures only: `tests/e2e/early-access.spec.ts` rewritten for the new presentation with every TRACE-103 contract assertion kept (minimal payload keys, neutral answer, boundary and explicit expansion, refusal, storage failure, unconfirmed resend of the exact payload, `sessionStorage` handoff, no address in the URL) and new cases for shortcuts, in-form catalog, search, persistence, removal, inbound ids outside the shortcuts, malformed ids, a choice before the catalog arrives, missing photos, empty catalog, in-flight double submit, white surface on this route only, DOM and visual order, 44 px targets, layout shift, and axe plus reflow at 320, 390, 768, 1024 and 1440 px. `early-access-account.spec.ts` (the account picker) passes unchanged.
-- Captures: `docs/agent/evidence/trace208-early-access-a-plus/` (before and after; synthetic values only).
+- Captures: `docs/agent/evidence/trace209-early-access-a-plus/` (before and after; synthetic values only).
 - Not checked: Safari, Firefox, a screen reader, a physical phone, Node 24 locally (the container has Node 22), the `@visual` snapshot lane (Windows baselines), any hosted environment. No live record was created and no email was sent.
 
 ## 7. Rollback
