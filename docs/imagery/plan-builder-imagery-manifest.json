@@ -1,0 +1,161 @@
+{
+  "purpose": "TRACE-214 (provisional): images on /plan-builder, Plan Builder 2.0 Concept C+. No new image was sourced, generated, purchased or committed: each placement reuses an existing reviewed file, following the handoff's ASSET-MAP.csv. The prototype's own reference images and screenshots are not used.",
+  "displayRules": [
+    "Representative images only. None is presented as a Mercurius provider, a provider's team or work, a customer, a real person or a Mercurius-served home, and a photo says nothing about availability.",
+    "Service and detail photos have empty alt text: the service or detail name beside each names its control. The welcome hero has descriptive alt text.",
+    "Captions: 'Photos are representative.' on the welcome and under the catalog; 'Representative photo.' in the details dialog.",
+    "A service photo is chosen by exact catalog service id. A service without a reviewed photo shows its category icon. category-outdoor-exterior is deliberately not used: it shows roofing work."
+  ],
+  "noImageFallback": "Every frame keeps the secondary surface colour and its fixed ratio; a service without a photo shows an icon. No image blocks a control.",
+  "ownerReview": {
+    "needed": [
+      "pressure-washing and benefit-projects: the Find a Pro tile is AI-generated and was approved for /providers only",
+      "ac-maintenance: a category photo used for one service",
+      "all other rows: new placement of an owner-approved photo"
+    ],
+    "status": "approved_by_owner, 2026-12-26"
+  },
+  "placements": [
+    {
+      "slot": "welcome hero; review summary banner",
+      "files": "public/images/services-page/hero-home-<panel|banner>-*.webp",
+      "crop": "portrait panel beside the heading from 1024 px, 16:9 below; 4:1 banner strip on the review",
+      "loading": "lazy; box reserved by its frame",
+      "altText": "A white single-story home with a dark tile roof, tall palm trees and a neatly kept lawn.",
+      "sourceRecord": "docs/imagery/services-page-imagery-manifest.json, asset hero-home",
+      "source": "Pexels",
+      "creator": "Christopher Moon",
+      "licence": "Pexels License",
+      "approvalStatus": "approved_by_owner",
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
+    },
+    {
+      "slot": "service: lawn-mowing; benefit 'Build your routine'",
+      "files": "public/images/services-page/lawn-mowing-card-<320|480|640>.webp",
+      "crop": "3:2 source at 16:9 (card), 4:3 (plan, review), 6:5 (benefit)",
+      "loading": "lazy; box reserved by its frame",
+      "altText": "",
+      "sourceRecord": "docs/imagery/services-page-imagery-manifest.json, asset lawn-mowing",
+      "source": "Pexels",
+      "creator": "Magic K",
+      "licence": "Pexels License",
+      "approvalStatus": "approved_by_owner",
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
+    },
+    {
+      "slot": "service: house-cleaning",
+      "files": "public/images/services-page/house-cleaning-card-<320|480|640>.webp",
+      "crop": "as above",
+      "loading": "lazy; box reserved by its frame",
+      "altText": "",
+      "sourceRecord": "docs/imagery/services-page-imagery-manifest.json, asset house-cleaning",
+      "source": "Pexels",
+      "creator": "Jason Deines",
+      "licence": "Pexels License",
+      "approvalStatus": "approved_by_owner",
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
+    },
+    {
+      "slot": "service: pool-service; detail 'Swimming pool'",
+      "files": "public/images/services-page/pool-service-card-<320|480|640>.webp",
+      "crop": "as above; 5:3 on the detail tile below 640 px, 12:5 from 640 px",
+      "loading": "lazy; box reserved by its frame",
+      "altText": "",
+      "sourceRecord": "docs/imagery/services-page-imagery-manifest.json, asset pool-service",
+      "source": "Pexels",
+      "creator": "An Flamand",
+      "licence": "Pexels License",
+      "approvalStatus": "approved_by_owner",
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
+    },
+    {
+      "slot": "service: handyman",
+      "files": "public/images/services-page/handyman-card-<320|480|640>.webp",
+      "crop": "as above",
+      "loading": "lazy; box reserved by its frame",
+      "altText": "",
+      "sourceRecord": "docs/imagery/services-page-imagery-manifest.json, asset handyman",
+      "source": "Pexels",
+      "creator": "Bidvine",
+      "licence": "Pexels License",
+      "approvalStatus": "approved_by_owner",
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
+    },
+    {
+      "slot": "service: pressure-washing; benefit 'Plan one-time projects'",
+      "files": "public/images/find-a-pro/tile-pressure-washing-tile-<320|480|720>.webp",
+      "crop": "3:2 source at 16:9 (card), 4:3 (plan, review), 6:5 (benefit)",
+      "loading": "lazy; box reserved by its frame",
+      "altText": "",
+      "sourceRecord": "docs/imagery/find-a-pro-imagery-manifest.json, asset tile-pressure-washing",
+      "source": "Higgsfield (AI-generated)",
+      "licence": "Higgsfield terms as recorded in the source manifest; AI-generated",
+      "approvalStatus": "approved_by_owner",
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)",
+      "note": "Approved by the owner on 2026-12-25 for /providers only. This new placement was approved by the owner on 2026-12-26."
+    },
+    {
+      "slot": "service: ac-maintenance",
+      "files": "public/images/services-page/category-hvac-mechanical-card-*.webp",
+      "crop": "category crop at 16:9 (card), 4:3 (plan, review)",
+      "loading": "lazy; box reserved by its frame",
+      "altText": "",
+      "sourceRecord": "docs/imagery/services-page-imagery-manifest.json, asset category-hvac-mechanical",
+      "source": "Unsplash",
+      "creator": "Lisa Anna",
+      "licence": "Unsplash License",
+      "approvalStatus": "approved_by_owner",
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)",
+      "note": "A room with a wall air-conditioning unit, used here for one service, not a category."
+    },
+    {
+      "slot": "detail 'Lawn & garden'",
+      "files": "public/images/services-page/category-lawn-landscape-card-*.webp",
+      "crop": "5:3 on the detail tile below 640 px, 12:5 from 640 px",
+      "loading": "lazy; box reserved by its frame",
+      "altText": "",
+      "sourceRecord": "docs/imagery/services-page-imagery-manifest.json, asset category-lawn-landscape",
+      "source": "Unsplash",
+      "creator": "Tessa Edmiston",
+      "licence": "Unsplash License",
+      "approvalStatus": "approved_by_owner",
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
+    },
+    {
+      "slot": "detail 'Indoor living'; benefit 'Understand your costs'",
+      "files": "public/images/services-page/category-cleaning-card-*.webp",
+      "crop": "5:3 on the detail tile below 640 px, 12:5 from 640 px; 6:5 on the benefit",
+      "loading": "lazy; box reserved by its frame",
+      "altText": "",
+      "sourceRecord": "docs/imagery/services-page-imagery-manifest.json, asset category-cleaning",
+      "source": "Unsplash",
+      "creator": "Bailey Alexander",
+      "licence": "Unsplash License",
+      "approvalStatus": "approved_by_owner",
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
+    },
+    {
+      "slot": "detail 'Outdoor spaces'",
+      "files": "public/images/services-page/closing-home-banner-*.webp",
+      "crop": "5:3 on the detail tile below 640 px, 12:5 from 640 px",
+      "loading": "lazy; box reserved by its frame",
+      "altText": "",
+      "sourceRecord": "docs/imagery/services-page-imagery-manifest.json, asset closing-home",
+      "source": "Unsplash",
+      "creator": "Sean Foster",
+      "licence": "Unsplash License",
+      "approvalStatus": "approved_by_owner",
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner answer \"Approved.\" to PR #363, which listed these placements (governance/OWNER-APPROVALS.md)"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 **Owner instruction (Josh, 2026-12-07 ET):** shape and then build a dedicated Plan Builder page for public visitors, ready for when booking goes live; "Everything opens at once, go ahead and build it." The owner chose the plan-first workspace with the guided first screen from the design comparison in the same session.
 **Revision 1 (owner instruction, 2026-12-07 ET):** link the page from the header, turn the homepage builder section into a callout to it, use the cream ground, and add the page to the analytics page list (§8).
+**Later change (2026-12-26):** the page's layout and flow were redesigned as Plan Builder 2.0, Concept C+ (TRACE-214, provisional): [`PLAN-BUILDER-C-PLUS.md`](PLAN-BUILDER-C-PLUS.md). The contract in §2 to §4 below still governs; §1's description of the screen is historical.
 **Status:** implemented on branch `claude/cool-dijkstra-j8mfe0` for Codex review. No migration, hosted action, merge or deploy. Public booking is **not** opened by this change (§4).
 
 ## 1. What was built

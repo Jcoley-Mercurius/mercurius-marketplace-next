@@ -1,3 +1,11 @@
+# Plan Builder 2.0, Concept C+ (TRACE-214, provisional) — 2026-12-26
+
+- **Base:** `main` `f4ac6e7` (PR #362, white-first public surfaces, TRACE-213). Branch `claude/magical-pasteur-oyk3nf`, PR #363. No migration, no dependency change.
+- **Done:** `/plan-builder` rebuilt as welcome, optional guide, suggestions, studio and review on the unchanged TRACE-165 contract. [Record](../../governance/PLAN-BUILDER-C-PLUS.md) (acceptance mapping, deviations D-1 to D-14), [captures](evidence/trace214-plan-builder-c-plus/), [imagery manifest](../imagery/plan-builder-imagery-manifest.json).
+- **Evidence:** 31 unit and 22 browser tests for the page; 474 browser tests across the neighbouring public, early-access and request specs; `npm run check` passes with the synthetic values from `playwright.config.ts` (it stops at `build` without them in a container that has no `.env.local`).
+- **Owner:** approved the built page, the image placements and the wording in D-4 and D-14 on 2026-12-26 and asked for the merge of PR #363 once CI is green.
+- **Open:** Codex exact-commit review and trace number confirmation, owed after release. Not checked: screen reader, real phone, Safari, Firefox, admitted mixed plan through `/request` (A21).
+
 # White-first public surfaces (TRACE-213, provisional) — 2026-12-26
 
 - **Base:** `main` `7c39592` (PR #359, Find a Pro early access links, TRACE-212).
