@@ -1,10 +1,16 @@
-# Early access page, A+ Premium Welcome (TRACE-207, provisional) — 2026-12-26
+# Early access page, A+ Premium Welcome (TRACE-208, provisional) — 2026-12-26
 
 - **Base:** branch `claude/vigilant-fermi-gvz00e` from `main` `3ce0d66` (#353 merge). Presentation and interaction of `/early-access` only; no migration.
 - **Done:** white split page, photo shortcuts for active catalog services, in-form full catalog with search, selected summary, one "What happens next", in-place confirmed-save result. Record, mapping, deviations and evidence: [record](../../governance/EARLY-ACCESS-PAGE-A-PLUS.md).
 - **Images:** none added. The `/homeowners` hero and the four `/services` featured photos are reused; the owner approved their use on this route on 2026-12-26 ([manifest](../imagery/early-access-imagery-manifest.json)).
 - **For Codex:** confirm the trace number; `ServiceInterestPicker` now calls shared functions in `src/lib/interestSelection.ts` (markup unchanged); `surface-pure-white` overrides two tokens under this route's `<main>` in the light theme; inbound service context is no longer applied over a choice made before the catalog arrived.
 - **Open:** draft PR, not merged. Founder visual acceptance; D-1 to D-14 in the record; Safari, Firefox, screen reader, physical phone and dark rendering not checked.
+# Service detail pages, Wave 2 (TRACE-207, provisional) — 2026-12-26
+
+- **Base:** `main` `3ce0d66`; draft PR, not merged. Display and discovery only; no migration.
+- **Done:** `deep-cleaning`, `window-cleaning`, `move-in-cleaning`, `gutter-cleaning` added to the reviewed registry (eight pages); related tiles show each service's state from the page's catalog read; footer and homeowner mosaic link to reviewed pages. [Record](../../governance/SERVICE-DETAIL-PAGES-WAVE-2.md), [evidence register](evidence/trace207-service-detail-wave2/WAVE-2-WORKFLOW-EVIDENCE.md).
+- **Images:** eight generated with Higgsfield on the owner's go-ahead (2026-12-26), pending owner review ([manifest](../imagery/service-detail-imagery-manifest.json)).
+- **Open:** Codex exact-commit review and trace number; owner approval of copy and photos; the monthly rate wording (W-5) and fixed footer links (W-6); founder acceptance before merge (merge releases, DEC-2026-037).
 
 # Service detail pages (TRACE-205, provisional) — 2026-12-25
 

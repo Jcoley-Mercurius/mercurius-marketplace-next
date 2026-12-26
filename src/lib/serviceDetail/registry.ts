@@ -1,4 +1,4 @@
-// TRACE-205: the reviewed editorial content of the public service pages (/services/<id>).
+// TRACE-205, extended by TRACE-207 (Wave 2): the reviewed editorial content of the public service pages (/services/<id>).
 //
 // A service has a page only when it has an entry here. Each entry is written and reviewed for that
 // service; nothing is generated from the catalog. No price, rate, provider, count or availability
@@ -6,7 +6,7 @@
 // time (model.ts, ServiceLive.tsx, ServiceProviders.tsx). Sources for each claim are listed in
 // governance/SERVICE-DETAIL-PAGES.md §2.
 
-export const SERVICE_DETAIL_IDS = ["lawn-mowing", "house-cleaning", "pool-service", "handyman"] as const;
+export const SERVICE_DETAIL_IDS = ["lawn-mowing", "house-cleaning", "pool-service", "handyman", "deep-cleaning", "window-cleaning", "move-in-cleaning", "gutter-cleaning"] as const;
 export type ServiceDetailId = (typeof SERVICE_DETAIL_IDS)[number];
 
 export type DetailPhoto = {
@@ -18,7 +18,7 @@ export type DetailPhoto = {
   alt: string;
 };
 
-export type FactorIcon = "size" | "frequency" | "condition" | "scope" | "equipment" | "access";
+export type FactorIcon = "size" | "frequency" | "condition" | "scope" | "equipment" | "access" | "windows" | "height";
 
 export type ServiceDetailEntry = {
   id: ServiceDetailId;
@@ -56,10 +56,15 @@ const DETAIL = "service-detail";
  * Photos made for the related-service tiles of these pages, by catalog id. A service without one
  * here falls back to its reviewed illustrative photo (serviceImagery.ts); with neither, no tile.
  */
-export const RELATED_TILE_PHOTOS: Readonly<Record<string, DetailPhoto>> = Object.fromEntries(
-  ["lawn-fertilization", "shrub-hedge-trimming", "mulching-bed-care", "deep-cleaning", "window-cleaning", "move-in-cleaning"]
-    .map((id) => [id, photo(DETAIL, id, "tile", [480, 720, 960], 3 / 2)]),
-);
+export const RELATED_TILE_PHOTOS: Readonly<Record<string, DetailPhoto>> = {
+  ...Object.fromEntries(
+    ["lawn-fertilization", "shrub-hedge-trimming", "mulching-bed-care", "deep-cleaning", "window-cleaning", "move-in-cleaning"]
+      .map((id) => [id, photo(DETAIL, id, "tile", [480, 720, 960], 3 / 2)]),
+  ),
+  // The same photo as that service's own page, so a tile and its destination match.
+  ...Object.fromEntries(["house-cleaning", "pool-service", "gutter-cleaning"].map((id) => [id, photo(DETAIL, id, "hero", [640, 960, 1280], 3 / 2)])),
+  handyman: photo("homeowners", "mosaic-handyman", "tile", [480, 720, 960], 3 / 2),
+};
 
 const INVITATION_ANSWER = "Booking is opening by invitation. Join early access with this service selected to show interest, and we’ll invite Lee County homeowners in stages as services are ready in their area. Joining does not create a request or a booking.";
 
@@ -194,6 +199,138 @@ export const SERVICE_DETAIL_REGISTRY: Readonly<Record<ServiceDetailId, ServiceDe
     photos: {
       hero: photo("homeowners", "mosaic-handyman", "tile", [480, 720, 960], 3 / 2, "A worker in a cap using a cordless drill to fix an outdoor wall lantern beside a front door."),
       closing: photo("services-page", "closing-home", "wide", [960, 1440, 1920], 2),
+    },
+  },
+  "deep-cleaning": {
+    id: "deep-cleaning",
+    noun: "deep cleaning",
+    headline: { lead: "A deeper clean. A", accent: "fresher home." },
+    intro: "Explore deep cleaning from local providers in Lee County.",
+    overview: {
+      title: "A more thorough clean for your home",
+      body: "Deep cleaning goes beyond routine upkeep, with more time on the areas and build-up a regular visit does not reach. What it covers varies by provider and is agreed with you before work begins.",
+      points: ["Closer attention to the areas you choose", "One-time or recurring visits, where a provider offers them", "Scope and price confirmed before work begins"],
+    },
+    related: ["house-cleaning", "move-in-cleaning", "window-cleaning"],
+    factors: [
+      { icon: "size", title: "Home size", body: "Square footage and the number of bedrooms and bathrooms." },
+      { icon: "condition", title: "Condition", body: "Heavier build-up and areas that need detailed work take more time." },
+      { icon: "scope", title: "Scope and add-ons", body: "The rooms and surfaces you choose, and any extra tasks you ask for." },
+    ],
+    providers: { title: "Explore local deep cleaning providers", intro: "Providers listed on Mercurius for deep cleaning. Open a profile to see what each one publishes." },
+    faqs: [
+      { question: "How is deep cleaning different from routine cleaning?", answer: "House cleaning is routine upkeep. Deep cleaning is a separate service for a more thorough clean, usually with more time on build-up and detailed areas. The provider confirms what a visit includes before work begins." },
+      { question: "What affects the starting rate?", answer: "The size of your home, its condition and the scope you choose. A published rate is a starting rate from an active provider package, and your price is confirmed before work begins." },
+      { question: "Can I ask for appliances or other extra tasks?", answer: "You can ask. Whether a task is included or priced separately depends on the provider, who confirms it with you before work begins." },
+      { question: "When can I book?", answer: INVITATION_ANSWER },
+    ],
+    closing: { title: "Ready for a deeper clean?" },
+    meta: {
+      title: "Deep cleaning in Lee County, Florida | Mercurius Marketplace",
+      description: "Deep cleaning from local providers in Lee County, Florida: what it covers, what affects the price, and listed providers. Booking opens by invitation.",
+    },
+    photos: {
+      hero: photo(DETAIL, "deep-cleaning", "hero", [640, 960, 1280], 3 / 2, "A cleaner in a grey polo, apron and gloves wiping a white kitchen counter with a blue cloth, a spray bottle beside her and palm trees beyond the window."),
+      closing: photo(DETAIL, "deep-cleaning", "closing", [960, 1440, 1920], 21 / 9),
+    },
+  },
+  "window-cleaning": {
+    id: "window-cleaning",
+    noun: "window cleaning",
+    headline: { lead: "Clearer windows.", accent: "Brighter spaces." },
+    intro: "Explore window cleaning from local providers in Lee County.",
+    overview: {
+      title: "Window cleaning for your home",
+      body: "Window cleaning covers the glass of your home, inside, outside or both, where a provider offers it. Access and scope vary from home to home, and screens or tracks are cleaned only when that is offered and agreed.",
+      points: ["Interior and exterior glass, where offered", "Screens and tracks only when agreed", "Scope and price confirmed before work begins"],
+    },
+    related: ["house-cleaning", "deep-cleaning", "gutter-cleaning"],
+    factors: [
+      { icon: "windows", title: "Window count and type", body: "How many windows and doors, and their size and style." },
+      { icon: "height", title: "Access and height", body: "Upper floors, landscaping and anything else that changes how the glass is reached." },
+      { icon: "condition", title: "Condition and extras", body: "Heavy soiling, and screens, tracks or other extras you agree with the provider." },
+    ],
+    providers: { title: "Explore local window cleaning providers", intro: "Providers listed on Mercurius for window cleaning. Open a profile to see what each one publishes." },
+    faqs: [
+      { question: "Can I ask for interior and exterior cleaning?", answer: "It depends on the provider. Some offer interior glass, exterior glass or both. The provider confirms what a visit covers before work begins." },
+      { question: "Are screens and tracks included?", answer: "Not always. Screens and tracks are cleaned only when a provider offers it and agrees it with you. Ask before work begins." },
+      { question: "How is access reflected in a quote?", answer: "Windows that are high or hard to reach take more time and equipment. A provider takes that into account when confirming your scope and price." },
+      { question: "When can I book?", answer: INVITATION_ANSWER },
+    ],
+    closing: { title: "Ready for brighter spaces?" },
+    meta: {
+      title: "Window cleaning in Lee County, Florida | Mercurius Marketplace",
+      description: "Window cleaning from local providers in Lee County, Florida: what affects a quote, starting rates where published, and listed providers. Booking opens by invitation.",
+    },
+    photos: {
+      hero: photo(DETAIL, "window-cleaning", "hero", [640, 960, 1280], 3 / 2, "A window cleaner in a dark polo drawing a squeegee across a floor-to-ceiling window from inside a bright living room, with palm trees and blue sky beyond the glass."),
+      closing: photo(DETAIL, "window-cleaning", "closing", [960, 1440, 1920], 21 / 9),
+    },
+  },
+  "move-in-cleaning": {
+    id: "move-in-cleaning",
+    noun: "move-in cleaning",
+    headline: { lead: "A fresh start for your", accent: "new home." },
+    intro: "Explore move-in cleaning from local providers in Lee County.",
+    overview: {
+      title: "Get your home ready for the next chapter",
+      body: "Move-in cleaning prepares a home before you settle in. Tell the provider whether the home is empty or furnished and which areas matter most; the scope and timing are agreed with you before work begins.",
+      points: ["Cleaning before you settle in", "Priority areas agreed with the provider", "Scope and price confirmed before work begins"],
+    },
+    related: ["house-cleaning", "deep-cleaning", "window-cleaning"],
+    factors: [
+      { icon: "size", title: "Home size and layout", body: "Square footage, the number of rooms and how the home is laid out." },
+      { icon: "condition", title: "Condition and occupancy", body: "The state the home was left in, and whether it is empty or furnished." },
+      { icon: "scope", title: "Scope and access", body: "The areas and tasks you ask for, and when the provider can get into the home." },
+    ],
+    providers: { title: "Explore local move-in cleaning providers", intro: "Providers listed on Mercurius for move-in cleaning. Open a profile to see what each one publishes." },
+    faqs: [
+      { question: "Does the home have to be empty?", answer: "No. An empty home is usually easier to clean, but a provider can tell you what is possible with furniture or boxes in place before confirming the scope." },
+      { question: "How does move-in cleaning differ from deep cleaning?", answer: "Both are more thorough than routine cleaning. Move-in cleaning is arranged around a move, often in an empty home. Deep cleaning is a separate service in the catalog for a home you already live in." },
+      { question: "Can I discuss timing around moving day?", answer: "Yes, with the provider. A date depends on their availability and on access to the home, and nothing is scheduled until it is confirmed with you." },
+      { question: "When can I book?", answer: INVITATION_ANSWER },
+    ],
+    closing: { title: "Ready to make yourself at home?" },
+    meta: {
+      title: "Move-in cleaning in Lee County, Florida | Mercurius Marketplace",
+      description: "Move-in cleaning from local providers in Lee County, Florida: preparing a home, what affects the price, and listed providers. Booking opens by invitation.",
+    },
+    photos: {
+      hero: photo(DETAIL, "move-in-cleaning", "hero", [640, 960, 1280], 3 / 2, "A cleaner in a grey polo wiping a kitchen counter in an unfurnished home, with stacked moving boxes and a sunlit empty room behind her."),
+      closing: photo(DETAIL, "move-in-cleaning", "closing", [960, 1440, 1920], 21 / 9),
+    },
+  },
+  "gutter-cleaning": {
+    id: "gutter-cleaning",
+    noun: "gutter cleaning",
+    headline: { lead: "Clear gutters. Better", accent: "peace of mind." },
+    intro: "Explore gutter cleaning from local providers in Lee County.",
+    overview: {
+      title: "Care for your home’s exterior",
+      body: "Gutter cleaning removes leaves and debris from gutters as part of routine exterior upkeep, where a provider offers it. Access and condition vary from home to home. Repairs, roof work and other extras are separate and confirmed with you first.",
+      points: ["Routine debris removal", "Extras confirmed separately", "Scope and price confirmed before work begins"],
+    },
+    related: ["handyman", "pool-service", "window-cleaning"],
+    factors: [
+      { icon: "size", title: "Gutter length and layout", body: "How much gutter there is and how it runs around the home." },
+      { icon: "height", title: "Height and access", body: "The height of the home and how the gutters can be reached." },
+      { icon: "condition", title: "Debris and condition", body: "How much debris has built up, and the state of the gutters." },
+    ],
+    providers: { title: "Explore local gutter cleaning providers", intro: "Providers listed on Mercurius for gutter cleaning. Open a profile to see what each one publishes." },
+    faqs: [
+      { question: "How do providers quote gutter cleaning?", answer: "A provider looks at the length and layout of the gutters, the height of the home, access and the amount of debris, then confirms your scope and price before work begins." },
+      { question: "Are repairs or downspouts included?", answer: "It varies by provider. Clearing downspouts, repairs and anything else beyond routine debris removal are confirmed with you, and may be priced separately, before work begins." },
+      { question: "What if my gutters are difficult to access?", answer: "Tell the provider about the height of the home and anything in the way. They decide how the work can be done and confirm whether they can take it on." },
+      { question: "When can I book?", answer: INVITATION_ANSWER },
+    ],
+    closing: { title: "Ready to care for your gutters?" },
+    meta: {
+      title: "Gutter cleaning in Lee County, Florida | Mercurius Marketplace",
+      description: "Gutter cleaning from local providers in Lee County, Florida: what affects a quote, starting rates where published, and listed providers. Booking opens by invitation.",
+    },
+    photos: {
+      hero: photo(DETAIL, "gutter-cleaning", "hero", [640, 960, 1280], 3 / 2, "A worker in a grey polo, cap and gloves standing on the ground and reaching a long pole brush up to the white gutter of a stucco home with a tile roof, palm trees behind."),
+      closing: photo(DETAIL, "gutter-cleaning", "closing", [960, 1440, 1920], 21 / 9),
     },
   },
 };

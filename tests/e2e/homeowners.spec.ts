@@ -55,17 +55,18 @@ test("actions keep their destinations", async ({ page }) => {
   await expect(tiles).toHaveCount(4);
   for (const [index, [label, id]] of [["Lawn Care", "lawn-mowing"], ["Pool Service", "pool-service"], ["House Cleaning", "house-cleaning"], ["Handyman", "handyman"]].entries()) {
     await expect(tiles.nth(index)).toContainText(label);
-    await expect(tiles.nth(index)).toHaveAttribute("href", `/services#service-${id}`);
+    await expect(tiles.nth(index)).toHaveAttribute("href", `/services/${id}`);
   }
   await expect(section(page, "A better way to care for your home.").getByRole("link", { name: "Join early access" })).toHaveAttribute("href", "/early-access");
   for (const path of ["/early-access", "/services", "/how-it-works"]) expect((await page.request.get(path)).status(), path).toBe(200);
 });
 
-test("a mosaic tile opens that service's row on /services", async ({ page }) => {
+test("a mosaic tile opens that service's page", async ({ page }) => {
   await open(page);
+  for (const id of ["lawn-mowing", "pool-service", "house-cleaning", "handyman"]) await expect(page.locator(`[data-mosaic-service="${id}"]`)).toHaveAttribute("href", `/services/${id}`);
   await section(page, "Featured services").getByRole("link", { name: /Pool Service/ }).click();
-  await expect(page).toHaveURL(/\/services#service-pool-service$/, { timeout: 15_000 });
-  await expect(page.locator("#service-pool-service")).toBeVisible();
+  await expect(page).toHaveURL(/\/services\/pool-service$/, { timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("pool");
 });
 
 test("the app preview is a labelled example that holds no control", async ({ page }) => {

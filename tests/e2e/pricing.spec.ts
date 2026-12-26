@@ -125,7 +125,13 @@ test("the route keeps its title, one h1, the heading order and one closing actio
   await expect(page.locator('a[href^="/request"]')).toHaveCount(0);
   await expect(page.getByRole("link", { name: /book|request service/i })).toHaveCount(0);
   const hrefs = await page.locator("a[href^='/']").evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")!.split("#")[0]))]);
-  for (const href of hrefs) expect((await page.request.get(href)).status(), href).toBe(200);
+  // The server reads the same catalog as this page's browser read, so a service page it links to exists.
+  await page.request.get("http://127.0.0.1:55831/__fixture/public-catalog?source=pricing");
+  try {
+    for (const href of hrefs) expect((await page.request.get(href)).status(), href).toBe(200);
+  } finally {
+    await page.request.get("http://127.0.0.1:55831/__fixture/public-catalog?source=default");
+  }
 });
 
 test("totals reconcile with the catalog and each service reads as the catalog rules say", async ({ page }) => {
