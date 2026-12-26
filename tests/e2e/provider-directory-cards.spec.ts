@@ -675,7 +675,7 @@ test("the page has its own title, real destinations and the existing early-acces
   const main = page.locator("main");
   await expect(main.getByRole("link", { name: "How Mercurius works" })).toHaveAttribute("href", "/how-it-works");
   const closing = main.locator("section", { has: page.getByRole("heading", { name: "Booking is opening by invitation." }) });
-  // The address names a service here, so the early-access link carries it (TRACE-211).
+  // The address names a service here, so the early-access link carries it (TRACE-212).
   await expect(closing.getByRole("link", { name: "Join early access" })).toHaveAttribute("href", "/early-access?service=svc-lawn");
   await expect(main).not.toContainText(/Book now/i);
   // Generated images are captioned, and never sit on a provider's card.
@@ -777,7 +777,7 @@ test("the spotlight is absent when photos cannot be read or nobody qualifies", a
 });
 
 // ---------------------------------------------------------------------------------------------
-// Early access links carry the service in the address (TRACE-211)
+// Early access links carry the service in the address (TRACE-212)
 // ---------------------------------------------------------------------------------------------
 
 test("the page's early access links carry the service named in the address", async ({ page }) => {

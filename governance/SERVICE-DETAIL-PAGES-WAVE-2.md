@@ -31,7 +31,7 @@ The observation is the public `/services` page read as a signed-out visitor (no 
 
 ## 3. Images
 
-The owner authorised generation on 2026-12-26 in answer to the implementer's question. Ten images were generated with Higgsfield; eight are used (hero and closing per service), two first attempts were replaced. Job ids, models, source hashes and status: `docs/imagery/service-detail-imagery-manifest.json`. All eight are AI-generated, captioned "Representative image" and **pending owner review**; contact sheet: `docs/agent/evidence/trace207-service-detail-wave2/contact-sheet-production-photos.jpg`. Licence basis: the owner's statement of 2026-12-26 that the Higgsfield terms allow website use, not verified by the implementer. Related tiles reuse approved photos: the House Cleaning and Pool Service heroes, the homeowner mosaic's Handyman photo, the existing Deep, Window and Move-In tiles, and the new Gutter Cleaning hero. The mock-up screenshots are not used. Largest file a page can request: hero 69 KB (1280 px), closing 272 KB (Gutter Cleaning, 1920 px).
+The owner authorised generation on 2026-12-26 in answer to the implementer's question. Ten images were generated with Higgsfield; eight are used (hero and closing per service), two first attempts were replaced. Job ids, models, source hashes and status: `docs/imagery/service-detail-imagery-manifest.json`. All eight are AI-generated, captioned "Representative image" and **approved by the owner on 2026-12-26 ("Wave 2 photos are approved too")**; contact sheet: `docs/agent/evidence/trace207-service-detail-wave2/contact-sheet-production-photos.jpg`. Licence basis: the owner's statement of 2026-12-26 that the Higgsfield terms allow website use, not verified by the implementer. Related tiles reuse approved photos: the House Cleaning and Pool Service heroes, the homeowner mosaic's Handyman photo, the existing Deep, Window and Move-In tiles, and the new Gutter Cleaning hero. The mock-up screenshots are not used. Largest file a page can request: hero 69 KB (1280 px), closing 272 KB (Gutter Cleaning, 1920 px).
 
 ## 4. Deviations and decisions for review
 
@@ -40,7 +40,7 @@ The owner authorised generation on 2026-12-26 in answer to the implementer's que
 | W-1 | Trace number is provisional. |
 | W-2 | The mock-ups show three questions, check-mark points and a coral rule under headings; the pages keep the master template's four questions, coral-ruled points and heading style, as the prompt directs. |
 | W-3 | Copy is new wording from the prompt's direction and needs owner approval. |
-| W-4 | The eight photos need owner approval. The gutter hero shows a worker on the ground with a pole brush; the roofline and gutter were checked by eye only. |
+| W-4 | The eight photos were **approved by the owner on 2026-12-26 ("Wave 2 photos are approved too")**. The gutter hero shows a worker on the ground with a pole brush; the roofline and gutter were checked by eye only. |
 | W-5 | Recurring wording was inspected, not changed. `/pricing` and the service page show a monthly-cadence rate as "/month"; a provider card shows the same rate as "monthly, per visit" (`providerProfile/model.ts`: recurring prices are billed per visit). The amount is the same either way, so this is a wording difference, not a wrong figure. Aligning it changes money wording on `/pricing`, `/services` and their tests, so it is left for an owner decision. |
 | W-6 | The footer and mosaic links are fixed addresses. If one of those four services is later confirmed inactive, its page is a 404 and these links would point to it until the registry or the links are changed. A catalog read on every page for the footer was not added. |
 | W-7 | Provider profile and directory links were audited: none means "learn about this service" as a separate navigation action, so none was changed. |
@@ -68,4 +68,4 @@ Synthetic fixtures only; no hosted read or write beyond the signed-out public ob
 
 ## 7. Open before release
 
-Codex exact-commit review and trace number; owner approval of copy (W-3) and photos (W-4); decision on W-5 and W-6; founder acceptance of the rendered pages. Not checked: Safari, Firefox, screen reader, dark mode (the site is light-only), any hosted environment. Rollback: revert this change; no catalog or provider data is touched.
+Codex exact-commit review and trace number; owner approval of copy (W-3) (the photos, W-4, were approved 2026-12-26); decision on W-5 and W-6; founder acceptance of the rendered pages. Not checked: Safari, Firefox, screen reader, dark mode (the site is light-only), any hosted environment. Rollback: revert this change; no catalog or provider data is touched.

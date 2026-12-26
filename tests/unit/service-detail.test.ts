@@ -22,11 +22,11 @@ const service = (id: string, patch: Partial<Service> = {}): Service => ({
 const ready = (services: Service[]) => ({ loading: false, error: false, empty: false, services });
 
 describe("the registry", () => {
-  it("holds exactly the eight approved catalog ids: the featured services, then Wave 2", () => {
-    expect([...SERVICE_DETAIL_IDS]).toEqual(["lawn-mowing", "house-cleaning", "pool-service", "handyman", "deep-cleaning", "window-cleaning", "move-in-cleaning", "gutter-cleaning"]);
+  it("holds exactly the thirteen approved catalog ids: the featured services, then Wave 2, then Wave 3", () => {
+    expect([...SERVICE_DETAIL_IDS]).toEqual(["lawn-mowing", "house-cleaning", "pool-service", "handyman", "deep-cleaning", "window-cleaning", "move-in-cleaning", "gutter-cleaning", "lawn-fertilization", "shrub-hedge-trimming", "mulching-bed-care", "pest-control", "painting-interior"]);
     expect(SERVICE_DETAIL_IDS.slice(0, 4)).toEqual([...FEATURED_SERVICE_IDS]);
-    // Wave 3 and every other catalog service stay off the registry.
-    for (const id of ["lawn-fertilization", "shrub-hedge-trimming", "mulching-bed-care", "pest-control", "painting-interior", "plumbing-repair"]) expect(serviceDetailId(id)).toBeNull();
+    // Plumbing Repair (excluded from Wave 3) and every other catalog service stay off the registry.
+    for (const id of ["plumbing-repair", "tree-trimming", "irrigation-maintenance", "exterior-painting"]) expect(serviceDetailId(id)).toBeNull();
     expect(Object.keys(SERVICE_DETAIL_REGISTRY)).toEqual([...SERVICE_DETAIL_IDS]);
     const known = new Set(fallbackPublicCatalog().services.map((entry) => entry.id));
     for (const entry of entries) {
@@ -41,6 +41,11 @@ describe("the registry", () => {
     expect(headline("house-cleaning")).toBe("A cleaner home. More time for you.");
     expect(headline("pool-service")).toBe("A well-cared-for pool. More time to enjoy it.");
     expect(headline("handyman")).toBe("Get those home projects taken care of.");
+    expect(headline("lawn-fertilization")).toBe("A healthier lawn. A greener home.");
+    expect(headline("shrub-hedge-trimming")).toBe("Beautiful landscaping, thoughtfully maintained.");
+    expect(headline("mulching-bed-care")).toBe("Fresh beds. A more inviting home.");
+    expect(headline("pest-control")).toBe("More peace of mind at home.");
+    expect(headline("painting-interior")).toBe("A fresh look for the place you call home.");
   });
 
   it("gives every service its own complete, distinct content", () => {
@@ -88,7 +93,8 @@ describe("routing", () => {
     expect(serviceDetailHref("pool-service")).toBe("/services/pool-service");
     expect(serviceDetailHrefFor("handyman")).toBe("/services/handyman");
     expect(serviceDetailHrefFor("gutter-cleaning")).toBe("/services/gutter-cleaning");
-    expect(serviceDetailHrefFor("pest-control")).toBeNull();
+    expect(serviceDetailHrefFor("pest-control")).toBe("/services/pest-control");
+    expect(serviceDetailHrefFor("plumbing-repair")).toBeNull();
   });
 
   it("is not found for an unapproved id, whatever the catalog holds", () => {
@@ -105,7 +111,7 @@ describe("routing", () => {
     const page = resolveServiceDetail("pool-service", null);
     expect(page).toMatchObject({ status: "ready", catalog: "unavailable", name: "Pool Service" });
     // Only other reviewed pages are linked; a catalog row cannot be confirmed.
-    expect(page.status === "ready" && page.related.map(({ id, kind, href }) => ({ id, kind, href }))).toEqual([{ id: "lawn-mowing", kind: "page", href: "/services/lawn-mowing" }, { id: "gutter-cleaning", kind: "page", href: "/services/gutter-cleaning" }]);
+    expect(page.status === "ready" && page.related.map(({ id, kind, href }) => ({ id, kind, href }))).toEqual([{ id: "lawn-mowing", kind: "page", href: "/services/lawn-mowing" }, { id: "pest-control", kind: "page", href: "/services/pest-control" }, { id: "gutter-cleaning", kind: "page", href: "/services/gutter-cleaning" }]);
   });
 
   it("names the service as the catalog does and resolves related services from real catalog ids", () => {
@@ -113,7 +119,7 @@ describe("routing", () => {
     expect(page).toMatchObject({ status: "ready", catalog: "ready", name: "Pool Care" });
     expect(page.status === "ready" && page.related.map(({ id, kind, href }) => ({ id, kind, href }))).toEqual([
       { id: "lawn-mowing", kind: "page", href: "/services/lawn-mowing" },
-      { id: "pest-control", kind: "catalog_row", href: "/services#service-pest-control" },
+      { id: "pest-control", kind: "page", href: "/services/pest-control" },
       // gutter-cleaning is not active in this read, so it has no tile.
     ]);
     if (page.status === "ready") for (const related of page.related) expect(existsSync(`public${related.photo.src}`)).toBe(true);
