@@ -19,7 +19,8 @@
       "source": "Higgsfield (AI-generated), job 82bc0624-0476-42a0-95b8-26ab679f2f83",
       "licence": "Higgsfield terms for the owner's plan. Owner statement of 2026-12-26 (recorded for TRACE-205) that the terms allow website use; not independently verified by the implementer.",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_review"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner instruction in the implementation session: the reused images are approved for /early-access"
     },
     {
       "slot": "lawn-mowing",
@@ -32,7 +33,8 @@
       "creator": "Magic K",
       "licence": "Pexels License (verified 2026-11-24)",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_review"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner instruction in the implementation session: the reused images are approved for /early-access"
     },
     {
       "slot": "pool-service",
@@ -45,7 +47,8 @@
       "creator": "An Flamand",
       "licence": "Pexels License (verified 2026-11-24)",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_review"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner instruction in the implementation session: the reused images are approved for /early-access"
     },
     {
       "slot": "house-cleaning",
@@ -58,7 +61,8 @@
       "creator": "Jason Deines",
       "licence": "Pexels License (verified 2026-11-24)",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_review"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner instruction in the implementation session: the reused images are approved for /early-access"
     },
     {
       "slot": "handyman",
@@ -71,12 +75,12 @@
       "creator": "Bidvine",
       "licence": "Pexels License (verified 2026-11-24)",
       "approvalStatus": "approved_by_owner",
-      "newPlacementStatus": "pending_owner_review"
+      "newPlacementStatus": "approved_by_owner",
+      "newPlacementApproved": "2026-12-26, owner instruction in the implementation session: the reused images are approved for /early-access"
     }
   ],
   "openItems": [
-    "Owner to approve these five existing images in their new /early-access placement.",
-    "The hero is also the /homeowners hero. A distinct early-access hero would be a new image and needs the owner's instruction.",
+    "The hero is also the /homeowners hero; the owner approved that reuse on 2026-12-26.",
     "Higgsfield commercial-use terms rest on the owner's statement; the implementer has not read them."
   ]
 }

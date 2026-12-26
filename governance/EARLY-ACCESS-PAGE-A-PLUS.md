@@ -1,7 +1,7 @@
 # Early access page: "A+ — Premium Welcome" (TRACE-207, provisional) — 2026-12-26
 
 **Owner instruction (2026-12-25, Josh):** implement the approved A+ direction on `/early-access` from the supplied implementation prompt, design handoff (two reference boards, decision record, acceptance checklist, asset register): Concept A's premium welcome and two-column registration, Concept B's compact photo-led service shortcuts, the existing single-page flow, and the approved confirmed-save state. Draft PR for review; no merge, deployment or policy change.
-**Status:** implemented on branch `claude/vigilant-fermi-gvz00e`, not merged, not released. Independent Codex review, founder visual acceptance and the owner's image approval (§3) are open.
+**Status:** implemented on branch `claude/vigilant-fermi-gvz00e`, not merged, not released. Independent Codex review and founder visual acceptance are open. The owner approved the reused images for this route on 2026-12-26 (§3).
 **Scope:** presentation and interaction of one public route. No migration; no change to an API route, payload, validation rule, limit, consent wording, outcome mapping, analytics event, auth step, metadata, URL contract or any booking, invitation or admission rule.
 **Trace number:** TRACE-207 is the next free number (206 was taken by the Find a Pro slice, PR #352, while this was in review) and is provisional until Codex confirms it. No DEC number is taken: the handoff's local ids (EA-D01 to EA-D07) are the owner's approved decisions for this slice and are mapped in §2.
 **Supersedes:** the public-page composition in [HOMEOWNER-EARLY-ACCESS-EXPERIENCE](HOMEOWNER-EARLY-ACCESS-EXPERIENCE.md) §1 (cream surface, three facts, category-first picker) and its H1 and helper copy. Every other section of that record, [the reconciliation](HOMEOWNER-EARLY-ACCESS-RECONCILIATION.md), TRACE-102 and TRACE-103 stand.
@@ -60,7 +60,7 @@ The hero carries descriptive alt text and the caption "Representative image"; th
 | # | Item |
 |---|---|
 | D-1 | Trace number TRACE-207 is provisional. |
-| D-2 | **Images reused, new placement (owner).** All five are approved for other pages. Their use here needs the owner's approval, and the hero is the same image as the `/homeowners` hero. A distinct hero would be a new image and needs an instruction. |
+| D-2 | **Images reused, new placement (owner).** All five were approved for other pages; the hero is the same image as the `/homeowners` hero. **Approved by the owner for `/early-access` on 2026-12-26.** |
 | D-3 | **Shortcut photos are the reviewed stock crops**, not the boards' scenes: they show hands, a mower and a pool, with no identifiable worker, so they cannot be read as a Mercurius provider. |
 | D-4 | **Required markers** stay as the words "(required)" and "(optional)" in each label (the MDS form-field pattern and the existing accessible names), not the boards' red asterisks. |
 | D-5 | **Header** keeps the shared warm off-white token and its existing links ("More", "Sign In"); the boards draw a white header. A site-wide token change is a separate decision. |

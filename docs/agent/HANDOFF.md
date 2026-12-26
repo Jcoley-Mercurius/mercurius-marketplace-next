@@ -2,7 +2,7 @@
 
 - **Base:** branch `claude/vigilant-fermi-gvz00e` from `main` `3ce0d66` (#353 merge). Presentation and interaction of `/early-access` only; no migration.
 - **Done:** white split page, photo shortcuts for active catalog services, in-form full catalog with search, selected summary, one "What happens next", in-place confirmed-save result. Record, mapping, deviations and evidence: [record](../../governance/EARLY-ACCESS-PAGE-A-PLUS.md).
-- **Images:** none added. The `/homeowners` hero and the four `/services` featured photos are reused; the owner approves the new placement ([manifest](../imagery/early-access-imagery-manifest.json)).
+- **Images:** none added. The `/homeowners` hero and the four `/services` featured photos are reused; the owner approved their use on this route on 2026-12-26 ([manifest](../imagery/early-access-imagery-manifest.json)).
 - **For Codex:** confirm the trace number; `ServiceInterestPicker` now calls shared functions in `src/lib/interestSelection.ts` (markup unchanged); `surface-pure-white` overrides two tokens under this route's `<main>` in the light theme; inbound service context is no longer applied over a choice made before the catalog arrived.
 - **Open:** draft PR, not merged. Founder visual acceptance; D-1 to D-14 in the record; Safari, Firefox, screen reader, physical phone and dark rendering not checked.
 
