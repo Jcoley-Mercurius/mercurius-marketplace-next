@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   ALL_FILTER, RESULTS_PAGE, cardContextFor, categoriesWithProviders, directoryAddress, filterLabel, matchesSearch,
   pageSizeToReveal, providersForFilter, requestedFilter, resolveFilter, resultsSummary, sameFilter,
+  SPOTLIGHT_NOTE, spotlightCandidates, spotlightDay, spotlightFor, spotlightPhotoFor,
 } from "@/lib/findAPro/directory";
 import { EXPLORE_SERVICE_IDS, EXPLORE_SERVICE_PHOTOS, FIND_A_PRO_CLOSING_IMAGE, FIND_A_PRO_HERO_IMAGE, KNOW_YOUR_PRO_IMAGE } from "@/lib/findAPro/imagery";
 import { fetchPublicProviderServicePhotos } from "@/lib/providerProfile/publicMedia";
@@ -83,6 +84,55 @@ describe("the directory filter", () => {
     expect(pageSizeToReveal(12, 12)).toBe(24);
     expect(pageSizeToReveal(30, 12)).toBe(36);
     expect(pageSizeToReveal(5, 24)).toBe(24);
+  });
+});
+
+describe("the spotlight rotation (TRACE-208)", () => {
+  const photo = (serviceId: string, order = 0) => ({ service_ids: [serviceId], sort_order: order });
+  const listed = [
+    { id: "3", name: "cedar Repairs", bio: "We fix things.", services: ["handy"] },
+    { id: "1", name: "Alder Yard", bio: "Lawns since 2010.", services: ["lawn"] },
+    { id: "2", name: "Birch Pools", bio: "   ", services: ["pool"] },
+    { id: "4", name: "Dune Collective", bio: "Hello.", services: [] as string[] },
+    { id: "5", name: "Elm Outdoor", bio: "Hello.", services: ["lawn"] },
+  ];
+  const photos = new Map([
+    ["1", [photo("lawn")]], ["2", [photo("pool")]], ["3", [photo("handy", 2), photo("handy", 1)]],
+    ["4", [photo("lawn")]], ["5", [photo("pool")]],
+  ]);
+
+  it("takes only listed businesses with an introduction and a photo linked to a service they list, alphabetically", () => {
+    // Birch has a blank introduction; Dune lists nothing; Elm's photo is for a service it does not list.
+    expect(spotlightCandidates(listed, photos).map((item) => item.name)).toEqual(["Alder Yard", "cedar Repairs"]);
+    expect(spotlightCandidates(listed, null)).toEqual([]);
+    expect(spotlightPhotoFor(listed[0], photos.get("3"))?.sort_order).toBe(1);
+    expect(spotlightPhotoFor(listed[4], photos.get("5"))).toBeNull();
+  });
+
+  it("gives each candidate one day in turn and nobody when none qualifies", () => {
+    const turn = (day: number) => spotlightFor(listed, photos, day)?.name;
+    expect([turn(20_000), turn(20_001), turn(20_002), turn(20_003)]).toEqual(["Alder Yard", "cedar Repairs", "Alder Yard", "cedar Repairs"]);
+    expect(turn(-1)).toBe("cedar Repairs");
+    expect(spotlightFor(listed, new Map(), 20_000)).toBeNull();
+    expect(spotlightFor(listed, null, 20_000)).toBeNull();
+    expect(spotlightFor(listed, photos, Number.NaN)).toBeNull();
+    // One candidate is simply shown every day; the label says "take turns", not "a different one".
+    expect(spotlightFor([listed[1]], photos, 20_000)?.name).toBe("Alder Yard");
+    expect(spotlightFor([listed[1]], photos, 20_001)?.name).toBe("Alder Yard");
+  });
+
+  it("changes at midnight in Lee County, not in UTC", () => {
+    const evening = spotlightDay(new Date("2026-03-11T03:30:00Z")); // 11:30 pm on the 10th, Eastern (daylight time)
+    const morning = spotlightDay(new Date("2026-03-11T04:30:00Z")); // 12:30 am on the 11th, Eastern (daylight time)
+    expect(morning - evening).toBe(1);
+    expect(spotlightDay(new Date("2026-03-11T16:00:00Z"))).toBe(morning);
+  });
+
+  it("says how the business was chosen and claims nothing else", () => {
+    expect(SPOTLIGHT_NOTE).toBe("Listed businesses with an introduction and a photo of their work take turns here, one a day, in alphabetical order. Not a ranking, a recommendation or a paid placement.");
+    const component = read("src/components/find-a-pro/ProviderSpotlight.tsx").replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
+    expect(component).toContain("{SPOTLIGHT_NOTE}");
+    expect(component).not.toMatch(/featured|sponsored|top[- ]rated|recommended|verified|book now|\bstars?\b/i);
   });
 });
 
@@ -179,9 +229,8 @@ describe("/providers claims and boundaries", () => {
     expect(directory.match(/supabase\.(from|rpc)\(/g)).toHaveLength(3);
   });
 
-  it("ships no ZIP field, no spotlight and no booking, rating or guarantee claim", () => {
+  it("ships no ZIP field and no booking, rating or guarantee claim", () => {
     expect(copy).not.toMatch(/zip/i);
-    expect(page).not.toMatch(/import .*ProviderSpotlight/);
     expect(copy).not.toMatch(/book now|guarantee|top[- ]rated|best pro|sponsored|featured|verified pro|\bstars?\b/i);
     expect(component("GetToKnowYourPro")).toContain("Providers apply with license, insurance, and background-check documentation that Mercurius reviews before they join the network.");
   });

@@ -1,9 +1,16 @@
 # Service detail pages, Wave 3 (TRACE-210, provisional) — 2026-12-26
 
-- **Base:** `main` `e015890` (after Wave 2, #354); draft PR, not merged. Display and discovery only; no migration.
+- **Base:** `main` `e015890` (after Wave 2, #354), with `main` `e6da4cf` (Spotlight, #355) merged in; draft PR, not merged. Display and discovery only; no migration.
 - **Done:** `lawn-fertilization`, `shrub-hedge-trimming`, `mulching-bed-care`, `pest-control`, `painting-interior` added to the reviewed registry (thirteen pages); five incoming related links upgraded; long headline accents wrap. [Record](../../governance/SERVICE-DETAIL-PAGES-WAVE-3.md), [evidence register](evidence/trace210-service-detail-wave3/WAVE-3-WORKFLOW-EVIDENCE.md), [asset matrix](evidence/trace210-service-detail-wave3/ASSET-READINESS-MATRIX.csv).
 - **Images:** 25 placements: 15 reuse existing photos, 10 generated with Higgsfield on the owner's instruction, pending owner review ([manifest](../imagery/service-detail-imagery-manifest.json)).
 - **Open:** Codex exact-commit review and trace number; owner approval of copy and photos; founder acceptance and separate release authorisation (merge releases, DEC-2026-037).
+
+# Find a Pro spotlight (TRACE-208, provisional) — 2026-12-26
+
+- **Base:** branch `claude/dazzling-franklin-sfomdx` restarted from `main` `149e550` (PR #352, TRACE-206, merged and deployed 2026-12-26).
+- **Done:** "Discover local businesses" on `/providers` under the owner-approved daily alphabetical rotation. Rule, label, limits and evidence: [record §7](../../governance/FIND-A-PRO-C-PLUS.md).
+- **For Codex:** confirm the trace number; the modulo rule shifts turns when the candidate list changes; day boundary is America/New_York.
+- **Open:** ZIP matching stays a follow-up with no specification started; site-wide white tokens are a separate slice; the January 4 launch experience audit named by the owner was not found in the repository; live acceptance of TRACE-206 (Hermes) not recorded. Not merged.
 
 # Service detail pages, Wave 2 (TRACE-207, provisional) — 2026-12-26
 
