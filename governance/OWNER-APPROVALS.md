@@ -24,6 +24,15 @@ Recorded from the handoff package the owner supplied with the implementation ins
 Covered: the composition, section order, copy direction and the ten images in their fourteen placements, as recorded in [`docs/imagery/home-imagery-manifest.json`](../docs/imagery/home-imagery-manifest.json) and [the record](HOMEPAGE-B-PLUS.md).
 
 Not covered, and still open: release of the implemented page; the area wording the page uses in place of the visuals' two-city wording (record D-1); commercial-use entitlement for the nine generated images; the full-resolution Cape Coral original and its source-page confirmation; the two 766 px photos on high-density tablets. The images remain representative; this approval does not allow them to be presented as a Mercurius provider, customer, home or completed job.
+## Plan Builder 2.0, Concept C+ direction — 2026-12-26
+
+Recorded from the implementation handoff the owner supplied in the implementation conversation (TRACE-214, provisional), and from the owner's instruction there, verbatim: "Please follow the implementation prompt."
+
+The handoff states, verbatim: "**Owner decision:** Approved (Josh Coley, December 26, 2026 ET)." and "**Approved experience direction:** Josh Coley, December 26, 2026 (ET)." It approves the Concept C+ consumer experience for `/plan-builder` (welcome, optional guided discovery, recommendation review, studio, review, mobile views) with the supplied prototype as the visual and interaction reference, and asks for one reviewable draft PR.
+
+Not covered: merge, deployment, opening booking, any hosted change, the finished page's visual acceptance, the implementer's wording choices and deviations (`governance/PLAN-BUILDER-C-PLUS.md` §4), and the new image placements, which are recorded as pending in [`docs/imagery/plan-builder-imagery-manifest.json`](../docs/imagery/plan-builder-imagery-manifest.json). The implementer has the handoff's text only; it did not witness the approval being given.
+
+**Built page, images, wording and merge (2026-12-26).** Shown PR #363 with four items listed as needing the owner's word (the two image placements: the AI-generated pressure-washing tile outside Find a Pro and the HVAC category photo for A/C Maintenance; the wording "$80.00 for 2 visits" and the suggestion reason sentences; visual acceptance of the built page from the captures in `docs/agent/evidence/trace214-plan-builder-c-plus/`; and the provisional trace number), the owner answered, verbatim: "Approved. Yes please watch PR and merge once green." This approves the image placements in [`docs/imagery/plan-builder-imagery-manifest.json`](../docs/imagery/plan-builder-imagery-manifest.json), the wording in deviations D-4 and D-14, and the built page as captured, and instructs the merge of PR #363 once CI is green. The answer names no trace number, so TRACE-214 stays provisional. Released on the owner's instruction without the Codex exact-commit review, which is owed after release. Not approved: opening booking or any hosted change.
 
 ## Early access reused images — 2026-12-26
 

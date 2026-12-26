@@ -3,8 +3,8 @@
 **Owner instruction (2026-12-26, Josh):** implement the founder-approved B+ home page on `/` from the supplied implementation prompt and handoff package (two canonical visuals, composition specification, ten approved images, placement register, QA matrix).
 **Status:** implemented on branch `claude/festive-ritchie-wodjsn` as a **draft** pull request. **REVIEW REQUIRED** — not approved for release. Open gates are in §7. Not merged; merging to `main` releases (DEC-2026-037).
 **Scope:** presentation, composition and discovery on one public route. No migration; no change to an API route, RPC, RLS policy, catalog rule, admission rule, price, fee, promotion, matching, payout, spotlight selection rule, analytics event, consent behaviour, shared header, shared footer or any other route.
-**Trace number:** TRACE-215 is the next free number (TRACE-214 is taken by the open Plan Builder 2.0 draft, PR #363) and is provisional until Codex confirms it. No DEC number is taken: the handoff's local ids (HP2-D01, HP2-D02, HP2-R01 to R10) are the owner's decisions and requirements for this slice.
-**Base:** `main` `f4ac6e7717c8f4d0130e36bde0b0f33f6d2d6348` (PR #362, TRACE-213).
+**Trace number:** TRACE-215 is the next free number (TRACE-214 is taken by Plan Builder 2.0, PR #363) and is provisional until Codex confirms it. No DEC number is taken: the handoff's local ids (HP2-D01, HP2-D02, HP2-R01 to R10) are the owner's decisions and requirements for this slice.
+**Base:** `main` `f4ac6e7717c8f4d0130e36bde0b0f33f6d2d6348` (PR #362, TRACE-213), with `main` `e1a5934` (PR #363, Plan Builder 2.0, TRACE-214) merged in afterwards. Captures and the performance comparison were taken before that merge; `npm run check` and the home, Plan Builder, early-access and white-surface browser suites were re-run after it.
 **Supersedes:** the previous composition of `/` (hero, how-it-works steps, problem/solution, trust positioning, plan callout, spotlight cards, closing band). The handoff package, its mockups and its history are not committed (handoff README).
 
 ## 1. What changed
@@ -104,7 +104,7 @@ Open gates:
 - **G-3:** accept the two 766×510 photos as measured, or approve same-direction higher-resolution replacements.
 - **G-4:** owner decision on D-1; acceptance of D-2 to D-8.
 - **G-5:** Codex exact-commit review and trace number confirmation.
-- **G-6:** owner release acceptance, separately. PR #363 (TRACE-214) touches the same governance files and `tests/e2e/plan-builder.spec.ts`; whichever merges second must reconcile them.
+- **G-6:** owner release acceptance, separately. PR #363 (TRACE-214) merged first; its records and the Plan Builder test are reconciled in this branch.
 
 ## 8. Evidence
 

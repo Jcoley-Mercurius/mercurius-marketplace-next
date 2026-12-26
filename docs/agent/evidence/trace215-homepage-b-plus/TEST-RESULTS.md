@@ -29,3 +29,12 @@ None is on `/` or in a file this change touches.
 ## Not run
 
 Safari, Firefox, a screen reader, a physical phone, manual 200%/400% zoom, `npm run test:db`, `npm run test:error-reporting`, CI (runs on the pull request).
+
+## After merging `main` `e1a5934` (PR #363, Plan Builder 2.0)
+
+| Command | Result |
+|---|---|
+| `npm run check` (same synthetic variables) | exit 0: secret scan passed; lint 0 errors, 7 warnings; typecheck clean; unit 127 files, 2,432 tests passed; build succeeded |
+| `npx playwright test home.spec.ts plan-builder.spec.ts early-access.spec.ts public-white-surfaces.spec.ts light-only.spec.ts` | 167 passed |
+
+The whole browser suite and the analytics lane were not re-run after the merge; CI runs them on the pull request.

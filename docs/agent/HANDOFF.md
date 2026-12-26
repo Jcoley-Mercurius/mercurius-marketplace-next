@@ -4,7 +4,14 @@
 - **Done:** the nine approved sections, service tiles from the `/services` featured rules, static Plan Builder gateway, provider rows under the unchanged spotlight selection, ten approved images. [Record](../../governance/HOMEPAGE-B-PLUS.md), [evidence](evidence/trace215-homepage-b-plus/), [manifest](../imagery/home-imagery-manifest.json).
 - **REVIEW REQUIRED, not for release:** the Cape Coral photo is built from the 1000 px preview (original not retrieved, source page unconfirmed); commercial use of the nine generated images is unconfirmed; the page says "Lee County" where the visuals say "Cape Coral & Fort Myers" (record D-1, owner decision).
 - **For Codex:** confirm the trace number; `/` is now rendered per request; the spotlight rows no longer read completed-job counts; six unused home components were removed.
-- **Found, not fixed:** Geist is downloaded but not applied on public pages (record §6). PR #363 (TRACE-214) touches the same governance files and `tests/e2e/plan-builder.spec.ts`.
+- **Found, not fixed:** Geist is downloaded but not applied on public pages (record §6). `main` `e1a5934` (#363, TRACE-214) is merged into the branch.
+# Plan Builder 2.0, Concept C+ (TRACE-214, provisional) — 2026-12-26
+
+- **Base:** `main` `f4ac6e7` (PR #362, white-first public surfaces, TRACE-213). Branch `claude/magical-pasteur-oyk3nf`, PR #363. No migration, no dependency change.
+- **Done:** `/plan-builder` rebuilt as welcome, optional guide, suggestions, studio and review on the unchanged TRACE-165 contract. [Record](../../governance/PLAN-BUILDER-C-PLUS.md) (acceptance mapping, deviations D-1 to D-14), [captures](evidence/trace214-plan-builder-c-plus/), [imagery manifest](../imagery/plan-builder-imagery-manifest.json).
+- **Evidence:** 31 unit and 22 browser tests for the page; 474 browser tests across the neighbouring public, early-access and request specs; `npm run check` passes with the synthetic values from `playwright.config.ts` (it stops at `build` without them in a container that has no `.env.local`).
+- **Owner:** approved the built page, the image placements and the wording in D-4 and D-14 on 2026-12-26 and asked for the merge of PR #363 once CI is green.
+- **Open:** Codex exact-commit review and trace number confirmation, owed after release. Not checked: screen reader, real phone, Safari, Firefox, admitted mixed plan through `/request` (A21).
 
 # White-first public surfaces (TRACE-213, provisional) — 2026-12-26
 
