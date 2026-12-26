@@ -51,7 +51,7 @@ const NegotiatedRatesSection = () => {
             className="text-lg text-muted-foreground"
           >
             When vetted vendors actively cover a service, we show their real package pricing. When they don&apos;t,
-            we say so clearly and let you ask us to source the right local pro.
+            we say so clearly, and you can join early access to show interest.
           </motion.p>
         </div>
 
@@ -118,7 +118,7 @@ const NegotiatedRatesSection = () => {
                 "Live prices come from active vendor packages",
                 "Quote-based work is labeled before you request it",
                 "No catalog estimate presented as current coverage",
-                "Uncovered services stay requestable",
+                "Unavailable services are labeled, with early access to show interest",
                 "If quality falls short, we work with the provider to make it right",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-sm text-foreground">
@@ -136,7 +136,7 @@ const NegotiatedRatesSection = () => {
             <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-3">How Launch Pricing Works</h3>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Coverage is growing service by service. We prioritize current vendor data, clear quote expectations,
-              and an honest sourcing path when a provider is not yet active.
+              and a plain “Not available yet in your area” when no provider is active.
             </p>
           </div>
 
@@ -158,10 +158,10 @@ const NegotiatedRatesSection = () => {
               },
               {
                 icon: Tag,
-                title: "Request Any Service",
-                desc: "If coverage is not live yet, submit your need and our team can source a qualified local pro.",
-                stat: "Still open",
-                statLabel: "interest and sourcing requests",
+                title: "Show Interest in Any Service",
+                desc: "If a service is not available yet in your area, join early access to show interest. A provider, a price or a date is not promised.",
+                stat: "Early access",
+                statLabel: "interest in unavailable services",
               },
             ].map((pillar, idx) => (
               <motion.div

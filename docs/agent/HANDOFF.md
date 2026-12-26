@@ -6,6 +6,13 @@
 - **Images:** 25 placements: 15 reuse existing photos, 10 generated with Higgsfield on the owner's instruction, owner-approved 2026-12-26 ([manifest](../imagery/service-detail-imagery-manifest.json)).
 - **Open:** held for Codex exact-commit review and trace number (owner instruction 2026-12-26; copy and photos are approved); founder acceptance and separate release authorisation (merge releases, DEC-2026-037).
 
+# Public wording fixes (TRACE-209, provisional) — 2026-12-26
+
+- **Base:** `main` `e6da4cf` (PR #355, spotlight TRACE-208, merged and deployed 2026-12-26).
+- **Done:** support hours, FAQ and service-area wording aligned to CFG-001/002/010/014; sourcing claims removed from the unrendered `NegotiatedRatesSection`. Copy only. Independent (not Codex) review of `514c103`: no blocking finding.
+- **Tracker:** [launch readiness findings](../../governance/LAUNCH-READINESS-FINDINGS.md); items 7–14 open. January 4 is a tentative readiness target, not a launch date.
+- **Next:** shared white-first public surfaces (separate slice, before-and-after captures for the founder). ZIP matching stays deferred.
+
 # Find a Pro spotlight (TRACE-208, provisional) — 2026-12-26
 
 - **Base:** branch `claude/dazzling-franklin-sfomdx` restarted from `main` `149e550` (PR #352, TRACE-206, merged and deployed 2026-12-26).

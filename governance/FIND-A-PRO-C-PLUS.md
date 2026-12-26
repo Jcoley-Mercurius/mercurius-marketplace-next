@@ -2,7 +2,7 @@
 
 **Owner instruction (2026-12-25):** implement the approved Find a Pro C+ full-page composition on `/providers` from the supplied handoff (mockup and implementation prompt), plan first, then build in slices; draft PR for Codex review and founder acceptance; no merge, deployment or launch-gate change.
 **Owner decisions on the plan (2026-12-25), verbatim:** "Yes, I approve the plan with the recommended 1, 2, and 4. And then for imagery, please use the Higgs field. And then with Higgs field, you can create any new images that you need. Please move forward with plan." The four numbered items are in §4.
-**Status:** TRACE-206 released: merged to `main` on 2026-12-26 as `149e550` (PR #352) on the owner's instruction, after the independent review in §6 (not a Codex review); the production deployment completed and the live page served the new title, headline and canonical link the same day. Live public acceptance (Hermes) is not recorded here. The spotlight (§7, TRACE-208) is a later, separate change.
+**Status:** TRACE-206 released: merged to `main` on 2026-12-26 as `149e550` (PR #352) on the owner's instruction, after the independent review in §6 (not a Codex review); the production deployment completed and the live page served the new title, headline and canonical link the same day. Live public acceptance (Hermes) is not recorded here. The spotlight (§7, TRACE-208) was released separately on 2026-12-26: PR #355 merged as `e6da4cf` on the owner's instruction after two independent reviews, CI green on the merged head, production deployment completed.
 
 ## 1. What changed
 

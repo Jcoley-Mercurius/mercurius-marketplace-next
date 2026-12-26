@@ -29,7 +29,7 @@ export function HomeownersHero() {
           </div>
           <p className="mt-6 flex max-w-xs items-start gap-2.5 text-base leading-snug text-foreground">
             <MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-commitment" />
-            Opening by invitation in Cape Coral &amp; Fort Myers.
+            Opening by invitation across Lee County, Florida.
           </p>
         </div>
         <div className="relative mb-6 aspect-[2/1] sm:mb-8 lg:absolute lg:inset-y-0 lg:right-0 lg:mb-0 lg:aspect-auto lg:w-[62%]">

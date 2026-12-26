@@ -9,7 +9,7 @@ import { MarketingShell } from "@/components/marketing/MarketingShell";
 
 export const metadata: Metadata = {
   title: "For homeowners | Mercurius Marketplace",
-  description: "Local professionals, coordinated home services and job updates in one place. Booking is opening by invitation in Cape Coral and Fort Myers, Florida.",
+  description: "Local professionals, coordinated home services and job updates in one place. Booking is opening by invitation across Lee County, Florida.",
 };
 
 // TRACE-201: the approved "A+ — Homeowner Lifestyle" composition. A server component with no
