@@ -28,7 +28,7 @@ Companion to the trace record (`governance/SERVICE-DETAIL-PAGES-WAVE-3.md`), fil
 | Design photo placements present | 25/25 | 25/25 |
 | Distinct logical photo keys | 19 | 19 files in use: 10 new, 9 reused |
 | Production photo placements verified | 0/25 | 25/25 load and are counted in a browser test; all 10 new photos owner-approved on 2026-12-26 |
-| Existing verified assets reused | Unknown | 9 photos across 15 placements (8 owner-approved; the Gutter Cleaning hero is still recorded as pending owner review from Wave 2) |
+| Existing verified assets reused | Unknown | 9 photos across 15 placements (all owner-approved; the Gutter Cleaning hero with the other Wave 2 photos on 2026-12-26) |
 | Newly created production assets | Unknown | 10 Higgsfield generations, 10 used, 0 regenerated |
 | Placements missing, wrong crop, broken or unapproved rights | Unknown | 0 missing or broken; rights rest on the owner's statement, not verified by the implementer |
 | Time from handoff to preflight; elapsed/active time | Unknown | Not tracked |

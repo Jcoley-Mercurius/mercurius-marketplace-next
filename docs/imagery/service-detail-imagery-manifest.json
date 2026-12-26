@@ -170,7 +170,7 @@
       "sourceDimensions": "2496x1664",
       "sourceSha256": "c0f8605a18995ca4ae470e4a1f5972355387cd611cb1e8d8865078cf5d6134b9",
       "crops": "3:2 [640,960,1280]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "deep-cleaning-closing",
@@ -184,7 +184,7 @@
       "sourceDimensions": "3061x1312",
       "sourceSha256": "b7d4cbf9bfa448e5aa832d4794456ceef98eaceb240fab262a571a4a370ec6e9",
       "crops": "21:9 [960,1440,1920]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "window-cleaning-hero",
@@ -198,7 +198,7 @@
       "sourceDimensions": "2496x1664",
       "sourceSha256": "705f67fb033a3909a12abd6d9f0d0ed7db481b3ea63f84a8331f9582b6f54ca9",
       "crops": "3:2 [640,960,1280]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "window-cleaning-closing",
@@ -212,7 +212,7 @@
       "sourceDimensions": "3061x1312",
       "sourceSha256": "141433636c059697681ff71fb0e493dab5f40d7803fc799d0fb7286b625821e2",
       "crops": "21:9 [960,1440,1920]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "move-in-cleaning-hero",
@@ -226,7 +226,7 @@
       "sourceDimensions": "2496x1664",
       "sourceSha256": "1274201650dca4580f61f6ab01191113aa5b6b376f8b701e616399a09455a589",
       "crops": "3:2 [640,960,1280]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "move-in-cleaning-closing",
@@ -240,7 +240,7 @@
       "sourceDimensions": "3061x1312",
       "sourceSha256": "3df90eebdeb91da3b062c4c58fbc3210724bfb158ed5aa81999064119f949393",
       "crops": "21:9 [960,1440,1920]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "gutter-cleaning-hero",
@@ -254,7 +254,7 @@
       "sourceDimensions": "2496x1664",
       "sourceSha256": "faf379a82756728633c100c3705730cb20d7c7c72fb0298600b5482051c9df04",
       "crops": "3:2 [640,960,1280]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "gutter-cleaning-closing",
@@ -268,7 +268,7 @@
       "sourceDimensions": "3061x1312",
       "sourceSha256": "98654648c8fe1b1f74dc970f7580973efe7fafc03d3b2e72b2b22b9ec081c9c9",
       "crops": "21:9 [960,1440,1920]",
-      "approvalStatus": "pending_owner_review"
+      "approvalStatus": "approved_by_owner"
     },
     {
       "key": "lawn-fertilization-hero",
@@ -501,7 +501,7 @@
       "gutter-cleaning-hero",
       "homeowners/mosaic-handyman-tile"
     ],
-    "approval": "The eight Wave 2 assets are pending owner review; contact sheet in docs/agent/evidence/trace207-service-detail-wave2/contact-sheet-production-photos.jpg.",
+    "approval": "The eight Wave 2 assets were approved by the owner on 2026-12-26 (owner message: 'Wave 2 photos are approved too'); contact sheet in docs/agent/evidence/trace207-service-detail-wave2/contact-sheet-production-photos.jpg.",
     "note": "The design handoff's mock-up screenshots are not used as assets."
   },
   "wave3": {
@@ -521,7 +521,7 @@
       "move-in-cleaning-tile"
     ],
     "placementMatrix": "docs/agent/evidence/trace210-service-detail-wave3/ASSET-READINESS-MATRIX.csv",
-    "approval": "The ten Wave 3 assets are pending owner review.",
+    "approval": "The ten Wave 3 assets were approved by the owner on 2026-12-26 (owner message: 'All 10 photos and copy approved').",
     "note": "The design handoff's mock-up screenshots are not used as assets."
   }
 }
