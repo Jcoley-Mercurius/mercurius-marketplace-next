@@ -1,7 +1,7 @@
 # Home page: "Homepage 2.0 — B+" (TRACE-215, provisional) — 2026-12-26
 
 **Owner instruction (2026-12-26, Josh):** implement the founder-approved B+ home page on `/` from the supplied implementation prompt and handoff package (two canonical visuals, composition specification, ten approved images, placement register, QA matrix).
-**Status:** implemented on branch `claude/festive-ritchie-wodjsn` as a **draft** pull request (#364). **REVIEW REQUIRED**: Codex review and the owner's separate release decision are owed (§7). Not merged; merging to `main` releases (DEC-2026-037).
+**Status:** implemented on branch `claude/festive-ritchie-wodjsn` as a **draft** pull request (#364). On 2026-12-26 the owner instructed the merge once CI is green ([OWNER-APPROVALS](OWNER-APPROVALS.md)); merging releases it (DEC-2026-037). The Codex exact-commit review and trace number confirmation are owed after release (§7). Not merged; merging to `main` releases (DEC-2026-037).
 **Scope:** presentation, composition and discovery on one public route. No migration; no change to an API route, RPC, RLS policy, catalog rule, admission rule, price, fee, promotion, matching, payout, spotlight selection rule, analytics event, consent behaviour, shared header, shared footer or any other route.
 **Trace number:** TRACE-215 is the next free number (TRACE-214 is taken by Plan Builder 2.0, PR #363) and is provisional until Codex confirms it. No DEC number is taken: the handoff's local ids (HP2-D01, HP2-D02, HP2-R01 to R10) are the owner's decisions and requirements for this slice.
 **Base:** `main` `f4ac6e7717c8f4d0130e36bde0b0f33f6d2d6348` (PR #362, TRACE-213), with `main` `e1a5934` (PR #363, Plan Builder 2.0, TRACE-214) merged in afterwards. Captures and the performance comparison were taken before that merge; `npm run check` and the home, Plan Builder, early-access and white-surface browser suites were re-run after it.
@@ -103,8 +103,8 @@ Open gates:
 - **G-2:** closed on the owner's statement of 2026-12-26.
 - **G-3:** closed; accepted as measured, 2026-12-26.
 - **G-4:** closed; the owner accepted D-1 to D-8 on 2026-12-26 (the reading of that statement is recorded in OWNER-APPROVALS).
-- **G-5:** Codex exact-commit review and trace number confirmation.
-- **G-6:** owner release acceptance, separately. PR #363 (TRACE-214) merged first; its records and the Plan Builder test are reconciled in this branch.
+- **G-5 (open):** Codex exact-commit review and trace number confirmation, owed after release on the owner's instruction.
+- **G-6:** closed; the owner instructed the merge once CI is green, 2026-12-26. PR #363 (TRACE-214) merged first; its records and the Plan Builder test are reconciled in this branch.
 
 ## 8. Evidence
 

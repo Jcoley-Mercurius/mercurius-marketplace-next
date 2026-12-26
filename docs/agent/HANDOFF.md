@@ -2,7 +2,7 @@
 
 - **Base:** `main` `f4ac6e7` (PR #362, TRACE-213); branch `claude/festive-ritchie-wodjsn`; draft PR. Presentation and discovery on `/` only; no migration.
 - **Done:** the nine approved sections, service tiles from the `/services` featured rules, static Plan Builder gateway, provider rows under the unchanged spotlight selection, ten approved images. [Record](../../governance/HOMEPAGE-B-PLUS.md), [evidence](evidence/trace215-homepage-b-plus/), [manifest](../imagery/home-imagery-manifest.json).
-- **REVIEW REQUIRED:** Codex review and the owner's release decision are owed. The Cape Coral photo is rebuilt from the owner-supplied 2576 px copy; source, author and licence confirmed. The owner accepted the other images, the two 766 px photos and deviations D-1 to D-8 on 2026-12-26.
+- **Release:** PR #364, merged to `main` on the owner's instruction of 2026-12-26 once CI is green (DEC-2026-037). Codex review and the trace number are owed after release; Safari, Firefox, screen reader and physical phone not checked. The Cape Coral photo is rebuilt from the owner-supplied 2576 px copy; source, author and licence confirmed. The owner accepted the other images, the two 766 px photos and deviations D-1 to D-8 on 2026-12-26.
 - **For Codex:** confirm the trace number; `/` is now rendered per request; the spotlight rows no longer read completed-job counts; six unused home components were removed.
 - **Found, not fixed:** Geist is downloaded but not applied on public pages (record §6). `main` `e1a5934` (#363, TRACE-214) is merged into the branch.
 # Plan Builder 2.0, Concept C+ (TRACE-214, provisional) — 2026-12-26
