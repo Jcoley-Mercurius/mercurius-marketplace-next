@@ -65,6 +65,12 @@ async function open(page: Page, setup: Setup) {
   });
   await page.goto(setup.path ?? "/services");
   await expect(page.getByRole("heading", { level: 1, name: "Explore home services in Lee County" })).toBeVisible();
+  // The heading is in the server's HTML, so it shows before the page is interactive. A step taken in
+  // that gap is not what a test here means to exercise, and one of them fails: an address fragment
+  // set after the framework has read the address but before the catalog mounts is erased when the
+  // framework restores the address it read, so the catalog opens the directory instead. The catalog
+  // says when it is interactive.
+  await expect(page.locator("[data-services-catalog]")).toHaveAttribute("data-services-catalog", "ready");
 }
 
 const catalog = (page: Page) => page.getByRole("region", { name: "All home services" });
