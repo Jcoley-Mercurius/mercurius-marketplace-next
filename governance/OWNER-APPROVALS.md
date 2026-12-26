@@ -13,6 +13,14 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Early access reused images — 2026-12-26
+
+Recorded from the owner's instruction in the implementation conversation for PR #356 (TRACE-208, provisional).
+
+**Verbatim:** "I approve the reused images for early access". This approves the five existing images in their `/early-access` placements as recorded in [`docs/imagery/early-access-imagery-manifest.json`](../docs/imagery/early-access-imagery-manifest.json): the `/homeowners` hero (also used on the confirmed-save result) and the four `/services` featured photos used as the Lawn Care, Pool Service, House Cleaning and Handyman shortcuts.
+
+Not covered: any other placement or new image, the page design itself (founder visual acceptance remains open), Codex review, and merge or release of PR #356. The images remain representative; this approval does not allow them to be presented as a Mercurius provider, customer, home or completed job.
+
 ## Public redesign surfaces, Find a Pro images and spotlight rule — 2026-12-26
 
 Recorded from the owner's instructions in the implementation conversation for PR #352 (TRACE-206, provisional).

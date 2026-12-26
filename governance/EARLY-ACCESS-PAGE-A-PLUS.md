@@ -60,7 +60,7 @@ The hero carries descriptive alt text and the caption "Representative image"; th
 | # | Item |
 |---|---|
 | D-1 | Trace number TRACE-208 is provisional. |
-| D-2 | **Images reused, new placement (owner).** All five were approved for other pages; the hero is the same image as the `/homeowners` hero. **Approved by the owner for `/early-access` on 2026-12-26.** |
+| D-2 | **Images reused, new placement (owner).** All five were approved for other pages; the hero is the same image as the `/homeowners` hero. **Approved by the owner for `/early-access` on 2026-12-26** ([OWNER-APPROVALS](OWNER-APPROVALS.md)). |
 | D-3 | **Shortcut photos are the reviewed stock crops**, not the boards' scenes: they show hands, a mower and a pool, with no identifiable worker, so they cannot be read as a Mercurius provider. |
 | D-4 | **Required markers** stay as the words "(required)" and "(optional)" in each label (the MDS form-field pattern and the existing accessible names), not the boards' red asterisks. |
 | D-5 | **Header** keeps the shared warm off-white token and its existing links ("More", "Sign In"); the boards draw a white header. A site-wide token change is a separate decision. |
