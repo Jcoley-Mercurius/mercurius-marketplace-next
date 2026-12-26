@@ -1,3 +1,9 @@
+# White-first public surfaces (TRACE-213, provisional) — 2026-12-26
+
+- **Base:** `main` `7c39592` (PR #359, Find a Pro early access links, TRACE-212).
+- **Done:** one scoped CSS rule makes light-theme public pages pure white. Record, founder decisions and captures: [record](../../governance/WHITE-FIRST-PUBLIC-SURFACES.md).
+- **Owner:** approved pure white site-wide on 2026-12-26 and asked for the merge once CI is green. The home page redesign runs in another session; its section bands turn white with this change. ZIP matching stays deferred.
+
 # Service detail pages, Wave 3 (TRACE-211, provisional) — 2026-12-26
 
 - **Base:** `main` `e015890` (after Wave 2, #354), with `main` `aeca2e6` (through Early Access, #356) merged in; PR #357, merged on the owner's release instruction of 2026-12-26. Display and discovery only; no migration.

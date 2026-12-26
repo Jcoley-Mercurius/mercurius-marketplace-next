@@ -92,7 +92,8 @@ Recorded from the founder's instruction of 2026-12-26 (`governance/OWNER-APPROVA
 - Do not use cream- or sage-dominant backgrounds on those pages.
 - Coral buttons are not required. Keep the approved button styles.
 - Use the full Mercurius palette (coral, deep slate, navy and sage) deliberately for accents, typography, hierarchy and emphasis. The contrast rules above still apply.
-- A page adopts white through a page-scoped surface (`.public-white`). Changing the site-wide `background` or `card` tokens, the shared header or footer, or the dark theme is a separate, separately reviewed slice.
+- **Shared rule (TRACE-213, owner-approved 2026-12-26):** in the light theme, any page that renders the public header (`header[data-public-header]`) resolves `background`, `card`, `warm-white`, `cream`, the hero wash and the cream, gray, mint and slate section bands to `#FFFFFF`. Sections are separated by borders, spacing, type and the navy and sage feature panels, not by tinted bands. Small tinted elements (chips, icon tiles, the sage feature card) remain as accents.
+- Signed-in portals do not render the public header and keep the site tokens. The dark theme's tokens are unchanged. The page-scoped `.public-white` class remains valid.
 
 ### 3.5 Spacing and density
 

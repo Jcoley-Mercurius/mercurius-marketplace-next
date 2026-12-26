@@ -343,12 +343,16 @@ test.describe("photo-led service selection (TRACE-210)", () => {
 });
 
 test.describe("A+ composition (TRACE-210)", () => {
-  test("light theme surfaces are pure white, on this route only", async ({ page }) => {
+  test("light theme surfaces are pure white, and signed-in style pages keep the site surfaces", async ({ page }) => {
     await open(page, { width: 1440 });
     const white = "rgb(255, 255, 255)";
     expect(await page.locator("main").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(white);
     expect(await page.locator("#early-access-form-heading").evaluate((el) => getComputedStyle(el.parentElement!).backgroundColor)).toBe(white);
+    // TRACE-213: every page with the public header is now white (owner-approved 2026-12-26), so
+    // the contrast case is a page without it.
     await page.goto("/homeowners");
+    expect(await page.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(white);
+    await page.goto("/login");
     expect(await page.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(white);
   });
 
