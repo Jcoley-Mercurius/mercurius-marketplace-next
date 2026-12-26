@@ -17,7 +17,7 @@ Fixed items were fixed on the owner's instruction (2026-12-26): "Fix the support
 | 9 | Recurring pricing units | Monthly shown as "/month" on Pricing and Services; other cadences are per visit; profiles say "monthly, per visit" | `src/lib/pricingPage/model.ts`, `src/lib/servicesPage/catalog.ts` | DEC-2026-048 | Open. Not verified that the hosted monthly figure is a per-visit amount |
 | 10 | Recurring pricing units | Plan builder words per-visit prices as "per week / per month" totals; four separate formatters | `src/components/planning/PlanBuilder.tsx` | DEC-2026-048 | Open |
 | 11 | Service counts | "Browse from 40+ home services" is hard-coded (seed catalogue plus migration: 49; hosted count not verified) | `src/components/home/HowItWorksSteps.tsx` | — | Open |
-| 12 | Early Access preselection | Three Find a Pro buttons do not pass the active service filter | `FindAProDirectory.tsx`, `FindAProClosing.tsx` | — | Open, low. Preselection works on every other entry point |
+| 12 | Early Access preselection | Three Find a Pro buttons do not pass the active service filter | `FindAProDirectory.tsx`, `FindAProClosing.tsx` | — | **Fixed** (TRACE-211): the closing, unavailable and growing-network links carry the service named in the address |
 | 13 | Accessibility tests | No automated axe or reflow check on `/contact`, `/faq`, `/terms`, `/privacy`, `/register`, `/login`, `/forgot-password` | `tests/e2e/light-only.spec.ts` | MDS §8 | Open |
 | 14 | Dead code | `MarketingCta` ("Get started today") has no importers | `src/components/marketing/MarketingShell.tsx` | — | Open, low |
 

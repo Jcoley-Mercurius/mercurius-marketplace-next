@@ -217,7 +217,10 @@ describe("/providers claims and boundaries", () => {
     expect(component("FindAProDirectory")).toContain("Find the right pro for your home.");
     expect(component("FindAProDirectory")).toContain("Discover local professionals, explore their work and find services that fit your needs.");
     expect(component("FindAProClosing")).toContain("Booking is opening by invitation.");
-    expect(component("FindAProClosing")).toContain("href={EARLY_ACCESS_PATH}");
+    // TRACE-211: the action is still the early-access link; it now carries the service in the address.
+    expect(component("FindAProClosing")).toContain("<EarlyAccessLink");
+    expect(read("src/components/find-a-pro/EarlyAccessLink.tsx")).toContain("earlyAccessHref([serviceId])");
+    expect(read("src/components/find-a-pro/EarlyAccessLink.tsx")).toContain("href={EARLY_ACCESS_PATH}");
     expect(component("FindAProClosing")).toContain("{EARLY_ACCESS_CTA}");
   });
 

@@ -675,7 +675,8 @@ test("the page has its own title, real destinations and the existing early-acces
   const main = page.locator("main");
   await expect(main.getByRole("link", { name: "How Mercurius works" })).toHaveAttribute("href", "/how-it-works");
   const closing = main.locator("section", { has: page.getByRole("heading", { name: "Booking is opening by invitation." }) });
-  await expect(closing.getByRole("link", { name: "Join early access" })).toHaveAttribute("href", "/early-access");
+  // The address names a service here, so the early-access link carries it (TRACE-211).
+  await expect(closing.getByRole("link", { name: "Join early access" })).toHaveAttribute("href", "/early-access?service=svc-lawn");
   await expect(main).not.toContainText(/Book now/i);
   // Generated images are captioned, and never sit on a provider's card.
   await expect(main.getByText("Representative image", { exact: true })).toHaveCount(3);
@@ -773,4 +774,24 @@ test("the spotlight is absent when photos cannot be read or nobody qualifies", a
   await expect(page.locator("[data-provider-spotlight]")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Discover local businesses" })).toHaveCount(0);
   await expect(cards(page)).toHaveCount(5);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Early access links carry the service in the address (TRACE-211)
+// ---------------------------------------------------------------------------------------------
+
+test("the page's early access links carry the service named in the address", async ({ page }) => {
+  const closing = page.locator('section[aria-labelledby="find-a-pro-closing-title"]').getByRole("link", { name: "Join early access" });
+  await open(page, { path: "/providers?service=svc-lawn" });
+  await expect(closing).toHaveAttribute("href", "/early-access?service=svc-lawn");
+  // Back to all services: the plain link.
+  await chip(page, "All services").click();
+  await expect(closing).toHaveAttribute("href", "/early-access");
+  // An id the catalog does not hold is tidied out of the address, and the link with it.
+  await open(page, { path: "/providers?service=not-a-service" });
+  await expect(page).toHaveURL(/\/providers$/);
+  await expect(closing).toHaveAttribute("href", "/early-access");
+  // When the listing cannot be read, the requested service still travels with the visitor.
+  await open(page, { fail: "listing", path: "/providers?service=svc-lawn" });
+  await expect(page.locator('[data-directory-state="unavailable"]').getByRole("link", { name: "Join early access" })).toHaveAttribute("href", "/early-access?service=svc-lawn");
 });
