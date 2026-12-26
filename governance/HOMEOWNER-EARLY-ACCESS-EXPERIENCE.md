@@ -12,6 +12,8 @@ Joining records interest; creating an account makes a homeowner an early-adopter
 
 ## 1. Public early-access page (`/early-access`, proposed route)
 
+> **Update 2026-12-26 (TRACE-210, provisional):** the composition, surface, headline, helper copy and service picker described in this section are superseded by the owner-approved A+ direction in [EARLY-ACCESS-PAGE-A-PLUS](EARLY-ACCESS-PAGE-A-PLUS.md). The fields, consent, result wording, boundary and recovery rules below are unchanged.
+
 Use the existing public Header/Footer, cream/sage marketing surfaces, shared typography, Card, Input, Label, Button and status components. Avoid a new visual sub-brand or promotional countdown.
 
 ### Desktop composition
