@@ -1,7 +1,7 @@
 # Vendor application: "Vendor Application 2.0 — A+" (TRACE-216, provisional) — 2026-12-27
 
 **Owner instruction (2026-12-27, Josh):** follow the supplied implementation prompt and handoff (`Mercurius-Vendor-Application-2.0-APlus-Claude-Handoff.zip`: Stage 3 to 5 records, twenty reference captures, acceptance matrix VA5-01 to VA5-32, QA protocol). The handoff states the A+ design is founder-approved; the built page has not been seen by the owner.
-**Status:** implemented on branch `claude/youthful-faraday-6b871n`, draft PR. **REVIEW REQUIRED:** independent Codex review, owner visual acceptance, and the checks in §7 that could not be run here. Not merged; merging is the release (DEC-2026-037).
+**Status:** implemented on branch `claude/youthful-faraday-6b871n`, PR #366. On 2026-12-27 the owner instructed the merge once CI is green ([OWNER-APPROVALS](OWNER-APPROVALS.md)); merging releases it (DEC-2026-037). Independent Codex review, the trace number and the checks in §8 that could not be run here remain open and are owed after release.
 **Scope:** presentation and interaction of one public route, `/vendors/apply`. No migration; no change to an API route, RLS policy, storage bucket, token, email, notification, analytics event, approval or invitation rule; no dependency added or upgraded.
 **Trace number:** TRACE-216 is the next free number and is provisional until Codex confirms it. No DEC number is taken. The handoff's local ids (VA2-F01 to F13 findings, VA4-01 to 10 references, VA5-01 to 32 criteria) are mapped in §3.
 **Supersedes:** the page composition of the application (shared header and footer, toast-only validation, three per-kind dropzones). TRACE-105's field, required/optional, Lee County and catalog rules stand unchanged.

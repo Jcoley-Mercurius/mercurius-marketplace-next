@@ -2,7 +2,8 @@
 
 - **Base:** `main` `0894751` (PR #365). Branch `claude/youthful-faraday-6b871n`, draft PR. Presentation and interaction on `/vendors/apply` only; no migration, API, storage or dependency change.
 - **Done:** focused route shell, welcome, five steps, review, receipt and the submission truth table on the unchanged application and document routes. [Record](../../governance/VENDOR-APPLICATION-A-PLUS.md) (contract kept, truth table, deviations D-1 to D-12), [acceptance dispositions](evidence/trace216-vendor-application-a-plus/ACCEPTANCE.md), [checks run](evidence/trace216-vendor-application-a-plus/TEST-RESULTS.md), [captures](evidence/trace216-vendor-application-a-plus/).
-- **Open (REVIEW REQUIRED):** Codex exact-commit review and trace number; owner visual acceptance, including the reused `/vendors` hero and D-4 (Submit stays locked after an unconfirmed save). Not merged; merging releases it (DEC-2026-037).
+- **Release:** PR #366, merged to `main` on the owner's instruction of 2026-12-27 once CI is green (DEC-2026-037).
+- **Open:** Codex exact-commit review and trace number, owed after release; the reused `/vendors` hero and D-4 (Submit stays locked after an unconfirmed save) were described to the owner, not separately approved.
 - **Not checked:** a real private upload and finalize (all writes were mocked in the browser), Safari, Firefox, screen reader, physical phone, 200% zoom, Node 24 (container has 22).
 - **Found, not fixed:** Geist is still not applied on public pages (D-1).
 
