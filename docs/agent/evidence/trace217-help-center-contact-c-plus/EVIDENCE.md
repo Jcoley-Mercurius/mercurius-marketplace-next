@@ -12,7 +12,7 @@ The repository pins `@playwright/test` 1.62 while the container ships a differen
 | FAQ content, search and audience tests | PASS | `npx vitest run tests/unit/help-center.test.ts` (15 tests) | |
 | Contact guide, subject, validation, body and outcome tests | PASS | `npx vitest run tests/unit/contact-center.test.ts` (14 tests) | |
 | The two pages together | PASS | `tests/e2e/support-pages.spec.ts` (9 tests): navigation between the pages, shell entries, light-only, 400% zoom, 200% text, text spacing, keyboard-only use | Emulated in Chromium; not a manual zoom or assistive-technology check |
-| Whole browser suite | RUNNING when this was committed; the result is added in a following commit | `playwright test --grep-invert @visual` (the repository's `test:a11y`) | `@visual` snapshot tests not run: their baselines are `win32` only |
+| Whole browser suite | PASS, 1,596 of 1,596 (30 minutes) | `playwright test --grep-invert @visual` (the repository's `test:a11y`) | `@visual` snapshot tests not run: their baselines are `win32` only |
 | `/faq` browser behaviour | PASS | `tests/e2e/help-center.spec.ts` (15 tests) | |
 | `/contact` browser behaviour | PASS | `tests/e2e/contact-center.spec.ts` (27 tests), endpoint mocked | |
 | Neighbouring browser suites | PASS, 302 of 302 | `public-white-surfaces`, `light-only`, `early-access`, `homeowner-notifications`, `pricing`, `security-headers`, `how-it-works`, `vendors`, `help-center`, `contact-center` | `brand.spec.ts` `@visual` was left out after Slice 1: it has only `win32` baselines, so it cannot compare on Linux. The rest of the browser suite was not run. |

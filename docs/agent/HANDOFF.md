@@ -1,6 +1,6 @@
 # Help Center & Contact 2.0, Concept C+ (TRACE-217, provisional) — 2026-12-27
 
-- **Base:** `main` `a7bb4c9` (PR #366) merged in; branch `claude/nice-lovelace-ewoz8h`; draft pull request. No migration, no dependency change.
+- **Base:** `main` `a7bb4c9` (PR #366) merged in; branch `claude/nice-lovelace-ewoz8h`; draft PR #368. No migration, no dependency change.
 - **Done (Slices 1 to 3):** `/faq` rebuilt as the Help Center and `/contact` rebuilt on the unchanged submission contract (optional guide, in-page states, generic request note, leave prompt). Geist on the header and footer of these two pages. [Record](../../governance/HELP-CENTER-CONTACT-C-PLUS.md) (preflight, acceptance mapping, deviations D-1 to D-14), [evidence](evidence/trace217-help-center-contact-c-plus/EVIDENCE.md).
 - **Evidence:** `npm run check` passes with the synthetic build values; 29 unit and 51 browser tests for the two pages; analytics and error-reporting lanes pass. The contact endpoint is mocked in the browser tests. The browser suite needs the container's Chromium path (evidence register).
 - **Owner:** approved the trace number and Slice 1, then Slice 2 and Geist on the header and footer, then Slice 3 and the draft pull request, on 2026-12-27.
