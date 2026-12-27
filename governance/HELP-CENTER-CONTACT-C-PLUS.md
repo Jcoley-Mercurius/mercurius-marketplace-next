@@ -1,7 +1,7 @@
 # Help Center & Contact 2.0, Concept C+ (TRACE-217, provisional) — 2026-12-27
 
 **Owner instruction (2026-12-27, Josh):** follow the supplied implementation prompt and handoff package (approval record, experience spec, roadmap, acceptance matrix, four full-page references, 24 state captures, Stage 1 to 4 records) for the two existing public support pages, `/faq` and `/contact`. Preflight first, then one bounded slice at a time. Review branch only: no merge, deployment, environment change or production write.
-**Status:** Slice 1 (support navigation and the Help Center on `/faq`) and Slice 2 (`/contact`) implemented on branch `claude/nice-lovelace-ewoz8h`. Slice 3 (integration, evidence, pull request) is not started. Nothing is merged or released.
+**Status:** Slice 1 (support navigation and the Help Center on `/faq`) and Slice 2 (`/contact`) implemented on branch `claude/nice-lovelace-ewoz8h`. Slice 3 (integration, evidence, draft pull request) is done on the same branch, which now includes `main` `a7bb4c9` (PR #366). Nothing is merged or released: the pull request is a draft for Codex review and founder acceptance.
 **Scope:** presentation and client-side behaviour on two public routes. No migration, dependency, API route, payload, auth rule, metadata, analytics event, shared header or footer file, or policy change.
 **Trace number:** TRACE-217 is the next free number (TRACE-216 is the vendor application, PR #366, merged to `main` on 2026-12-27) and is provisional until Codex confirms it. No DEC number is taken. The handoff's local ids (SE-R, SE-W, SE-D, SE-V, SE-A) are the owner's approved decisions for this initiative; they are not repository decision numbers.
 **Supersedes:** the composition of `/faq` (centred tinted hero, four category sections, dark closing band) and of `/contact` (centred tinted hero, form card with toasts, dark side panel). The ten answers and the contact submission contract do not change.
@@ -70,6 +70,16 @@ The page relies on those guards and adds nothing to them. Eligible and wrong-rol
 | Unsent message | Once the visitor has typed something: the browser's own prompt on reload, close and external navigation; a "Leave without sending?" dialog on the links this page renders (support navigation, shortcuts, guide links, privacy, Plan Builder, vendor information), with "Stay and keep my message" focused first. Header links, footer links and Back are not intercepted. Nothing is stored, and nothing is restored after a reload. A subject the guide suggested does not count as typed. |
 | Feedback | The previous success and failure toasts are replaced by the in-page confirmation and alert. The previous `console.error` on failure is removed, so nothing about a failed send is logged in the browser. |
 
+## 2c. Slice 3: integration
+
+| Part | Result |
+|---|---|
+| Base | `main` moved to `a7bb4c9` (PR #366, vendor application, TRACE-216) and is merged into the branch. It touches none of the files this work reads or changes (header, footer, layout, global styles, the contact route, request context, intake guard, dependencies, migrations). The two documentation conflicts (handoff, traceability) were resolved by keeping both entries. |
+| Together | `tests/e2e/support-pages.spec.ts`: moving between the pages through the support navigation without a reload, and Back; every Help Center route to Contact; header, footer and mobile menu on these pages; light render when the device asks for dark; reflow at 400% zoom (320 px) and with text at 200%; WCAG 1.4.12 text spacing; keyboard-only order and submission on `/contact`; keyboard-only search on `/faq`. |
+| Shared shell | `src/components/layout/Header.tsx` and `Footer.tsx` have no diff against `main`. |
+| References | The built pages were compared with the four full-page references and the state captures at 1440 and 390, and with the 320 and 768 stress captures. Composition, order, copy, type scale and colour follow them. Every difference found is listed in §4; none is claimed as pixel-exact. |
+| Pull request | Draft, for review only. Merging it would release it (DEC-2026-037); that is a separate owner decision. |
+
 ## 3. Acceptance mapping
 
 | Handoff id | State | Where |
@@ -108,13 +118,14 @@ Exact commands and results are in the [evidence register](../docs/agent/evidence
 
 ## 6. Open gates
 
-- Slice 3 (integration, full evidence, pull request).
+- **Codex:** independent review of the draft pull request, and confirmation of the trace number.
+- **Founder:** visual acceptance of the two built pages against the approved references, and of deviations D-1 to D-14.
+- **Operations owner (to be named by the owner):** confirmation of the phone number, email, hours and one-business-day response before release (SE-A05).
 - A write-capable check of the real route with an isolated database and email sink was not run: the page was tested against a mocked endpoint only, and the route is unchanged.
-- Operations and owner confirmation of the phone number, email, hours and response time before release (SE-A05).
 - Eligible and wrong-role account checks with synthetic accounts, and any separately approved hosted check.
-- Screen reader, Safari, Firefox, physical phone, zoom and dark theme.
-- Codex review and trace number confirmation; founder acceptance of the built page; a separate release decision (DEC-2026-037: merging to `main` deploys).
+- Screen reader, Safari, Firefox and a physical phone (only Chromium is installed in the build container). Zoom and enlarged text were checked by emulation only. Dark theme cannot render while the launch is light-only.
+- A separate release decision (DEC-2026-037: merging to `main` deploys). No migration and no post-deploy step are needed.
 
 ## 7. Rollback
 
-The work is contained in `src/app/faq/page.tsx`, `src/app/contact/page.tsx`, `src/components/help-center/`, `src/lib/helpCenter/` and their tests, one commit per slice. Reverting a slice's commit restores that page; nothing else depends on the new files, and there is no data or schema to undo.
+The work is contained in `src/app/faq/page.tsx`, `src/app/contact/page.tsx`, `src/components/help-center/`, `src/lib/helpCenter/` and their tests, one commit per slice. Before merge, nothing is live. After a merge, either revert the pull request (the previous `/faq` and `/contact` return; nothing else depends on the new files) or promote the previous production deployment and fix forward. There is no data or schema to undo, and messages submitted through the new page are ordinary `contact_submissions` rows.
