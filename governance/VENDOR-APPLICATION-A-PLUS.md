@@ -75,7 +75,7 @@ No image was sourced, generated or added. The welcome reuses the approved `/vend
 
 | # | Item |
 |---|---|
-| D-1 | **Geist is not applied.** The computed font on this route, as on every public page, is the system stack (pre-existing, recorded under TRACE-215). VA5-27 asks for production Geist; fixing it is a site-wide change outside this slice. REVIEW REQUIRED. |
+| D-1 | **Geist is not applied.** The computed font on this route, as on every public page, is the system stack (pre-existing, recorded under TRACE-215). VA5-27 asks for production Geist; fixing it is a site-wide change outside this slice. Fixed afterwards in TRACE-217 (provisional): the font variables now sit on `<html>`. |
 | D-2 | Years field has no "0" placeholder (a placeholder zero reads as an entered value); helper text says "Whole years. Enter 0 if you are just starting." |
 | D-3 | After an Edit from Review the button reads "Return to review" instead of "Continue". |
 | D-4 | After an unconfirmed save Submit and Edit stay disabled until the page is left, including when the request may never have left the device. The reference shows the disabled Submit; the rule that nothing re-posts is the handoff's. An applicant who was offline must contact Mercurius or start again. Owner/Codex may prefer a different recovery; none is possible without a status lookup, which is out of scope. |

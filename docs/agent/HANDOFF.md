@@ -1,3 +1,12 @@
+# Geist on every page (TRACE-217, provisional) — 2026-12-27
+
+- **Base:** `main` `a7bb4c9` (PR #366, TRACE-216). Branch `claude/geist-root-font-6b871n`. One shared-shell change in `src/app/layout.tsx`; no migration, API, storage or dependency change.
+- **Done:** the Geist font variables moved from `<body>` to `<html>`, where the `@theme` font tokens resolve them, so text renders in Geist instead of the device's system font. Closes the finding recorded under TRACE-215 and TRACE-216 D-1. `home.spec.ts` now asserts the computed family and that the font is loaded. The two light request-flow visual baselines were regenerated for the narrower type (20px shorter at 390px); the dark ones are skipped for launch (DEC-2026-026) and untouched.
+- **Evidence:** [before and after](evidence/trace217-geist-root-font/) at 1440 and 390 on `/`, `/vendors`, `/vendors/apply`, `/services`. `npm run check` exit 0 (2,489 unit tests). Whole `tests/e2e` with the fix: 1,542 passed, 2 skipped, 11 failed — six `@visual` tests with no Linux baseline and `vendor-nav-counts:154` (all pre-existing), the two request baselines regenerated here, and two axe colour-contrast scans (`homeowner.spec.ts:23`, `email-evidence-arming.spec.ts:113`) that are intermittent: `homeowner` also fails 3 runs in 4 on the build without the fix; `email-evidence-arming` passed 3 of 3 re-runs with it.
+- **Release:** on the owner's instruction of 2026-12-27, merged to `main` once CI is green (DEC-2026-037).
+- **Open:** Codex review and trace number, owed after release. The intermittent contrast scans on the homeowner dashboard (text measured mid-fade) are found, not fixed.
+- **Not checked:** Safari, Firefox, a physical phone, Windows visual baselines (`*-win32.png`, not runnable here; they will differ wherever text is drawn).
+
 # Vendor application, A+ (TRACE-216, provisional) — 2026-12-27
 
 - **Base:** `main` `0894751` (PR #365). Branch `claude/youthful-faraday-6b871n`, draft PR. Presentation and interaction on `/vendors/apply` only; no migration, API, storage or dependency change.
@@ -5,7 +14,7 @@
 - **Release:** PR #366, merged to `main` on the owner's instruction of 2026-12-27 once CI is green (DEC-2026-037).
 - **Open:** Codex exact-commit review and trace number, owed after release; the reused `/vendors` hero and D-4 (Submit stays locked after an unconfirmed save) were described to the owner, not separately approved.
 - **Not checked:** a real private upload and finalize (all writes were mocked in the browser), Safari, Firefox, screen reader, physical phone, 200% zoom, Node 24 (container has 22).
-- **Found, not fixed:** Geist is still not applied on public pages (D-1).
+- **Found, not fixed:** Geist was not applied on public pages (D-1); fixed in TRACE-217.
 
 # Home page, Homepage 2.0 B+ (TRACE-215, provisional) — 2026-12-26
 
