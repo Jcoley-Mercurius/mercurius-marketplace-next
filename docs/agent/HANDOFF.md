@@ -1,3 +1,12 @@
+# Help Center & Contact 2.0, Concept C+ (TRACE-217, provisional) — 2026-12-27
+
+- **Base:** `main` `0894751` (PR #365); branch `claude/nice-lovelace-ewoz8h`; no pull request yet. No migration, no dependency change.
+- **Done (Slice 1):** `/faq` rebuilt as the Help Center: support navigation, search, topics, audience filter, the ten unchanged answers in the server HTML, account strip. [Record](../../governance/HELP-CENTER-CONTACT-C-PLUS.md) (preflight, acceptance mapping, deviations D-1 to D-9), [evidence](evidence/trace217-help-center-contact-c-plus/EVIDENCE.md).
+- **Evidence:** `npm run check` passes with the synthetic build values; 15 unit and 15 browser tests for the page; analytics and error-reporting lanes pass. The browser suite needs the container's Chromium path (evidence register).
+- **Owner:** approved the trace number and Slice 1 on 2026-12-27, and agreed the two Slice 2 decisions (generic request note; leave prompt plus confirm-or-stay on the page's own links).
+- **Next:** Slice 2, `/contact` on the unchanged `/api/contact-submissions` contract, then Slice 3 (integration, captures, pull request). Hold for review between slices.
+- **Open:** operations confirmation of phone, email, hours and response time; eligible and wrong-role account checks; Codex review and trace number; founder acceptance of the built page; release is a separate decision. Not checked: screen reader, Safari, Firefox, physical phone, zoom, dark theme.
+
 # Home page, Homepage 2.0 B+ (TRACE-215, provisional) — 2026-12-26
 
 - **Base:** `main` `f4ac6e7` (PR #362, TRACE-213); branch `claude/festive-ritchie-wodjsn`; draft PR. Presentation and discovery on `/` only; no migration.

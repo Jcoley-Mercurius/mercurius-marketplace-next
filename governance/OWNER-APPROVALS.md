@@ -13,6 +13,16 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Help Center & Contact 2.0, Concept C+ — 2026-12-27
+
+Recorded from the handoff package the owner supplied with the implementation instruction for TRACE-217 (provisional), and from the owner's words in the implementation conversation. The implementer did not witness the design approval; it is quoted as the handoff's approval record gives it.
+
+- **Stage 4 C+ visual direction (handoff, 2026-12-26).** Verbatim as recorded: "Approved !". The handoff states that this inherits the approved Stage 1 to 3 direction and that it is not release authorization.
+- **Implementation instruction (2026-12-27), verbatim:** "Please follow the implementation prompt."
+- **Preflight result (2026-12-27), verbatim:** "Approved for slice 1. I agree with 6 and 7." Said in answer to the preflight report, which proposed TRACE-217 (provisional) and Slice 1 (`/faq`), and listed as item 6 the generic request note on `/contact` and as item 7 the unsent-draft approach. Both items are set out in [the record](HELP-CENTER-CONTACT-C-PLUS.md) §1 (P-1 to P-3).
+
+Not covered: Slices 2 and 3, the built page's visual acceptance, the deviations in the record (§4), operations confirmation of the published channels and hours, any hosted check, merge or release.
+
 ## Homepage 2.0 B+ composition and photography — 2026-12-26
 
 Recorded from the handoff package the owner supplied with the implementation instruction for TRACE-215 (provisional). The implementer did not witness these statements; they are quoted as the handoff's decision record (`slice-state.json`) gives them.

@@ -1,0 +1,65 @@
+{
+  "source": "src/app/faq/page.tsx at main 0894751 (blob eb9944e)",
+  "answers": [
+    {
+      "question": "What is Mercurius?",
+      "answer": "Mercurius is a managed home services platform for homeowners in Lee County, Florida. You tell us what your home needs, and we help confirm the scope, pricing, availability, and fit with a local service provider. We stay involved in the service experience instead of simply giving you a list of contractors to contact on your own.",
+      "href": null,
+      "linkLabel": null
+    },
+    {
+      "question": "Where is Mercurius available?",
+      "answer": "Mercurius serves Lee County, Florida, including Cape Coral, Fort Myers, Lehigh Acres and the Lee County part of Bonita Springs. Availability depends on the service, property location, and current provider capacity. Joining early access tells us where you are and which services you want; it does not promise a provider, a price or a date.",
+      "href": null,
+      "linkLabel": null
+    },
+    {
+      "question": "How does requesting a service work?",
+      "answer": "Booking is opening by invitation. Lee County homeowners can join early access now, and we invite homeowners in stages as approved providers become available. Once invited, you tell us what you need, where the service will take place, and your preferred timing. If the service has current provider-backed pricing, you can move toward booking more directly by confirming details such as the property, date, and time. If the service needs a quote, Mercurius coordinates the scope, availability, provider fit, and price with you before the booking is confirmed. We are building toward more automated, AI-assisted matching and booking over time, while keeping launch availability and confirmation steps clear.",
+      "href": "/early-access",
+      "linkLabel": "Join early access"
+    },
+    {
+      "question": "What services can I request?",
+      "answer": "Our service catalog includes recurring home care and one-time maintenance needs, but not every category has active coverage at launch. The Services and Pricing pages show what is currently available, what needs a quote, and what is not available yet in your area. You can still join early access to show interest in a service that is not available yet. A provider, a price or a date is not promised.",
+      "href": "/services",
+      "linkLabel": "Explore services"
+    },
+    {
+      "question": "How does pricing work?",
+      "answer": "When a provider publishes a current rate for a service, we show that live pricing so you can proceed with fewer manual steps, typically confirming the service details and preferred schedule. Services with variable scope are marked “Quote available,” and services no listed provider offers yet are marked “Not available yet in your area”. We encourage providers to publish pricing so more services can support a direct booking path, but we do not display estimated rates as if they were confirmed. Final scope and price are confirmed before work is scheduled, and any change should be approved before additional work proceeds.",
+      "href": "/pricing",
+      "linkLabel": "View pricing and availability"
+    },
+    {
+      "question": "What if a service is not available yet?",
+      "answer": "It is shown as “Not available yet in your area,” which means no listed provider offers it in your area through Mercurius yet. You can still join early access to show interest. A provider, a price or a date is not promised, and nothing moves forward until availability, scope and pricing have been confirmed with you.",
+      "href": null,
+      "linkLabel": null
+    },
+    {
+      "question": "Can I reschedule or cancel a confirmed service?",
+      "answer": "Usually, but timing matters and fees or refund terms may apply. Review your booking confirmation and contact us as soon as possible if your plans change. Our Reschedule & Cancellation Policy explains the standard notice periods; any service-specific terms will be communicated before booking.",
+      "href": "/reschedule-policy",
+      "linkLabel": "Read the rescheduling policy"
+    },
+    {
+      "question": "How does Mercurius evaluate service providers?",
+      "answer": "Providers apply to join the network and are reviewed for service fit, coverage area, experience, and business documentation. Licensing and insurance are checked where applicable to the work being offered. Because our launch network is intentionally limited, we focus on appropriate matches and managed oversight rather than presenting a large, uncurated directory.",
+      "href": null,
+      "linkLabel": null
+    },
+    {
+      "question": "How do I get help with a request or service?",
+      "answer": "Contact Mercurius with your request details and the best way to reach you. We can help clarify availability, booking details, scheduling changes, or concerns about an active service. For emergencies or conditions that could threaten health or property, contact the appropriate emergency service first.",
+      "href": "/contact",
+      "linkLabel": "Contact support"
+    },
+    {
+      "question": "How can my company join the Mercurius network?",
+      "answer": "Complete the vendor application with your company details, service categories, coverage area, experience, and required business documents. Our team reviews each application against current network needs. Applying does not guarantee approval, exclusivity, or a specific volume of jobs.",
+      "href": "/vendors/apply",
+      "linkLabel": "Apply to join the network"
+    }
+  ]
+}
