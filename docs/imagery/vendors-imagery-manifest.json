@@ -34,7 +34,7 @@
         "y": 0.5
       },
       "zoom": 1,
-      "placement": "/vendors hero",
+      "placement": "/vendors hero; /vendors/apply welcome, step 1 only, banner crop (TRACE-216, reuse of the approved file; placement awaiting owner acceptance)",
       "approvalStatus": "approved_by_owner",
       "reviewNotes": "No logo, lettering or licence plate on the van or clothing; the clipboard page is blank. The source is 1872 px wide, smaller than the /homeowners hero source, so the largest crop is 1560 px.",
       "approvedOn": "2026-12-24"

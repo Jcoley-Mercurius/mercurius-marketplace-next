@@ -6,6 +6,14 @@
 - **Owner:** approved the trace number and Slice 1, then Slice 2 and Geist on the header and footer, on 2026-12-27.
 - **Next:** Slice 3 (integration, full evidence, pull request) after review.
 - **Open:** operations confirmation of phone, email, hours and response time; eligible and wrong-role account checks; a write-capable check of the real route on an isolated stack; Codex review and trace number; founder acceptance of the built pages; release is a separate decision. Not checked: screen reader, Safari, Firefox, physical phone, zoom, dark theme.
+# Vendor application, A+ (TRACE-216, provisional) — 2026-12-27
+
+- **Base:** `main` `0894751` (PR #365). Branch `claude/youthful-faraday-6b871n`, draft PR. Presentation and interaction on `/vendors/apply` only; no migration, API, storage or dependency change.
+- **Done:** focused route shell, welcome, five steps, review, receipt and the submission truth table on the unchanged application and document routes. [Record](../../governance/VENDOR-APPLICATION-A-PLUS.md) (contract kept, truth table, deviations D-1 to D-12), [acceptance dispositions](evidence/trace216-vendor-application-a-plus/ACCEPTANCE.md), [checks run](evidence/trace216-vendor-application-a-plus/TEST-RESULTS.md), [captures](evidence/trace216-vendor-application-a-plus/).
+- **Release:** PR #366, merged to `main` on the owner's instruction of 2026-12-27 once CI is green (DEC-2026-037).
+- **Open:** Codex exact-commit review and trace number, owed after release; the reused `/vendors` hero and D-4 (Submit stays locked after an unconfirmed save) were described to the owner, not separately approved.
+- **Not checked:** a real private upload and finalize (all writes were mocked in the browser), Safari, Firefox, screen reader, physical phone, 200% zoom, Node 24 (container has 22).
+- **Found, not fixed:** Geist is still not applied on public pages (D-1).
 
 # Home page, Homepage 2.0 B+ (TRACE-215, provisional) — 2026-12-26
 

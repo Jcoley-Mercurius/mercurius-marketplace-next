@@ -1,70 +1,24 @@
 // TRACE-105 (R0.5): the vendor application offers Lee County service areas only (CFG-001, DEC-2026-021).
-import { test, expect, type Page } from "@playwright/test";
+// TRACE-216: the same rules, exercised through the A+ application (checkboxes, inline errors).
+import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import {
+  area, continueButton, fillBusiness, fillContact, leeCounty, noHorizontalOverflow, openServiceAreaStep,
+  routeCatalog, service, stepHeading, submitButton, wcag,
+} from "./vendor-application.helpers";
 
-const wcag = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
-const leeCounty = [
-  "Cape Coral", "Fort Myers", "Fort Myers Beach", "North Fort Myers", "Estero", "Lehigh Acres",
-  "Bonita Springs", "Sanibel / Captiva", "Pine Island", "Alva", "Boca Grande",
-];
-
-// TRACE-105: categories and services come from the catalog; a synthetic catalog stands in.
-async function routeCatalog(page: Page) {
-  await page.route(/\/rest\/v1\/service_categories/, (route) => route.fulfill({ json: [
-    { id: "cleaning", name: "Cleaning" }, { id: "lawn-landscape", name: "Lawn & Landscape" },
-  ] }));
-  await page.route(/\/rest\/v1\/services_catalog/, (route) => route.fulfill({ json: [
-    { id: "pressure-washing", name: "Pressure Washing", category_id: "cleaning" },
-    { id: "lawn-mowing", name: "Lawn Care", category_id: "lawn-landscape" },
-    { id: "tree-trimming", name: "Tree Trimming", category_id: "lawn-landscape" },
-  ] }));
-}
-
-async function openServiceAreaStep(page: Page) {
-  await routeCatalog(page);
-  await page.goto("/vendors/apply");
-  await page.locator("#businessName").fill("Synthetic Lawn Test LLC");
-  await page.locator("#primaryCategory").selectOption("Lawn & Landscape");
-  await page.locator("#teamSize").selectOption("Just me");
-  await page.locator("#years").fill("3");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.locator("#firstName").fill("Synthetic");
-  await page.locator("#lastName").fill("Vendor");
-  await page.locator("#email").fill("synthetic.vendor@example.test");
-  await page.locator("#phone").fill("239-555-0100");
-  await page.locator("#address").fill("1 Synthetic Way, Fort Myers, FL 33901");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "Service Area" })).toBeVisible();
-}
-
-async function completeCredentials(page: Page) {
-  await expect(page.getByRole("heading", { name: "Credentials" })).toBeVisible();
-  await page.locator("#licenseNumber").fill("SYN-BTR-1");
-  await page.locator("#insuranceNumber").fill("SYN-POL-1");
-  await page.getByRole("button", { name: "Continue" }).click();
-}
-
-// Blocked steps raise a fading toast; scan once its transition ends so axe reads final colors.
-async function scanSettled(page: Page) {
-  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
-  return (await new AxeBuilder({ page }).withTags(wcag).analyze()).violations;
-}
-
-function areaGroup(page: Page) {
-  return page.locator("div.space-y-3").filter({ hasText: "Areas you serve" }).first();
-}
+test.beforeEach(async ({ page }) => { await routeCatalog(page); });
 
 for (const width of [320, 1440]) {
   test(`service area step lists Lee County only at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await openServiceAreaStep(page);
-    await expect(page.getByText("Where you work in Lee County and what you offer.")).toBeVisible();
-    await expect(areaGroup(page).getByRole("button")).toHaveText(leeCounty);
-    for (const outside of ["Naples", "Punta Gorda"]) {
-      await expect(page.getByRole("button", { name: outside, exact: true })).toHaveCount(0);
-    }
+    await expect(page.getByText("Choose the Lee County communities and listed services your business can actually provide.")).toBeVisible();
+    const areas = page.getByRole("group", { name: /^Service areas/ });
+    expect(await areas.getByRole("checkbox").evaluateAll((boxes) => boxes.map((box) => box.closest("label")?.textContent?.trim()))).toEqual(leeCounty);
+    for (const outside of ["Naples", "Punta Gorda"]) await expect(page.getByRole("checkbox", { name: outside, exact: true })).toHaveCount(0);
     expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await noHorizontalOverflow(page);
   });
 }
 
@@ -75,18 +29,20 @@ test("selected Lee County areas reach review and the submission payload", async 
     await route.fulfill({ status: 400, json: { error: "Synthetic stop before persistence." } });
   });
   await openServiceAreaStep(page);
-  await areaGroup(page).getByRole("button", { name: "Cape Coral", exact: true }).click();
-  await areaGroup(page).getByRole("button", { name: "Pine Island", exact: true }).click();
-  await page.getByRole("button", { name: "Lawn Care", exact: true }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await completeCredentials(page);
+  await area(page, "Cape Coral").check();
+  await area(page, "Pine Island").check();
+  await service(page, "Lawn Care").check();
+  await continueButton(page).click();
+  await page.locator("#licenseNumber").fill("SYN-BTR-1");
+  await page.locator("#insuranceNumber").fill("SYN-POL-1");
+  await continueButton(page).click();
   await expect(page.getByText("Cape Coral, Pine Island")).toBeVisible();
   // DEC-2026-067: the pilot standard commission and its worked example.
-  await expect(page.getByText("Mercurius earns a 10% commission on completed jobs.", { exact: false })).toBeVisible();
-  await expect(page.getByText("Mercurius takes a 10% commission on completed jobs: on a $100 job, $10 commission and $90 to you before any separate deductions. Tips are yours in full.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Free to join, no setup fee. 10% standard commission on completed jobs. Example: $100 service subtotal → $10 commission and $90 to you before any separate deductions. Tips are yours in full.", { exact: false })).toBeVisible();
   await expect(page.getByText(/15% commission/)).toHaveCount(0);
-  await page.getByRole("button", { name: /submit/i }).click();
+  await submitButton(page).click();
   await expect.poll(() => submitted?.service_areas).toBe("Cape Coral, Pine Island");
+  expect(submitted?.insurance_policy_number).toBe("SYN-POL-1");
 });
 
 test("services come from the catalog, primary category first, with a described Other", async ({ page }) => {
@@ -96,23 +52,25 @@ test("services come from the catalog, primary category first, with a described O
     await route.fulfill({ status: 400, json: { error: "Synthetic stop before persistence." } });
   });
   await openServiceAreaStep(page);
-  await areaGroup(page).getByRole("button", { name: "Cape Coral", exact: true }).click();
-  await expect(page.getByRole("group").first()).toHaveAttribute("aria-label", "Lawn & Landscape");
+  await area(page, "Cape Coral").check();
+  const order = await page.locator('[role="group"][aria-label]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-label")));
+  expect(order.filter((name) => name === "Lawn & Landscape" || name === "Cleaning")).toEqual(["Lawn & Landscape", "Cleaning"]);
 
   // Other alone does not satisfy the step.
-  await page.getByRole("button", { name: "Other", exact: true }).click();
+  await service(page, "My business offers an additional service").check();
   await page.locator("#otherServices").fill("Lanai rescreening");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Choose at least one area and one service from our list, and describe any Other services.")).toBeVisible();
+  await continueButton(page).click();
+  await expect(page.getByRole("group", { name: "Items to review" })).toContainText("Choose at least one listed service. Other adds to your listed services; it does not replace them.");
 
-  const tree = page.getByRole("button", { name: "Tree Trimming", exact: true });
-  await tree.click();
-  await expect(tree).toHaveAttribute("aria-pressed", "true");
+  await service(page, "Tree Trimming").check();
+  await expect(service(page, "Tree Trimming")).toBeChecked();
   expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([]);
-  await page.getByRole("button", { name: "Continue" }).click();
-  await completeCredentials(page);
-  await expect(page.getByText("Tree Trimming, Other: Lanai rescreening")).toBeVisible();
-  await page.getByRole("button", { name: /submit/i }).click();
+  await continueButton(page).click();
+  await page.locator("#licenseNumber").fill("SYN-BTR-1");
+  await continueButton(page).click();
+  await expect(page.getByText("Tree Trimming", { exact: true })).toBeVisible();
+  await expect(page.getByText("Lanai rescreening")).toBeVisible();
+  await submitButton(page).click();
   await expect.poll(() => submitted?.services).toEqual(["tree-trimming", "Other: Lanai rescreening"]);
   expect(submitted?.primary_category).toBe("Lawn & Landscape");
 });
@@ -126,40 +84,37 @@ test("required contact, area and license fields block the steps; insurance and d
     submitted = body?.application as Record<string, unknown>;
     await route.fulfill({ status: 400, json: { error: "Synthetic stop before persistence." } });
   });
-  await routeCatalog(page);
   await page.goto("/vendors/apply");
-  await page.locator("#businessName").fill("Synthetic Lawn Test LLC");
-  await page.locator("#primaryCategory").selectOption("Lawn & Landscape");
-  await page.locator("#teamSize").selectOption("Just me");
-  await page.locator("#years").fill("3");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await fillBusiness(page);
+  await continueButton(page).click();
 
-  await page.locator("#firstName").fill("Synthetic");
-  await page.locator("#email").fill("synthetic.vendor@example.test");
-  await page.locator("#phone").fill("239-555-0100");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Please complete the required fields to continue.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Contact Info" })).toBeVisible();
+  await fillContact(page);
+  await page.locator("#lastName").fill("");
+  await page.locator("#address").fill("");
+  await continueButton(page).click();
+  const summary = page.getByRole("group", { name: "Items to review" });
+  await expect(summary.getByRole("link")).toHaveText(["Enter your last name.", "Enter your business address."]);
+  await expect(stepHeading(page, "Who should we contact?")).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([]);
   await page.locator("#lastName").fill("Vendor");
   await page.locator("#address").fill("1 Synthetic Way, Fort Myers, FL 33901");
-  expect(await scanSettled(page)).toEqual([]);
-  await page.getByRole("button", { name: "Continue" }).click();
+  await continueButton(page).click();
 
-  await page.getByRole("button", { name: "Lawn Care", exact: true }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Choose at least one area and one service from our list, and describe any Other services.")).toBeVisible();
-  await areaGroup(page).getByRole("button", { name: "Fort Myers", exact: true }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
+  await service(page, "Lawn Care").check();
+  await continueButton(page).click();
+  await expect(summary.getByRole("link")).toHaveText(["Select at least one service area."]);
+  await area(page, "Fort Myers").check();
+  await continueButton(page).click();
 
-  await expect(page.getByRole("heading", { name: "Credentials" })).toBeVisible();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Enter your license or business tax receipt number.")).toBeVisible();
+  await expect(stepHeading(page, "Credentials & supporting documents")).toBeVisible();
+  await continueButton(page).click();
+  await expect(page.locator("#licenseNumber-error")).toHaveText("Enter your license or business tax receipt number.");
   await page.locator("#licenseNumber").fill("SYN-BTR-1");
-  expect(await scanSettled(page)).toEqual([]);
-  await page.getByRole("button", { name: "Continue" }).click();
+  expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([]);
+  await continueButton(page).click();
 
   await expect(page.getByText("1 Synthetic Way, Fort Myers, FL 33901")).toBeVisible();
-  await page.getByRole("button", { name: /submit/i }).click();
+  await submitButton(page).click();
   await expect.poll(() => submitted?.address).toBe("1 Synthetic Way, Fort Myers, FL 33901");
   expect(submitted).toMatchObject({ last_name: "Vendor", service_areas: "Fort Myers", license_number: "SYN-BTR-1", insurance_policy_number: null });
   expect(body?.documents ?? []).toEqual([]);
