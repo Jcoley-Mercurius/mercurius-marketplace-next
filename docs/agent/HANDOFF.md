@@ -1,11 +1,11 @@
 # Help Center & Contact 2.0, Concept C+ (TRACE-217, provisional) — 2026-12-27
 
 - **Base:** `main` `0894751` (PR #365); branch `claude/nice-lovelace-ewoz8h`; no pull request yet. No migration, no dependency change.
-- **Done (Slice 1):** `/faq` rebuilt as the Help Center: support navigation, search, topics, audience filter, the ten unchanged answers in the server HTML, account strip. [Record](../../governance/HELP-CENTER-CONTACT-C-PLUS.md) (preflight, acceptance mapping, deviations D-1 to D-9), [evidence](evidence/trace217-help-center-contact-c-plus/EVIDENCE.md).
-- **Evidence:** `npm run check` passes with the synthetic build values; 15 unit and 15 browser tests for the page; analytics and error-reporting lanes pass. The browser suite needs the container's Chromium path (evidence register).
-- **Owner:** approved the trace number and Slice 1 on 2026-12-27, and agreed the two Slice 2 decisions (generic request note; leave prompt plus confirm-or-stay on the page's own links).
-- **Next:** Slice 2, `/contact` on the unchanged `/api/contact-submissions` contract, then Slice 3 (integration, captures, pull request). Hold for review between slices.
-- **Open:** operations confirmation of phone, email, hours and response time; eligible and wrong-role account checks; Codex review and trace number; founder acceptance of the built page; release is a separate decision. Not checked: screen reader, Safari, Firefox, physical phone, zoom, dark theme.
+- **Done (Slices 1 and 2):** `/faq` rebuilt as the Help Center and `/contact` rebuilt on the unchanged submission contract (optional guide, in-page states, generic request note, leave prompt). Geist on the header and footer of these two pages. [Record](../../governance/HELP-CENTER-CONTACT-C-PLUS.md) (preflight, acceptance mapping, deviations D-1 to D-14), [evidence](evidence/trace217-help-center-contact-c-plus/EVIDENCE.md).
+- **Evidence:** `npm run check` passes with the synthetic build values; 29 unit and 42 browser tests for the two pages; analytics and error-reporting lanes pass. The contact endpoint is mocked in the browser tests. The browser suite needs the container's Chromium path (evidence register).
+- **Owner:** approved the trace number and Slice 1, then Slice 2 and Geist on the header and footer, on 2026-12-27.
+- **Next:** Slice 3 (integration, full evidence, pull request) after review.
+- **Open:** operations confirmation of phone, email, hours and response time; eligible and wrong-role account checks; a write-capable check of the real route on an isolated stack; Codex review and trace number; founder acceptance of the built pages; release is a separate decision. Not checked: screen reader, Safari, Firefox, physical phone, zoom, dark theme.
 
 # Home page, Homepage 2.0 B+ (TRACE-215, provisional) — 2026-12-26
 

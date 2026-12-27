@@ -21,7 +21,9 @@ Recorded from the handoff package the owner supplied with the implementation ins
 - **Implementation instruction (2026-12-27), verbatim:** "Please follow the implementation prompt."
 - **Preflight result (2026-12-27), verbatim:** "Approved for slice 1. I agree with 6 and 7." Said in answer to the preflight report, which proposed TRACE-217 (provisional) and Slice 1 (`/faq`), and listed as item 6 the generic request note on `/contact` and as item 7 the unsent-draft approach. Both items are set out in [the record](HELP-CENTER-CONTACT-C-PLUS.md) §1 (P-1 to P-3).
 
-Not covered: Slices 2 and 3, the built page's visual acceptance, the deviations in the record (§4), operations confirmation of the published channels and hours, any hosted check, merge or release.
+- **Slice 1 report (2026-12-27), verbatim:** "Yes start slice 2. You can also add the Geist on the footer and header for consistency." The implementer reads the second sentence as Geist on the header and footer of the two support pages, which is how it is built (record D-1); the header and footer on other pages are unchanged.
+
+Not covered: Slice 3, the built pages' visual acceptance, the deviations in the record (§4), operations confirmation of the published channels and hours, any hosted check, merge or release.
 
 ## Homepage 2.0 B+ composition and photography — 2026-12-26
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 // TRACE-217 (provisional): the local navigation shared by /faq and /contact. It sits under the
@@ -6,8 +7,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * Geist is loaded by the root layout as a variable on <body>, where the global --font-sans token
- * (declared on :root) cannot read it. The two support pages name the variable directly so they
- * render in Geist; the shared header and footer are left as they are everywhere else.
+ * (declared on :root) cannot read it. The two support pages name the variable directly on their
+ * page wrapper, so the shared header and footer render in Geist on these pages too (owner
+ * instruction, 2026-12-27). Other pages are unchanged.
  */
 export const SUPPORT_FONT = "font-[family-name:var(--font-geist-sans),system-ui,sans-serif]";
 
@@ -19,7 +21,11 @@ const LINKS = [
   { id: "contact", label: "Contact us", href: "/contact" },
 ] as const;
 
-export function SupportSubnav({ active }: { active: (typeof LINKS)[number]["id"] }) {
+export function SupportSubnav({ active, onNavigate }: {
+  active: (typeof LINKS)[number]["id"];
+  /** Lets the Contact page ask before a visitor leaves an unsent message. */
+  onNavigate?: ComponentProps<typeof Link>["onNavigate"];
+}) {
   return (
     <nav aria-label="Help and contact" className={cn("border-b border-border bg-background", SUPPORT_FONT)}>
       <ul className={cn(SUPPORT_FRAME, "flex gap-7")}>
@@ -29,6 +35,7 @@ export function SupportSubnav({ active }: { active: (typeof LINKS)[number]["id"]
             <li key={link.id}>
               <Link
                 href={link.href}
+                onNavigate={current ? undefined : onNavigate}
                 aria-current={current ? "page" : undefined}
                 className={cn(
                   "-mb-px inline-flex min-h-[3.125rem] items-center border-b-2 text-sm font-semibold transition-colors",

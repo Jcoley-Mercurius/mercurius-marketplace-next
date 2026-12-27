@@ -90,7 +90,8 @@ test.describe("/faq Help Center", () => {
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByRole("link", { name: "FAQ", exact: true })).toHaveAttribute("href", "/faq");
     await expect(footer.getByRole("link", { name: "Help Center", exact: true })).toHaveAttribute("href", "/faq");
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector("h1")!).fontFamily)).toContain("Geist");
+    // Geist on the page, and on the shared header and footer of this page (owner, 2026-12-27).
+    for (const selector of ["h1", "header[data-public-header] a", "footer a"]) expect(await page.evaluate((query) => getComputedStyle(document.querySelector(query)!).fontFamily, selector), selector).toContain("Geist");
   });
 
   test("answers disclose with the keyboard and keep their original links", async ({ page }) => {

@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 // default metadata; the page is now rendered on the server with every answer in its HTML.
 export default function FAQPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className={cn("flex min-h-screen flex-col bg-background", SUPPORT_FONT)}>
       <Header />
       <SupportSubnav active="help" />
-      <main id="main-content" tabIndex={-1} className={cn("flex-1", SUPPORT_FONT)}>
+      <main id="main-content" tabIndex={-1} className="flex-1">
         <div className={SUPPORT_FRAME}>
           <HelpCenter />
         </div>
