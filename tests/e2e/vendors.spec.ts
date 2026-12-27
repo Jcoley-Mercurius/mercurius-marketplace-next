@@ -68,9 +68,15 @@ test("actions keep their destinations, in the page and in the header", async ({ 
   await expect(main(page).getByRole("link", { name: "Browse live provider profiles" })).toHaveAttribute("href", "/providers");
   await expect(main(page).getByRole("link", { name: "Contact Mercurius" })).toHaveAttribute("href", "/contact");
   for (const path of ["/vendors/apply", "/providers", "/contact"]) expect((await page.request.get(path)).status(), path).toBe(200);
-  // Elsewhere the header keeps its early-access action.
+  // TRACE-216: the application has its own focused header, without the marketing actions.
   await page.goto("/vendors/apply");
-  await expect(page.getByRole("banner").getByRole("link", { name: "Join early access" })).toHaveAttribute("href", "/early-access");
+  await expect(page.getByRole("banner").getByRole("link", { name: "For Vendors" })).toHaveAttribute("href", "/vendors");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Join early access" })).toHaveCount(0);
+  // Elsewhere the header keeps its early-access action.
+  for (const path of ["/providers", "/contact", "/how-it-works"]) {
+    await page.goto(path);
+    await expect(page.getByRole("banner").getByRole("link", { name: "Join early access" }), path).toHaveAttribute("href", "/early-access");
+  }
 });
 
 for (const width of [390, 1440]) {
