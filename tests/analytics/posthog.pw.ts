@@ -124,8 +124,8 @@ test("masked public replay excludes text, attributes and inputs, and never recor
   await expect.poll(() => captured.replays.length, { timeout: 20_000 }).toBeGreaterThan(0);
   expect(captured.replays.join("\n")).not.toMatch(/PRIVATE_REPLAY_TEXT|PRIVATE_REPLAY_INPUT|PRIVATE_REPLAY_IMAGE|PRIVATE_REPLAY_ATTRIBUTE/);
   await page.getByRole("contentinfo").getByRole("link", { name: "Contact Us", exact: true }).click();
-  await page.getByLabel("First Name", { exact: true }).fill("PRIVATE_CONTACT_NAME");
-  await page.getByLabel("Email", { exact: true }).fill("private-contact@example.invalid");
+  await page.getByLabel("First name", { exact: true }).fill("PRIVATE_CONTACT_NAME");
+  await page.getByLabel("Email address", { exact: true }).fill("private-contact@example.invalid");
   await page.getByRole("contentinfo").getByRole("link", { name: "FAQ", exact: true }).click();
   await expect.poll(() => captured.events.some(event => event.event === "$pageview" && event.properties.page === "/contact")).toBe(true);
   await page.goto("/login?redirect=%2Frequest&code=PRIVATE_AUTH_CODE");
