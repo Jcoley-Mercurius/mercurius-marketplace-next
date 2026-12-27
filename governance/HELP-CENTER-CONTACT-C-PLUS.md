@@ -1,9 +1,9 @@
-# Help Center & Contact 2.0, Concept C+ (TRACE-217, provisional) — 2026-12-27
+# Help Center & Contact 2.0, Concept C+ (TRACE-218, provisional) — 2026-12-27
 
 **Owner instruction (2026-12-27, Josh):** follow the supplied implementation prompt and handoff package (approval record, experience spec, roadmap, acceptance matrix, four full-page references, 24 state captures, Stage 1 to 4 records) for the two existing public support pages, `/faq` and `/contact`. Preflight first, then one bounded slice at a time. Review branch only: no merge, deployment, environment change or production write.
-**Status:** Slice 1 (support navigation and the Help Center on `/faq`) and Slice 2 (`/contact`) implemented on branch `claude/nice-lovelace-ewoz8h`. Slice 3 (integration, evidence, draft PR #368) is done on the same branch, which now includes `main` `a7bb4c9` (PR #366). Nothing is merged or released: the pull request is a draft for Codex review and founder acceptance.
+**Status:** Slice 1 (support navigation and the Help Center on `/faq`) and Slice 2 (`/contact`) implemented on branch `claude/nice-lovelace-ewoz8h`. Slice 3 (integration, evidence, draft PR #368) is done on the same branch, which now includes `main` `889b5c4` (PRs #366 and #367). Nothing is merged or released: the pull request is a draft for Codex review and founder acceptance.
 **Scope:** presentation and client-side behaviour on two public routes. No migration, dependency, API route, payload, auth rule, metadata, analytics event, shared header or footer file, or policy change.
-**Trace number:** TRACE-217 is the next free number (TRACE-216 is the vendor application, PR #366, merged to `main` on 2026-12-27) and is provisional until Codex confirms it. No DEC number is taken. The handoff's local ids (SE-R, SE-W, SE-D, SE-V, SE-A) are the owner's approved decisions for this initiative; they are not repository decision numbers.
+**Trace number:** TRACE-218, provisional until Codex confirms it. The work was built as TRACE-217 and renumbered on 2026-12-27 when PR #367 (Geist on every page) merged to `main` under that number; TRACE-216 is the vendor application (PR #366). No DEC number is taken. The handoff's local ids (SE-R, SE-W, SE-D, SE-V, SE-A) are the owner's approved decisions for this initiative; they are not repository decision numbers.
 **Supersedes:** the composition of `/faq` (centred tinted hero, four category sections, dark closing band) and of `/contact` (centred tinted hero, form card with toasts, dark side panel). The ten answers and the contact submission contract do not change.
 
 ## 1. Preflight (2026-12-27)
@@ -22,7 +22,7 @@
 
 | # | Decision |
 |---|---|
-| P-1 | TRACE-217 (provisional) and Slice 1 as scoped: approved. |
+| P-1 | The trace number (then TRACE-217, provisional) and Slice 1 as scoped: approved. |
 | P-2 | Slice 2: the request note on `/contact` becomes generic and no longer prints the request id. The id is still normalised and appended to the saved message by the server. Agreed. |
 | P-4 | 2026-12-27, with the go-ahead for Slice 2: Geist on the header and footer of these pages "for consistency" (§4, D-1). |
 | P-3 | Slice 2: unsent-draft protection is the browser's own leave prompt for reload, close and external navigation, plus a confirm-or-stay dialog on the links the Contact page itself renders. Header links, footer links and the Back button are not intercepted; nothing is stored. Agreed. |
@@ -39,7 +39,7 @@
 | Scope rules | A search or popular search clears the earlier topic and audience. A topic clears the earlier search and audience. The audience filter then narrows whichever view is showing. A search opens its best match. |
 | Answers | Native `<details>` rows. All ten are in the server HTML whether open or not, so they are readable without scripts and indexable. `/faq#<answer-id>` opens that answer; the fragment is accepted only when it is one of the ten fixed ids. |
 | Account strip | "Homeowner support" links to `/support` and "Vendor support" to `/vendor/support`, with "Can’t sign in? Contact us" beside them. No parameter is added and neither link is prefetched. |
-| Type | `<main>` and the support navigation name the Geist variable directly (§4, D-1). |
+| Type | Geist, from the root layout (§4, D-1). |
 
 Before this slice `/faq` was a client component that rendered an answer only after its row was opened, so no answer text was in the HTML. That is now fixed as a consequence of the approved design.
 
@@ -74,7 +74,7 @@ The page relies on those guards and adds nothing to them. Eligible and wrong-rol
 
 | Part | Result |
 |---|---|
-| Base | `main` moved to `a7bb4c9` (PR #366, vendor application, TRACE-216) and is merged into the branch. It touches none of the files this work reads or changes (header, footer, layout, global styles, the contact route, request context, intake guard, dependencies, migrations). The two documentation conflicts (handoff, traceability) were resolved by keeping both entries. |
+| Base | `main` moved twice while this was open. `a7bb4c9` (PR #366, vendor application, TRACE-216) touches none of the files this work reads or changes. `889b5c4` (PR #367, Geist on every page, TRACE-217) moves the font variables to `<html>`; this work dropped its own font override and took the next trace number in response. Both are merged into the branch; the documentation conflicts (handoff, traceability) were resolved by keeping every entry. |
 | Together | `tests/e2e/support-pages.spec.ts`: moving between the pages through the support navigation without a reload, and Back; every Help Center route to Contact; header, footer and mobile menu on these pages; light render when the device asks for dark; reflow at 400% zoom (320 px) and with text at 200%; WCAG 1.4.12 text spacing; keyboard-only order and submission on `/contact`; keyboard-only search on `/faq`. |
 | Shared shell | `src/components/layout/Header.tsx` and `Footer.tsx` have no diff against `main`. |
 | References | The built pages were compared with the four full-page references and the state captures at 1440 and 390, and with the 320 and 768 stress captures. Composition, order, copy, type scale and colour follow them. Every difference found is listed in §4; none is claimed as pixel-exact. |
@@ -89,14 +89,14 @@ The page relies on those guards and adds nothing to them. Eligible and wrong-rol
 | SE-A03 contact intake | Evidenced locally against a mocked endpoint: body, optional phone, subject rules, request reference valid and malformed, validation, `201` only, `400`/`429`/`500`/dropped/`502`, draft kept, pending guard, deliberate retry. The owner notification is not exercised here: it is the unchanged route's job and keeps its own tests | `contact-center.spec.ts`, `contact-center.test.ts` |
 | SE-A04 role and privacy boundaries | No lookup, no record or id shown; nothing typed is stored, logged or sent anywhere but the one submission | `help-center.spec.ts` "searching sends nothing…"; `contact-center.spec.ts` "what is typed goes nowhere…" |
 | SE-A05 operations confirmation of channels and timing | Open: owner and operations | |
-| SE-A06 responsive, keyboard, focus, contrast, long input | `/faq` and `/contact` (idle, guided with errors, failed, saved, leave dialog) in Chromium at 320, 390, 768 and 1440: axe WCAG 2.2 AA scan, no horizontal overflow, 44 px targets, keyboard disclosure, focus moves to the results heading, 450-character query. Not checked: screen reader, Safari, Firefox, a physical phone, 200 to 400% zoom, dark theme (§4, D-6) | `help-center.spec.ts`, `contact-center.spec.ts`; [evidence](../docs/agent/evidence/trace217-help-center-contact-c-plus/) |
+| SE-A06 responsive, keyboard, focus, contrast, long input | `/faq` and `/contact` (idle, guided with errors, failed, saved, leave dialog) in Chromium at 320, 390, 768 and 1440: axe WCAG 2.2 AA scan, no horizontal overflow, 44 px targets, keyboard disclosure, focus moves to the results heading, 450-character query. Not checked: screen reader, Safari, Firefox, a physical phone, 200 to 400% zoom, dark theme (§4, D-6) | `help-center.spec.ts`, `contact-center.spec.ts`; [evidence](../docs/agent/evidence/trace218-help-center-contact-c-plus/) |
 | SE-A07 legacy route, metadata, footer labels, shared shell, consent and analytics | `/faq` and `/contact` return 200 with the default title; `?request=` still works; the footer keeps both "FAQ" and "Help Center"; header and footer files untouched | `help-center.spec.ts`; neighbouring suites in the evidence register |
 
 ## 4. Deviations and decisions for review
 
 | # | Item |
 |---|---|
-| D-1 | **Geist on these two pages, header and footer included.** Geist is loaded but not applied on public pages (pre-existing, recorded for TRACE-215: the `--font-sans` token is declared on `:root`, where the `<body>` font variable cannot be read). The page wrapper of `/faq` and `/contact` names the font variable directly, so the content, the shared header and the shared footer render in Geist on these two pages (owner, 2026-12-27, P-4). The header and footer files are not edited, so every other page is as before. Menus the header opens outside the page wrapper (its dropdowns and the mobile menu) still use the system stack. A site-wide fix is a separate decision. |
+| D-1 | **Geist.** While this was built, Geist was loaded but not applied on public pages, so these two pages named the font themselves (and, on the owner's instruction of 2026-12-27, P-4, on their header and footer too). TRACE-217 (PR #367) then applied Geist on every page from the root layout. The page-level override is removed: both pages, their header and footer, the header's menus and the leave dialog now take Geist from the root like every other page. |
 | D-2 | **Audience headings.** The prototype's "Homeowners questions" and "Vendors questions" read as "Questions for homeowners" and "Questions for vendors". |
 | D-3 | **"Can’t sign in? Contact us"** is added inside the account strip, so the public fallback sits beside the two account links as the prompt requires. The prototype showed this fallback only inside its simulated hand-off dialog, which is not built: the links go to the real routes. |
 | D-4 | **Topic pill removed.** In a topic view the heading already names the topic, so the prototype's extra pill repeating it is left out. |
@@ -114,7 +114,7 @@ The page relies on those guards and adds nothing to them. Eligible and wrong-rol
 
 ## 5. Verification
 
-Exact commands and results are in the [evidence register](../docs/agent/evidence/trace217-help-center-contact-c-plus/EVIDENCE.md). The reference images are prototype evidence; the captures in that folder are the built page on a local synthetic stack. Neither is operational acceptance.
+Exact commands and results are in the [evidence register](../docs/agent/evidence/trace218-help-center-contact-c-plus/EVIDENCE.md). The reference images are prototype evidence; the captures in that folder are the built page on a local synthetic stack. Neither is operational acceptance.
 
 ## 6. Open gates
 

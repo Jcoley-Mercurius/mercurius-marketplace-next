@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// TRACE-217 (provisional), Slice 3: the two support pages together (SE-A02, A06, A07). Page
+// TRACE-218 (provisional), Slice 3: the two support pages together (SE-A02, A06, A07). Page
 // behaviour is covered in help-center.spec.ts and contact-center.spec.ts; this file covers
 // moving between the pages, the shared shell, the light-only launch, enlarged text and
 // keyboard order. The contact endpoint is always answered by the test.

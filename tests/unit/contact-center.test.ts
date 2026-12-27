@@ -14,7 +14,7 @@ import {
 } from "@/lib/helpCenter/contact";
 import { HELP_ANSWERS } from "@/lib/helpCenter/content";
 
-// TRACE-217 (provisional), Slice 2: the Contact guide and form rules (SE-A02, SE-A03).
+// TRACE-218 (provisional), Slice 2: the Contact guide and form rules (SE-A02, SE-A03).
 const filled: ContactDraft = { firstName: "Sample", lastName: "Person", email: "sample@example.invalid", phone: "", subject: "A question", message: "Synthetic message." };
 const topic = (id: string) => contactTopic(id)!;
 

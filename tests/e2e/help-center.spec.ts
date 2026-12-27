@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// TRACE-217 (provisional) synthetic browser evidence for the Help Center on /faq (SE-A01, A02,
+// TRACE-218 (provisional) synthetic browser evidence for the Help Center on /faq (SE-A01, A02,
 // A06, A07). Search runs in the page; the test proves nothing typed is sent anywhere.
 const app = "http://127.0.0.1:3103";
 const supabase = "http://127.0.0.1:55831";

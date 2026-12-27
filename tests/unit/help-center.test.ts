@@ -9,7 +9,7 @@ import {
 } from "../../src/lib/helpCenter/content";
 import { findAnswers, searchTerms, tokenize } from "../../src/lib/helpCenter/search";
 
-// TRACE-217 (provisional), SE-A01. The fixture is the FAQ copy as it stood on main before the
+// TRACE-218 (provisional), SE-A01. The fixture is the FAQ copy as it stood on main before the
 // Help Center was built, extracted by script from that page's source.
 const approved = JSON.parse(
   readFileSync(new URL("../fixtures/faq-approved-content.json", import.meta.url), "utf8"),

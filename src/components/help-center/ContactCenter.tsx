@@ -27,9 +27,9 @@ import {
 } from "@/lib/helpCenter/contact";
 import { normalizeRequestId } from "@/lib/requestContext";
 import { cn } from "@/lib/utils";
-import { SUPPORT_FONT, SUPPORT_FRAME, SupportSubnav } from "./SupportSubnav";
+import { SUPPORT_FRAME, SupportSubnav } from "./SupportSubnav";
 
-// TRACE-217 (provisional): the Contact page on /contact. The form posts the same JSON to the same
+// TRACE-218 (provisional): the Contact page on /contact. The form posts the same JSON to the same
 // POST /api/contact-submissions as before. The guide is advice only and is never sent. Nothing
 // typed here is stored, logged or put in the URL; an unsent message lives in this component.
 
@@ -471,7 +471,7 @@ export function ContactCenter() {
       <AlertDialog.Root open={leaveTo !== null} onOpenChange={(open) => { if (!open) setLeaveTo(null); }}>
         <AlertDialog.Portal>
           <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-black/50" />
-          <AlertDialog.Popup initialFocus={stayRef} className={cn("fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 space-y-4 overflow-y-auto rounded-xl border border-border-strong bg-popover p-6 text-popover-foreground outline-none", SUPPORT_FONT)}>
+          <AlertDialog.Popup initialFocus={stayRef} className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 space-y-4 overflow-y-auto rounded-xl border border-border-strong bg-popover p-6 text-popover-foreground outline-none">
             <AlertDialog.Title className="text-xl font-semibold text-foreground">Leave without sending?</AlertDialog.Title>
             <AlertDialog.Description className="text-sm leading-6 text-slate">
               Your message has not been sent. If you leave this page, what you typed will be lost.

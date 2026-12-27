@@ -30,7 +30,7 @@ import {
 import { findAnswers, type HelpAudienceFilter } from "@/lib/helpCenter/search";
 import { cn } from "@/lib/utils";
 
-// TRACE-217 (provisional): the Help Center on /faq. Every answer is in the server-rendered HTML
+// TRACE-218 (provisional): the Help Center on /faq. Every answer is in the server-rendered HTML
 // as a native disclosure; search, topics and the audience filter only choose which of them show.
 // Nothing typed here leaves the page: no request, no analytics event, no URL parameter, no storage.
 

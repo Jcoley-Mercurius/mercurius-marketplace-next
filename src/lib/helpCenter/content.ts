@@ -1,4 +1,4 @@
-// TRACE-217 (provisional): the Help Center's maintained content. The ten questions, answers,
+// TRACE-218 (provisional): the Help Center's maintained content. The ten questions, answers,
 // links and link labels are the approved FAQ copy, unchanged and in their original order; the
 // parity test in tests/unit/help-center-content.test.ts holds them to that. Topics, tags and
 // audiences only organise and find the answers. They add no policy.

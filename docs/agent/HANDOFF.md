@@ -1,11 +1,20 @@
-# Help Center & Contact 2.0, Concept C+ (TRACE-217, provisional) — 2026-12-27
+# Help Center & Contact 2.0, Concept C+ (TRACE-218, provisional) — 2026-12-27
 
-- **Base:** `main` `a7bb4c9` (PR #366) merged in; branch `claude/nice-lovelace-ewoz8h`; draft PR #368. No migration, no dependency change.
-- **Done (Slices 1 to 3):** `/faq` rebuilt as the Help Center and `/contact` rebuilt on the unchanged submission contract (optional guide, in-page states, generic request note, leave prompt). Geist on the header and footer of these two pages. [Record](../../governance/HELP-CENTER-CONTACT-C-PLUS.md) (preflight, acceptance mapping, deviations D-1 to D-14), [evidence](evidence/trace217-help-center-contact-c-plus/EVIDENCE.md).
+- **Base:** `main` `889b5c4` (PR #367) merged in; branch `claude/nice-lovelace-ewoz8h`; draft PR #368. No migration, no dependency change.
+- **Done (Slices 1 to 3):** `/faq` rebuilt as the Help Center and `/contact` rebuilt on the unchanged submission contract (optional guide, in-page states, generic request note, leave prompt). Renumbered from TRACE-217 when PR #367 took that number; its page-level Geist override is removed now that Geist is applied from the root. [Record](../../governance/HELP-CENTER-CONTACT-C-PLUS.md) (preflight, acceptance mapping, deviations D-1 to D-14), [evidence](evidence/trace218-help-center-contact-c-plus/EVIDENCE.md).
 - **Evidence:** `npm run check` passes with the synthetic build values; 29 unit and 51 browser tests for the two pages; analytics and error-reporting lanes pass. The contact endpoint is mocked in the browser tests. The browser suite needs the container's Chromium path (evidence register).
-- **Owner:** approved the trace number and Slice 1, then Slice 2 and Geist on the header and footer, then Slice 3 and the draft pull request, on 2026-12-27.
+- **Owner:** approved the trace number and Slice 1, then Slice 2 and Geist on the header and footer, then Slice 3 and the draft pull request, then watching, fixing and merging PR #368, on 2026-12-27.
 - **Next:** Codex review of the draft pull request; founder visual acceptance; then a separate release decision.
 - **Open:** operations confirmation of phone, email, hours and response time; eligible and wrong-role account checks; a write-capable check of the real route on an isolated stack; Codex review and trace number; founder acceptance of the built pages; release is a separate decision. Not checked: screen reader, Safari, Firefox, physical phone, zoom, dark theme.
+# Geist on every page (TRACE-217, provisional) — 2026-12-27
+
+- **Base:** `main` `a7bb4c9` (PR #366, TRACE-216). Branch `claude/geist-root-font-6b871n`. One shared-shell change in `src/app/layout.tsx`; no migration, API, storage or dependency change.
+- **Done:** the Geist font variables moved from `<body>` to `<html>`, where the `@theme` font tokens resolve them, so text renders in Geist instead of the device's system font. Closes the finding recorded under TRACE-215 and TRACE-216 D-1. `home.spec.ts` now asserts the computed family and that the font is loaded. The two light request-flow visual baselines were regenerated for the narrower type (20px shorter at 390px); the dark ones are skipped for launch (DEC-2026-026) and untouched.
+- **Evidence:** [before and after](evidence/trace217-geist-root-font/) at 1440 and 390 on `/`, `/vendors`, `/vendors/apply`, `/services`. `npm run check` exit 0 (2,489 unit tests). Whole `tests/e2e` with the fix: 1,542 passed, 2 skipped, 11 failed — six `@visual` tests with no Linux baseline and `vendor-nav-counts:154` (all pre-existing), the two request baselines regenerated here, and two axe colour-contrast scans (`homeowner.spec.ts:23`, `email-evidence-arming.spec.ts:113`) that are intermittent: `homeowner` also fails 3 runs in 4 on the build without the fix; `email-evidence-arming` passed 3 of 3 re-runs with it.
+- **Release:** on the owner's instruction of 2026-12-27, merged to `main` once CI is green (DEC-2026-037).
+- **Open:** Codex review and trace number, owed after release. The intermittent contrast scans on the homeowner dashboard (text measured mid-fade) are found, not fixed.
+- **Not checked:** Safari, Firefox, a physical phone, Windows visual baselines (`*-win32.png`, not runnable here; they will differ wherever text is drawn).
+
 # Vendor application, A+ (TRACE-216, provisional) — 2026-12-27
 
 - **Base:** `main` `0894751` (PR #365). Branch `claude/youthful-faraday-6b871n`, draft PR. Presentation and interaction on `/vendors/apply` only; no migration, API, storage or dependency change.
@@ -13,7 +22,7 @@
 - **Release:** PR #366, merged to `main` on the owner's instruction of 2026-12-27 once CI is green (DEC-2026-037).
 - **Open:** Codex exact-commit review and trace number, owed after release; the reused `/vendors` hero and D-4 (Submit stays locked after an unconfirmed save) were described to the owner, not separately approved.
 - **Not checked:** a real private upload and finalize (all writes were mocked in the browser), Safari, Firefox, screen reader, physical phone, 200% zoom, Node 24 (container has 22).
-- **Found, not fixed:** Geist is still not applied on public pages (D-1).
+- **Found, not fixed:** Geist was not applied on public pages (D-1); fixed in TRACE-217.
 
 # Home page, Homepage 2.0 B+ (TRACE-215, provisional) — 2026-12-26
 

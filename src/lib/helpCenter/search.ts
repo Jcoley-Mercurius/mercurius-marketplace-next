@@ -5,7 +5,7 @@ import {
   type HelpTopicId,
 } from "./content";
 
-// TRACE-217 (provisional): local, deterministic Help Center search. It reads only the maintained
+// TRACE-218 (provisional): local, deterministic Help Center search. It reads only the maintained
 // questions, tags and answers in ./content; nothing is sent anywhere and nothing is recorded.
 
 export type HelpAudienceFilter = "all" | HelpAudience;
