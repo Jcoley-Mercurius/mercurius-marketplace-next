@@ -422,6 +422,9 @@ test("the page is white, with navy for early access and green for the plan and v
   expect(await colour(page.locator("html"), "color-scheme")).toContain("light");
   // Type comes from the shared shell: the page sets no family of its own.
   expect(await colour(page.getByRole("heading", { level: 1 }), "font-family")).toBe(await colour(page.getByRole("banner"), "font-family"));
+  // TRACE-217: that family is Geist, loaded, not the system fallback (the variable has to sit on <html>).
+  expect(await colour(page.locator("body"), "font-family")).toMatch(/^GeistSans/);
+  expect(await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((font) => font.family === "GeistSans" && font.status === "loaded"); })).toBe(true);
 });
 
 test("nothing on the page moves by itself, with or without reduced motion", async ({ browser }) => {
