@@ -226,7 +226,7 @@ test.describe("report-only policy across Auth returns", () => {
     await expect(page.getByText("This sets the password for invited.provider@example.invalid", { exact: false })).toBeVisible();
     await setPassword(page);
     await expect(page).toHaveURL(`/invitation?attempt=${ATTEMPT}&kind=existing_provider`, { timeout: 15_000 });
-    await expect(page.getByRole("heading", { name: "Confirm access to your business profile" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Confirm your business access." })).toBeVisible();
     await settled(page);
     expect(acceptances).toBe(0);
     await expectOnlyAllowedCsp(watcher);

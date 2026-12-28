@@ -1,6 +1,6 @@
 # TRACE-219 (provisional) — Authentication Experience 2.0, C+ — evidence
 
-Slices P1 (`/login`, `/login/vendor`, `/register`) and P2 (`/forgot-password`, `/set-password`, further down). P1 recorded 2026-12-28 on branch `claude/optimistic-franklin-lt4jrn`, base `main` `aa3ef8c`. Container Node 22.24.0, npm 10.9.9 (the repository asks for Node 24.11 or later).
+Slices P1 (`/login`, `/login/vendor`, `/register`) and P2 (`/forgot-password`, `/set-password`) and P3 (`/invitation/open`, `/invitation`), further down. P1 recorded 2026-12-28 on branch `claude/optimistic-franklin-lt4jrn`, base `main` `aa3ef8c`. Container Node 22.24.0, npm 10.9.9 (the repository asks for Node 24.11 or later).
 
 All browser evidence is Chromium against the repository's synthetic fixture server (`tests/fixtures/portal-server.mjs`) with the synthetic build values. No hosted project, real account, real address or email was used. The repository pins a Playwright build whose browser is not in the container, so the suite ran through a scratch config outside the repository that imports `playwright.config.ts` unchanged and sets only the browser path, the output folder and `trace: off`.
 
@@ -83,6 +83,45 @@ Synthetic data only. `*-before.jpg` is the page before P2.
 
 Compared by eye with boards 03 and 04 at 1200 and 390. Differences are D-9 to D-14 in the record.
 
+## Slice P3 (`/invitation/open`, `/invitation`) — recorded 2026-12-28 on P2 commit `128cef4`
+
+Same conditions as P1 and P2. The open endpoint (`/api/invitations/open`) and the acceptance function (`vendor-invite`) are answered by the tests; no invitation, key or sign-in was created anywhere.
+
+| Check | Result | Detail |
+|---|---|---|
+| `npm run check` with P3 | PASS | exit 0; secret scan, lint, typecheck, 132 files, 2,524 unit tests (including the unchanged invitation link, lifetime and open-route tests), build |
+| `tests/e2e/auth-invitation.spec.ts` | PASS | 32 tests, first run (list below) |
+| With `auth-recovery`, `auth-entry`, `invitation-open`, `invitations`, `security-headers`, `existing-provider-access`, `invitation-binding`, `invitation-operations`, `account-linking`, `light-only`, `public-white-surfaces`, `early-access`, `request` | PASS | 449 passed, 2 skipped (skipped in the repository) in one run |
+| Whole `tests/e2e` | NOT RUN | Planned for P5 |
+
+Existing assertions changed on purpose: `invitation-open.spec.ts` (two landing headings; the refused and incomplete links now assert the single unavailable state and its contact paths), `invitations.spec.ts` (sign-in link name, existing-provider accept heading, unavailable heading, and the retry test now presses "Try again" before checking the Accept button), `security-headers.spec.ts` (existing-provider accept heading). No unit test was added: P3 has no new logic outside the pages.
+
+### What `auth-invitation.spec.ts` checks
+
+- Landing, application and existing provider, at 1440, 1200, 768, 390 and 320 px: heading, the kept sentences, white single column, axe WCAG 2.2 AA, 44 px controls, no photograph requested; loading the page sends no open request, no acceptance and no sign-in; the no-referrer and no-index metadata are present.
+- Continue: sends the link's attempt and key once, shows the pending state, accepts nothing; an outage shows the server's own message and keeps the button.
+- Four unavailable cases (refused by the server, no key, malformed attempt, unknown kind): the same heading and sentence, `/contact`, the email address and phone number, no Continue button, and the server's "no longer valid" wording not shown.
+- Signed out on `/invitation`: asked to sign in on the vendor page with the invitation carried, for both kinds; no Accept button.
+- Accept, both kinds, at five widths: nothing sent until the button is pressed; the request body is the same as before; the receipt takes focus, keeps its governed sentence, promises no activation, listing or portal, and offers only "Return to Mercurius".
+- Pending state and a single acceptance request.
+- Refusals (a different account for each kind, and an answer that is not an acceptance): one refusal state with focus, the existing sentence, nothing from the server, no address shown, `/contact`; "Try again" returns to the Accept step and a second attempt is sent.
+- A malformed attempt is unavailable whether signed in or not; the Accept button is reachable and pressable from the keyboard.
+
+### P3 screenshots
+
+Synthetic data only. `*-before.jpg` is the page before P3.
+
+| File | Shows |
+|---|---|
+| `invitation-open-{1200,390}.jpg`, `invitation-open-existing-{1200,390}.jpg` | Landing (board 05, S10a and S10b) |
+| `invitation-open-unavailable-{1200,390}.jpg` | Unavailable (S10c) |
+| `invitation-sign-in-{1200,390}.jpg` | Sign in to continue (S11a) |
+| `invitation-accept-{1200,390}.jpg`, `invitation-accept-existing-{1200,390}.jpg` | Accept (board 06, S11b and S11c) |
+| `invitation-accepted-{1200,390}.jpg`, `invitation-accepted-existing-{1200,390}.jpg` | Receipt (S12) |
+| `invitation-refused-{1200,390}.jpg` | Refusal (board 08, S11d) |
+
+Compared by eye with boards 05, 06 and 08 at 1200 and 390. Differences are D-15 to D-19 in the record.
+
 ## Not checked
 
-Screen reader; Safari and Firefox; a physical phone; browser zoom and text resize by hand; password-manager autofill; a real sign-in, sign-up or verification email against a hosted project; dark theme (the site ships light only, DEC-2026-026). Board 09 (photography) was followed from the asset matrix and the prompt's rules; boards 05 to 08 and 10 belong to later slices. For P2 also not checked: a real reset email and its link against a hosted project, link expiry timing, and the hosted email templates (not changed).
+Screen reader; Safari and Firefox; a physical phone; browser zoom and text resize by hand; password-manager autofill; a real sign-in, sign-up or verification email against a hosted project; dark theme (the site ships light only, DEC-2026-026). Board 09 (photography) was followed from the asset matrix and the prompt's rules; boards 07, the access states of 08, and 10 belong to later slices. For P2 also not checked: a real reset email and its link against a hosted project, link expiry timing, and the hosted email templates (not changed).

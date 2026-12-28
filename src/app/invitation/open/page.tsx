@@ -2,13 +2,20 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Loader2, ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, CircleAlert, LoaderCircle, LockKeyhole } from "lucide-react";
 import {
-  INVITATION_LINK_INVALID_MESSAGE,
-  parseInvitationOpenRequest,
-  type InvitationOpenRequest,
-} from "@/lib/invitationOpenLink";
+  AuthEyebrow,
+  AuthFeedback,
+  AuthHeading,
+  AuthLead,
+  AuthStatusIcon,
+  AuthTaskShell,
+} from "@/components/auth/AuthenticationShell";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { parseInvitationOpenRequest, type InvitationOpenRequest } from "@/lib/invitationOpenLink";
+import { cn } from "@/lib/utils";
+
+const inlineLink = "font-medium text-commitment underline underline-offset-4";
 
 // DEC-2026-029 follow-up: the landing page for the link in a provider invitation email.
 // Loading it spends nothing, so a mail scanner that opens the link cannot use it up; the
@@ -20,6 +27,7 @@ export default function InvitationOpenPage() {
   const [error, setError] = useState("");
   const [invalid, setInvalid] = useState(false);
   const inFlight = useRef(false);
+  const unavailableHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -35,6 +43,11 @@ export default function InvitationOpenPage() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+
+  // A refused link replaces the Continue step; move focus to what replaced it.
+  useEffect(() => {
+    if (invalid) unavailableHeading.current?.focus();
+  }, [invalid]);
 
   async function continueToPassword() {
     if (!open || inFlight.current) return;
@@ -65,64 +78,71 @@ export default function InvitationOpenPage() {
     setPending(false);
   }
 
-  const existing = open?.source === "existing_provider";
-  return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="flex min-h-screen items-center justify-center bg-muted p-4 sm:p-8"
-    >
-      <section
-        aria-labelledby="invitation-open-title"
-        className="w-full max-w-md space-y-6 rounded-xl border bg-card p-6 text-card-foreground"
-      >
-        <Link href="/" className="inline-flex items-center gap-2 font-semibold">
-          <ShieldCheck aria-hidden="true" className="h-5 w-5" />
-          Mercurius
-        </Link>
-        <h1 id="invitation-open-title" className="text-2xl font-semibold">
-          {existing ? "Set up access to your business profile" : "Set up your Mercurius provider account"}
-        </h1>
-        {!checked ? (
-          <p role="status" className="flex items-center gap-2">
-            <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
-            Checking your invitation…
+  if (!checked) {
+    return (
+      <AuthTaskShell>
+        <section role="status" aria-labelledby="invitation-open-title">
+          <AuthStatusIcon><LoaderCircle className="animate-spin motion-reduce:animate-none" /></AuthStatusIcon>
+          <AuthEyebrow>Provider account</AuthEyebrow>
+          <AuthHeading id="invitation-open-title">Checking your invitation.</AuthHeading>
+          <AuthLead>Please wait while we check your link.</AuthLead>
+        </section>
+      </AuthTaskShell>
+    );
+  }
+
+  // TRACE-219: an incomplete link and one the server refuses read the same.
+  if (!open || invalid) {
+    return (
+      <AuthTaskShell>
+        <section aria-labelledby="invitation-open-title">
+          <AuthStatusIcon tone="danger"><CircleAlert /></AuthStatusIcon>
+          <AuthEyebrow>Provider account</AuthEyebrow>
+          <AuthHeading id="invitation-open-title" ref={unavailableHeading} tabIndex={-1}>This invitation link is unavailable.</AuthHeading>
+          <AuthLead role="alert">The link may be incomplete, expired or already used. Contact Mercurius for help with the invitation.</AuthLead>
+          <Link href="/contact" className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "mt-6 w-full")}>
+            Contact Mercurius <ArrowRight aria-hidden="true" />
+          </Link>
+          <p className="mt-4 text-xs text-muted-foreground">
+            You can also email{" "}
+            <a className={inlineLink} href="mailto:hello@mercuriusmarketplace.com">hello@mercuriusmarketplace.com</a>{" "}
+            or call <a className={inlineLink} href="tel:+12393393895">239-339-3895</a>.
           </p>
-        ) : !open || invalid ? (
-          <div role="alert" className="space-y-3">
-            <p>{open ? INVITATION_LINK_INVALID_MESSAGE : "This invitation link is incomplete. Open the link in your invitation email."}</p>
-            <p>
-              For a new invitation, contact Mercurius at{" "}
-              <a className="font-medium text-accent hover:underline" href="mailto:hello@mercuriusmarketplace.com">
-                hello@mercuriusmarketplace.com
-              </a>{" "}
-              or <a className="font-medium text-accent hover:underline" href="tel:+12393393895">239-339-3895</a>.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <p>
-              {existing
-                ? "Continue to choose a password. Then you can confirm that you manage this business and set up its existing Mercurius profile."
-                : "Continue to choose a password. Then you can accept your invitation and continue onboarding with Mercurius."}
-            </p>
-            <p className="text-sm text-muted-foreground">This link works until your invitation expires.</p>
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
-            <Button
-              variant="commitment"
-              loading={pending}
-              disabled={pending}
-              onClick={() => void continueToPassword()}
-            >
-              {pending ? "Opening your invitation…" : "Continue"}
-            </Button>
-          </div>
-        )}
+        </section>
+      </AuthTaskShell>
+    );
+  }
+
+  const existing = open.source === "existing_provider";
+  return (
+    <AuthTaskShell>
+      <section aria-labelledby="invitation-open-title">
+        <AuthStatusIcon><LockKeyhole /></AuthStatusIcon>
+        <AuthEyebrow>Provider account</AuthEyebrow>
+        <AuthHeading id="invitation-open-title">
+          {existing ? "Confirm access to your business profile." : "Set up your provider account."}
+        </AuthHeading>
+        <AuthLead>
+          {existing
+            ? "Continue to choose a password. Then you can confirm that you manage this business and set up its existing Mercurius profile. Managing your business profile is separate from compliance review."
+            : "Continue to choose a password. Then you can accept your invitation and continue onboarding with Mercurius."}
+        </AuthLead>
+        <AuthLead>This link works until your invitation expires.</AuthLead>
+        {error && <AuthFeedback>{error}</AuthFeedback>}
+        <Button
+          variant="commitment"
+          size="lg"
+          className="mt-6 w-full"
+          loading={pending}
+          disabled={pending}
+          onClick={() => void continueToPassword()}
+        >
+          {pending ? "Opening your invitation…" : <>Continue <ArrowRight aria-hidden="true" /></>}
+        </Button>
+        <p className="mt-4 text-xs text-muted-foreground">
+          Need help? <Link href="/contact" className={cn(inlineLink, "inline-flex min-h-11 items-center")}>Contact Mercurius</Link>.
+        </p>
       </section>
-    </main>
+    </AuthTaskShell>
   );
 }

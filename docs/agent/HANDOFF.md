@@ -1,11 +1,12 @@
 # Authentication Experience 2.0, Concept C+ (TRACE-219, provisional) — 2026-12-28
 
 - **Base:** `main` `aa3ef8c` (PR #368); branch `claude/optimistic-franklin-lt4jrn`. No pull request yet (the draft pull request is slice P5). No migration, no dependency change.
+- **Done (P3 of five):** `/invitation/open` and `/invitation` on the task shell: board headings, one state per outcome, existing governed sentences kept, refusal state with a retry. Scanner-safe landing and the explicit Continue and Accept requests are the existing code. 32 browser tests in `tests/e2e/auth-invitation.spec.ts`.
 - **Done (P2 of five):** `/forgot-password` and `/set-password` on the image-free task shell: neutral reset result, four set-password states, validation beside the field, no provider text. Link exchange, password rule, save call and routing are the existing code. 41 browser tests in `tests/e2e/auth-recovery.spec.ts`.
 - **Done (P1 of five):** shared `AuthenticationShell` and `/login`, `/login/vendor`, `/register` rebuilt on it; entry photography (two pools of five, one per page load, none on a phone); feedback in the form in Mercurius wording. Auth calls, role routing, continuation and link targets are the existing code. [Record](../../governance/AUTHENTICATION-EXPERIENCE-C-PLUS.md) (preflight, G1 to G8, deviations D-1 to D-8), [evidence](evidence/trace219-authentication-c-plus/EVIDENCE.md).
-- **Evidence:** `npm run check` exit 0 (2,524 unit tests). 82 new browser tests across P1 and P2; every spec that references the entry and recovery pages passes. The whole browser suite was not run. The browser suite needs the container's Chromium path (evidence register).
-- **Owner:** accepted the plan and P1, stated the six new photographs were generated with ChatGPT and may be used, and asked for the wording fix and the trace number, then accepted P1 and asked for P2, on 2026-12-28.
-- **Next:** owner acceptance of P2, then P3 (invitation), P4 (portal status and access states), P5 (combined validation, draft pull request, Codex review request). Stop at each checkpoint.
+- **Evidence:** `npm run check` exit 0 (2,524 unit tests). 114 new browser tests across P1 to P3; every spec that references the entry, recovery and invitation pages passes. The whole browser suite was not run. The browser suite needs the container's Chromium path (evidence register).
+- **Owner:** accepted the plan and P1, stated the six new photographs were generated with ChatGPT and may be used, and asked for the wording fix and the trace number, then accepted P1 and P2 and asked for P3, on 2026-12-28.
+- **Next:** owner acceptance of P3, then P4 (portal status and access states), P5 (combined validation, draft pull request, Codex review request). Stop at each checkpoint.
 - **Open:** S05 verification return deferred and S14 vendor status region omitted (no such surfaces); route-protection difference filed as finding 15, not changed. Not checked: screen reader, Safari, Firefox, physical phone, password manager, hosted sign-in.
 # Help Center & Contact 2.0, Concept C+ (TRACE-218, provisional) — 2026-12-27
 

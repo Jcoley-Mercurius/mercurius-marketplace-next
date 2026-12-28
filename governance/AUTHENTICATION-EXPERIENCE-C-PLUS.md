@@ -1,7 +1,7 @@
 # Authentication Experience 2.0, Concept C+ (TRACE-219, provisional) — 2026-12-28
 
 **Owner instruction (2026-12-28, Josh):** follow the supplied implementation prompt and handoff package (Stage 5 final design approval, implementation playbook, experience spec, asset matrix, boards 01 to 10) for the existing account-entry, recovery, invitation and access surfaces.
-**Status:** slice P1 (shared shell, `/login`, `/login/vendor`, `/register`, entry photography) implemented and accepted by the owner on 2026-12-28. Slice P2 (`/forgot-password`, `/set-password`) implemented on branch `claude/optimistic-franklin-lt4jrn`. P3 to P5 are not started; each needs the owner's acceptance of the slice before it. Nothing is merged or released, and there is no pull request yet (the draft pull request is P5).
+**Status:** slice P1 (shared shell, `/login`, `/login/vendor`, `/register`, entry photography) implemented and accepted by the owner on 2026-12-28. Slice P2 (`/forgot-password`, `/set-password`) implemented and accepted by the owner on 2026-12-28. Slice P3 (`/invitation/open`, `/invitation`) implemented on branch `claude/optimistic-franklin-lt4jrn`. P4 and P5 are not started; each needs the owner's acceptance of the slice before it. Nothing is merged or released, and there is no pull request yet (the draft pull request is P5).
 **Scope:** presentation and in-page feedback on existing routes. No migration, dependency, route, auth provider call, session or token handling, role rule, redirect rule, validation or password rule, proxy, email, analytics event or secret changes.
 **Trace number:** TRACE-219, used on the owner's instruction of 2026-12-28 ("use the trace number"); provisional until Codex confirms it. No DEC number is taken.
 **Supersedes:** the composition of the three entry pages (full-height duotone photograph, grey panel, shadowed card, logo twice, feedback in toasts). TRACE-213 left the sign-in pages out of the white public surfaces; this work covers them.
@@ -28,7 +28,7 @@
 | S04 registration result | `/register` (same page, after submit) | P1 | Built as a single-column task view. |
 | S05 verification return | none | deferred | G1. |
 | S06 to S09 recovery and set password | `/forgot-password`, `/set-password` | P2 | Built. |
-| S10 to S12 invitation | `/invitation/open`, `/invitation` | P3 | Not started. |
+| S10 to S12 invitation, S11d refusal | `/invitation/open`, `/invitation` | P3 | Built. |
 | S13 homeowner status region, S15 access states | `(homeowner)` layout, `AccountBookingState`, portal layouts | P4 | Not started. |
 | S14 vendor status region | none | omitted | G6. |
 | S16 email companion | hosted templates | not in scope | The prompt excludes template and delivery changes. |
@@ -40,7 +40,7 @@
 | G1 | No verification-return page exists, and the hosted confirmation template could not be inspected from the repository. | S05 deferred. Sign-up still returns to the site origin as before. |
 | G2 | The pages showed the auth provider's own error text in toasts. | Resolved in P1 on the owner's decision of 2026-12-28: generic wording in the form (§3). The reset result no longer names the address (P2). |
 | G3 | A reset link returns to `/set-password` with no audience; routing after the save follows roles; an expired link offers the homeowner reset unless it came from an invitation. | Preserved in P2 and characterised in `tests/e2e/auth-recovery.spec.ts`. The saved-password screen therefore says "Continuing to the next step" and names no destination; the expired-link screen offers the vendor reset and vendor sign-in only when the link carried an invitation, otherwise the homeowner ones. A vendor whose ordinary reset link has expired is offered the homeowner reset page, as before; the request it sends is the same for both audiences. |
-| G4 | Invitation open and accept are covered by existing specs. | Re-run in P3. |
+| G4 | Invitation open and accept are covered by existing specs. | Re-run in P3: `invitation-open`, `invitations`, `existing-provider-access`, `invitation-binding`, `invitation-operations` and `account-linking` pass with wording-only assertion updates. |
 | G5 | Role order is admin, then vendor, then homeowner; only `/request` is carried from sign-in to registration. | Unchanged. Characterised in `tests/e2e/auth-entry.spec.ts`. |
 | G6 | The vendor portal has no status region to restyle. | S14 omitted; reported. |
 | G7 | `src/proxy.ts` matches `/admin` and `/vendor` only, while MTS says homeowner routes are protected server-side as well. | Not touched here. Filed as finding 15 in `LAUNCH-READINESS-FINDINGS.md` for an MTS review. It is a difference between the source and the blueprint, not a demonstrated weakness: data access is decided by RLS and RPC checks, which this work did not examine. |
@@ -58,6 +58,12 @@
 - **`/forgot-password`** (`ForgotPasswordForm.tsx`). Task shell, no photograph. Audience still comes only from `?for=vendor`. The result is one neutral screen for every address and does not repeat the address entered. The reset call (`resetPassword`, redirect to `/set-password`) is the existing code.
 - **`/set-password`** (`page.tsx`). Four task-shell states: checking, form, link no longer valid, saved. The link-credential handling in the page's effect (code, token hash, access and refresh token; shared in-flight exchange; removal of the one-time values from the address bar; refusal to fall back to an account already signed in), the `updateUser` call, the 8-character and equal-entries checks, role routing, the invitation continuation and the 900 ms delay are the existing code. Only what is displayed changed: the provider's text is no longer stored or shown.
 - **Shell.** `AuthPasswordInput` takes a `subject` so two password fields on one form have distinct show/hide labels; `AuthFieldError` can announce itself.
+
+## 2c. Slice P3 — what was built
+
+- **`/invitation/open`** (`page.tsx`; `layout.tsx` untouched, so the no-referrer and no-index metadata stand). Task shell. Loading the page still sends nothing; Continue still posts the link's attempt, kind and key to `/api/invitations/open` once and follows only a `/set-password?` redirect. A server refusal (410) and an incomplete link now read as one "unavailable" state. An outage keeps the button with the server's own Mercurius message in the form, as before.
+- **`/invitation`** (`page.tsx`). Task shell with six states: checking, unavailable, sign in, accept, accepted, refused. The acceptance request (`vendor-invite`, `action: accept`, with `source` for an existing provider), the signed-in check, the single in-flight guard and the sign-in link's carried destination are the existing code.
+- No API route, Edge Function, key handling or library was changed. `INVITATION_LINK_INVALID_MESSAGE` is still what the API returns; the page no longer prints it.
 
 ## 3. Owner decisions (2026-12-28) and how they were read
 
@@ -85,6 +91,11 @@ The owner's words are in `OWNER-APPROVALS.md`. Four questions were put in the pr
 | D-12 | The "Password set" toast is gone. | The saved screen says it; the board shows no toast. |
 | D-13 | The expired-link screen has "Back to sign in", going to vendor sign-in when the link carried an invitation and to homeowner sign-in otherwise. | The board shows the link; the page had none. It uses the same signal the page already used to choose the reset page. |
 | D-14 | Headings that receive focus when a state changes show the site's focus outline. | The global MDS focus rule applies to anything focusable; not overridden here. |
+| D-15 | The invitation pages keep their existing body sentences under the boards' headings: what Continue does and that the link works until the invitation expires; that acceptance records acceptance and does not approve, list, activate or make eligible; and the two receipts. The board's "Managing your business profile is separate from compliance review." is added to the existing-provider landing. | Governed wording (DEC-2026-029 follow-up, TRACE-105) that the boards shorten; kept on the owner's decision as read in §3. The boards' shorter lines say less about eligibility than the existing ones. |
+| D-16 | The refusal state (S11d) shows the existing refusal sentence under the board's heading, and adds "Try again" beneath "Contact Mercurius". | The page let the person retry after a refusal (`invitations.spec.ts` "remains retryable"); the board's state has no retry. The sentence is the same whatever the server answered. |
+| D-17 | "Contact Mercurius" goes to `/contact`; the unavailable state on the open page also keeps the email address and phone number the page already showed. | The board shows a button without a target; `/contact` is the existing support page. |
+| D-18 | The sign-in state keeps "Sign in with the email address that received this invitation." | It tells the person which account to use; the board's line ("the invited account") says the same less plainly. |
+| D-19 | While the link is being read the pages show "Checking your invitation." | The boards have no checking state for invitations; the pages had a one-line spinner. Modelled on S08a. |
 | D-8 | The notice "This account does not have vendor access" stays a toast. | It accompanies a redirect to the person's own portal, so an in-form message would not be seen. |
 
 ## 5. Behaviour that changed on purpose
@@ -98,6 +109,9 @@ Only what a person reads, and where:
 - The expired-link screen no longer shows the provider's description of what went wrong.
 - Validation on `/set-password` is named beside the field concerned, and focus moves to that field.
 - Link and button names: "Send reset link", "Back to homeowner sign in", "Back to vendor sign in", "Request a new reset link".
+- Invitation headings: "Set up your provider account.", "Confirm access to your business profile." (landing), "Sign in to continue.", "Accept your provider invitation.", "Confirm your business access.", "Invitation accepted.", "This invitation link is unavailable.", "We couldn’t confirm this invitation.". The sign-in link reads "Continue to sign in".
+- An invitation link the server refuses and an incomplete one now show the same words.
+- After a refused acceptance the person presses "Try again" to get the Accept button back; before, the button stayed on screen under the message.
 - Buttons read "Sign in" and "Create homeowner account" (sentence case); field labels read "Email address", "First name", "Last name".
 
 ## 6. Evidence
@@ -106,11 +120,12 @@ See [`docs/agent/evidence/trace219-authentication-c-plus/EVIDENCE.md`](../docs/a
 
 ## 7. Open
 
-- Owner acceptance of P2 before P3 starts. (P1 accepted 2026-12-28.)
+- Owner acceptance of P3 before P4 starts. (P1 and P2 accepted 2026-12-28.)
+- For P3, not checked: a real invitation email, a real minted sign-in, a real acceptance by the invited and by a different account against a hosted project, and a mail scanner fetching the link. The open endpoint and the acceptance function are mocked in the browser tests; their own unit and database tests were not changed and pass in `npm run check`.
 - Codex review and confirmation of the trace number (at P5).
 - Not checked: screen reader, Safari, Firefox, a physical phone, browser zoom by hand, password-manager autofill, a real sign-in against a hosted project. All browser evidence is Chromium against the synthetic fixture server.
 - G1, G6 and G7 as above.
 
 ## 8. Rollback
 
-Revert the P2 commit, or the P1 and P2 commits together. No data, schema, configuration or hosted setting is involved.
+Revert the slice's commit; the three slice commits revert independently in reverse order. No data, schema, configuration or hosted setting is involved.
