@@ -13,6 +13,13 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Authentication Experience 2.0, Concept C+ — 2026-12-28
+
+Recorded from the handoff package the owner supplied with the implementation instruction for TRACE-219 (provisional), and from the owner's words in the implementation conversation. The implementer did not witness the design approval; the package's Stage 5 final design approval record is the source for it, and it states that it is not release authorization.
+
+- **Implementation instruction (2026-12-28), verbatim:** "Please follow implementation prompt"
+- **Preflight result (2026-12-28), verbatim:** "On number 1, the 6 library photos, we generated those with ChatGPT. We can use them. Governed wording, the board drops, sure. Fix all the wording, use the trace number, and I accept the plan so you can start P1." Said in answer to the preflight report, which asked (1) where the six photographs not already on the site came from, (2) whether to keep three governed sentences the boards leave out, with a recommendation to keep them, (3) whether to adopt the boards' generic error wording in place of the auth provider's text, and (4) whether to use TRACE-219. The implementer reads "sure" on item 2 as accepting the recommendation to keep the sentences; this reading is the implementer's and is flagged for the owner in [the record](AUTHENTICATION-EXPERIENCE-C-PLUS.md) §3. The acceptance covers slice P1 only. It is not approval to merge or release.
+
 ## Help Center & Contact 2.0, Concept C+ — 2026-12-27
 
 Recorded from the handoff package the owner supplied with the implementation instruction for TRACE-218 (provisional), and from the owner's words in the implementation conversation. The implementer did not witness the design approval; it is quoted as the handoff's approval record gives it.

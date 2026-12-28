@@ -1,0 +1,100 @@
+# Authentication Experience 2.0, Concept C+ (TRACE-219, provisional) — 2026-12-28
+
+**Owner instruction (2026-12-28, Josh):** follow the supplied implementation prompt and handoff package (Stage 5 final design approval, implementation playbook, experience spec, asset matrix, boards 01 to 10) for the existing account-entry, recovery, invitation and access surfaces.
+**Status:** slice P1 (shared shell, `/login`, `/login/vendor`, `/register`, entry photography) implemented on branch `claude/optimistic-franklin-lt4jrn`. P2 to P5 are not started; each needs the owner's acceptance of the slice before it. Nothing is merged or released, and there is no pull request yet (the draft pull request is P5).
+**Scope:** presentation and in-page feedback on existing routes. No migration, dependency, route, auth provider call, session or token handling, role rule, redirect rule, validation or password rule, proxy, email, analytics event or secret changes.
+**Trace number:** TRACE-219, used on the owner's instruction of 2026-12-28 ("use the trace number"); provisional until Codex confirms it. No DEC number is taken.
+**Supersedes:** the composition of the three entry pages (full-height duotone photograph, grey panel, shadowed card, logo twice, feedback in toasts). TRACE-213 left the sign-in pages out of the white public surfaces; this work covers them.
+
+## 1. Preflight (2026-12-28)
+
+| Check | Result |
+|---|---|
+| Handoff integrity | `sha256sum -c HANDOFF-CHECKSUMS.sha256`: 32 of 32 files match. The uploaded prompt and Stage 5 record are identical to the copies in the package. |
+| Repository | Branch at `main` `aa3ef8c` (PR #368), clean. One other open pull request (#349, documentation), no overlap. |
+| Toolchain | Container Node 22.24.0 and npm 10.9.9; the repository asks for Node 24.11 or later and npm 11. `npm ci` and every check ran on the container's versions. |
+| Baseline | `npm run check` on the untouched tree with the synthetic build values: exit 0, 131 files, 2,518 unit tests. |
+| Design authority | MDS §5 names an `AuthenticationShell` for the entry, reset and set-password pages. None existed; each page carried its own layout. |
+| Skills named by the prompt | The repository's `impeccable` skill and the `mattpocock-skills` plugin are present. Wayfinder, to-spec, to-tickets and steward are not; this record and the evidence folder stand in for them, as in TRACE-218. No skill, plugin or dependency was installed. |
+| Codex review | Cannot be run by the implementer. Requested at P5. |
+
+### Surface reconciliation
+
+| Handoff surface | Route today | Slice | Note |
+|---|---|---|---|
+| S01 homeowner sign-in, S01b refused | `/login` | P1 | Built. |
+| S02 vendor sign-in and pending | `/login/vendor` | P1 | Built. |
+| S03 registration, S03b invalid | `/register` | P1 | Built. |
+| S04 registration result | `/register` (same page, after submit) | P1 | Built as a single-column task view. |
+| S05 verification return | none | deferred | G1. |
+| S06 to S09 recovery and set password | `/forgot-password`, `/set-password` | P2 | Not started. |
+| S10 to S12 invitation | `/invitation/open`, `/invitation` | P3 | Not started. |
+| S13 homeowner status region, S15 access states | `(homeowner)` layout, `AccountBookingState`, portal layouts | P4 | Not started. |
+| S14 vendor status region | none | omitted | G6. |
+| S16 email companion | hosted templates | not in scope | The prompt excludes template and delivery changes. |
+
+### Gap register
+
+| # | Gap | Disposition |
+|---|---|---|
+| G1 | No verification-return page exists, and the hosted confirmation template could not be inspected from the repository. | S05 deferred. Sign-up still returns to the site origin as before. |
+| G2 | The pages showed the auth provider's own error text in toasts. | Resolved in P1 on the owner's decision of 2026-12-28: generic wording in the form (§3). The reset result that names the address is P2. |
+| G3 | A reset link returns to `/set-password` with no audience; routing after the save follows roles; an expired link offers the homeowner reset unless it came from an invitation. | Preserve and report in P2. |
+| G4 | Invitation open and accept are covered by existing specs. | Re-run in P3. |
+| G5 | Role order is admin, then vendor, then homeowner; only `/request` is carried from sign-in to registration. | Unchanged. Characterised in `tests/e2e/auth-entry.spec.ts`. |
+| G6 | The vendor portal has no status region to restyle. | S14 omitted; reported. |
+| G7 | `src/proxy.ts` matches `/admin` and `/vendor` only, while MTS says homeowner routes are protected server-side as well. | Not touched here. Filed as finding 15 in `LAUNCH-READINESS-FINDINGS.md` for an MTS review. It is a difference between the source and the blueprint, not a demonstrated weakness: data access is decided by RLS and RPC checks, which this work did not examine. |
+| G8 | The handoff asks for no new analytics. | None added. The existing `login_failed`, `login_succeeded` and `signup_submitted` events fire as before from `AuthProvider`. |
+
+## 2. Slice P1 — what was built
+
+- **`src/components/auth/AuthenticationShell.tsx`.** `AuthEntryShell` (white surface, one header lockup with "Back to home", form column first in the document, photograph panel beside it from 1024 px) and `AuthTaskShell` (one bounded column, no photograph), with the shared eyebrow, heading, lead, feedback, field error, status icon and password field. Tokens only; no page-local colour.
+- **`src/components/auth/EntryPhoto.tsx` and `src/lib/auth/entryPhotos.ts`.** Two pools of five. One draw per page load, made on the client after hydration, kept for the life of the page. The draw reads nothing about the visitor and stores nothing. The image element exists only when the panel is shown, so a phone requests no photograph. A failed load leaves the frame white.
+- **`/login`, `/login/vendor`, `/register`.** Board copy and layout. The submit handlers, `AuthProvider` calls, role lookup, `postLoginPathForRoles`, continuation handling, early-access prefill, the neutral result for an existing address (TRACE-103), field ids, autocomplete values and link targets are the code that was there.
+- **`docs/imagery/auth-imagery-manifest.json`.** Source, file hash, crop and display rules for the ten photographs.
+
+## 3. Owner decisions (2026-12-28) and how they were read
+
+The owner's words are in `OWNER-APPROVALS.md`. Four questions were put in the preflight report:
+
+1. **The six photographs that were not already site assets.** Owner: generated with ChatGPT; they can be used. Recorded in the manifest as stated, not independently verified.
+2. **Three governed sentences the boards leave out.** The implementer recommended keeping all three. The owner answered "Governed wording, the board drops, sure." **The implementer reads "sure" as accepting that recommendation.** Two of the three are on P1 pages and are kept: "Creating an account doesn’t book a service or guarantee an invitation." and "Your account isn’t active until the email is verified." The third is on `/set-password` (P2). If the owner meant the opposite, removing them is a two-line change.
+3. **Wording.** Owner: "Fix all the wording." Read as adopting the boards' generic messages in place of provider text.
+4. **Trace number.** TRACE-219, provisional.
+
+## 4. Deviations from the boards
+
+| # | Deviation | Reason |
+|---|---|---|
+| D-1 | The header uses the production lockup (logo and "Mercurius") rather than the boards' "MERCURIUS / MARKETPLACE" artwork. | That artwork is not a site asset; the shared header uses this lockup. |
+| D-2 | The two governed sentences in §3 item 2 appear although the boards omit them. | Owner decision as read above. |
+| D-3 | The registration result keeps "then sign in to see your early-access status" and "or sign in if you already have an account". | TRACE-103 wording that keeps the answer the same for a new and an existing address; `early-access.spec.ts` asserts it. |
+| D-4 | The vendor page keeps "Vendor accounts are created after approval. Apply and our team will help you get set up." | Existing governed sentence; the board's line says the same in other words. |
+| D-5 | The password field on `/register` no longer carries the `minlength` attribute. | So the page's own check (unchanged: fewer than 8 characters is refused before anything is sent) can show the approved message beside the field instead of a browser tooltip. `required` and the email check are still native. |
+| D-6 | The photograph panel starts at 1024 px, and 768 px shows the single column. | The boards show 1440 and 390 only; two columns at 768 px leave the form under 44 characters wide. |
+| D-7 | A refused sign-up that is not an existing address shows "Choose a stronger password, then try again." for the provider's weak-password code, otherwise "We couldn’t create your account. Check your details and try again." | The boards show no state for this; the provider's text is no longer shown. |
+| D-8 | The notice "This account does not have vendor access" stays a toast. | It accompanies a redirect to the person's own portal, so an in-form message would not be seen. |
+
+## 5. Behaviour that changed on purpose
+
+Only what a person reads, and where:
+
+- A refused sign-in shows "Unable to sign in. Check your email and password and try again." in the form. Before, a toast showed the provider's text, which could tell a wrong password from an unverified address.
+- A failure after sign-in (session or role lookup) shows a generic line in the form. On the vendor page the session is still ended first.
+- A short registration password is named beside the field.
+- Buttons read "Sign in" and "Create homeowner account" (sentence case); field labels read "Email address", "First name", "Last name".
+
+## 6. Evidence
+
+See [`docs/agent/evidence/trace219-authentication-c-plus/EVIDENCE.md`](../docs/agent/evidence/trace219-authentication-c-plus/EVIDENCE.md).
+
+## 7. Open
+
+- Owner acceptance of P1, including the reading in §3 item 2, before P2 starts.
+- Codex review and confirmation of the trace number (at P5).
+- Not checked: screen reader, Safari, Firefox, a physical phone, browser zoom by hand, password-manager autofill, a real sign-in against a hosted project. All browser evidence is Chromium against the synthetic fixture server.
+- G1, G6 and G7 as above.
+
+## 8. Rollback
+
+Revert the P1 commit. No data, schema, configuration or hosted setting is involved.

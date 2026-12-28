@@ -246,9 +246,9 @@ test.describe("report-only policy across Auth returns", () => {
     const session = authSession(HOMEOWNER, "homeowner", "homeowner@example.invalid");
     await page.route(`${STUB}/auth/v1/token?grant_type=password`, (route) => route.fulfill({ json: session }));
     await render(page, "/login?redirect=%2Fnotifications");
-    await page.getByLabel("Email", { exact: true }).fill("homeowner@example.invalid");
+    await page.getByLabel("Email address", { exact: true }).fill("homeowner@example.invalid");
     await page.getByLabel("Password", { exact: true }).fill("Synthetic-only-Password-42");
-    await page.getByRole("button", { name: "Sign In", exact: true }).click();
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await page.waitForURL((url) => url.pathname === "/notifications", { timeout: 15_000 });
     await expect(page.getByRole("heading", { level: 1, name: "Notifications" })).toBeVisible();
     await settled(page);

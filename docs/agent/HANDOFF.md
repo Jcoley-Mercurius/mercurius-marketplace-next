@@ -1,3 +1,11 @@
+# Authentication Experience 2.0, Concept C+ (TRACE-219, provisional) — 2026-12-28
+
+- **Base:** `main` `aa3ef8c` (PR #368); branch `claude/optimistic-franklin-lt4jrn`. No pull request yet (the draft pull request is slice P5). No migration, no dependency change.
+- **Done (P1 of five):** shared `AuthenticationShell` and `/login`, `/login/vendor`, `/register` rebuilt on it; entry photography (two pools of five, one per page load, none on a phone); feedback in the form in Mercurius wording. Auth calls, role routing, continuation and link targets are the existing code. [Record](../../governance/AUTHENTICATION-EXPERIENCE-C-PLUS.md) (preflight, G1 to G8, deviations D-1 to D-8), [evidence](evidence/trace219-authentication-c-plus/EVIDENCE.md).
+- **Evidence:** `npm run check` exit 0 (2,524 unit tests). 41 new browser tests; every spec that references the entry pages passes. The whole browser suite was not run. The browser suite needs the container's Chromium path (evidence register).
+- **Owner:** accepted the plan and P1, stated the six new photographs were generated with ChatGPT and may be used, and asked for the wording fix and the trace number, on 2026-12-28.
+- **Next:** owner acceptance of P1, then P2 (`/forgot-password`, `/set-password`), P3 (invitation), P4 (portal status and access states), P5 (combined validation, draft pull request, Codex review request). Stop at each checkpoint.
+- **Open:** the implementer read the owner's "sure" as keeping the governed sentences the boards omit (record §3); S05 verification return deferred and S14 vendor status region omitted (no such surfaces); route-protection difference filed as finding 15, not changed. Not checked: screen reader, Safari, Firefox, physical phone, password manager, hosted sign-in.
 # Help Center & Contact 2.0, Concept C+ (TRACE-218, provisional) — 2026-12-27
 
 - **Base:** `main` `889b5c4` (PR #367) merged in; branch `claude/nice-lovelace-ewoz8h`; draft PR #368. No migration, no dependency change.
