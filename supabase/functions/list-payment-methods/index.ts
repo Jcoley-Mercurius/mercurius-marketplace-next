@@ -2,6 +2,7 @@
 // Returns brand, last4, expiry, and which one is the default.
 import Stripe from "npm:stripe@17.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
+import { moneyGate } from "../_shared/moneyGate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,11 +16,18 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-    if (!stripeKey) throw new Error("STRIPE_SECRET_KEY not configured");
-
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) throw new Error("Missing Authorization header");
+
+    // #379: saved cards belong to taking payments, so they open and close with new payments.
+    const gate = moneyGate((name) => Deno.env.get(name), "new_payment");
+    if (!gate.open) {
+      return new Response(JSON.stringify({ error: "MONEY_NOT_ACTIVATED", message: "Saved cards are not available until online payment opens." }), {
+        status: 503,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const stripeKey = gate.key;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,

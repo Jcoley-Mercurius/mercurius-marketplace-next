@@ -2,21 +2,23 @@ import Stripe from "npm:stripe@17.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
 import { acceptMoneyEvent, normalizeMoneyEvent, type VerifiedStripeEvent } from "../_shared/moneyWebhook.ts";
 import { requireEdgeEnvironment } from "../_shared/env.ts";
+import { eventMatchesMode, moneyGate } from "../_shared/moneyGate.ts";
 
 Deno.serve(async request => {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const signature = request.headers.get("stripe-signature");
   if (!signature) return new Response("Signature required", { status: 400 });
-  if (Deno.env.get("MERCURIUS_MONEY_MODE") !== "test") return new Response("Money processing not activated", { status: 503 });
+  // #379: events need the mode and a matching key, not the new-payment switch.
+  const gate = moneyGate(name => Deno.env.get(name), "existing_payment");
+  if (!gate.open) return new Response(gate.code === "PROVIDER_KEY_MISMATCH" ? "Provider key does not match the mode" : "Money processing not activated", { status: 503 });
+  const { key, mode } = gate;
   try {
-    const key = requireEdgeEnvironment("STRIPE_SECRET_KEY");
-    if (!key.startsWith("sk_test_")) return new Response("Test provider required", { status: 503 });
     const stripe = new Stripe(key, { apiVersion: "2024-12-18.acacia" });
     let event: Stripe.Event;
     try {
       event = await stripe.webhooks.constructEventAsync(await request.text(), signature, requireEdgeEnvironment("STRIPE_WEBHOOK_SECRET"));
     } catch { return new Response("Invalid signature", { status: 400 }); }
-    if (event.livemode) return new Response("Live events disabled", { status: 400 });
+    if (!eventMatchesMode(event.livemode, mode)) return new Response("Event mode does not match", { status: 400 });
     const admin = createClient(requireEdgeEnvironment("SUPABASE_URL"), requireEdgeEnvironment("SUPABASE_SERVICE_ROLE_KEY"));
     let normalized;
     try { normalized = normalizeMoneyEvent(event as unknown as VerifiedStripeEvent); }

@@ -1,0 +1,67 @@
+# Live card payments: the switch
+
+Issue #379 (L-06). This is the procedure for opening, checking and closing live card payments.
+**Nothing here is activated by merging this document or its code.** Opening live checkout is a separate,
+owner-authorized step at the go/no-go, and needs the Codex money review of this change first.
+
+## What the code does
+
+| Setting (Supabase Edge function secrets) | Values | Effect |
+| --- | --- | --- |
+| `MERCURIUS_MONEY_MODE` | empty, `test`, `live` | Empty or anything else: every payment function refuses before it contacts Stripe |
+| `STRIPE_SECRET_KEY` | `sk_test_…` or `sk_live_…` | Must be of the same kind as the mode. Restricted (`rk_`) keys are refused |
+| `MERCURIUS_LIVE_CHECKOUT` | empty or `enabled` | Live mode only: needed to start a **new** payment |
+| `STRIPE_WEBHOOK_SECRET` | the signing secret of that mode's endpoint | A signed event whose `livemode` differs from the mode is refused |
+
+| State | New payment | Refund | Stripe events |
+| --- | --- | --- | --- |
+| Nothing set (today) | Refused `MONEY_NOT_ACTIVATED` | Refused | Refused |
+| `live`, checkout not `enabled` | Refused `LIVE_CHECKOUT_OFF` | Works | Works |
+| `live`, checkout `enabled` | Works | Works | Works |
+| Mode and key differ | Refused `PROVIDER_KEY_MISMATCH` | Refused | Refused |
+
+A checkout session saved in one mode is never reopened in the other. Refunds still need their own
+two-person authorization; this switch grants no one any money authority.
+
+## Before opening (all required)
+
+1. Owner approval of the go/no-go, in writing, naming this step.
+2. The Codex money review of #376 and #379 recorded, and both releases read back.
+3. At least two people hold finance authority, so one can prepare and another approve.
+4. Tax rules approved (DEC-2026-015 item 4) and price publication opened (#376, #377).
+5. `select count(*) from public.money_checkout_attempts` is **0** in production. If not, stop: attempts
+   from another mode must be explained first.
+6. In Stripe **live** mode: a webhook endpoint for the `stripe-webhook` function, with the same event types
+   as the test endpoint, and its own signing secret.
+
+## Opening
+
+The owner sets the values; no one pastes a key into chat, a ticket or a log.
+
+1. Set `STRIPE_WEBHOOK_SECRET` and `STRIPE_SECRET_KEY` to the live values, then `MERCURIUS_MONEY_MODE=live`.
+   Leave `MERCURIUS_LIVE_CHECKOUT` empty.
+2. Readback A: start a checkout from a prepared booking. It must be refused with `LIVE_CHECKOUT_OFF` and
+   no session may appear in Stripe.
+3. Readback B: send a test event from the live endpoint in the Stripe Dashboard. It must be answered without
+   a signature or mode error.
+4. Set `MERCURIUS_LIVE_CHECKOUT=enabled`.
+5. Readback C: one real, owner-approved booking is paid. Check the same amount in Stripe, the captured
+   amount in finance reconciliation, and the job's paid state. Then authorize and send one refund through the
+   two-person flow and check it in the same three places.
+
+## Closing
+
+1. Clear `MERCURIUS_LIVE_CHECKOUT`. New payments stop; refunds and events continue. **This is the normal stop.**
+2. In Stripe, expire Checkout sessions that are still open: a homeowner who already has the page open can
+   otherwise still pay. Their events are still recorded, so any late payment is reconciled, not lost.
+3. Readback: a new checkout is refused with `LIVE_CHECKOUT_OFF`.
+4. Clear `MERCURIUS_MONEY_MODE` only if events or refunds themselves are misbehaving. Stripe then retries
+   events for a limited time; restore the mode before that ends, and reconcile every payment afterwards.
+
+## Evidence
+
+- `supabase/runtime-tests/handler_test.ts`: every mode, key and event mismatch; the live path; refunds while
+  live checkout is off; repeated and late events; no contact with Stripe on a refusal.
+- `tests/unit/money-gate.test.ts`: the full table of mode, key and switch values.
+- SQL `020_phase5_contracts` and `171_payment_event_order`: duplicate and out-of-order events.
+- No live key was used in any test.

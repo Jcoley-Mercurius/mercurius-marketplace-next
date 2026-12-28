@@ -299,6 +299,96 @@ if (name === 'stripe-webhook') {
   });
 }
 
+// #379: the same refusals through the real handlers. Keys are synthetic and the network is blocked.
+const TEST_KEY = "sk_test_" + "synthetic-no-network", LIVE_KEY = "sk_live_" + "synthetic-no-network";
+async function withMoney(env: Record<string, string>, run: () => Promise<void>) {
+  const names = ["MERCURIUS_MONEY_MODE", "MERCURIUS_LIVE_CHECKOUT", "STRIPE_SECRET_KEY"];
+  const before = names.map(key => fixture[key]);
+  names.forEach(key => delete fixture[key]); Object.assign(fixture, env); calls = []; unexpected = [];
+  try { await run(); } finally { names.forEach((key, i) => { if (before[i] === undefined) delete fixture[key]; else fixture[key] = before[i]; }); route = undefined; }
+}
+async function sign(event: unknown) {
+  const stamp = Math.floor(Date.now() / 1000);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(fixture.STRIPE_WEBHOOK_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${stamp}.${JSON.stringify(event)}`));
+  return { "stripe-signature": `t=${stamp},v1=${Array.from(new Uint8Array(mac)).map(x => x.toString(16).padStart(2, "0")).join("")}` };
+}
+const startsPayments = ["checkout-request", "create-checkout", "customer-portal", "list-payment-methods"];
+if ([...startsPayments, "refund-invoice", "stripe-webhook"].includes(name)) {
+  Deno.test(`${name}: no switch, or a key of the wrong kind, is refused before anything is contacted`, async () => {
+    const refused: Record<string, string>[] = [
+      {}, { STRIPE_SECRET_KEY: LIVE_KEY }, { STRIPE_SECRET_KEY: LIVE_KEY, MERCURIUS_LIVE_CHECKOUT: "enabled" },
+      { MERCURIUS_MONEY_MODE: "LIVE", STRIPE_SECRET_KEY: LIVE_KEY, MERCURIUS_LIVE_CHECKOUT: "enabled" },
+      { MERCURIUS_MONEY_MODE: "test" }, { MERCURIUS_MONEY_MODE: "test", STRIPE_SECRET_KEY: LIVE_KEY },
+      { MERCURIUS_MONEY_MODE: "live", MERCURIUS_LIVE_CHECKOUT: "enabled" },
+      { MERCURIUS_MONEY_MODE: "live", MERCURIUS_LIVE_CHECKOUT: "enabled", STRIPE_SECRET_KEY: TEST_KEY },
+      { MERCURIUS_MONEY_MODE: "live", MERCURIUS_LIVE_CHECKOUT: "enabled", STRIPE_SECRET_KEY: "rk_live_" + "synthetic" },
+    ];
+    // Live mode without the second switch starts nothing new, but still serves payments already taken.
+    if (startsPayments.includes(name)) refused.push({ MERCURIUS_MONEY_MODE: "live", STRIPE_SECRET_KEY: LIVE_KEY });
+    const event = { id: "evt_gate", type: "payment_intent.succeeded", livemode: true, data: { object: {} } };
+    for (const env of refused) await withMoney(env, async () => {
+      const response = await request(event, { Authorization: "Bearer synthetic-user", ...await sign(event) });
+      const text = await response.text();
+      equal([response.status, calls, /sk_|rk_|synthetic/.test(text)], [503, [], false]);
+    });
+  });
+}
+if (["checkout-request", "create-checkout"].includes(name)) {
+  Deno.test(`${name}: both live switches and a live key start one payment; a saved test session is never reused`, () =>
+    withMoney({ MERCURIUS_MONEY_MODE: "live", MERCURIUS_LIVE_CHECKOUT: "enabled", STRIPE_SECRET_KEY: LIVE_KEY }, async () => {
+      let saved: string | null = null; let created = 0;
+      route = (url, init) => {
+        if (url.pathname === "/auth/v1/user") return json({ id: "10000000-0000-4000-8000-000000000001" });
+        if (url.pathname === "/rest/v1/rpc/money_prepare_checkout") return json({ id: "10000000-0000-4000-8000-000000000002", snapshot_id: "10000000-0000-4000-8000-000000000003", amount: 11700, currency: "usd", stripe_idempotency_key: "synthetic-live-shape", created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 3600000).toISOString(), status: saved ? "session_created" : "prepared", stripe_session_id: saved, checkout_url: saved && "https://checkout.stripe.com/saved" });
+        if (url.pathname === "/v1/checkout/sessions") { created++; equal(new Headers(init?.headers).get("authorization"), `Bearer ${LIVE_KEY}`); return json({ id: "cs_live_synthetic", url: "https://checkout.stripe.com/synthetic" }); }
+        if (url.pathname === "/rest/v1/rpc/money_attach_checkout") return json(null);
+      };
+      const pay = () => request({ snapshot_id: "10000000-0000-4000-8000-000000000003" }, { Authorization: "Bearer synthetic-user" });
+      const first = await pay(); equal([first.status, (await first.json()).url], [200, "https://checkout.stripe.com/synthetic"]);
+      saved = "cs_live_synthetic"; const again = await pay(); equal([again.status, (await again.json()).url, created], [200, "https://checkout.stripe.com/saved", 1]);
+      saved = "cs_test_synthetic"; const stale = await pay(); equal([stale.status, created], [409, 1]); await stale.body?.cancel();
+    }));
+}
+if (name === "refund-invoice") {
+  Deno.test("refund-invoice: refunds keep working in live mode while new payments are switched off", () =>
+    withMoney({ MERCURIUS_MONEY_MODE: "live", STRIPE_SECRET_KEY: LIVE_KEY }, async () => {
+      route = url => {
+        if (url.pathname === "/auth/v1/user") return json({ id: "10000000-0000-4000-8000-000000000001" });
+        if (url.pathname === "/rest/v1/rpc/money_prepare_refund") return json({ status: "prepared", payment_id: "pi_synthetic", amount: 500, idempotency_key: "synthetic-refund" });
+        if (url.pathname === "/v1/refunds") return json({ id: "re_synthetic", object: "refund", amount: 500, status: "pending" });
+        if (url.pathname === "/rest/v1/rpc/money_record_refund_result") return json(null);
+      };
+      const response = await request({ authorization_id: "10000000-0000-4000-8000-000000000009" }, { Authorization: "Bearer synthetic-operator" });
+      equal([response.status, (await response.json()).status], [200, "awaiting_webhook"]);
+    }));
+}
+if (name === "stripe-webhook") {
+  Deno.test("stripe-webhook: a correctly signed event of the other mode is refused and nothing is stored", async () => {
+    for (const [mode, key] of [["test", TEST_KEY], ["live", LIVE_KEY]]) for (const livemode of [true, false, undefined]) await withMoney({ MERCURIUS_MONEY_MODE: mode, STRIPE_SECRET_KEY: key }, async () => {
+      const event = { id: "evt_mode", type: "payment_intent.succeeded", livemode, data: { object: { id: "pi_synthetic", status: "succeeded", currency: "usd", amount_received: 11700, metadata: { money_attempt_id: "10000000-0000-4000-8000-000000000003" } } } };
+      route = url => url.pathname.endsWith("money_process_event") ? json("processed") : json(null);
+      const response = await request(event, await sign(event)); await response.body?.cancel();
+      equal([response.status, calls.length], livemode === (mode === "live") ? [200, 2] : [400, 0]);
+    });
+  });
+  Deno.test("stripe-webhook: a late or repeated event is stored each time and the database's answer decides the retry", () =>
+    withMoney({ MERCURIUS_MONEY_MODE: "live", STRIPE_SECRET_KEY: LIVE_KEY }, async () => {
+      // A refund that arrives before its payment is retried; once the payment is in, the same event passes.
+      const refund = { id: "evt_refund", type: "refund.updated", livemode: true, data: { object: { id: "re_synthetic", status: "succeeded", currency: "usd", amount: 500, payment_intent: "pi_synthetic", metadata: { money_authorization_id: "10000000-0000-4000-8000-000000000009" } } } };
+      const received: string[] = []; let paid = false;
+      route = (url, init) => {
+        const body = JSON.parse(String(init?.body));
+        if (url.pathname.endsWith("money_receive_event")) { received.push(`${body.p_id}:${body.p_type}`); return json(null); }
+        if (url.pathname.endsWith("money_process_event")) return json(paid ? "processed" : "failed");
+      };
+      const send = async () => { const response = await request(refund, await sign(refund)); await response.body?.cancel(); return response.status; };
+      const early = await send(); paid = true;
+      equal([early, await send(), await send()], [500, 200, 200]);
+      equal(received, ["evt_refund:refund", "evt_refund:refund", "evt_refund:refund"]);
+    }));
+}
+
 if (name === "job-lifecycle-worker") {
   Deno.test("worker: invalid scheduler secret is rejected before lifecycle operations", async () => {
     route = (url) => url.pathname === "/rest/v1/internal_worker_tokens" ? json({ token: fixture.JOB_WORKER_SECRET }) : undefined;
