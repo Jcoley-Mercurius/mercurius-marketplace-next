@@ -1,10 +1,17 @@
+# Contact submission: uncertain outcomes (TRACE-219, provisional) — 2026-12-28
+
+- **Base:** `main` `aa3ef8c` (PR #368). Branch `claude/nice-lovelace-ewoz8h`, restarted from `main`. No migration, no dependency change. Owner instruction 2026-12-28: open a pull request and merge once green.
+- **Done:** a route `500` is read as unconfirmed, not as a refusal, and its wording is neutral; a saved submission whose owner email cannot be scheduled answers `201`. Record: [§6b](../../governance/HELP-CENTER-CONTACT-C-PLUS.md).
+- **Evidence:** unit tests on the real route with stand-ins; a real-database test with a stand-in email provider and the Owner Emails readback, run by the CI lifecycle job (`scripts/contact-route-integration.mjs`): 6 of 6 passed on `7506589`. It cannot run in the implementation container: the image hosts are outside its network allowlist.
+- **Open:** Codex review and trace number; F-1 (`201` on scheduling failure) for review; F-2, the route is not idempotent and a second send stores a second row, to be raised as its own slice (needs a schema and contract change).
+
 # Help Center & Contact 2.0, Concept C+ (TRACE-218, provisional) — 2026-12-27
 
-- **Base:** `main` `889b5c4` (PR #367) merged in; branch `claude/nice-lovelace-ewoz8h`; draft PR #368. No migration, no dependency change.
+- **Base:** `main` `889b5c4` (PR #367) merged in; branch `claude/nice-lovelace-ewoz8h`; PR #368, merged to `main` as `aa3ef8c` on 2026-12-27 on the owner's instruction and deployed. No migration, no dependency change.
 - **Done (Slices 1 to 3):** `/faq` rebuilt as the Help Center and `/contact` rebuilt on the unchanged submission contract (optional guide, in-page states, generic request note, leave prompt). Renumbered from TRACE-217 when PR #367 took that number; its page-level Geist override is removed now that Geist is applied from the root. [Record](../../governance/HELP-CENTER-CONTACT-C-PLUS.md) (preflight, acceptance mapping, deviations D-1 to D-14), [evidence](evidence/trace218-help-center-contact-c-plus/EVIDENCE.md).
 - **Evidence:** `npm run check` passes with the synthetic build values; 29 unit and 51 browser tests for the two pages; analytics and error-reporting lanes pass. The contact endpoint is mocked in the browser tests. The browser suite needs the container's Chromium path (evidence register).
 - **Owner:** approved the trace number and Slice 1, then Slice 2 and Geist on the header and footer, then Slice 3 and the draft pull request, then watching, fixing and merging PR #368, on 2026-12-27.
-- **Next:** Codex review of the draft pull request; founder visual acceptance; then a separate release decision.
+- **Next:** Codex review of the merged change; the follow-up above (TRACE-219).
 - **Open:** operations confirmation of phone, email, hours and response time; eligible and wrong-role account checks; a write-capable check of the real route on an isolated stack; Codex review and trace number; founder acceptance of the built pages; release is a separate decision. Not checked: screen reader, Safari, Firefox, physical phone, zoom, dark theme.
 # Geist on every page (TRACE-217, provisional) — 2026-12-27
 

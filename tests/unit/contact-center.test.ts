@@ -134,8 +134,8 @@ describe("contact outcome", () => {
     expect(contactOutcome(400, { error: "Enter a valid email address." })).toEqual({ kind: "refused", reason: "validation", message: "Enter a valid email address." });
     expect(contactOutcome(400, null)).toEqual({ kind: "refused", reason: "validation", message: undefined });
     expect(contactOutcome(429, { error: "Please try again later." })).toEqual({ kind: "refused", reason: "blocked" });
-    expect(contactOutcome(500, { error: "x" })).toEqual({ kind: "refused", reason: "failed" });
     expect(contactOutcome(413, null)).toEqual({ kind: "refused", reason: "failed" });
-    for (const status of [502, 503, 504, 302]) expect(contactOutcome(status, null), `${status}`).toEqual({ kind: "unknown" });
+    // TRACE-219: the route's own 500 can follow a committed insert, so it is not a refusal.
+    for (const status of [500, 502, 503, 504, 302]) expect(contactOutcome(status, null), `${status}`).toEqual({ kind: "unknown" });
   });
 });
