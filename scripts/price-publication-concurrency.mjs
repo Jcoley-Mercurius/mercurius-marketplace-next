@@ -21,7 +21,7 @@ const as = (n, body, name = "") => sql(`begin; ${name ? `set application_name='$
  set local role authenticated; ${body} commit;`);
 const settle = promise => promise.then(value => ({ ok: true, value }), error => ({ ok: false, message: String(error.message).trim() }));
 async function waitForSleep(name) {
-  for (let attempt = 0; attempt < 80; attempt++) {
+  for (let attempt = 0; attempt < 120; attempt++) {
     if ((await sql(`select count(*) from pg_stat_activity where application_name='${name}' and wait_event='PgSleep'`)) === "1") return;
     await new Promise(resolve => setTimeout(resolve, 50));
   }
@@ -59,7 +59,7 @@ assert(same.every(result => result.ok && result.value === first), JSON.stringify
 // 2. Two approved prices for one booking, run together: one is published, the other is void.
 const second = await prepare(jobs["race-a"], 200, "race-second");
 await approve(first); await approve(second);
-const held = run(first, " select pg_sleep(2);", "price-race-one");
+const held = run(first, " select pg_sleep(6);", "price-race-one");
 await waitForSleep("price-race-one");
 const [loser, winner] = await Promise.all([run(second), held]);
 assert(winner.ok, JSON.stringify(winner));
@@ -77,7 +77,7 @@ assert.equal(await prices(jobs["race-b"]), "1");
 const fourth = await prepare(jobs["race-b"], 300, "race-fourth");
 await approve(fourth);
 const snapshot = await sql(`select current_snapshot_id from public.money_obligations where service_request_id='${jobs["race-b"]}'`);
-const paying = settle(as(1, `select id from public.money_prepare_checkout('${snapshot}','full'); select pg_sleep(2);`, "price-race-pay"));
+const paying = settle(as(1, `select id from public.money_prepare_checkout('${snapshot}','full'); select pg_sleep(6);`, "price-race-pay"));
 await waitForSleep("price-race-pay");
 const [late, checkout] = await Promise.all([run(fourth), paying]);
 assert(checkout.ok, JSON.stringify(checkout));

@@ -8393,6 +8393,8 @@ export type Database = {
         Args: { p_request: string }
         Returns: Json
       }
+      money_price_preview: { Args: { p_request: string }; Returns: Json }
+      money_price_queue: { Args: never; Returns: Json }
       money_process_event: { Args: { p_event: string }; Returns: string }
       money_process_payment_event: {
         Args: { p_event: string }
