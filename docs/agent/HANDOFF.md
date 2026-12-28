@@ -2,7 +2,7 @@
 
 - **Base:** `main` `aa3ef8c` (PR #368). Branch `claude/nice-lovelace-ewoz8h`, restarted from `main`. No migration, no dependency change. Not merged; merge needs the owner's approval.
 - **Done:** a route `500` is read as unconfirmed, not as a refusal, and its wording is neutral; a saved submission whose owner email cannot be scheduled answers `201`. Record: [§6b](../../governance/HELP-CENTER-CONTACT-C-PLUS.md).
-- **Evidence:** unit tests on the real route with stand-ins; a real-database test with a stand-in email provider and the Owner Emails readback, run by the CI lifecycle job (`scripts/contact-route-integration.mjs`). It cannot run in the implementation container: the image hosts are outside its network allowlist.
+- **Evidence:** unit tests on the real route with stand-ins; a real-database test with a stand-in email provider and the Owner Emails readback, run by the CI lifecycle job (`scripts/contact-route-integration.mjs`): 6 of 6 passed on `7506589`. It cannot run in the implementation container: the image hosts are outside its network allowlist.
 - **Open:** Codex review and trace number; F-1 (`201` on scheduling failure) for review; F-2, the route is not idempotent and a second send stores a second row, to be raised as its own slice (needs a schema and contract change).
 
 # Help Center & Contact 2.0, Concept C+ (TRACE-218, provisional) — 2026-12-27
