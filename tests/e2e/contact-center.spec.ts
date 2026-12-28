@@ -318,7 +318,9 @@ test.describe("/contact", () => {
   for (const [name, answer, heading, detail] of [
     ["400", { status: 400, body: { error: "Subject is too long." } }, "We couldn’t save your message.", "Subject is too long."],
     ["429", { status: 429, body: { error: "Please try again later." } }, "We couldn’t save your message.", "Please wait a moment and try again"],
-    ["500", { status: 500, body: { error: "Your message could not be submitted. Please try again." } }, "We couldn’t save your message.", "Try again or"],
+    ["413", { status: 413, body: {} }, "We couldn’t save your message.", "Try again or"],
+    // TRACE-219: the route's own 500 can follow a committed insert, so the page does not call it a refusal.
+    ["500", { status: 500, body: { error: "We could not confirm whether your message was saved." } }, "We couldn’t confirm that your message was saved.", "If you send it again, we may receive it twice."],
     ["a dropped connection", { status: 0, abort: true }, "We couldn’t confirm that your message was saved.", "If you send it again, we may receive it twice."],
     ["502", { status: 502, body: {} }, "We couldn’t confirm that your message was saved.", "If you send it again, we may receive it twice."],
     ["a 201 that does not say submitted", { status: 201, body: {} }, "We couldn’t confirm that your message was saved.", "If you send it again, we may receive it twice."],

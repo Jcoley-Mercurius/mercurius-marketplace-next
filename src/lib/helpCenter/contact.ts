@@ -170,8 +170,10 @@ export function contactOutcome(status: number, body: unknown): ContactOutcome {
   if (status === 201 && record.submitted === true) return { kind: "accepted" };
   if (status === 400) return { kind: "refused", reason: "validation", message: typeof record.error === "string" ? record.error : undefined };
   if (status === 429) return { kind: "refused", reason: "blocked" };
-  // The route's own 500 means the insert did not happen. Any other 5xx comes from in front of
-  // the route, so whether it ran is not known.
-  if (status === 500 || (status > 400 && status < 500)) return { kind: "refused", reason: "failed" };
+  // Any other 4xx was refused before the route could save anything.
+  if (status > 400 && status < 500) return { kind: "refused", reason: "failed" };
+  // TRACE-219: no 5xx says whether the message was saved. The route's own 500 can follow an
+  // insert that committed (its answer lost on the way back), and any other 5xx comes from in
+  // front of the route.
   return { kind: "unknown" };
 }

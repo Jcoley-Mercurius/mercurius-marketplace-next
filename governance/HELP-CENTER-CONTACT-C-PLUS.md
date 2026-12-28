@@ -126,6 +126,27 @@ Exact commands and results are in the [evidence register](../docs/agent/evidence
 - Screen reader, Safari, Firefox and a physical phone (only Chromium is installed in the build container). Zoom and enlarged text were checked by emulation only. Dark theme cannot render while the launch is light-only.
 - A separate release decision (DEC-2026-037: merging to `main` deploys). No migration and no post-deploy step are needed.
 
+## 6b. Follow-up: uncertain submission outcomes (TRACE-219, provisional) — 2026-12-28
+
+Operational acceptance after release. Hermes reproduced two cases in the real route with stand-in dependencies in which a submission was stored, the route answered `500`, and the page told the sender "We couldn't save your message"; sending again stored a second row.
+
+| Case | Before | Now |
+| --- | --- | --- |
+| The insert commits and its answer is lost on the way back to the route | `500` "Your message could not be submitted. Please try again."; the page said it was not saved | `500` "We could not confirm whether your message was saved."; the page shows its existing unconfirmed state: draft kept, "If you send it again, we may receive it twice", email and phone offered |
+| The insert succeeds and the owner email cannot be scheduled (`after()` throws) | `500`, as above, although the row was saved | `201`: the row is known to be saved. The failure is logged (`owner_email.background_failed`); the ledger row stays pending and Owner Emails reads it back as missed after the 10-minute window |
+| The provider refuses the owner email after the response | `201`; ledger `failed` | Unchanged; now covered against the real database |
+| `400` validation, `429` intake guard and limits | | Unchanged, messages included |
+
+**Page:** `contactOutcome` treats every `5xx` as unknown. Other `4xx` answers stay a definite refusal. No markup, copy or style changed: the unconfirmed state already existed for dropped connections and `502`.
+
+**Decision for review (F-1):** the instruction was to read `500` as unknown and make the route's wording neutral. The scheduling case goes one step further and answers `201`, because at that point the route holds the saved row's id and an "unconfirmed" answer would invite the duplicate this work is about. The ledger and Owner Emails still show the email was not sent. If Codex or the owner prefers `500` there, it is a three-line change.
+
+**Not done, raise separately (F-2):** the route is not idempotent. A sender who sees the unconfirmed state and sends again stores a second submission and, normally, a second owner email. The integration test records this as current behaviour. A fix needs a client-generated submission key and a unique constraint, which is a schema change and a contract change, so it is not part of this follow-up.
+
+**Also unchanged:** the request body and statuses, the draft, the leave prompt, the owner-email ledger and its functions, the intake guard and limits, logging (codes only, no submitted content), analytics and replay exclusions, and every account boundary. No migration, dependency or environment change.
+
+**Evidence:** `tests/unit/contact-submission-route.test.ts` (22: the real route with stand-in database, scheduler and delivery), `tests/unit/contact-center.test.ts`, `tests/e2e/contact-center.spec.ts` (`500` now shows the unconfirmed state; `413` covers the definite refusal), and `tests/integration/contact-route.db.test.ts` (6: the real route, real database, real ledger functions and the Owner Emails readback as admin, non-admin and anonymous, with a stand-in email provider), run by `scripts/contact-route-integration.mjs` in the CI lifecycle job. The stack could not be started in the implementation container (the registries' image hosts are outside its network allowlist), so the real-database run is CI's. No production submission, no real email.
+
 ## 7. Rollback
 
 The work is contained in `src/app/faq/page.tsx`, `src/app/contact/page.tsx`, `src/components/help-center/`, `src/lib/helpCenter/` and their tests, one commit per slice. Before merge, nothing is live. After a merge, either revert the pull request (the previous `/faq` and `/contact` return; nothing else depends on the new files) or promote the previous production deployment and fix forward. There is no data or schema to undo, and messages submitted through the new page are ordinary `contact_submissions` rows.
