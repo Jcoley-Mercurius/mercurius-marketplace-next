@@ -49,13 +49,14 @@
    - **No sourcing deadline, aging or priority** (DEC-2026-070 "What it is not"; OD-6).
 4. **Control,** on the request record in `/admin/requests`:
    - **Offer next** (`offer_next_for_request`);
-   - **Force offer** (`create_job_offer`): an exclusive four-hour offer (CFG-009) to an eligible provider. "Homeowner fallback consent is still required.";
-   - **Release match** (`release_job_match`).
+   - **Force offer** (`create_job_offer`): an exclusive four-hour offer (CFG-009) to an eligible provider. "Homeowner fallback consent is still required."
+
+   **A provider who has not answered:** after the four hours, **Offer next** closes that offer as expired and tries the next eligible provider. Sooner, **Force offer** to another provider withdraws the open offer. There is no separate release control (#384: the earlier "Release match" button was refused for every signed-in user).
 
    Opening `/admin/requests` settles expired offers (S-1).
-5. **Permission:** admin. Force offer and Release match need a reason in a confirmation dialog. Offer next has no dialog.
+5. **Permission:** admin. Force offer needs a reason in a confirmation dialog. Offer next has no dialog.
 6. **Verify:** the request record shows the provider, matching state, offer expiry and history. Refresh `/admin/sourcing` and the overview count.
-7. **Unknown outcome:** all three commands are **unkeyed**. Read back the request before pressing anything again. Each confirmed call can make or withdraw an offer.
+7. **Unknown outcome:** both commands are **unkeyed**. Read back the request before pressing anything again. Each confirmed call can make or withdraw an offer.
 8. **Stop:**
    - When the request shows "Not available yet in your area. No eligible providers remain…", stop and do not imply active sourcing to the homeowner (CFG-009).
    - **"The sourcing queue's answer couldn't be read."** A tab opened before 2026-12-22 UTC runs the older page, and its Refresh does not help. Reload the whole browser page. No data is affected. If it remains after a full reload, escalate.

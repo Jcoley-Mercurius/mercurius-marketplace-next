@@ -46,12 +46,15 @@ test("admin quote fields, nested confirmation and persistent action errors", asy
   await dialog.getByRole("button", { name: "Send itemized quote", exact: true }).click();
   await expect(dialog.getByRole("listitem", { name: "Line 1" })).toBeFocused();
   await expect(dialog.getByRole("alert").filter({ hasText: "Line 1: add a description" })).toBeVisible();
-  const release = dialog.getByRole("button", { name: "Release match", exact: true });
-  await release.click();
-  const confirm = page.getByRole("alertdialog", { name: "Release this vendor?" });
+  // #384: the control that could never run is gone; the panel names the ones that work.
+  await expect(dialog.getByRole("button", { name: "Release match" })).toHaveCount(0);
+  await expect(dialog.getByText("use Force offer on another provider", { exact: false })).toBeVisible();
+  const status = dialog.getByRole("button", { name: "Scheduled", exact: true });
+  await status.click();
+  const confirm = page.getByRole("alertdialog", { name: "Change request status?" });
   await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(release).toBeFocused();
+  await expect(status).toBeFocused();
   // TRACE-136: internal notes are operator-only and append-only; a refused save is reported in place.
   await expect(dialog.getByText("Visible to Mercurius operators only.", { exact: false })).toBeVisible();
   await dialog.getByLabel("New internal note").fill("Synthetic operator note");
@@ -103,6 +106,50 @@ test("vendor completion cannot proceed without the service's photo requirement",
   await expect(complete.getByText("0 of 2 required photos attached.")).toBeVisible();
   await expect(complete.getByRole("alert")).toHaveCount(0);
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+});
+
+test("an operator recovers a request whose provider never answered", async ({ page }) => {
+  const id = "00000000-0000-4000-8000-000000000010";
+  const next = "Synthetic Next Provider";
+  let offered = false;
+  await syntheticSession(page.context(), "admin");
+  // The provider's time ran out; after "Offer next" the server returns a fresh offer to another provider.
+  await page.route(url => url.pathname.endsWith("/rest/v1/service_requests"), async route => {
+    const response = await route.fetch();
+    const rows = await response.json();
+    if (!Array.isArray(rows)) return route.fulfill({ response });
+    return route.fulfill({ response, json: rows.map(row => row.id !== id ? row : {
+      ...row, status: "matched", match_attempt_count: offered ? 2 : 1,
+      match_expires_at: new Date(Date.now() + (offered ? 4 : -2) * 3600000).toISOString(),
+    }) });
+  });
+  await page.route("**/rest/v1/rpc/offer_next_for_request", route => {
+    offered = true;
+    return route.fulfill({ json: [{ contractor_name: next }] });
+  });
+  await page.goto("/admin/requests");
+  await expect(page.getByText("1 matched request is overdue")).toBeVisible();
+  await page.getByRole("button", { name: /Review Synthetic Lawn/ }).click();
+  const detail = page.getByRole("dialog", { name: "Synthetic Lawn Service" });
+  const sent = page.waitForRequest(request => request.url().includes("/rpc/offer_next_for_request"));
+  await detail.getByRole("button", { name: "Offer next" }).click();
+  expect((await sent).postDataJSON()).toEqual({ _request_id: id });
+  await expect(page.getByText(/Matching checked for another eligible provider/)).toBeVisible();
+  // The page shows what the server now holds, not what the operator hoped for.
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("2 vendor attempts").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("1 matched request is overdue")).toHaveCount(0);
+});
+
+test("a refused recovery is reported and claims no success", async ({ page }) => {
+  await syntheticSession(page.context(), "admin");
+  await page.route("**/rest/v1/rpc/offer_next_for_request", route => route.fulfill({ status: 400, json: { code: "P0001", message: "Synthetic refusal" } }));
+  await page.goto("/admin/requests");
+  await page.getByRole("button", { name: /Review Synthetic Lawn/ }).click();
+  const detail = page.getByRole("dialog", { name: "Synthetic Lawn Service" });
+  await detail.getByRole("button", { name: "Offer next" }).click();
+  await expect(detail.getByRole("alert")).toBeVisible();
+  await expect(page.getByText(/Matching checked for another eligible provider/)).toHaveCount(0);
 });
 
 test("portal guards still reject absent and wrong-role sessions", async ({ page }) => {
