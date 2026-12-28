@@ -24,6 +24,8 @@ import {
   lateSettlementDetails,
   moneyDetails,
   parseCents,
+  priceDetails,
+  priceLines,
   recoveryDetails,
   recoveryError,
   refundErrorMessage,
@@ -511,5 +513,34 @@ describe("refunds that fail after they settle", () => {
     const line = { line_id: "l", line_number: 1, posted_on: "2026-09-16", direction: "debit" as const, amount: 700, bank_reference_hint: "0700",
       state: "unmatched" as const, match: null, suggestion: { action: "match_reversal" as const }, dismissal: null };
     expect(canDismissLine(line)).toBe(true);
+  });
+});
+
+describe("booking price (#376)", () => {
+  const price = {
+    service: 10500, addons: 1000, discount: 500, subtotal: 11000, tax: 0, tip: 0, total: 11000,
+    commission_rate_bps: 1000, commission: 1100, provider_amount: 9900,
+  };
+  it("lists every amount a person approves, in order, and shows $0.00 tax as a stated amount", () => {
+    expect(priceLines(price)).toEqual([
+      ["Service", "$105.00"], ["Add-ons", "$10.00"], ["Discount", "−$5.00"], ["Tax", "$0.00"], ["Tip", "$0.00"],
+      ["Homeowner pays", "$110.00"], ["Platform fee (10%)", "$11.00"], ["Provider amount", "$99.00"],
+    ]);
+  });
+  it("never shows a missing tax or total as zero", () => {
+    const lines = Object.fromEntries(priceLines({ ...price, tax: null, total: null }));
+    expect(lines.Tax).toBe("Enter the tax");
+    expect(lines["Homeowner pays"]).toBe("Enter the tax");
+  });
+  it("reads price details only from a price review", () => {
+    expect(priceDetails({ operation: "refund_authorization", details: price } as never)).toBeNull();
+    expect(priceDetails({ operation: "snapshot", details: price } as never)).toEqual(price);
+  });
+  it("words each reason a price review no longer applies, and no database text", () => {
+    for (const code of ["price_publication_off", "checkout_started", "source_changed", "price_changed", "commission_changed", "terms_expired"]) {
+      expect(commandErrorMessage(`Finance review not actionable: ${code}`)).not.toMatch(/not completed|_/);
+    }
+    expect(commandErrorMessage("Commercial source changed; review current terms")).toMatch(/Select it again/);
+    expect(commandErrorMessage("Current homeowner-accepted quote required")).toMatch(/not accepted/);
   });
 });

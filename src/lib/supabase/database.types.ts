@@ -8248,6 +8248,18 @@ export type Database = {
         }
         Returns: Json
       }
+      money_operator_request_price: {
+        Args: {
+          p_key: string
+          p_payable_until: string
+          p_reason: string
+          p_request: string
+          p_source_version: string
+          p_tax: number
+          p_tax_evidence: string
+        }
+        Returns: Json
+      }
       money_operator_request_refund: {
         Args: {
           p_key: string
