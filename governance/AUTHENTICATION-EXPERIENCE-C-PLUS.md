@@ -1,7 +1,7 @@
 # Authentication Experience 2.0, Concept C+ (TRACE-219, provisional) — 2026-12-28
 
 **Owner instruction (2026-12-28, Josh):** follow the supplied implementation prompt and handoff package (Stage 5 final design approval, implementation playbook, experience spec, asset matrix, boards 01 to 10) for the existing account-entry, recovery, invitation and access surfaces.
-**Status:** slice P1 (shared shell, `/login`, `/login/vendor`, `/register`, entry photography) implemented and accepted by the owner on 2026-12-28. Slice P2 (`/forgot-password`, `/set-password`) implemented and accepted by the owner on 2026-12-28. Slice P3 (`/invitation/open`, `/invitation`) implemented on branch `claude/optimistic-franklin-lt4jrn`. P4 and P5 are not started; each needs the owner's acceptance of the slice before it. Nothing is merged or released, and there is no pull request yet (the draft pull request is P5).
+**Status:** slice P1 (shared shell, `/login`, `/login/vendor`, `/register`, entry photography) implemented and accepted by the owner on 2026-12-28. Slice P2 (`/forgot-password`, `/set-password`) implemented and accepted by the owner on 2026-12-28. Slice P3 (`/invitation/open`, `/invitation`) implemented and accepted by the owner on 2026-12-28. Slice P4 (homeowner dashboard status region, portal access states) implemented on branch `claude/optimistic-franklin-lt4jrn`. P5 is not started; each needs the owner's acceptance of the slice before it. Nothing is merged or released, and there is no pull request yet (the draft pull request is P5).
 **Scope:** presentation and in-page feedback on existing routes. No migration, dependency, route, auth provider call, session or token handling, role rule, redirect rule, validation or password rule, proxy, email, analytics event or secret changes.
 **Trace number:** TRACE-219, used on the owner's instruction of 2026-12-28 ("use the trace number"); provisional until Codex confirms it. No DEC number is taken.
 **Supersedes:** the composition of the three entry pages (full-height duotone photograph, grey panel, shadowed card, logo twice, feedback in toasts). TRACE-213 left the sign-in pages out of the white public surfaces; this work covers them.
@@ -29,7 +29,7 @@
 | S05 verification return | none | deferred | G1. |
 | S06 to S09 recovery and set password | `/forgot-password`, `/set-password` | P2 | Built. |
 | S10 to S12 invitation, S11d refusal | `/invitation/open`, `/invitation` | P3 | Built. |
-| S13 homeowner status region, S15 access states | `(homeowner)` layout, `AccountBookingState`, portal layouts | P4 | Not started. |
+| S13 homeowner status region, S15 access states | `(homeowner)` layout, `AccountBookingState`, portal layouts | P4 | Built. |
 | S14 vendor status region | none | omitted | G6. |
 | S16 email companion | hosted templates | not in scope | The prompt excludes template and delivery changes. |
 
@@ -65,6 +65,12 @@
 - **`/invitation`** (`page.tsx`). Task shell with six states: checking, unavailable, sign in, accept, accepted, refused. The acceptance request (`vendor-invite`, `action: accept`, with `source` for an existing provider), the signed-in check, the single in-flight guard and the sign-in link's carried destination are the existing code.
 - No API route, Edge Function, key handling or library was changed. `INVITATION_LINK_INVALID_MESSAGE` is still what the API returns; the page no longer prints it.
 
+## 2d. Slice P4 — what was built
+
+- **Homeowner dashboard status region** (`src/components/early-access/AccountBookingState.tsx`). The four existing regions (waiting home, invited, closed with history, booking-access check failed) share one card on the portal's own card surface with the board's icon chip, coral-marked "Homeowner account" label and a status line. The portal chrome, the cards beside the region, every sentence, the conditions that choose a region and every action are the existing ones (TRACE-103). It is not a page and adds no navigation.
+- **Portal access states** (`src/components/auth/PortalAccessState.tsx`, used by the homeowner, vendor and admin layouts). While a layout checks the role it shows "Checking your account access." on the task shell; when the check stops the person it shows the task shell with the layout's existing heading, sentence and actions. The homeowner layout's failed-lookup state uses the board's heading and no longer prints the lookup's own error text.
+- No role check, redirect, admission read, route guard (`src/proxy.ts`), database call or session code was changed. S14 (vendor status region) is omitted as in G6.
+
 ## 3. Owner decisions (2026-12-28) and how they were read
 
 The owner's words are in `OWNER-APPROVALS.md`. Four questions were put in the preflight report:
@@ -96,6 +102,11 @@ The owner's words are in `OWNER-APPROVALS.md`. Four questions were put in the pr
 | D-17 | "Contact Mercurius" goes to `/contact`; the unavailable state on the open page also keeps the email address and phone number the page already showed. | The board shows a button without a target; `/contact` is the existing support page. |
 | D-18 | The sign-in state keeps "Sign in with the email address that received this invitation." | It tells the person which account to use; the board's line ("the invited account") says the same less plainly. |
 | D-19 | While the link is being read the pages show "Checking your invitation." | The boards have no checking state for invitations; the pages had a one-line spinner. Modelled on S08a. |
+| D-20 | The status regions keep their existing headings and sentences ("Welcome, {first name}", "Early access · Waiting for an invitation", "Invited to book", "New bookings are closed for your account" and their bodies) and take only the board's presentation. | TRACE-103 wording from `HOMEOWNER-EARLY-ACCESS-EXPERIENCE.md` §3, asserted by `early-access-account.spec.ts`; board 07 is marked "existing behavior only". |
+| D-21 | Board 07's "View account" and "Continue to your account" buttons are not built. | The region is on the dashboard already, and the Account card beside it has "Profile settings" to `/account`. The invited region keeps its existing "Request a service" action. The handoff says to omit an unsupported action and report it. |
+| D-22 | The region uses the portal's card surface (`bg-card`), not pure white. | It sits among the portal's cards; a different white beside them reads as a mistake. |
+| D-23 | S15b in the homeowner layout keeps "Try again" as the main action and adds "Contact Mercurius"; the board's "Return to sign in" is not built. | The person is signed in, so the sign-in page would send them straight back. "Try again" is the existing action. |
+| D-24 | The three "access required" screens keep their existing headings, sentences and actions under the "Account access" label; only the homeowner layout's failed-lookup screen takes the board's heading. | They are existing, distinct outcomes; the handoff says not to invent or merge error categories. |
 | D-8 | The notice "This account does not have vendor access" stays a toast. | It accompanies a redirect to the person's own portal, so an in-form message would not be seen. |
 
 ## 5. Behaviour that changed on purpose
@@ -112,6 +123,9 @@ Only what a person reads, and where:
 - Invitation headings: "Set up your provider account.", "Confirm access to your business profile." (landing), "Sign in to continue.", "Accept your provider invitation.", "Confirm your business access.", "Invitation accepted.", "This invitation link is unavailable.", "We couldn’t confirm this invitation.". The sign-in link reads "Continue to sign in".
 - An invitation link the server refuses and an incomplete one now show the same words.
 - After a refused acceptance the person presses "Try again" to get the Accept button back; before, the button stayed on screen under the message.
+- Every portal page now shows "Checking your account access." with the Mercurius header for a moment while the role is checked, where it showed a centred spinner and "Checking homeowner/vendor/admin access...".
+- The homeowner layout's failed-lookup screen reads "We couldn’t verify your access." with a fixed sentence; it used to print the lookup's error text.
+- The dashboard's status regions are neutral cards; they were blue, green and amber tinted panels.
 - Buttons read "Sign in" and "Create homeowner account" (sentence case); field labels read "Email address", "First name", "Last name".
 
 ## 6. Evidence
@@ -120,7 +134,8 @@ See [`docs/agent/evidence/trace219-authentication-c-plus/EVIDENCE.md`](../docs/a
 
 ## 7. Open
 
-- Owner acceptance of P3 before P4 starts. (P1 and P2 accepted 2026-12-28.)
+- Owner acceptance of P4 before P5 starts. (P1, P2 and P3 accepted 2026-12-28.)
+- Observed in P4, not changed: the vendor and admin layouts show "access required" when the role check itself fails, the same as when it answers no; only the homeowner layout tells the two apart. `/account` and `/notifications` have their own in-page "We couldn’t verify your homeowner account" states, which are outside this slice.
 - For P3, not checked: a real invitation email, a real minted sign-in, a real acceptance by the invited and by a different account against a hosted project, and a mail scanner fetching the link. The open endpoint and the acceptance function are mocked in the browser tests; their own unit and database tests were not changed and pass in `npm run check`.
 - Codex review and confirmation of the trace number (at P5).
 - Not checked: screen reader, Safari, Firefox, a physical phone, browser zoom by hand, password-manager autofill, a real sign-in against a hosted project. All browser evidence is Chromium against the synthetic fixture server.

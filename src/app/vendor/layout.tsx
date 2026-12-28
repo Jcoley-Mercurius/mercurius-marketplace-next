@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Loader2, Menu } from "lucide-react";
+import { ArrowRight, Menu } from "lucide-react";
+import { PortalAccessChecking, PortalAccessStopped } from "@/components/auth/PortalAccessState";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { VendorEvidenceRenewalNotice } from "@/components/vendor/VendorEvidenceRenewalNotice";
 import { VendorRenewalProvider } from "@/components/vendor/VendorRenewalContext";
@@ -13,6 +14,7 @@ import { VendorNavCountsProvider } from "@/components/vendor/VendorNavCounts";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 
 export default function VendorLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -45,11 +47,16 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
   }, [loading, router, user]);
 
   if (loading || roleState === "checking" || (!user && roleState === "denied")) {
-    return <main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="mr-3 h-6 w-6 animate-spin text-accent" /><span className="text-muted-foreground">Checking vendor access...</span></main>;
+    return <PortalAccessChecking />;
   }
 
   if (roleState === "denied") {
-    return <main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-muted p-6"><div className="w-full max-w-md text-center"><span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-amber-100"><AlertCircle className="h-7 w-7 text-amber-700" /></span><h1 className="text-2xl font-semibold">Vendor access required</h1><p className="mt-2 text-muted-foreground">This account is not linked to an approved vendor profile.</p><div className="mt-6 flex justify-center gap-3"><Link href="/vendors/apply" className={buttonVariants()}>Apply as a Vendor</Link><Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>Homeowner Dashboard</Link></div></div></main>;
+    return (
+      <PortalAccessStopped title="Vendor access required" description="This account is not linked to an approved vendor profile.">
+        <Link href="/vendors/apply" className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "w-full")}>Apply as a Vendor <ArrowRight aria-hidden="true" /></Link>
+        <Link href="/dashboard" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}>Homeowner Dashboard</Link>
+      </PortalAccessStopped>
+    );
   }
 
   return (

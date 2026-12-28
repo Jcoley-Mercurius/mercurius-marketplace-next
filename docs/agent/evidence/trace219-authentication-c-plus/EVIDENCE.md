@@ -1,6 +1,6 @@
 # TRACE-219 (provisional) — Authentication Experience 2.0, C+ — evidence
 
-Slices P1 (`/login`, `/login/vendor`, `/register`) and P2 (`/forgot-password`, `/set-password`) and P3 (`/invitation/open`, `/invitation`), further down. P1 recorded 2026-12-28 on branch `claude/optimistic-franklin-lt4jrn`, base `main` `aa3ef8c`. Container Node 22.24.0, npm 10.9.9 (the repository asks for Node 24.11 or later).
+Slices P1 (`/login`, `/login/vendor`, `/register`) and P2 (`/forgot-password`, `/set-password`) P3 (`/invitation/open`, `/invitation`) and P4 (dashboard status region, portal access states), further down. P1 recorded 2026-12-28 on branch `claude/optimistic-franklin-lt4jrn`, base `main` `aa3ef8c`. Container Node 22.24.0, npm 10.9.9 (the repository asks for Node 24.11 or later).
 
 All browser evidence is Chromium against the repository's synthetic fixture server (`tests/fixtures/portal-server.mjs`) with the synthetic build values. No hosted project, real account, real address or email was used. The repository pins a Playwright build whose browser is not in the container, so the suite ran through a scratch config outside the repository that imports `playwright.config.ts` unchanged and sets only the browser path, the output folder and `trace: off`.
 
@@ -122,6 +122,44 @@ Synthetic data only. `*-before.jpg` is the page before P3.
 
 Compared by eye with boards 05, 06 and 08 at 1200 and 390. Differences are D-15 to D-19 in the record.
 
+## Slice P4 (dashboard status region, portal access states) — recorded 2026-12-28 on P3 commit `05f8338`
+
+Same conditions as before. Role lookups, the admission read and the dashboard data are answered by the tests or the synthetic fixture server.
+
+| Check | Result | Detail |
+|---|---|---|
+| `npm run check` with P4 | PASS | exit 0; 132 files, 2,524 unit tests, build |
+| `tests/e2e/auth-access.spec.ts` | PASS | 25 tests (list below). First run: 9 failed on the test's own assumptions (a duplicated text match, the route guard redirecting a wrong-role account before the layout's screen, and the card surface colour); the tests were corrected, no page was changed |
+| With `auth-invitation`, `auth-recovery`, `auth-entry`, `early-access-account`, `early-access`, `portals`, `homeowner`, `homeowners`, `vendor-portal`, `vendor-readiness`, `admin-sla-observations`, `admin-notifications`, `security-headers`, `invitations`, `light-only`, `public-white-surfaces`, `request`, `support`, `homeowner-notifications` | 583 passed, 2 skipped, 1 failed | The failure is `homeowner.spec.ts:23` "homeowner dark 1440px", an axe contrast scan (3.08:1 on a button inside a dashboard card) |
+| That test repeated 8 times without the P4 source, then 8 times with it | 4 of 8 failed without; 1 of 8 failed with | Same element and ratio both times. Intermittent before P4; not caused by it and not fixed here |
+| Whole `tests/e2e` | NOT RUN | Planned for P5 |
+
+No existing assertion was changed in P4. No unit test was added: P4 has no new logic.
+
+### What `auth-access.spec.ts` checks
+
+- Each portal (homeowner, vendor, admin) at 1200, 390 and 320 px with the role check unanswered: "Checking your account access." as a status, nothing of the portal shown, white task surface, axe WCAG 2.2 AA.
+- Homeowner failed lookup: one state, the lookup's own text not shown, `/contact`, and "Try again" repeats the lookup and opens the portal.
+- Each portal when the check answers no: the existing heading, sentence and links, no portal chrome, no write sent.
+- Signed out: `/dashboard`, `/admin/...` and `/vendor/...` still go to the same sign-in page with the same carried destination.
+- Waiting region at 1440, 1200, 768, 390 and 320 px: inside the portal, existing words, no link or button of its own, same surface as the cards beside it, no request action, axe.
+- Ended invitation region; invited region (scope and only the existing "Request a service"); closed-with-history region (notice, history kept, no request action); failed booking-access check (announced, existing retry).
+
+### P4 screenshots
+
+Synthetic data only; viewport captures. `*-before.jpg` is the page before P4.
+
+| File | Shows |
+|---|---|
+| `status-waiting-{1200,390}.jpg`, `status-ended-{1200,390}.jpg` | Waiting home region (board 07, S13a and S13c) |
+| `status-invited-{1200,390}.jpg` | Invited region (S13b) |
+| `status-closed-{1200,390}.jpg`, `status-check-failed-{1200,390}.jpg` | Closed-with-history notice and failed booking-access check |
+| `access-checking-{1200,390}.jpg` | Role check in progress (board 08, S15a) |
+| `access-unverified-{1200,390}.jpg` | Homeowner lookup failed (S15b) |
+| `access-{homeowner,vendor,admin}-required-{1200,390}.jpg` | Existing refusals. The vendor and admin "before" and "after" files show where the route guard sends a homeowner account instead, not the layout's screen; the tests reach those screens with the portal's own account |
+
+Compared by eye with boards 07 and 08 at 1200 and 390. Differences are D-20 to D-24 in the record.
+
 ## Not checked
 
-Screen reader; Safari and Firefox; a physical phone; browser zoom and text resize by hand; password-manager autofill; a real sign-in, sign-up or verification email against a hosted project; dark theme (the site ships light only, DEC-2026-026). Board 09 (photography) was followed from the asset matrix and the prompt's rules; boards 07, the access states of 08, and 10 belong to later slices. For P2 also not checked: a real reset email and its link against a hosted project, link expiry timing, and the hosted email templates (not changed).
+Screen reader; Safari and Firefox; a physical phone; browser zoom and text resize by hand; password-manager autofill; a real sign-in, sign-up or verification email against a hosted project; dark theme (the site ships light only, DEC-2026-026). Board 09 (photography) was followed from the asset matrix and the prompt's rules; board 10 is conditional and not built. For P2 also not checked: a real reset email and its link against a hosted project, link expiry timing, and the hosted email templates (not changed).

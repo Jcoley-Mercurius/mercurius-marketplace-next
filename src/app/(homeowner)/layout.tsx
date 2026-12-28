@@ -4,27 +4,28 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Loader2, Menu } from "lucide-react";
+import { ArrowRight, Loader2, Menu } from "lucide-react";
+import { authLinkClass } from "@/components/auth/AuthenticationShell";
+import { PortalAccessChecking, PortalAccessStopped } from "@/components/auth/PortalAccessState";
 import { HomeownerSidebar } from "@/components/homeowner/HomeownerSidebar";
 import { HomeownerAccessProvider } from "@/components/homeowner/HomeownerAccessProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { defaultPathForRoles, fetchRoles } from "@/lib/auth/roles";
+import { cn } from "@/lib/utils";
 
 type AccessState = "checking" | "allowed" | "denied" | "error";
 
 export default function HomeownerPortalLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [accessState, setAccessState] = useState<AccessState>("checking");
-  const [accessError, setAccessError] = useState("");
   const { user, loading } = useAuth();
   const router = useRouter();
 
   const verifyHomeownerAccess = useCallback(async () => {
     if (!user) return;
     setAccessState("checking");
-    setAccessError("");
 
     try {
       const roles = await fetchRoles(user.id);
@@ -37,12 +38,8 @@ export default function HomeownerPortalLayout({ children }: { children: ReactNod
       if (roles.includes("admin") || roles.includes("vendor")) {
         router.replace(defaultPathForRoles(roles));
       }
-    } catch (error) {
-      setAccessError(
-        error instanceof Error
-          ? error.message
-          : "Your homeowner access could not be verified.",
-      );
+    } catch {
+      // TRACE-219: the lookup's own error text is not shown.
       setAccessState("error");
     }
   }, [router, user]);
@@ -61,32 +58,33 @@ export default function HomeownerPortalLayout({ children }: { children: ReactNod
   }, [loading, router, user, verifyHomeownerAccess]);
 
   if (loading || !user || accessState === "checking") {
-    return <PortalLoading label="Checking homeowner access..." />;
+    return <PortalAccessChecking />;
   }
 
   if (accessState === "error") {
     return (
-      <AccessStatePage
-        title="We couldn’t verify your homeowner account"
-        description={accessError || "Please try again."}
-        action={
-          <Button onClick={() => void verifyHomeownerAccess()}>Try again</Button>
-        }
-      />
+      <PortalAccessStopped
+        title="We couldn’t verify your access."
+        description="We can’t confirm the account’s access right now. Try again, or contact Mercurius."
+      >
+        <Button variant="commitment" size="lg" className="w-full" onClick={() => void verifyHomeownerAccess()}>
+          Try again <ArrowRight aria-hidden="true" />
+        </Button>
+        <Link href="/contact" className={cn(authLinkClass, "self-start")}>Contact Mercurius</Link>
+      </PortalAccessStopped>
     );
   }
 
   if (accessState === "denied") {
     return (
-      <AccessStatePage
+      <PortalAccessStopped
         title="Homeowner access required"
         description="This account does not currently have a homeowner role."
-        action={
-          <Link href="/" className={buttonVariants()}>
-            Return to main site
-          </Link>
-        }
-      />
+      >
+        <Link href="/" className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "w-full")}>
+          Return to main site <ArrowRight aria-hidden="true" />
+        </Link>
+      </PortalAccessStopped>
     );
   }
 
@@ -128,15 +126,6 @@ export default function HomeownerPortalLayout({ children }: { children: ReactNod
   );
 }
 
-function PortalLoading({ label }: { label: string }) {
-  return (
-    <main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-background">
-      <Loader2 className="mr-3 h-6 w-6 animate-spin text-accent" />
-      <span className="text-muted-foreground">{label}</span>
-    </main>
-  );
-}
-
 function PortalContentLoading() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center">
@@ -148,27 +137,4 @@ function PortalContentLoading() {
 
 function SidebarLoading() {
   return <div className="h-full border-r border-border-strong bg-warm-white" />;
-}
-
-function AccessStatePage({
-  title,
-  description,
-  action,
-}: {
-  title: string;
-  description: string;
-  action: ReactNode;
-}) {
-  return (
-    <main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-muted p-6">
-      <div className="w-full max-w-md text-center">
-        <span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-950/40">
-          <AlertCircle className="h-7 w-7 text-amber-700 dark:text-amber-300" />
-        </span>
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        <p className="mt-2 text-muted-foreground">{description}</p>
-        <div className="mt-6 flex justify-center">{action}</div>
-      </div>
-    </main>
-  );
 }
