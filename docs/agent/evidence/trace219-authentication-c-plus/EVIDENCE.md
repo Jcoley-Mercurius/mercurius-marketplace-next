@@ -1,6 +1,6 @@
 # TRACE-219 (provisional) — Authentication Experience 2.0, C+ — evidence
 
-Slice P1 (`/login`, `/login/vendor`, `/register`). Recorded 2026-12-28 on branch `claude/optimistic-franklin-lt4jrn`, base `main` `aa3ef8c`. Container Node 22.24.0, npm 10.9.9 (the repository asks for Node 24.11 or later).
+Slices P1 (`/login`, `/login/vendor`, `/register`) and P2 (`/forgot-password`, `/set-password`, further down). P1 recorded 2026-12-28 on branch `claude/optimistic-franklin-lt4jrn`, base `main` `aa3ef8c`. Container Node 22.24.0, npm 10.9.9 (the repository asks for Node 24.11 or later).
 
 All browser evidence is Chromium against the repository's synthetic fixture server (`tests/fixtures/portal-server.mjs`) with the synthetic build values. No hosted project, real account, real address or email was used. The repository pins a Playwright build whose browser is not in the container, so the suite ran through a scratch config outside the repository that imports `playwright.config.ts` unchanged and sets only the browser path, the output folder and `trace: off`.
 
@@ -43,6 +43,46 @@ Synthetic data only. The photograph draw is pinned so captures are comparable.
 
 Compared by eye with boards 01 and 02 at 1440 and 390. Differences are listed as D-1 to D-8 in the [record](../../../../governance/AUTHENTICATION-EXPERIENCE-C-PLUS.md) §4.
 
+## Slice P2 (`/forgot-password`, `/set-password`) — recorded 2026-12-28 on P1 commit `28ed1cf`
+
+Same conditions as P1: Chromium, synthetic fixture server, synthetic build values, scratch browser config.
+
+| Check | Result | Detail |
+|---|---|---|
+| `npm run check` with P2 | PASS | exit 0; secret scan, lint, typecheck, 132 files, 2,524 unit tests, build |
+| `tests/e2e/auth-recovery.spec.ts` | PASS | 41 tests (list below). First run: 40 passed, 1 failed on a test assertion that compared the whole save request body; the client adds two null fields. Assertion narrowed to the password and the flag; pass |
+| With `auth-entry`, `early-access`, `security-headers`, `public-white-surfaces`, `invitations`, `light-only`, `admin-notifications`, `help-center`, `request` | PASS | 406 passed, 2 skipped (skipped in the repository, not by this work) in one run |
+| `invitation-open` | PASS | 7 passed |
+| Whole `tests/e2e` | NOT RUN | Planned for P5 |
+
+Existing assertions changed on purpose: `security-headers.spec.ts` (label "Email address", button "Send reset link", expired-link heading and link name, and that the provider's description is no longer on the page) and `invitations.spec.ts` (expired-link heading and link name, eyebrow text, "Back to vendor sign in" and "Back to homeowner sign in"). No unit test was added: P2 has no new logic outside the pages.
+
+### What `auth-recovery.spec.ts` checks
+
+- Reset request, homeowner and vendor, at 1440, 1200, 768, 390 and 320 px: white surface, one column no wider than 448 px, no photograph requested, axe WCAG 2.2 AA with no violations, no sideways scroll, audience copy and the way back to the matching sign-in.
+- Reset result: the same screen for two different addresses, the address not repeated, no resend control, focus on the heading, the address trimmed and the request unchanged; a refused request shows one generic line and nothing from the provider; the button's pending state and a single request; an unknown `for` value is the homeowner page.
+- Link check: the checking state, then the form with focus on its heading, the token gone from the address bar and the same verify request as before; three invalid cases (no link, provider error in the fragment, expired provider-invitation link) each show one explanation, the right reset page and sign-in, nothing the provider said, and a clean address bar; a refused link does not fall back to an account already signed in and sends no update.
+- Form at five widths: axe, 44 px controls; new-password autofill purpose; paste; each field shown on its own with a distinct control name.
+- Validation: short password and mismatch are each named beside their field, focus moves there, entries are kept, nothing is sent; three refused saves show Mercurius wording and not the provider's.
+- After the save: the saved state takes focus, shows no toast and no link; the update request carries the same password and flag as before; homeowner, vendor and admin continue to their portals; a disallowed or external destination is dropped; a provider invitation continues to its acceptance page with nothing accepted on the way; a malformed invitation value is ignored.
+- A signed-in account with no link can still change its own password; a short screen scrolls to the action.
+
+### P2 screenshots
+
+Synthetic data only. `*-before.jpg` is the page before P2.
+
+| File | Shows |
+|---|---|
+| `forgot-password-{1200,390}.jpg`, `forgot-password-vendor-{1200,390}.jpg` | Reset request (board 03, S06) |
+| `forgot-password-result-{1200,390}.jpg` | Neutral result (S07). The before capture shows the address being repeated |
+| `set-password-checking-{1200,390}.jpg` | Checking (S08a); no before capture |
+| `set-password-ready-{1200,390}.jpg` | Form (board 04, S08b) |
+| `set-password-mismatch-{1200,390}.jpg` | Mismatch (S08c) |
+| `set-password-invalid-{1200,390}.jpg` | Link no longer valid (S09a) |
+| `set-password-saved-{1200,390}.jpg` | Saved (S09b) |
+
+Compared by eye with boards 03 and 04 at 1200 and 390. Differences are D-9 to D-14 in the record.
+
 ## Not checked
 
-Screen reader; Safari and Firefox; a physical phone; browser zoom and text resize by hand; password-manager autofill; a real sign-in, sign-up or verification email against a hosted project; dark theme (the site ships light only, DEC-2026-026). Board 09 (photography) was followed from the asset matrix and the prompt's rules; boards 03 to 08 and 10 belong to later slices.
+Screen reader; Safari and Firefox; a physical phone; browser zoom and text resize by hand; password-manager autofill; a real sign-in, sign-up or verification email against a hosted project; dark theme (the site ships light only, DEC-2026-026). Board 09 (photography) was followed from the asset matrix and the prompt's rules; boards 05 to 08 and 10 belong to later slices. For P2 also not checked: a real reset email and its link against a hosted project, link expiry timing, and the hosted email templates (not changed).

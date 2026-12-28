@@ -225,7 +225,7 @@ test("a failed invitation link never falls back to the signed-in account", async
     await route.fallback();
   });
   await page.goto(linkPath);
-  await expect(page.getByText("invalid or has expired", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "This link is no longer valid." })).toBeVisible();
   await expect(page.getByLabel("New password", { exact: true })).toHaveCount(0);
   await expect(page.getByText("admin@example.invalid")).toHaveCount(0);
   expect(updates).toBe(0);
@@ -235,18 +235,19 @@ test("an expired provider link sends the recipient to the vendor password reset"
   await page.route("**/auth/v1/verify**", (route) =>
     route.fulfill({ status: 403, json: { code: 403, error_code: "otp_expired", msg: "Email link is invalid or has expired" } }));
   await page.goto(linkPath);
-  const reset = page.getByRole("link", { name: "Send me a new link" });
+  const reset = page.getByRole("link", { name: "Request a new reset link" });
   await expect(reset).toHaveAttribute("href", "/forgot-password?for=vendor");
-  await reset.click();
-  await expect(page.getByText("Vendor", { exact: true })).toBeVisible();
-  await expect(page.getByText("Homeowner", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login/vendor");
+  await reset.click();
+  await expect(page.getByText("Vendor portal", { exact: true })).toBeVisible();
+  await expect(page.getByText("Homeowner account", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Back to vendor sign in" })).toHaveAttribute("href", "/login/vendor");
 });
 
 test("the vendor sign-in reset link keeps the vendor portal", async ({ page }) => {
   await page.goto("/login/vendor");
   await expect(page.getByRole("link", { name: "Forgot password?" })).toHaveAttribute("href", "/forgot-password?for=vendor");
   await page.goto("/forgot-password");
-  await expect(page.getByText("Homeowner", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login");
+  await expect(page.getByText("Homeowner account", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to homeowner sign in" })).toHaveAttribute("href", "/login");
 });

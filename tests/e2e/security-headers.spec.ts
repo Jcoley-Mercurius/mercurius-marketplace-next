@@ -191,8 +191,8 @@ test.describe("report-only policy across Auth returns", () => {
     await page.route(`${STUB}/auth/v1/user**`, (route) => route.fulfill({ json: session.user }));
 
     await render(page, "/forgot-password");
-    await page.getByLabel("Email", { exact: true }).fill("homeowner@example.invalid");
-    await page.getByRole("button", { name: "Send Reset Link" }).click();
+    await page.getByLabel("Email address", { exact: true }).fill("homeowner@example.invalid");
+    await page.getByRole("button", { name: "Send reset link" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Check your email" })).toBeVisible();
     expect(recovered).toEqual([expect.objectContaining({ email: "homeowner@example.invalid" })]);
 
@@ -235,8 +235,10 @@ test.describe("report-only policy across Auth returns", () => {
   test("an expired link returns to an explanation and a new-link path", async ({ page }) => {
     const watcher = await watch(page);
     await render(page, `/set-password?invitation=${ATTEMPT}#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired`);
-    await expect(page.getByText("invalid or has expired", { exact: false }).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: "Send me a new link" })).toHaveAttribute("href", "/forgot-password?for=vendor");
+    await expect(page.getByRole("heading", { level: 1, name: "This link is no longer valid." })).toBeVisible();
+    // TRACE-219: the auth provider's own description is not repeated on the page.
+    await expect(page.getByText("invalid or has expired", { exact: false })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Request a new reset link" })).toHaveAttribute("href", "/forgot-password?for=vendor");
     await settled(page);
     await expectOnlyAllowedCsp(watcher);
   });

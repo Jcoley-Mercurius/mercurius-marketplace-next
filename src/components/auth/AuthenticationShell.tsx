@@ -137,14 +137,16 @@ export function AuthFeedback({ id, children }: { id?: string; children: ReactNod
   );
 }
 
-export function AuthFieldError({ id, children }: { id: string; children: ReactNode }) {
-  return <p id={id} className="text-xs text-status-danger">{children}</p>;
+export function AuthFieldError({ id, announce = false, children }: { id: string; announce?: boolean; children: ReactNode }) {
+  return <p id={id} role={announce ? "alert" : undefined} className="text-xs text-status-danger">{children}</p>;
 }
 
 /** Password input with the show/hide control. Paste, autofill and password managers work as on any input. */
-export function AuthPasswordInput({ visible, onToggle, className, ...props }: Omit<ComponentProps<typeof Input>, "type"> & {
+export function AuthPasswordInput({ visible, onToggle, subject = "password", className, ...props }: Omit<ComponentProps<typeof Input>, "type"> & {
   visible: boolean;
   onToggle: () => void;
+  /** Names the field in the control's label when a form has more than one. */
+  subject?: string;
 }) {
   return (
     <div className="relative">
@@ -153,7 +155,7 @@ export function AuthPasswordInput({ visible, onToggle, className, ...props }: Om
         type="button"
         onClick={onToggle}
         className="absolute right-0.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-focus-ring"
-        aria-label={visible ? "Hide password" : "Show password"}
+        aria-label={`${visible ? "Hide" : "Show"} ${subject}`}
         aria-pressed={visible}
       >
         {visible ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}

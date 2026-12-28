@@ -19,6 +19,7 @@ Recorded from the handoff package the owner supplied with the implementation ins
 
 - **Implementation instruction (2026-12-28), verbatim:** "Please follow implementation prompt"
 - **Preflight result (2026-12-28), verbatim:** "On number 1, the 6 library photos, we generated those with ChatGPT. We can use them. Governed wording, the board drops, sure. Fix all the wording, use the trace number, and I accept the plan so you can start P1." Said in answer to the preflight report, which asked (1) where the six photographs not already on the site came from, (2) whether to keep three governed sentences the boards leave out, with a recommendation to keep them, (3) whether to adopt the boards' generic error wording in place of the auth provider's text, and (4) whether to use TRACE-219. The implementer reads "sure" on item 2 as accepting the recommendation to keep the sentences; this reading is the implementer's and is flagged for the owner in [the record](AUTHENTICATION-EXPERIENCE-C-PLUS.md) §3. The acceptance covers slice P1 only. It is not approval to merge or release.
+- **P1 report (2026-12-28), verbatim:** "Yes accepted and start P2". Said in answer to the P1 report, which stated the implementer's reading that the governed sentences are kept, listed the deviations and the unrun checks, and asked "Do you accept P1, and shall I start P2 (the `/forgot-password` and `/set-password` pages)?". The implementer takes the acceptance to cover that reading. It is not approval to merge or release.
 
 ## Help Center & Contact 2.0, Concept C+ — 2026-12-27
 
