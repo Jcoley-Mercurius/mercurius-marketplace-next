@@ -38,7 +38,9 @@ export function ProviderSpotlight({ provider, photo, services, href, example = f
         <p data-spotlight-note className="mt-2 max-w-3xl text-base text-muted-foreground">{SPOTLIGHT_NOTE}</p>
         <article data-provider-spotlight={provider.id} className="mt-5 grid overflow-hidden rounded-2xl bg-card ring-1 ring-border-strong grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="relative min-w-0">
-            <ProviderCover name={provider.name} logoUrl={photo ? null : provider.logo_url} photo={photo} lazy className="h-full min-h-48 lg:aspect-auto" />
+            {/* The logo sits beside the name, so the photo carries no plate. If the photo fails to
+                load, the cover falls back to the logo. */}
+            <ProviderCover name={provider.name} logoUrl={provider.logo_url} photo={photo} plate={false} lazy className="h-full min-h-48 lg:aspect-auto" />
             {example && <p className="absolute left-3 top-3 rounded-md bg-card px-2.5 py-1 text-sm font-semibold text-foreground ring-1 ring-border">Example spotlight</p>}
           </div>
           <div className="flex min-w-0 flex-col justify-center p-6 sm:p-8">

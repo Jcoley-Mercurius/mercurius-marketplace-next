@@ -1,3 +1,10 @@
+# Find a Pro fits large screens; spotlight logo fix (TRACE-222, provisional) — 2026-12-29
+
+- **Base:** `main` `61e6ad0` (PR #413); branch `claude/dazzling-franklin-sfomdx`. No migration, no dependency change.
+- **Done:** `/providers` uses `MarketingShell wide` (TRACE-221): content grows from 1440 px, cards go four across from 1440 px, photo `sizes` updated. The spotlight photo no longer shows an initials plate (`ProviderCover plate={false}`); the logo appears once, beside the name.
+- **Owner:** reported both on 2026-12-29 with screenshots. Merge not instructed.
+- **Open:** Codex review and trace number. Safari and Firefox not checked. Cards show a photo only when the business has added one linked to a listed service; no code change makes the others populate.
+
 # Home page fits large screens (TRACE-221, provisional) — 2026-12-29
 
 - **Base:** `main` `e55f5a0` (PR #411); branch `claude/festive-ritchie-wodjsn`. No migration, no dependency change.
