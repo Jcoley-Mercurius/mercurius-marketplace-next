@@ -13,6 +13,14 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Find a Pro on desktop, and the spotlight icon — 2026-12-29
+
+Recorded from the implementation conversation for TRACE-222 (provisional).
+
+- **Report, verbatim:** "We need to make the page fit better for desktop. Also on the business spotlight page , the Icon doesn't show up correctly. We need to fix that."
+- **Merge instruction, verbatim:** "Please merge when you can." (PR #416.)
+- **Follow-up instruction, verbatim:** "Fix the spotlight shape and the loading placeholders". Merging the follow-up is not covered.
+
 ## Home page width on large screens — 2026-12-29
 
 Recorded from the implementation conversation for TRACE-221 (provisional).

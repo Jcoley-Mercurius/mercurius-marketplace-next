@@ -18,7 +18,8 @@ export const metadata: Metadata = {
 // when no listed business qualifies (see governance/FIND-A-PRO-C-PLUS.md).
 export default function ProvidersPage() {
   return (
-    <MarketingShell>
+    // TRACE-222: from 1440 px the page grows with the window, like the home page (TRACE-221).
+    <MarketingShell wide>
       {/* Pure white surfaces for the redesigned public pages (founder direction, MDS 3.4). */}
       <div className="public-white" data-public-surface="white">
         <FindAProDirectory />
