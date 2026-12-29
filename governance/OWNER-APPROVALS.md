@@ -18,7 +18,8 @@ The approved authority chain is now **MPS → MDS → MTS → implementation evi
 Recorded from the implementation conversation for TRACE-222 (provisional).
 
 - **Report, verbatim:** "We need to make the page fit better for desktop. Also on the business spotlight page , the Icon doesn't show up correctly. We need to fix that."
-- **Not covered:** merging this change.
+- **Merge instruction, verbatim:** "Please merge when you can." (PR #416.)
+- **Follow-up instruction, verbatim:** "Fix the spotlight shape and the loading placeholders". Merging the follow-up is not covered.
 
 ## Home page width on large screens — 2026-12-29
 

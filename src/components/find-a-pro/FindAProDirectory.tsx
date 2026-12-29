@@ -602,8 +602,9 @@ function NoMatches({ serviceId, label, onClear }: { serviceId: string | null; la
 function DirectorySkeleton() {
   return (
     <div aria-hidden="true" className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 min-[1440px]:grid-cols-4!">
-      {Array.from({ length: 6 }).map((_, index) => (
-        <div key={index} className="animate-pulse overflow-hidden rounded-xl ring-1 ring-border motion-reduce:animate-none">
+      {/* Two full rows at every width: six placeholders, eight once the grid is four across. */}
+      {Array.from({ length: 8 }).map((_, index) => (
+        <div key={index} data-directory-placeholder className={cn("animate-pulse overflow-hidden rounded-xl ring-1 ring-border motion-reduce:animate-none", index >= 6 && "hidden min-[1440px]:block")}>
           <div className="aspect-[2/1] bg-muted" />
           <div className="space-y-4 p-6">
             <div className="h-5 w-2/3 rounded bg-muted" />

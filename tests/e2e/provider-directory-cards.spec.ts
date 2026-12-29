@@ -799,6 +799,16 @@ test("the page's early access links carry the service named in the address", asy
   await expect(page.locator('[data-directory-state="unavailable"]').getByRole("link", { name: "Join early access" })).toHaveAttribute("href", "/early-access?service=svc-lawn");
 });
 
+test("while the listing loads, the placeholders fill two whole rows", async ({ page }) => {
+  for (const [width, count] of [[1280, 6], [1920, 8]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route("**/rpc/r0_public_providers", () => undefined);
+    await page.goto("/providers");
+    await expect(page.locator("[data-directory-placeholder]:visible")).toHaveCount(count);
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  }
+});
+
 // TRACE-222: from 1440 px the page grows with the window, as the home page does (TRACE-221).
 for (const [width, content, columns] of [[1280, 1216, 3], [1439, 1216, 3], [1440, 1324, 4], [1920, 1606, 4], [2560, 1600, 4]] as const) {
   test(`at ${width}px the content is ${content}px wide in ${columns} card columns, on the header's edges`, async ({ page }) => {
@@ -817,6 +827,12 @@ for (const [width, content, columns] of [[1280, 1216, 3], [1439, 1216, 3], [1440
     expect(found.left).toBe(found.heading);
     expect(found.logo).toBe(found.heading);
     expect(found.columns).toBe(columns);
+    // The spotlight photo keeps a photo's shape: never a strip shallower than about 2.2:1 beside the text.
+    const gallery = [photoRow("g-green", GREEN, "svc-lawn")];
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await open(page, { width, gallery });
+    const cover = await page.locator('[data-provider-spotlight] [data-cover="photo"]').boundingBox();
+    expect(cover!.width / cover!.height).toBeLessThanOrEqual(2.2);
   });
 }
 
