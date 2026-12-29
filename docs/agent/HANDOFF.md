@@ -1,5 +1,6 @@
-# Authentication Experience 2.0, Concept C+ (TRACE-220, provisional) — 2026-12-28
+# Authentication Experience 2.0, Concept C+ (TRACE-220) — 2026-12-28
 
+- **Codex review (2026-12-29, after release of #411):** request changes, one P2 (keyboard focus lost after "Try again" on a refused invitation) and P3s; TRACE-220 confirmed. Follow-up on `claude/trace-220-codex-review`. [Record §9](../../governance/AUTHENTICATION-EXPERIENCE-C-PLUS.md).
 - **Base:** `main` `aa3ef8c` (PR #368); branch `claude/optimistic-franklin-lt4jrn`. Draft pull request #411 (the draft pull request is slice P5). No migration, no dependency change.
 - **Done (P4 of five):** homeowner dashboard status regions on one neutral card (existing words and actions); portal role-check and refusal screens on the task shell in the three layouts. No role check, redirect or route guard changed. 25 browser tests in `tests/e2e/auth-access.spec.ts`.
 - **Done (P3 of five):** `/invitation/open` and `/invitation` on the task shell: board headings, one state per outcome, existing governed sentences kept, refusal state with a retry. Scanner-safe landing and the explicit Continue and Accept requests are the existing code. 32 browser tests in `tests/e2e/auth-invitation.spec.ts`.

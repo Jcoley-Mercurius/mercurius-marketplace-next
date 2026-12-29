@@ -1,9 +1,9 @@
-# Authentication Experience 2.0, Concept C+ (TRACE-220, provisional) — 2026-12-28
+# Authentication Experience 2.0, Concept C+ (TRACE-220) — 2026-12-28
 
 **Owner instruction (2026-12-28, Josh):** follow the supplied implementation prompt and handoff package (Stage 5 final design approval, implementation playbook, experience spec, asset matrix, boards 01 to 10) for the existing account-entry, recovery, invitation and access surfaces.
-**Status:** slice P1 (shared shell, `/login`, `/login/vendor`, `/register`, entry photography) implemented and accepted by the owner on 2026-12-28. Slice P2 (`/forgot-password`, `/set-password`) implemented and accepted by the owner on 2026-12-28. Slice P3 (`/invitation/open`, `/invitation`) implemented and accepted by the owner on 2026-12-28. Slice P4 (homeowner dashboard status region, portal access states) implemented and accepted by the owner on 2026-12-28. P5 (combined validation, draft pull request) done on 2026-12-29: awaiting independent Codex review and founder acceptance; each needs the owner's acceptance of the slice before it. Nothing is merged or released, and there is no pull request yet (the draft pull request is P5).
+**Status:** slice P1 (shared shell, `/login`, `/login/vendor`, `/register`, entry photography) implemented and accepted by the owner on 2026-12-28. Slice P2 (`/forgot-password`, `/set-password`) implemented and accepted by the owner on 2026-12-28. Slice P3 (`/invitation/open`, `/invitation`) implemented and accepted by the owner on 2026-12-28. Slice P4 (homeowner dashboard status region, portal access states) implemented and accepted by the owner on 2026-12-28. P5 (combined validation, draft pull request) done on 2026-12-29: pull request #411 merged to `main` as `e55f5a0` on 2026-12-29 and is in production. Codex reviewed it after release and requested changes (§9).
 **Scope:** presentation and in-page feedback on existing routes. No migration, dependency, route, auth provider call, session or token handling, role rule, redirect rule, validation or password rule, proxy, email, analytics event or secret changes.
-**Trace number:** TRACE-220, used on the owner's instruction of 2026-12-28 ("use the trace number"); provisional until Codex confirms it. No DEC number is taken.
+**Trace number:** TRACE-220, used on the owner's instruction of 2026-12-28 ("use the trace number"); confirmed by Codex on 2026-12-29 (§9). No DEC number is taken.
 **Supersedes:** the composition of the three entry pages (full-height duotone photograph, grey panel, shadowed card, logo twice, feedback in toasts). TRACE-213 left the sign-in pages out of the white public surfaces; this work covers them.
 
 ## 1. Preflight (2026-12-28)
@@ -138,14 +138,33 @@ See [`docs/agent/evidence/trace220-authentication-c-plus/EVIDENCE.md`](../docs/a
 
 ## 7. Open
 
-- Independent Codex review of the diff and the final trace number. (P1 to P4 accepted by the owner on 2026-12-28.)
+- Codex confirmation of the follow-up to its review (§9). (P1 to P4 accepted by the owner on 2026-12-28.)
 - Release: on 2026-12-29 the owner instructed the implementer to fix any issues on pull request #411 and merge it (`OWNER-APPROVALS.md`). The handoff asked for Codex review before release; the owner's instruction was given without one, so the merge is the owner's release decision and Codex's review follows it.
 - Observed in P4, not changed: the vendor and admin layouts show "access required" when the role check itself fails, the same as when it answers no; only the homeowner layout tells the two apart. `/account` and `/notifications` have their own in-page "We couldn’t verify your homeowner account" states, which are outside this slice.
 - For P3, not checked: a real invitation email, a real minted sign-in, a real acceptance by the invited and by a different account against a hosted project, and a mail scanner fetching the link. The open endpoint and the acceptance function are mocked in the browser tests; their own unit and database tests were not changed and pass in `npm run check`.
-- Codex review and confirmation of the trace number (at P5).
 - Not checked: screen reader, Safari, Firefox, a physical phone, browser zoom by hand, password-manager autofill, a real sign-in against a hosted project. All browser evidence is Chromium against the synthetic fixture server.
 - G1, G6 and G7 as above.
 
 ## 8. Rollback
 
 Revert the slice's commit; the three slice commits revert independently in reverse order. No data, schema, configuration or hosted setting is involved.
+
+## 9. Independent Codex review (2026-12-29)
+
+**Reviewed:** `e55f5a052779108a56d1c2c2c55f3caf42ee59c4` against `3495ccb901993b051b059a4fcb3937c62a866822`, after release. Two Codex runs (`gpt-6-sol`, read-only, code comparison only) divided the change between them. Neither ran tests or read anything hosted.
+
+| Part | Verdict | Findings |
+|---|---|---|
+| Sign-in, registration, reset, set-password, invitations | Approve | P3: after a short password is corrected on `/register`, "Check the highlighted field." stayed although no field was highlighted. No changed auth call, argument, session exchange, one-time-link clean-up, role routing, allowed redirect or explicit Continue/Accept action |
+| Portal layouts, booking status, photographs, accessibility, tests, record | **Request changes** | P2: "Try again" on a refused invitation removed its own button and keyboard focus was lost. P3: this record and the traceability row overstated the change and still said it was not merged. Access decisions and data calls are unchanged, content stays withheld during the checks, and no existing assertion was weakened |
+
+**Overall: request changes, for the P2.**
+
+**Trace ruling:** TRACE-220 is confirmed for this work. Pull request #410 (issue #379) also used it provisionally and takes TRACE-223.
+
+**Answers in the follow-up change:**
+- P2: focus moves to the Accept step's heading; asserted in `auth-invitation.spec.ts`.
+- P3, registration: the message clears when the password is edited; asserted in `auth-entry.spec.ts`.
+- P3, record: corrected here and in the traceability row. The homeowner "We couldn’t verify your access." screen **adds** a "Contact Mercurius" link that did not exist before. Of the four booking status regions, only the waiting home shows the icon chip.
+
+**Still to do:** Codex confirmation of the follow-up change. The checks listed as not done in §7 are still not done.

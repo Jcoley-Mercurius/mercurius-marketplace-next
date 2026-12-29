@@ -30,10 +30,17 @@ export default function InvitationPage() {
   const [error, setError] = useState("");
   const inFlight = useRef(false);
   const stateHeading = useRef<HTMLHeadingElement>(null);
-  // The accepted and refused results replace the Accept step; move focus to them.
+  const returning = useRef(false);
+  // The accepted and refused results replace the Accept step, and "Try again" brings that
+  // step back; each change removes the pressed button, so move focus to the new heading.
   useEffect(() => {
-    if (accepted || error) stateHeading.current?.focus();
+    if (accepted || error || returning.current) stateHeading.current?.focus();
+    returning.current = false;
   }, [accepted, error]);
+  function tryAgain() {
+    returning.current = true;
+    setError("");
+  }
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("attempt");
@@ -151,7 +158,7 @@ export default function InvitationPage() {
           <AuthLead role="alert">{error}</AuthLead>
           <Link href="/contact" className={primaryLink}>Contact Mercurius <ArrowRight aria-hidden="true" /></Link>
           <p className="mt-2 text-sm">
-            <button type="button" className={authLinkClass} onClick={() => setError("")}>Try again</button>
+            <button type="button" className={authLinkClass} onClick={tryAgain}>Try again</button>
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             You can also email{" "}
@@ -167,7 +174,7 @@ export default function InvitationPage() {
       <section aria-labelledby="invitation-title">
         <AuthStatusIcon><LockKeyhole /></AuthStatusIcon>
         <AuthEyebrow>Provider account</AuthEyebrow>
-        <AuthHeading id="invitation-title">
+        <AuthHeading id="invitation-title" ref={stateHeading} tabIndex={-1}>
           {existing ? "Confirm your business access." : "Accept your provider invitation."}
         </AuthHeading>
         <AuthLead>
