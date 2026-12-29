@@ -1,7 +1,7 @@
 # Authentication Experience 2.0, Concept C+ (TRACE-220, provisional) — 2026-12-28
 
 **Owner instruction (2026-12-28, Josh):** follow the supplied implementation prompt and handoff package (Stage 5 final design approval, implementation playbook, experience spec, asset matrix, boards 01 to 10) for the existing account-entry, recovery, invitation and access surfaces.
-**Status:** slice P1 (shared shell, `/login`, `/login/vendor`, `/register`, entry photography) implemented and accepted by the owner on 2026-12-28. Slice P2 (`/forgot-password`, `/set-password`) implemented and accepted by the owner on 2026-12-28. Slice P3 (`/invitation/open`, `/invitation`) implemented and accepted by the owner on 2026-12-28. Slice P4 (homeowner dashboard status region, portal access states) implemented on branch `claude/optimistic-franklin-lt4jrn`. P5 is not started; each needs the owner's acceptance of the slice before it. Nothing is merged or released, and there is no pull request yet (the draft pull request is P5).
+**Status:** slice P1 (shared shell, `/login`, `/login/vendor`, `/register`, entry photography) implemented and accepted by the owner on 2026-12-28. Slice P2 (`/forgot-password`, `/set-password`) implemented and accepted by the owner on 2026-12-28. Slice P3 (`/invitation/open`, `/invitation`) implemented and accepted by the owner on 2026-12-28. Slice P4 (homeowner dashboard status region, portal access states) implemented and accepted by the owner on 2026-12-28. P5 (combined validation, draft pull request) done on 2026-12-29: awaiting independent Codex review and founder acceptance; each needs the owner's acceptance of the slice before it. Nothing is merged or released, and there is no pull request yet (the draft pull request is P5).
 **Scope:** presentation and in-page feedback on existing routes. No migration, dependency, route, auth provider call, session or token handling, role rule, redirect rule, validation or password rule, proxy, email, analytics event or secret changes.
 **Trace number:** TRACE-220, used on the owner's instruction of 2026-12-28 ("use the trace number"); provisional until Codex confirms it. No DEC number is taken.
 **Supersedes:** the composition of the three entry pages (full-height duotone photograph, grey panel, shadowed card, logo twice, feedback in toasts). TRACE-213 left the sign-in pages out of the white public surfaces; this work covers them.
@@ -138,7 +138,7 @@ See [`docs/agent/evidence/trace220-authentication-c-plus/EVIDENCE.md`](../docs/a
 
 ## 7. Open
 
-- Owner acceptance of P4 before P5 starts. (P1, P2 and P3 accepted 2026-12-28.)
+- Independent Codex review of the draft pull request, the final trace number, and founder acceptance. (P1 to P4 accepted by the owner on 2026-12-28.) Merging is a separate release decision: it deploys to production.
 - Observed in P4, not changed: the vendor and admin layouts show "access required" when the role check itself fails, the same as when it answers no; only the homeowner layout tells the two apart. `/account` and `/notifications` have their own in-page "We couldn’t verify your homeowner account" states, which are outside this slice.
 - For P3, not checked: a real invitation email, a real minted sign-in, a real acceptance by the invited and by a different account against a hosted project, and a mail scanner fetching the link. The open endpoint and the acceptance function are mocked in the browser tests; their own unit and database tests were not changed and pass in `npm run check`.
 - Codex review and confirmation of the trace number (at P5).

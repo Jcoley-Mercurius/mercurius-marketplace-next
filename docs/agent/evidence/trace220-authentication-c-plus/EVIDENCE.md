@@ -160,6 +160,21 @@ Synthetic data only; viewport captures. `*-before.jpg` is the page before P4.
 
 Compared by eye with boards 07 and 08 at 1200 and 390. Differences are D-20 to D-24 in the record.
 
+## Slice P5 (combined validation) — recorded 2026-12-29 on merge commit `c7bcc08`
+
+`main` (`3495ccb`, PR #369) was merged in first; two documentation conflicts were resolved by keeping both entries, and this work was renumbered from TRACE-219 to TRACE-220 (record §2e).
+
+| Check | Result | Detail |
+|---|---|---|
+| `npm run check` | PASS | exit 0; secret scan, lint, typecheck, 133 files and 2,546 unit tests (22 arrived with `main`), build |
+| Whole `tests/e2e` (1,746 tests, one worker, 33.4 min) | 1,737 passed, 2 skipped, 7 failed | Failures below. None is in a file or page this work changed |
+| `brand.spec.ts:17` (2) and `mds.spec.ts:190` (4), `@visual` | FAIL, expected here | The repository has no Linux baseline images for these; the run writes them and fails. Same on `main`. The generated images were deleted, not committed |
+| `pricing-approval.spec.ts:118` | FAIL once, then 4 of 4 passed when repeated | An axe colour-contrast scan on an admin pricing page. Intermittent |
+| `homeowner.spec.ts:23` dark 1440px (failed once in P4) | PASS in this run | Intermittent before and after P4 (see P4) |
+| `vendor-nav-counts.spec.ts:154` (failed on `main` at preflight) | PASS in this run | |
+
+139 browser tests were added across the four slices (`auth-entry` 41, `auth-recovery` 41, `auth-invitation` 32, `auth-access` 25) and 6 unit tests.
+
 ## Not checked
 
 Screen reader; Safari and Firefox; a physical phone; browser zoom and text resize by hand; password-manager autofill; a real sign-in, sign-up or verification email against a hosted project; dark theme (the site ships light only, DEC-2026-026). Board 09 (photography) was followed from the asset matrix and the prompt's rules; board 10 is conditional and not built. For P2 also not checked: a real reset email and its link against a hosted project, link expiry timing, and the hosted email templates (not changed).
