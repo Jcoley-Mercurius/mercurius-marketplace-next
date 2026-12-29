@@ -34,26 +34,26 @@ grant execute on function public.money_claim_checkout_mode(uuid,text), public.mo
 
 -- The processor's customer for saved cards, one per person and mode. Reached by the server only.
 -- profiles.stripe_customer_id is no longer read; it stays in place, unused.
-create table public.money_card_customers (
+create table private.money_card_customers (
   user_id uuid not null references auth.users(id) on delete cascade,
   provider_mode text not null check (provider_mode in ('test','live')),
   stripe_customer_id text not null unique check (stripe_customer_id like 'cus_%'),
   created_at timestamptz not null default now(),
   primary key (user_id, provider_mode)
 );
-alter table public.money_card_customers enable row level security;
-revoke all on public.money_card_customers from public, anon, authenticated, service_role;
-comment on table public.money_card_customers is 'Processor customer per person and mode for saved cards. Reached only through two server commands; no policy by design.';
+alter table private.money_card_customers enable row level security;
+revoke all on private.money_card_customers from public, anon, authenticated, service_role;
+comment on table private.money_card_customers is 'Processor customer per person and mode for saved cards. Reached only through two server commands; no policy by design.';
 
 create function public.money_card_customer(p_user uuid, p_mode text) returns text
 language sql stable security definer set search_path='' as $$
-  select stripe_customer_id from public.money_card_customers where user_id=p_user and provider_mode=p_mode
+  select stripe_customer_id from private.money_card_customers where user_id=p_user and provider_mode=p_mode
 $$;
 -- The first customer recorded for a person and mode is kept; the answer is the one to use.
 create function public.money_save_card_customer(p_user uuid, p_mode text, p_customer text) returns text
 language plpgsql security definer set search_path='' as $$
 begin
-  insert into public.money_card_customers(user_id,provider_mode,stripe_customer_id) values(p_user,p_mode,p_customer)
+  insert into private.money_card_customers(user_id,provider_mode,stripe_customer_id) values(p_user,p_mode,p_customer)
     on conflict (user_id,provider_mode) do nothing;
   return public.money_card_customer(p_user,p_mode);
 end $$;

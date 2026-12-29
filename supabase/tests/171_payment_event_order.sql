@@ -127,9 +127,9 @@ select throws_ok($$ select public.money_claim_checkout_mode(pg_temp.id('claim'),
 select throws_ok($$ select public.money_claim_plan_checkout_mode(gen_random_uuid(),'live') $$,'P0001','Checkout belongs to another processor mode','An unknown plan checkout is refused');
 select ok(not has_function_privilege(r,f,'EXECUTE'),r||' cannot call '||f) from unnest(array['anon','authenticated']) r,
   unnest(array['public.money_claim_checkout_mode(uuid,text)','public.money_claim_plan_checkout_mode(uuid,text)','public.money_card_customer(uuid,text)','public.money_save_card_customer(uuid,text,text)']) f;
-select ok(not has_table_privilege(r,'public.money_card_customers',p),r||' has no direct '||p||' on saved-card customers')
+select ok(not has_table_privilege(r,'private.money_card_customers',p),r||' has no direct '||p||' on saved-card customers')
   from unnest(array['anon','authenticated','service_role']) r, unnest(array['SELECT','INSERT','UPDATE','DELETE']) p;
-select ok((select relrowsecurity from pg_class where oid='public.money_card_customers'::regclass),'Saved-card customers have row security on');
+select ok((select relrowsecurity from pg_class where oid='private.money_card_customers'::regclass),'Saved-card customers have row security on');
 select is(public.money_card_customer('a7710000-0000-4000-8000-000000000001','test'),null,'No customer is recorded at first');
 select is(public.money_save_card_customer('a7710000-0000-4000-8000-000000000001','test','cus_synthetic_test'),'cus_synthetic_test','The server records a customer for one mode');
 select is(public.money_card_customer('a7710000-0000-4000-8000-000000000001','live'),null,'It is not the live customer');
