@@ -2459,6 +2459,7 @@ export type Database = {
           id: string
           mode: string
           obligation_id: string
+          provider_mode: string | null
           snapshot_id: string
           status: string
           stripe_idempotency_key: string
@@ -2479,6 +2480,7 @@ export type Database = {
           id?: string
           mode: string
           obligation_id: string
+          provider_mode?: string | null
           snapshot_id: string
           status?: string
           stripe_idempotency_key: string
@@ -2499,6 +2501,7 @@ export type Database = {
           id?: string
           mode?: string
           obligation_id?: string
+          provider_mode?: string | null
           snapshot_id?: string
           status?: string
           stripe_idempotency_key?: string

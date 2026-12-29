@@ -42,13 +42,12 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const { data: profile } = await admin
-      .from("profiles")
-      .select("stripe_customer_id")
-      .eq("user_id", userData.user.id)
-      .maybeSingle();
+    // #379: only the customer recorded by the server for the current mode.
+    const { data: saved, error: savedErr } = await admin
+      .rpc("money_card_customer", { p_user: userData.user.id, p_mode: gate.mode });
+    if (savedErr) throw new Error("Saved cards are not available right now");
 
-    if (!profile?.stripe_customer_id) {
+    if (!saved) {
       return new Response(JSON.stringify({ payment_methods: [], default_id: null }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -58,8 +57,8 @@ Deno.serve(async (req) => {
     const stripe = new Stripe(stripeKey, { apiVersion: "2024-12-18.acacia" });
 
     const [pmList, customer] = await Promise.all([
-      stripe.paymentMethods.list({ customer: profile.stripe_customer_id, type: "card", limit: 20 }),
-      stripe.customers.retrieve(profile.stripe_customer_id),
+      stripe.paymentMethods.list({ customer: saved, type: "card", limit: 20 }),
+      stripe.customers.retrieve(saved),
     ]);
 
     const defaultId =

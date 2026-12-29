@@ -114,7 +114,7 @@ if (["checkout-request", "create-checkout"].includes(name)) {
         equal(fields.has('payment_intent_data[transfer_data][destination]'), false);
         return json({ id: 'cs_synthetic', url: 'https://checkout.stripe.com/synthetic' });
       }
-      if (url.pathname === '/rest/v1/rpc/money_attach_checkout') return json(null);
+      if (['/rest/v1/rpc/money_claim_checkout_mode', '/rest/v1/rpc/money_attach_checkout'].includes(url.pathname)) return json(null);
     };
     for (let retry=0;retry<2;retry++) {
       const response = await request({ snapshot_id: '10000000-0000-4000-8000-000000000003', mode: 'full', amount: 1 }, { Authorization: 'Bearer synthetic-user' });
@@ -131,6 +131,7 @@ if (name === "checkout-request") {
     fixture.MERCURIUS_MONEY_MODE = 'test'; fixture.STRIPE_SECRET_KEY = 'sk_test_' + 'synthetic-no-network';
     const plan = '10000000-0000-4000-8000-000000000172'; const member = '10000000-0000-4000-8000-000000000173';
     const keys: (string | null)[] = []; const attached: unknown[] = [];
+    let claimRefused = false;
     let lines = [{ name: 'Synthetic service one', amount: 10000 }, { name: 'Synthetic service two', amount: 5050 }];
     route = (url, init) => {
       if (url.pathname === '/auth/v1/user') return json({ id: '10000000-0000-4000-8000-000000000001' });
@@ -151,12 +152,18 @@ if (name === "checkout-request") {
         equal(fields.has('payment_intent_data[transfer_data][destination]'), false);
         return json({ id: 'cs_synthetic_plan', url: 'https://checkout.stripe.com/synthetic-plan' });
       }
+      if (url.pathname === '/rest/v1/rpc/money_claim_plan_checkout_mode') { equal(JSON.parse(String(init?.body)), { p_plan: plan, p_mode: 'test' }); return claimRefused ? json({ code: 'P0001', message: 'Checkout belongs to another processor mode' }, 400) : json(null); }
       if (url.pathname === '/rest/v1/rpc/money_attach_plan_checkout') { attached.push(JSON.parse(String(init?.body))); return json(null); }
     };
     const response = await request({ plan_request_id: member }, { Authorization: 'Bearer synthetic-user' });
     equal(response.status, 200); equal((await response.json()).url, 'https://checkout.stripe.com/synthetic-plan');
     equal(keys, ['synthetic-plan-key']);
     equal(attached, [{ p_plan: plan, p_session: 'cs_synthetic_plan', p_url: 'https://checkout.stripe.com/synthetic-plan' }]);
+
+    // #379: a plan already claimed by the other mode opens nothing at Stripe, with or without a saved session.
+    claimRefused = true;
+    const otherMode = await request({ plan_request_id: member }, { Authorization: 'Bearer synthetic-user' });
+    equal(otherMode.status, 409); await otherMode.body?.cancel(); equal(keys.length, 1); claimRefused = false;
 
     // Lines that do not add up to the recorded amount open nothing at Stripe.
     lines = [{ name: 'Synthetic service one', amount: 10000 }, { name: 'Synthetic service two', amount: 5000 }];
@@ -337,18 +344,51 @@ if ([...startsPayments, "refund-invoice", "stripe-webhook"].includes(name)) {
 if (["checkout-request", "create-checkout"].includes(name)) {
   Deno.test(`${name}: both live switches and a live key start one payment; a saved test session is never reused`, () =>
     withMoney({ MERCURIUS_MONEY_MODE: "live", MERCURIUS_LIVE_CHECKOUT: "enabled", STRIPE_SECRET_KEY: LIVE_KEY }, async () => {
-      let saved: string | null = null; let created = 0;
+      let saved: string | null = null; let created = 0; let claimedBy = "live"; const order: string[] = [];
       route = (url, init) => {
         if (url.pathname === "/auth/v1/user") return json({ id: "10000000-0000-4000-8000-000000000001" });
         if (url.pathname === "/rest/v1/rpc/money_prepare_checkout") return json({ id: "10000000-0000-4000-8000-000000000002", snapshot_id: "10000000-0000-4000-8000-000000000003", amount: 11700, currency: "usd", stripe_idempotency_key: "synthetic-live-shape", created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 3600000).toISOString(), status: saved ? "session_created" : "prepared", stripe_session_id: saved, checkout_url: saved && "https://checkout.stripe.com/saved" });
-        if (url.pathname === "/v1/checkout/sessions") { created++; equal(new Headers(init?.headers).get("authorization"), `Bearer ${LIVE_KEY}`); return json({ id: "cs_live_synthetic", url: "https://checkout.stripe.com/synthetic" }); }
+        if (url.pathname === "/rest/v1/rpc/money_claim_checkout_mode") { order.push("claim"); equal(JSON.parse(String(init?.body)), { p_attempt: "10000000-0000-4000-8000-000000000002", p_mode: "live" }); return claimedBy === "live" ? json(null) : json({ code: "P0001", message: "Checkout belongs to another processor mode" }, 400); }
+        if (url.pathname === "/v1/checkout/sessions") { created++; order.push("stripe"); equal(new Headers(init?.headers).get("authorization"), `Bearer ${LIVE_KEY}`); return json({ id: "cs_live_synthetic", url: "https://checkout.stripe.com/synthetic" }); }
         if (url.pathname === "/rest/v1/rpc/money_attach_checkout") return json(null);
       };
       const pay = () => request({ snapshot_id: "10000000-0000-4000-8000-000000000003" }, { Authorization: "Bearer synthetic-user" });
-      const first = await pay(); equal([first.status, (await first.json()).url], [200, "https://checkout.stripe.com/synthetic"]);
+      // An attempt made in test mode whose session was never recorded is refused, not sent with its old key.
+      claimedBy = "test"; const orphan = await pay(); equal([orphan.status, created], [409, 0]); await orphan.body?.cancel(); claimedBy = "live"; order.length = 0;
+      const first = await pay(); equal([first.status, (await first.json()).url, order], [200, "https://checkout.stripe.com/synthetic", ["claim", "stripe"]]);
       saved = "cs_live_synthetic"; const again = await pay(); equal([again.status, (await again.json()).url, created], [200, "https://checkout.stripe.com/saved", 1]);
       saved = "cs_test_synthetic"; const stale = await pay(); equal([stale.status, created], [409, 1]); await stale.body?.cancel();
     }));
+}
+if (["checkout-request", "create-checkout"].includes(name)) {
+  Deno.test(`${name}: the refusal names the switch that is closed, as the switch procedure reads it back`, async () => {
+    for (const [env, code] of [[{}, "MONEY_NOT_ACTIVATED"], [{ MERCURIUS_MONEY_MODE: "live", STRIPE_SECRET_KEY: LIVE_KEY }, "LIVE_CHECKOUT_OFF"], [{ MERCURIUS_MONEY_MODE: "test", STRIPE_SECRET_KEY: LIVE_KEY }, "PROVIDER_KEY_MISMATCH"]] as [Record<string, string>, string][])
+      await withMoney(env, async () => { const response = await request({}, { Authorization: "Bearer synthetic-user" }); equal([response.status, (await response.json()).error], [503, code]); });
+  });
+}
+if (["customer-portal", "list-payment-methods"].includes(name)) {
+  Deno.test(`${name}: only this mode's server-recorded customer is used, never the profile's or the other mode's`, async () => {
+    const user = "10000000-0000-4000-8000-000000000001";
+    for (const [mode, key] of [["test", TEST_KEY], ["live", LIVE_KEY]]) await withMoney({ MERCURIUS_MONEY_MODE: mode, MERCURIUS_LIVE_CHECKOUT: "enabled", STRIPE_SECRET_KEY: key }, async () => {
+      let known: string | null = null; const written: unknown[] = []; const used: (string | null)[] = [];
+      route = (url, init) => {
+        if (url.pathname === "/auth/v1/user") return json({ id: user, email: "synthetic@example.invalid" });
+        if (url.pathname === "/rest/v1/rpc/money_card_customer") { equal(JSON.parse(String(init?.body)), { p_user: user, p_mode: mode }); return json(known); }
+        if (url.pathname === "/rest/v1/rpc/money_save_card_customer") { written.push(JSON.parse(String(init?.body))); return json("cus_new"); }
+        if (url.pathname === "/rest/v1/profiles") { equal(url.searchParams.get("select"), "full_name"); return json([{ full_name: "Synthetic" }]); }
+        if (url.pathname === "/v1/customers") return json(init?.method === "POST" ? { id: "cus_new", object: "customer" } : { object: "list", data: [], has_more: false });
+        if (url.pathname === "/v1/billing_portal/sessions") { used.push(new URLSearchParams(String(init?.body)).get("customer")); return json({ url: "https://billing.stripe.com/synthetic" }); }
+        if (url.pathname === "/v1/payment_methods") { used.push(url.searchParams.get("customer")); return json({ object: "list", data: [], has_more: false }); }
+        if (url.pathname === "/v1/customers/cus_saved") return json({ id: "cus_saved", object: "customer", invoice_settings: { default_payment_method: null } });
+      };
+      const portal = name === "customer-portal";
+      const first = await request({}, { Authorization: "Bearer synthetic-user" }); await first.body?.cancel();
+      equal([first.status, used, written], [200, portal ? ["cus_new"] : [], portal ? [{ p_user: user, p_mode: mode, p_customer: "cus_new" }] : []]);
+      known = "cus_saved"; used.length = 0; written.length = 0;
+      const second = await request({}, { Authorization: "Bearer synthetic-user" }); await second.body?.cancel();
+      equal([second.status, used, written], [200, ["cus_saved"], []]);
+    });
+  });
 }
 if (name === "refund-invoice") {
   Deno.test("refund-invoice: refunds keep working in live mode while new payments are switched off", () =>

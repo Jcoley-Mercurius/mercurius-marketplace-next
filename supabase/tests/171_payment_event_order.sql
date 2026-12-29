@@ -103,5 +103,38 @@ select is(pg_temp.journals('paid'),(select n from before_event),'E7 and posts no
 select is(pg_temp.event('evt_ord_refund_first','refund',jsonb_build_object('refund_id',gen_random_uuid(),'provider_reference','re_ord_1','payment_id','pi_ord_paid','amount',500,'currency','usd','status','succeeded')),'failed','E8 a refund event with no authorized refund is refused and kept for review');
 select is(pg_temp.journals('paid'),(select n from before_event),'E9 and moves nothing in the ledger');
 select is((select count(*)::integer from public.money_webhook_events where event_id in ('evt_ord_late_expiry','evt_ord_refund_first') and status='failed'),2,'E10 both refused events stay visible to finance');
+-- Codex review of #379: an attempt belongs to the first mode that claims it, with or without a session.
+create function pg_temp.claim_fixture() returns void language plpgsql as $$
+declare request uuid:=gen_random_uuid(); snapshot uuid; attempt public.money_checkout_attempts;
+begin
+  insert into public.service_requests(id,customer_id,contractor_id,service_type,address)
+    values(request,'a7710000-0000-4000-8000-000000000001','a7720000-0000-4000-8000-000000000001','house-cleaning','Synthetic address');
+  perform pg_temp.kernel_approve(jsonb_build_object('operation','snapshot','request',request,'terms',pg_temp.terms()));
+  snapshot:=private.money_publish_snapshot(request,pg_temp.terms(),'a7710000-0000-4000-8000-000000000002','a7710000-0000-4000-8000-000000000003');
+  perform pg_temp.as_user('a7710000-0000-4000-8000-000000000001');
+  attempt:=private.money_prepare_checkout(snapshot,'full');
+  insert into f values('claim',attempt.id);
+end $$;
+select pg_temp.claim_fixture();
+select is((select provider_mode from public.money_checkout_attempts where id=pg_temp.id('claim')),null,'A new attempt starts without a mode');
+select lives_ok($$ select public.money_claim_checkout_mode(pg_temp.id('claim'),'test') $$,'The first mode claims the attempt');
+select lives_ok($$ select public.money_claim_checkout_mode(pg_temp.id('claim'),'test') $$,'A retry in the same mode is accepted');
+select is((select stripe_session_id from public.money_checkout_attempts where id=pg_temp.id('claim')),null,'No session was ever recorded for it');
+select throws_ok($$ select public.money_claim_checkout_mode(pg_temp.id('claim'),'live') $$,'P0001','Checkout belongs to another processor mode','The other mode is refused even without a session');
+select is((select provider_mode from public.money_checkout_attempts where id=pg_temp.id('claim')),'test','The refusal changes nothing');
+select throws_ok($$ select public.money_claim_checkout_mode(gen_random_uuid(),'test') $$,'P0001','Checkout belongs to another processor mode','An unknown attempt is refused');
+select throws_ok($$ select public.money_claim_checkout_mode(pg_temp.id('claim'),null) $$,'P0001','Unknown processor mode','A missing mode is refused');
+select throws_ok($$ select public.money_claim_plan_checkout_mode(gen_random_uuid(),'live') $$,'P0001','Checkout belongs to another processor mode','An unknown plan checkout is refused');
+select ok(not has_function_privilege(r,f,'EXECUTE'),r||' cannot call '||f) from unnest(array['anon','authenticated']) r,
+  unnest(array['public.money_claim_checkout_mode(uuid,text)','public.money_claim_plan_checkout_mode(uuid,text)','public.money_card_customer(uuid,text)','public.money_save_card_customer(uuid,text,text)']) f;
+select ok(not has_table_privilege(r,'public.money_card_customers',p),r||' has no direct '||p||' on saved-card customers')
+  from unnest(array['anon','authenticated','service_role']) r, unnest(array['SELECT','INSERT','UPDATE','DELETE']) p;
+select ok((select relrowsecurity from pg_class where oid='public.money_card_customers'::regclass),'Saved-card customers have row security on');
+select is(public.money_card_customer('a7710000-0000-4000-8000-000000000001','test'),null,'No customer is recorded at first');
+select is(public.money_save_card_customer('a7710000-0000-4000-8000-000000000001','test','cus_synthetic_test'),'cus_synthetic_test','The server records a customer for one mode');
+select is(public.money_card_customer('a7710000-0000-4000-8000-000000000001','live'),null,'It is not the live customer');
+select is(public.money_save_card_customer('a7710000-0000-4000-8000-000000000001','live','cus_synthetic_live'),'cus_synthetic_live','Live mode keeps its own');
+select is(public.money_save_card_customer('a7710000-0000-4000-8000-000000000001','live','cus_synthetic_second'),'cus_synthetic_live','A second request at the same time gets the first customer back');
+select throws_ok($$ select public.money_save_card_customer('a7710000-0000-4000-8000-000000000002','live','cus_synthetic_live') $$,'23505',null,'One processor customer belongs to one person');
 select * from finish();
 rollback;

@@ -18,7 +18,7 @@ export async function moneyCheckoutHandler(request: Request): Promise<Response> 
   // #379: refused before anything is contacted unless the mode, the key and (for live) the new-payment switch agree.
   const gate = moneyGate(name => Deno.env.get(name), "new_payment");
   if (!gate.open) return json(gate.code === "PROVIDER_KEY_MISMATCH" ? { error: gate.code }
-    : { error: "MONEY_NOT_ACTIVATED", message: "Online payment is awaiting verification. No payment was collected. Contact Mercurius for next steps." }, 503);
+    : { error: gate.code, message: "Online payment is awaiting verification. No payment was collected. Contact Mercurius for next steps." }, 503);
   const { key, mode: moneyMode } = gate;
   try {
     const url = requireEdgeEnvironment("SUPABASE_URL");
@@ -38,6 +38,8 @@ export async function moneyCheckoutHandler(request: Request): Promise<Response> 
           const { data, error } = await userClient.rpc("money_prepare_plan_checkout", { p_request: body.plan_request_id });
           if (error || !data) throw new Error("PLAN_NOT_READY");
           if (!sessionMatchesMode(data.stripe_session_id ?? null, moneyMode)) throw new Error("SESSION_MODE_MISMATCH");
+          const claimed = await admin.rpc("money_claim_plan_checkout_mode", { p_plan: data.id, p_mode: moneyMode });
+          if (claimed.error) throw new Error("SESSION_MODE_MISMATCH");
           return { id: data.id, amount: Number(data.amount), currency: data.currency, idempotencyKey: data.stripe_idempotency_key, createdAt: data.created_at, expiresAt: data.expires_at, status: data.status, sessionId: data.stripe_session_id, url: data.checkout_url,
             lines: (data.lines ?? []).map((line: { name: string; amount: number }) => ({ name: line.name, amount: Number(line.amount) })) } as PlanCheckoutAttempt;
         },
@@ -89,6 +91,9 @@ export async function moneyCheckoutHandler(request: Request): Promise<Response> 
         const { data, error } = await userClient.rpc("money_prepare_checkout", { p_snapshot: snapshotId, p_mode: mode });
         if (error || !data) throw new Error("COMMERCIAL_REVIEW_REQUIRED");
         if (!sessionMatchesMode(data.stripe_session_id ?? null, moneyMode)) throw new Error("SESSION_MODE_MISMATCH");
+        // Bound to this mode before the processor is contacted, so a retry after a mode change cannot reuse it.
+        const claimed = await admin.rpc("money_claim_checkout_mode", { p_attempt: data.id, p_mode: moneyMode });
+        if (claimed.error) throw new Error("SESSION_MODE_MISMATCH");
         return { id: data.id, snapshotId: data.snapshot_id, amount: Number(data.amount), currency: data.currency, idempotencyKey: data.stripe_idempotency_key, createdAt: data.created_at, expiresAt: data.expires_at, status: data.status, sessionId: data.stripe_session_id, url: data.checkout_url } as CheckoutAttempt;
       },
       attach: async (attempt, id, checkoutUrl) => {

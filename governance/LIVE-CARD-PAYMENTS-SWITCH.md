@@ -20,7 +20,10 @@ owner-authorized step at the go/no-go, and needs the Codex money review of this 
 | `live`, checkout `enabled` | Works | Works | Works |
 | Mode and key differ | Refused `PROVIDER_KEY_MISMATCH` | Refused | Refused |
 
-A checkout session saved in one mode is never reopened in the other. Refunds still need their own
+A checkout attempt belongs to the mode that first claims it, before Stripe is contacted, even if no session
+was recorded; the other mode refuses it. The Stripe customer for saved cards is kept per mode in a
+server-only table, so live mode never sends a test customer: a homeowner's live customer is found or made on
+first use, and a card saved in test mode does not carry over. Refunds still need their own
 two-person authorization; this switch grants no one any money authority.
 
 ## Before opening (all required)
@@ -63,5 +66,6 @@ The owner sets the values; no one pastes a key into chat, a ticket or a log.
 - `supabase/runtime-tests/handler_test.ts`: every mode, key and event mismatch; the live path; refunds while
   live checkout is off; repeated and late events; no contact with Stripe on a refusal.
 - `tests/unit/money-gate.test.ts`: the full table of mode, key and switch values.
-- SQL `020_phase5_contracts` and `171_payment_event_order`: duplicate and out-of-order events.
+- SQL `020_phase5_contracts` and `171_payment_event_order`: duplicate and out-of-order events;
+  171 also covers the mode claim and that clients cannot reach the claim or the saved-card customers.
 - No live key was used in any test.
