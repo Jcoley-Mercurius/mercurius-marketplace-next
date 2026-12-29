@@ -23,6 +23,8 @@ const review = {
 };
 const operations = (requests: unknown[] = []) => ({
   evaluated_at: new Date().toISOString(), requests, holds: [], readbacks: [], events: [], refunds: [], refund_releases: [], late_refunds: [], cancellations: [], chargebacks: [],
+  ach: { next_period_start: null, ready: [], batches: [] }, recoveries: { owed_total: 0, owed: [], withdrawn: [], late_settlements: [] },
+  repayment_returns: { returnable_total: 0, payouts: [] }, statements: { today: "2027-01-08", statements: [], unevidenced: [] },
 });
 
 async function open(page: Page, options: { requests?: () => unknown[]; list?: () => unknown; width?: number; theme?: string } = {}) {
