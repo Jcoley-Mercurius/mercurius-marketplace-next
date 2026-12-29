@@ -37,8 +37,7 @@ insert into public.vendor_packages(id, contractor_id, service_id, name, pricing_
   ('16720000-0000-4000-8000-000000000002', '16710000-0000-4000-8000-000000000001', 'p9-quote', 'P9 quote A', 'custom_quote', 'one-time', true, false),
   ('16720000-0000-4000-8000-000000000003', '16710000-0000-4000-8000-000000000001', 'p9-quote', 'P9 deposit A', 'deposit_quote', 'one-time', true, false),
   ('16720000-0000-4000-8000-000000000004', '16710000-0000-4000-8000-000000000002', 'p9-quote', 'P9 quote B', 'custom_quote', 'one-time', true, false);
--- The deposit offering states an amount. Without one the review item depends on pricing_mode alone, and any
--- offer rewrites that to 'custom_quote' (create_job_offer_internal, unchanged here): see the record, F-1.
+-- The deposit offering states an amount. SQL 169 covers one without an amount (#384).
 update public.vendor_packages set deposit_amount = 20 where id = '16720000-0000-4000-8000-000000000003';
 insert into public.package_tiers(id, package_id, name, price, frequency, sort_order, rule_conditions) values
   ('16730000-0000-4000-8000-000000000001', '16720000-0000-4000-8000-000000000001', 'One time', 60, 'one-time', 0, '[]');
@@ -89,7 +88,7 @@ create function pg_temp.quotes(k text) returns text language sql as $$
   select coalesce(string_agg(i->>'kind', ',' order by i->>'kind'), 'none')
   from jsonb_array_elements(pg_temp.call(5, 'select public.admin_quote_queue()::text')::jsonb->'items') i where (i->>'request_id')::uuid = pg_temp.id(k) $$;
 create function pg_temp.state(k text) returns text language sql as $$ select status || '/' || matching_status from public.service_requests where id = pg_temp.id(k) $$;
-create function pg_temp.match(k text) returns text language sql as $$ select pg_temp.call(1, format('select public.offer_next_for_request(%L)::text', pg_temp.id(k))) $$;
+create function pg_temp.match(k text) returns text language sql as $$ select pg_temp.call(1, format('select public.start_request_matching(%L)::text', pg_temp.id(k))) $$;
 create function pg_temp.answer(who integer, k text, how text) returns text language sql as $$
   select pg_temp.call(who, case how when 'decline' then format('select public.vendor_decline_job(%L, ''Synthetic decline'')::text', pg_temp.id(k))
     else format('select public.vendor_accept_job(%L)::text', pg_temp.id(k)) end) $$;
