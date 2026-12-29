@@ -19,7 +19,7 @@ describe("walkthrough photos", () => {
     }
   });
 
-  it("record source, licence and a review state, with the alt text in use", () => {
+  it("record source, licence and the owner's approval, with the alt text in use", () => {
     expect(manifest.assets).toHaveLength(1);
     const [hero] = manifest.assets;
     expect(hero.altText).toBe(HOW_IT_WORKS_HERO_IMAGE.alt);
@@ -27,7 +27,11 @@ describe("walkthrough photos", () => {
     expect(hero.licenseUrl).toBe("https://unsplash.com/license");
     expect(hero.sourceSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(manifest.reusedAssets.map((asset: { altText: string }) => asset.altText)).toEqual([EXAMPLE_JOB_IMAGE.alt]);
-    for (const asset of [...manifest.assets, ...manifest.reusedAssets]) expect(manifest.approvalStatuses).toContain(asset.approvalStatus);
+    for (const asset of [...manifest.assets, ...manifest.reusedAssets]) {
+      expect(asset.approvalStatus).toBe("approved_by_owner");
+      expect(asset.approvedBy).toBeTruthy();
+      expect(asset.approvedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
   });
 
   it("reuse only photos that their own manifest records as approved", () => {

@@ -166,7 +166,7 @@
 - **Base:** branch `claude/bold-newton-hwerqk` from `main` after #343. Presentation and copy only; no migration.
 - **Done:** `/how-it-works` homeowner walkthrough, short `/homeowners` introduction, `/vendors#how-it-works` provider walkthrough. Record, claim sources and decisions: [record](../../governance/HOW-IT-WORKS-REDESIGN.md).
 - **For Codex:** the claims table (§2); replay stops on a URL with a fragment (§4).
-- **Open:** design review in a draft PR; D-1 to D-6 are the owner's; Safari, Firefox and screen reader not checked.
+- **Open:** Codex review. Merged as `7393a23` (#344) and live; owner approved both `/how-it-works` photos 2026-12-29 (D-1 closed). D-2 to D-6 are the owner's; Safari, Firefox and screen reader not checked.
 
 # Services page photos and closing section (TRACE-199) — 2026-12-23
 

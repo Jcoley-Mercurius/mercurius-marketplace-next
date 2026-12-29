@@ -1,7 +1,7 @@
 # How It Works walkthroughs (TRACE-200) — 2026-12-23
 
 **Owner instruction (2026-12-23):** redesign `/how-it-works` as a homeowner walkthrough, reduce the overlapping section on `/homeowners` to an introduction that links to it, add a provider walkthrough to `/vendors`; one draft PR for design review.
-**Status:** prototype for design review. Not reviewed or released. Presentation and copy only: no migration, no change to a rule, price, URL, page title, description or analytics event.
+**Status:** merged by the owner as `7393a23` (#344) on 2026-12-23 and live; Codex review open. Presentation and copy only: no migration, no change to a rule, price, URL, page title, description or analytics event.
 **Superseded in part (TRACE-202, 2026-12-24):** the `/vendors#how-it-works` provider walkthrough was replaced by the three steps and answers on the white-first vendors page; its wording is carried there ([record](VENDORS-PAGE-WHITE-FIRST.md) §2).
 
 ## 1. What changed
@@ -32,11 +32,11 @@ Example prices are invented and labelled so.
 
 ## 3. Photos
 
-Recorded in [`how-it-works-imagery-manifest.json`](../docs/imagery/how-it-works-imagery-manifest.json). One new photo (Unsplash License): the hero street. Two reused from the approved library in new placements: the drywall photo and the pest-control technician. All three placements are `pending_owner_review`.
+Recorded in [`how-it-works-imagery-manifest.json`](../docs/imagery/how-it-works-imagery-manifest.json). One new photo (Unsplash License): the hero street. Two reused from the approved library in new placements: the drywall photo and the pest-control technician. The owner approved the hero photo and the drywall placement on 2026-12-29 ("Approve both photos"). The pest-control placement left with the `/vendors` walkthrough in TRACE-202 and needs no approval.
 
 ## 4. Decisions for the owner and Codex
 
-- **D-1 Photos.** Approve the new hero photo and the two new placements.
+- **D-1 Photos.** Closed 2026-12-29: both remaining `/how-it-works` placements approved.
 - **D-2 Commission.** The provider walkthrough states the 10% commission, already public on `/vendors/apply`. Keep it on `/vendors`?
 - **D-3 "Vetted".** The word has no approved definition (MPS checklist G1 open), so neither walkthrough uses it. It remains on the homepage, pricing and another `/homeowners` section. "Clean background check" remains in the `/vendors` requirements and background-check wording on `/homeowners`. Define or remove.
 - **D-4 Sourcing promises.** FAQ and pricing wording ("we'll work to source", "can still submit a request") conflicts with CFG-002 and CFG-009.
