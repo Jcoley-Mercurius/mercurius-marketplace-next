@@ -697,7 +697,7 @@ test.describe("authentication and retry (I3, I4)", () => {
     await expect(page.getByRole("button", { name: /request service/i })).toHaveCount(0);
     await page.getByRole("link", { name: "Sign in to request service" }).click();
     await expect(page).toHaveURL(/\/login\?redirect=%2Frequest$/);
-    await expect(page.getByRole("link", { name: "Create one" })).toHaveAttribute("href", "/register?redirect=%2Frequest");
+    await expect(page.getByRole("link", { name: "Create an account" })).toHaveAttribute("href", "/register?redirect=%2Frequest");
     expect((await storedDraft(page)).streetAddress).toBe("123 Synthetic Test Lane");
     expect(record.submits).toHaveLength(0);
     await syntheticSession(page.context(), "homeowner");

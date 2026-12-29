@@ -596,7 +596,9 @@ test.describe("optional account continuation", () => {
     await page.getByLabel("Email").fill("new@example.invalid");
     await page.getByLabel("Password", { exact: true }).fill("synthetic-password");
     await page.getByRole("button", { name: "Create Homeowner Account" }).click();
-    await expect(page.getByText("Password is too weak")).toBeVisible();
+    // TRACE-220: the reason shows in the form in Mercurius wording, not the provider's.
+    await expect(page.locator("main").getByRole("alert")).toHaveText("Choose a stronger password, then try again.");
+    await expect(page.getByText("Password is too weak")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Check your email" })).toHaveCount(0);
   });
 });

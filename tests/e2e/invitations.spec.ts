@@ -68,7 +68,10 @@ test("invitation failure remains retryable without showing activation", async ({
   await syntheticSession(page.context(), "homeowner");
   await page.goto(`/invitation?attempt=${attempt}`);
   await page.getByRole("button", { name: "Accept invitation" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "We couldn’t confirm this invitation." })).toBeFocused();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("could not be accepted");
+  // TRACE-220: the refusal is its own state; "Try again" returns to the Accept step.
+  await page.getByRole("button", { name: "Try again" }).click();
   await expect(
     page.getByRole("button", { name: "Accept invitation" }),
   ).toBeEnabled();
@@ -80,13 +83,14 @@ test("invitation needs a valid link and authenticated recipient", async ({
   page,
 }) => {
   await page.goto("/invitation?attempt=invalid");
+  await expect(page.getByRole("heading", { level: 1, name: "This invitation link is unavailable." })).toBeVisible();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("incomplete");
   await expect(
     page.getByRole("button", { name: "Accept invitation" }),
   ).toHaveCount(0);
   await page.goto(`/invitation?attempt=${attempt}`);
   await expect(
-    page.getByRole("link", { name: "Sign in to continue" }),
+    page.getByRole("link", { name: "Continue to sign in" }),
   ).toHaveAttribute(
     "href",
     `/login/vendor?redirect=${encodeURIComponent(`/invitation?attempt=${attempt}`)}`,
@@ -138,7 +142,7 @@ for (const [theme, width] of [
       await route.fulfill({ json: { status: "accepted", activated: false } });
     });
     await page.goto(`/invitation?attempt=${attempt}&kind=existing_provider`);
-    await expect(page.getByRole("heading", { name: "Confirm access to your business profile" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Confirm your business access." })).toBeVisible();
     await expect(page.getByText("does not approve your business", { exact: false })).toBeVisible();
     expect(
       (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations,
@@ -154,7 +158,7 @@ for (const [theme, width] of [
 
 test("existing-provider access keeps its kind through sign-in and password setup", async ({ page }) => {
   await page.goto(`/invitation?attempt=${attempt}&kind=existing_provider`);
-  await expect(page.getByRole("link", { name: "Sign in to continue" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Continue to sign in" })).toHaveAttribute(
     "href",
     `/login/vendor?redirect=${encodeURIComponent(`/invitation?attempt=${attempt}&kind=existing_provider`)}`,
   );
@@ -169,7 +173,7 @@ test("existing-provider access keeps its kind through sign-in and password setup
   await page.getByLabel("Confirm password", { exact: true }).fill("Synthetic-only-Password-42");
   await page.getByRole("button", { name: "Set password & continue" }).click();
   await expect(page).toHaveURL(`/invitation?attempt=${attempt}&kind=existing_provider`, { timeout: 15000 });
-  await expect(page.getByRole("heading", { name: "Confirm access to your business profile" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Confirm your business access." })).toBeVisible();
   expect(acceptances).toBe(0);
 });
 
@@ -225,7 +229,7 @@ test("a failed invitation link never falls back to the signed-in account", async
     await route.fallback();
   });
   await page.goto(linkPath);
-  await expect(page.getByText("invalid or has expired", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "This link is no longer valid." })).toBeVisible();
   await expect(page.getByLabel("New password", { exact: true })).toHaveCount(0);
   await expect(page.getByText("admin@example.invalid")).toHaveCount(0);
   expect(updates).toBe(0);
@@ -235,18 +239,19 @@ test("an expired provider link sends the recipient to the vendor password reset"
   await page.route("**/auth/v1/verify**", (route) =>
     route.fulfill({ status: 403, json: { code: 403, error_code: "otp_expired", msg: "Email link is invalid or has expired" } }));
   await page.goto(linkPath);
-  const reset = page.getByRole("link", { name: "Send me a new link" });
+  const reset = page.getByRole("link", { name: "Request a new reset link" });
   await expect(reset).toHaveAttribute("href", "/forgot-password?for=vendor");
-  await reset.click();
-  await expect(page.getByText("Vendor", { exact: true })).toBeVisible();
-  await expect(page.getByText("Homeowner", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login/vendor");
+  await reset.click();
+  await expect(page.getByText("Vendor portal", { exact: true })).toBeVisible();
+  await expect(page.getByText("Homeowner account", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Back to vendor sign in" })).toHaveAttribute("href", "/login/vendor");
 });
 
 test("the vendor sign-in reset link keeps the vendor portal", async ({ page }) => {
   await page.goto("/login/vendor");
   await expect(page.getByRole("link", { name: "Forgot password?" })).toHaveAttribute("href", "/forgot-password?for=vendor");
   await page.goto("/forgot-password");
-  await expect(page.getByText("Homeowner", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login");
+  await expect(page.getByText("Homeowner account", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to homeowner sign in" })).toHaveAttribute("href", "/login");
 });

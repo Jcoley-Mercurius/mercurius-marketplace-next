@@ -206,17 +206,22 @@ for (const width of [320, 1440]) {
 }
 
 test("admin: deposit review first; an out-of-date proposal is not used; returning one needs a reason", async ({ page }) => {
-  const state: AdminState = { job: quoteJob({ pricing_mode: "deposit_quote", quote_revision: 1, quote_status: "declined", quote_amount: 300 }), proposals: [proposal({ based_on_revision: 0 })], calls: [] };
+  // #384: the offer has already rewritten the pricing mode, so only the server's queue still says a review is due.
+  const state: AdminState = { job: quoteJob({ pricing_mode: "custom_quote", quote_revision: 1, quote_status: "declined", quote_amount: 300 }), proposals: [proposal({ based_on_revision: 0 })], calls: [],
+    queue: [{ kind: "deposit_review", request_id: jobId, service_type: "Synthetic Quote Service", since: hours(-1), due_at: null, aged: false, exception_id: null, detail: {} }] };
   await adminRequest(page, state);
   const dialog = await openAdminRequest(page);
   await expect(dialog.getByText("Current quote: revision 1 · $300.00 before tax · declined by homeowner")).toBeVisible();
   await expect(dialog.getByText("Deposit review needed before sending")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Send itemized quote" })).toBeDisabled();
   await dialog.getByRole("button", { name: "Record deposit review" }).click();
   const review = page.getByRole("alertdialog", { name: "Record the deposit review?" });
   await expect(review.getByRole("button", { name: "Record review" })).toBeDisabled();
   await review.getByLabel(/Review note/).fill("Beta default: no deposit");
+  state.queue = [];
   await review.getByRole("button", { name: "Record review" }).click();
   await expect.poll(() => state.calls.at(-1)).toEqual({ name: "admin_record_quote_review", body: { _job_id: jobId, _kind: "deposit_review", _note: "Beta default: no deposit" } });
+  await expect(dialog.getByText("Deposit review needed before sending")).toHaveCount(0);
 
   await expect(dialog.getByText(/This proposal is out of date/)).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Use proposed lines" })).toHaveCount(0);
@@ -227,6 +232,19 @@ test("admin: deposit review first; an out-of-date proposal is not used; returnin
   await confirm.getByLabel(/Reason for the provider/).fill("Include the permit fee");
   await confirm.getByRole("button", { name: "Return proposal" }).click();
   await expect.poll(() => state.calls.at(-1)).toEqual({ name: "admin_return_quote_proposal", body: { _proposal_id: "00000000-0000-4000-8000-000000000090", _reason: "Include the permit fee" } });
+});
+
+test("admin: a quote waits until the deposit review state can be read", async ({ page }) => {
+  await adminRequest(page, { job: quoteJob(), proposals: [], calls: [] });
+  let down = true;
+  await page.route("**/rest/v1/rpc/admin_quote_queue", (route) => down ? route.fulfill({ status: 500, json: { message: "Synthetic outage" } }) : route.fallback());
+  const dialog = await openAdminRequest(page);
+  const unavailable = dialog.getByRole("alert").filter({ hasText: "Quote records unavailable: Synthetic outage" });
+  await expect(unavailable).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Send itemized quote" })).toBeDisabled();
+  down = false;
+  await unavailable.getByRole("button", { name: "Try again" }).click();
+  await expect(dialog.getByRole("button", { name: "Send itemized quote" })).toBeEnabled();
 });
 
 test("admin: accepted terms are final; a change opens an exception", async ({ page }) => {

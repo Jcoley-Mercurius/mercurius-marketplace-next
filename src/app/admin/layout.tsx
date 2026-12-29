@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Loader2, Menu, Shield } from "lucide-react";
+import { ArrowRight, Menu, Shield } from "lucide-react";
+import { PortalAccessChecking, PortalAccessStopped } from "@/components/auth/PortalAccessState";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -36,10 +38,14 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }, [loading, router, user]);
 
   if (loading || access === "checking" || (!user && access === "denied")) {
-    return <main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="mr-3 h-6 w-6 animate-spin text-accent" /><span className="text-muted-foreground">Checking admin access...</span></main>;
+    return <PortalAccessChecking />;
   }
   if (access === "denied") {
-    return <main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-muted p-6"><div className="max-w-md text-center"><span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-red-100"><AlertTriangle className="h-7 w-7 text-red-700" /></span><h1 className="text-2xl font-semibold">Admin access required</h1><p className="mt-2 text-muted-foreground">This account does not have permission to use the Mercurius back office.</p><Link href="/dashboard" className={`${buttonVariants({ variant: "outline" })} mt-6`}>Return to Dashboard</Link></div></main>;
+    return (
+      <PortalAccessStopped title="Admin access required" description="This account does not have permission to use the Mercurius back office.">
+        <Link href="/dashboard" className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "w-full")}>Return to Dashboard <ArrowRight aria-hidden="true" /></Link>
+      </PortalAccessStopped>
+    );
   }
 
   return (

@@ -2,11 +2,18 @@
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowRight } from "lucide-react";
+import {
+  AuthEntryShell,
+  AuthEyebrow,
+  AuthFeedback,
+  AuthHeading,
+  AuthLead,
+  AuthPasswordInput,
+  authLinkClass,
+} from "@/components/auth/AuthenticationShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +30,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  // TRACE-220: one persistent message in the form. It never repeats the auth provider's
+  // own wording, so it says nothing about whether an account exists or is verified.
+  const [feedback, setFeedback] = useState("");
   const { signIn } = useAuth();
   const router = useRouter();
   const [continuation, setContinuation] = useState<"/request" | null>(null);
@@ -35,9 +45,10 @@ export default function LoginPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setFeedback("");
 
     if (!email.trim() || !password) {
-      toast.error("Email and password are required");
+      setFeedback("Enter your email and password.");
       return;
     }
 
@@ -47,7 +58,7 @@ export default function LoginPage() {
       const { error } = await signIn(email.trim(), password);
 
       if (error) {
-        toast.error("Sign in failed", { description: error.message });
+        setFeedback("Unable to sign in. Check your email and password and try again.");
         return;
       }
 
@@ -68,164 +79,79 @@ export default function LoginPage() {
 
       router.replace(destination);
       router.refresh();
-    } catch (error) {
-      toast.error("Unable to finish signing in", {
-        description:
-          error instanceof Error ? error.message : "Please try again.",
-      });
+    } catch {
+      setFeedback("We couldn’t finish signing you in. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-background">
-      <div className="grid min-h-screen md:grid-cols-[minmax(0,1fr)_minmax(28rem,0.9fr)] xl:grid-cols-[1.15fr_0.85fr]">
-        <section className="order-1 flex items-center justify-center bg-muted/60 px-4 py-8 sm:px-8 md:order-2 md:px-10 md:py-12 xl:px-16">
-          <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl sm:p-8 lg:p-10">
-            <Link
-              href="/"
-              className="mb-7 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <ArrowLeft className="h-4 w-4" /> Back to home
-            </Link>
+    <AuthEntryShell
+      audience="homeowner"
+      panelHeading="Home care, in one place."
+      panelLead="Explore services and keep your home-service details organized."
+    >
+      <AuthEyebrow>Homeowner account</AuthEyebrow>
+      <AuthHeading>Welcome back.</AuthHeading>
+      <AuthLead>Sign in to manage your Mercurius account.</AuthLead>
+      {feedback && <AuthFeedback id="login-feedback">{feedback}</AuthFeedback>}
 
-            <Link href="/" className="mb-8 flex w-fit items-center gap-2.5">
-              <Image
-                src="/mercurius-logo.png"
-                alt="Mercurius"
-                width={40}
-                height={40}
-                className="h-10 w-10 object-contain dark:invert"
-                priority
-              />
-              <span className="text-xl font-semibold text-foreground">
-                Mercurius
-              </span>
-              <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Homeowner</span>
-            </Link>
-
-            <h1 className="mb-2 text-3xl font-semibold tracking-tight text-foreground">
-              Welcome back
-            </h1>
-            <p className="mb-8 text-muted-foreground">
-              Sign in to access your account
-            </p>
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-                disabled={isLoading}
-                className="h-12 bg-background"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-4">
-                <Label htmlFor="password">Password</Label>
-                <Link
-                  href="/forgot-password"
-                  className="inline-flex min-h-11 items-center text-sm text-accent hover:underline"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  required
-                  disabled={isLoading}
-                  className="h-12 bg-background pr-12"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((visible) => !visible)}
-                  className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              size="lg"
-              className="h-12 w-full bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-active"
-              disabled={isLoading}
-            >
-              {isLoading ? "Signing in..." : "Sign In"}
-            </Button>
-          </form>
-
-          <p className="mt-8 text-center text-muted-foreground">
-            Don&apos;t have an account?{" "}
-            <Link
-              href={continuation ? `/register?redirect=${encodeURIComponent(continuation)}` : "/register"}
-              className="font-medium text-accent hover:underline"
-            >
-              Create one
-            </Link>
-          </p>
-          </div>
-        </section>
-
-        <section
-          className="relative order-2 hidden min-h-screen overflow-hidden md:order-1 md:flex md:items-end"
-          aria-label="Mercurius homeowner services"
-        >
-          <Image
-            src="/hero-home-duotone.jpg"
-            alt=""
-            fill
-            sizes="(min-width: 1280px) 58vw, 50vw"
-            className="object-cover object-center"
-            priority
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4" aria-describedby={feedback ? "login-feedback" : undefined}>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email address</Label>
+          <Input
+            id="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+            disabled={isLoading}
+            className="h-12 bg-background"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/55 to-primary/15" />
+        </div>
 
-          <Link href="/" className="absolute left-10 top-10 flex items-center gap-3 xl:left-14 xl:top-12">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-card shadow-md">
-              <Image
-                src="/mercurius-logo.png"
-                alt=""
-                width={40}
-                height={40}
-                className="h-10 w-10 object-contain dark:invert"
-              />
-            </span>
-            <span className="text-xl font-semibold text-primary-foreground">Mercurius</span>
-          </Link>
-
-          <div className="relative max-w-xl p-10 pb-14 xl:p-14 xl:pb-16">
-            <h2 className="max-w-lg text-4xl font-semibold leading-tight tracking-tight text-primary-foreground xl:text-5xl">
-              Home care, clearly coordinated.
-            </h2>
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-primary-foreground/80">
-              Sign in to see your early-access status, review service requests, follow job progress, and keep important home-service details in one place.
-            </p>
+        <div>
+          <div className="flex items-center justify-between gap-4">
+            <Label htmlFor="password">Password</Label>
+            <Link href="/forgot-password" className={`${authLinkClass} text-xs`}>
+              Forgot password?
+            </Link>
           </div>
-        </section>
-      </div>
-    </main>
+          <AuthPasswordInput
+            id="password"
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            disabled={isLoading}
+            visible={showPassword}
+            onToggle={() => setShowPassword((visible) => !visible)}
+          />
+        </div>
+
+        <Button type="submit" variant="commitment" size="lg" className="w-full" loading={isLoading}>
+          {isLoading ? "Signing in…" : <>Sign in <ArrowRight aria-hidden="true" /></>}
+        </Button>
+      </form>
+
+      <p className="mt-4 flex flex-wrap items-center gap-x-1.5 border-b border-border text-sm text-muted-foreground">
+        New to Mercurius?
+        <Link
+          href={continuation ? `/register?redirect=${encodeURIComponent(continuation)}` : "/register"}
+          className={authLinkClass}
+        >
+          Create an account
+        </Link>
+      </p>
+      <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+        Are you a service provider?
+        <Link href="/login/vendor" className={authLinkClass}>Vendor sign in</Link>
+      </p>
+    </AuthEntryShell>
   );
 }
