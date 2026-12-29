@@ -55,13 +55,15 @@ export function ProviderLogo({ name, logoUrl, size = "cover", className }: {
  * The 2:1 card cover and the profile's lead image. A usable photo leads, with the logo on a
  * solid plate; otherwise the logo carries the cover. A photo that fails to load is dropped.
  */
-export function ProviderCover({ name, logoUrl, photo, ratio = "card", lazy = false, className }: {
+export function ProviderCover({ name, logoUrl, photo, ratio = "card", lazy = false, plate = true, className }: {
   name: string;
   logoUrl: string | null;
   photo?: ProfileMedia | null;
   ratio?: "card" | "lead";
   /** In a list of cards the photo waits until it nears the viewport (TRACE-206). */
   lazy?: boolean;
+  /** False where the logo already sits beside the photo, so the plate over it would repeat it (TRACE-222). */
+  plate?: boolean;
   className?: string;
 }) {
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
@@ -85,9 +87,9 @@ export function ProviderCover({ name, logoUrl, photo, ratio = "card", lazy = fal
         onError={() => setFailedPhoto(usablePhoto.id)}
         className="absolute inset-0 h-full w-full object-cover"
       />
-      <span className="absolute bottom-3 left-3 flex items-center justify-center rounded-lg bg-card p-1.5 ring-1 ring-border">
+      {plate && <span className="absolute bottom-3 left-3 flex items-center justify-center rounded-lg bg-card p-1.5 ring-1 ring-border">
         <ProviderLogo name={name} logoUrl={logoUrl} size="plate" />
-      </span>
+      </span>}
     </> : <>
       {/* One quiet Marketplace rule; a provider accent colour has no data source yet. */}
       <span aria-hidden="true" className="absolute right-5 top-5 h-0.5 w-9 rounded bg-accent" />
