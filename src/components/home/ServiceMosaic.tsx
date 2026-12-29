@@ -16,7 +16,7 @@ const HALF = "(min-width: 1024px) 0px, (min-width: 340px) calc((100vw - 2.75rem)
 const MOSAIC: Record<FeaturedPhotoKey, Placement> = {
   "lawn-mowing": {
     item: "lg:row-span-2", link: "lg:flex lg:h-full lg:flex-col", frame: "aspect-[2/1] min-[340px]:aspect-[4/3] lg:aspect-auto lg:min-h-0 lg:flex-1", position: "object-center lg:object-[42%_50%]",
-    sizes: "(min-width: 1280px) 510px, (min-width: 1024px) 41vw, (min-width: 340px) calc((100vw - 2.75rem) / 2 * 1.13), calc(100vw - 2rem)",
+    sizes: "(min-width: 1920px) 580px, (min-width: 1440px) 33vw, (min-width: 1280px) 510px, (min-width: 1024px) 41vw, (min-width: 340px) calc((100vw - 2.75rem) / 2 * 1.13), calc(100vw - 2rem)",
   },
   "house-cleaning": {
     item: "", link: "", frame: "aspect-[2/1] min-[340px]:aspect-[4/3] lg:aspect-[21/10]", position: "object-center lg:object-[51%_25%]",
@@ -34,7 +34,7 @@ const MOSAIC: Record<FeaturedPhotoKey, Placement> = {
 };
 const EVEN: Placement = {
   item: "", link: "", frame: "aspect-[2/1] min-[340px]:aspect-[4/3]", position: "object-center",
-  sizes: "(min-width: 1280px) 440px, (min-width: 1024px) 36vw, (min-width: 340px) calc((100vw - 2.75rem) / 2 * 1.13), calc(100vw - 2rem)",
+  sizes: "(min-width: 1920px) 590px, (min-width: 1440px) 34vw, (min-width: 1280px) 440px, (min-width: 1024px) 36vw, (min-width: 340px) calc((100vw - 2.75rem) / 2 * 1.13), calc(100vw - 2rem)",
 };
 
 export function ServiceMosaic({ tiles }: { tiles: HomeServiceTile[] }) {

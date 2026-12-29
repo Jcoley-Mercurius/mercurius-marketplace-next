@@ -1,3 +1,10 @@
+# Home page fits large screens (TRACE-221, provisional) — 2026-12-29
+
+- **Base:** `main` `e55f5a0` (PR #411); branch `claude/festive-ritchie-wodjsn`. No migration, no dependency change.
+- **Done:** `/` opts in to a wide layout (`MarketingShell wide`, `.page-wide` in `globals.css`): from 1440 px its header, sections and footer grow with the window. The shared public header uses `container-wide`, so it lines up with page content on every public page. Photo `sizes` updated.
+- **Owner:** reported that the desktop home page "doesn't fit the width", saw a preview at 1920 px, and answered "Yes please" to building it as its own pull request. Merge not instructed.
+- **Open:** Codex review and trace number; owner review of the pull request. The two 766 px service photos are softer on 2x large screens. Safari and Firefox not checked.
+
 # Authentication Experience 2.0, Concept C+ (TRACE-220, provisional) — 2026-12-28
 
 - **Base:** `main` `aa3ef8c` (PR #368); branch `claude/optimistic-franklin-lt4jrn`. Draft pull request #411 (the draft pull request is slice P5). No migration, no dependency change.

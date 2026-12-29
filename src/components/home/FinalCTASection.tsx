@@ -24,7 +24,7 @@ export function FinalCTASection() {
           <Photo
             photo={HOME_CLOSING_IMAGE}
             alt=""
-            sizes="(min-width: 1280px) 590px, (min-width: 1024px) 46vw, calc(100vw - 4rem)"
+            sizes="(min-width: 1920px) 747px, (min-width: 1440px) 43vw, (min-width: 1280px) 590px, (min-width: 1024px) 46vw, calc(100vw - 4rem)"
             frame="aspect-[11/4] rounded-xl lg:aspect-[2/1]"
             position="object-center"
           />
