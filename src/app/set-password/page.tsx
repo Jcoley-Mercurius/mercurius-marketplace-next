@@ -1,21 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, LockKeyhole } from "lucide-react";
 import {
-  AlertCircle,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  Loader2,
-} from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+  AuthEyebrow,
+  AuthFeedback,
+  AuthFieldError,
+  AuthHeading,
+  AuthLead,
+  AuthPasswordInput,
+  AuthStatusIcon,
+  AuthTaskShell,
+  authLinkClass,
+} from "@/components/auth/AuthenticationShell";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { fetchRoles, postLoginPathForRoles } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/client";
 
@@ -27,6 +30,17 @@ type RecoveryResult = {
 };
 
 type PageState = "checking" | "ready" | "invalid" | "success";
+
+// TRACE-220: what the form says. The rules are the ones this page already enforced
+// (8 characters, both entries equal); the auth provider's own wording is not shown.
+type FieldError = { field: "password" | "confirm"; message: string };
+
+function saveFailureMessage(error: unknown): string {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (code === "weak_password") return "Choose a stronger password, then try again.";
+  if (code === "same_password") return "Choose a password you haven’t used for this account.";
+  return "We couldn’t set your password. Please try again, or request a new link.";
+}
 
 // Single-use link credentials this page verifies. `magiclink` is the fresh sign-in that
 // /api/invitations/open mints for a provider invitation (DEC-2026-029 follow-up).
@@ -41,14 +55,22 @@ let pendingRecoveryExchange: Promise<RecoveryResult> | null = null;
 export default function SetPasswordPage() {
   const router = useRouter();
   const [pageState, setPageState] = useState<PageState>("checking");
-  const [linkError, setLinkError] = useState("");
   const [accountEmail, setAccountEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [validationError, setValidationError] = useState("");
+  const [fieldError, setFieldError] = useState<FieldError | null>(null);
+  const [feedback, setFeedback] = useState("");
   const [resetHref, setResetHref] = useState("/forgot-password");
+  const [signInHref, setSignInHref] = useState("/login");
+  const stateHeading = useRef<HTMLHeadingElement>(null);
+
+  // Each state replaces the last; move focus to its heading so it is read out.
+  useEffect(() => {
+    if (pageState !== "checking") stateHeading.current?.focus();
+  }, [pageState]);
 
   useEffect(() => {
     let active = true;
@@ -81,7 +103,6 @@ export default function SetPasswordPage() {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active || !session || authError || hasLinkCredential) return;
       setAccountEmail(session.user.email ?? "");
-      setLinkError("");
       setPageState("ready");
     });
 
@@ -89,17 +110,18 @@ export default function SetPasswordPage() {
       try {
         // Keep state changes asynchronous relative to effect setup.
         await Promise.resolve();
-        if (active && providerLink) setResetHref("/forgot-password?for=vendor");
+        if (active && providerLink) {
+          setResetHref("/forgot-password?for=vendor");
+          setSignInHref("/login/vendor");
+        }
         if (authError) {
           if (!active) return;
-          setLinkError(authError);
           setPageState("invalid");
           clearRecoveryCredentials();
           return;
         }
 
-        const { data: existing, error: sessionError } =
-          await supabase.auth.getSession();
+        const { data: existing } = await supabase.auth.getSession();
         // Without a link credential, a signed-in account changes its own password.
         if (existing.session && !hasLinkCredential) {
           if (!active) return;
@@ -163,24 +185,14 @@ export default function SetPasswordPage() {
             setPageState("ready");
             return;
           }
-
-          setLinkError(result.errorMessage ?? "The recovery link is invalid or has expired.");
           setPageState("invalid");
           return;
         }
 
         if (!active) return;
-        setLinkError(
-          sessionError?.message ?? "The recovery link is invalid or has expired.",
-        );
         setPageState("invalid");
-      } catch (error) {
+      } catch {
         if (!active) return;
-        setLinkError(
-          error instanceof Error
-            ? error.message
-            : "The recovery link could not be verified.",
-        );
         setPageState("invalid");
       }
     }
@@ -195,19 +207,18 @@ export default function SetPasswordPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setValidationError("");
+    setFieldError(null);
+    setFeedback("");
 
     if (password.length < 8) {
-      const message = "Use at least 8 characters.";
-      setValidationError(message);
-      toast.error("Password too short", { description: message });
+      setFieldError({ field: "password", message: "Use at least 8 characters." });
+      document.getElementById("password")?.focus();
       return;
     }
 
     if (password !== confirmPassword) {
-      const message = "The passwords you entered do not match.";
-      setValidationError(message);
-      toast.error("Passwords don’t match", { description: message });
+      setFieldError({ field: "confirm", message: "Passwords do not match." });
+      document.getElementById("confirm-password")?.focus();
       return;
     }
 
@@ -221,8 +232,7 @@ export default function SetPasswordPage() {
       });
 
       if (error) {
-        setValidationError(error.message);
-        toast.error("Couldn’t set password", { description: error.message });
+        setFeedback(saveFailureMessage(error));
         return;
       }
 
@@ -252,19 +262,13 @@ export default function SetPasswordPage() {
       }
 
       setPageState("success");
-      toast.success("Password set", {
-        description: "Your password has been updated and you’re signed in.",
-      });
 
       window.setTimeout(() => {
         router.replace(destination);
         router.refresh();
       }, 900);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Please try again.";
-      setValidationError(message);
-      toast.error("Couldn’t set password", { description: message });
+      setFeedback(saveFailureMessage(error));
     } finally {
       setIsSaving(false);
     }
@@ -272,176 +276,120 @@ export default function SetPasswordPage() {
 
   if (pageState === "checking") {
     return (
-      <main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-muted">
-        <div className="text-center" aria-live="polite">
-          <Loader2 className="mx-auto h-7 w-7 animate-spin text-accent" />
-          <p className="mt-3 text-sm text-muted-foreground">
-            Verifying your secure link...
-          </p>
-        </div>
-      </main>
+      <AuthTaskShell>
+        <section role="status" aria-labelledby="set-password-heading">
+          <AuthStatusIcon><LoaderCircle className="animate-spin motion-reduce:animate-none" /></AuthStatusIcon>
+          <AuthEyebrow>Account access</AuthEyebrow>
+          <AuthHeading id="set-password-heading">Checking your secure link.</AuthHeading>
+          <AuthLead>Please wait while we check your link.</AuthLead>
+        </section>
+      </AuthTaskShell>
     );
   }
 
+  if (pageState === "invalid") {
+    return (
+      <AuthTaskShell>
+        <section role="status" aria-labelledby="set-password-heading">
+          <AuthStatusIcon tone="danger"><CircleAlert /></AuthStatusIcon>
+          <AuthEyebrow>Account access</AuthEyebrow>
+          <AuthHeading id="set-password-heading" ref={stateHeading} tabIndex={-1}>This link is no longer valid.</AuthHeading>
+          <AuthLead>The link may have expired or already been used. Request a new secure link to continue.</AuthLead>
+          <Link href={resetHref} className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "mt-6 w-full")}>
+            Request a new reset link <ArrowRight aria-hidden="true" />
+          </Link>
+          <p className="mt-2 text-sm">
+            <Link href={signInHref} className={authLinkClass}>Back to sign in</Link>
+          </p>
+        </section>
+      </AuthTaskShell>
+    );
+  }
+
+  if (pageState === "success") {
+    return (
+      <AuthTaskShell>
+        <section role="status" aria-labelledby="set-password-heading">
+          <AuthStatusIcon><CircleCheck /></AuthStatusIcon>
+          <AuthEyebrow>Account access</AuthEyebrow>
+          <AuthHeading id="set-password-heading" ref={stateHeading} tabIndex={-1}>Password updated.</AuthHeading>
+          <AuthLead>Your password has been updated. Continuing to the next step.</AuthLead>
+        </section>
+      </AuthTaskShell>
+    );
+  }
+
+  const passwordInvalid = fieldError?.field === "password";
+  const confirmInvalid = fieldError?.field === "confirm";
+
   return (
-    <main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-muted p-8">
-      <div className="w-full max-w-md">
-        <Link href="/" className="mb-8 flex items-center space-x-2">
-          <Image
-            src="/mercurius-logo.png"
-            alt="Mercurius"
-            width={40}
-            height={40}
-            className="h-10 w-10 object-contain dark:invert"
-            priority
-          />
-          <span className="text-xl font-semibold text-foreground">
-            Mercurius
-          </span>
-        </Link>
-
-        {pageState === "invalid" ? (
-          <div className="space-y-4 text-center" aria-live="polite">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
-              <AlertCircle className="h-8 w-8 text-destructive" />
-            </div>
-            <h1 className="text-2xl font-semibold text-foreground">
-              This link has expired
-            </h1>
-            <p className="text-muted-foreground">
-              Password recovery links can expire or be used only once. Request
-              a new secure link to continue.
-            </p>
-            {linkError && (
-              <p className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
-                {linkError}
-              </p>
-            )}
-            <Link
-              href={resetHref}
-              className="inline-block font-medium text-accent hover:underline"
-            >
-              Send me a new link
-            </Link>
-          </div>
-        ) : pageState === "success" ? (
-          <div className="space-y-4 text-center" aria-live="polite">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft">
-              <CheckCircle2 className="h-8 w-8 text-accent" />
-            </div>
-            <h1 className="text-2xl font-semibold text-foreground">
-              Password updated
-            </h1>
-            <p className="text-muted-foreground">
-              Your account is ready. We’re taking you to your portal now.
-            </p>
-            <Loader2 className="mx-auto h-5 w-5 animate-spin text-accent" />
-          </div>
-        ) : (
+    <AuthTaskShell>
+      <AuthStatusIcon><LockKeyhole /></AuthStatusIcon>
+      <AuthEyebrow>Account access</AuthEyebrow>
+      <AuthHeading ref={stateHeading} tabIndex={-1}>Set your password.</AuthHeading>
+      <AuthLead>
+        Choose a new password for the account confirmed by this link.
+        {accountEmail && (
           <>
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft">
-              <CheckCircle2 className="h-6 w-6 text-accent" />
-            </div>
-            <h1 className="mb-2 text-3xl font-semibold text-foreground">
-              Set your password
-            </h1>
-            <p className="mb-8 text-muted-foreground">
-              Choose a new password to finish securing your account.
-              {accountEmail && (
-                <>
-                  {" "}This sets the password for{" "}
-                  <span className="font-medium text-foreground">{accountEmail}</span>.
-                </>
-              )}
-            </p>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="password">New password</Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    minLength={8}
-                    onChange={(event) => {
-                      setPassword(event.target.value);
-                      setValidationError("");
-                    }}
-                    required
-                    autoComplete="new-password"
-                    disabled={isSaving}
-                    aria-describedby="password-help password-error"
-                    className="h-12 pr-12"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((visible) => !visible)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    aria-pressed={showPassword}
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-5 w-5" />
-                    ) : (
-                      <Eye className="h-5 w-5" />
-                    )}
-                  </button>
-                </div>
-                <p id="password-help" className="text-xs text-muted-foreground">
-                  Use at least 8 characters.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="confirm-password">Confirm password</Label>
-                <Input
-                  id="confirm-password"
-                  type={showPassword ? "text" : "password"}
-                  value={confirmPassword}
-                  onChange={(event) => {
-                    setConfirmPassword(event.target.value);
-                    setValidationError("");
-                  }}
-                  required
-                  autoComplete="new-password"
-                  disabled={isSaving}
-                  aria-describedby="password-error"
-                  aria-invalid={Boolean(validationError)}
-                  className="h-12"
-                />
-              </div>
-
-              {validationError && (
-                <p
-                  id="password-error"
-                  className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
-                  role="alert"
-                >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  {validationError}
-                </p>
-              )}
-
-              <Button
-                type="submit"
-                size="lg"
-                className="h-12 w-full bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-active"
-                disabled={isSaving}
-              >
-                {isSaving ? (
-                  <>
-                    <Loader2 className="animate-spin" /> Saving...
-                  </>
-                ) : (
-                  "Set password & continue"
-                )}
-              </Button>
-            </form>
+            {" "}This sets the password for{" "}
+            <span className="font-medium text-foreground [overflow-wrap:anywhere]">{accountEmail}</span>.
           </>
         )}
-      </div>
-    </main>
+      </AuthLead>
+      {feedback && <AuthFeedback id="set-password-feedback">{feedback}</AuthFeedback>}
+
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4" aria-describedby={feedback ? "set-password-feedback" : undefined}>
+        <div className="space-y-2">
+          <Label htmlFor="password">New password</Label>
+          <AuthPasswordInput
+            id="password"
+            autoComplete="new-password"
+            placeholder="Enter a new password"
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setFieldError(null);
+            }}
+            required
+            disabled={isSaving}
+            aria-invalid={passwordInvalid || undefined}
+            aria-describedby="password-help"
+            visible={showPassword}
+            onToggle={() => setShowPassword((visible) => !visible)}
+            subject="new password"
+          />
+          {passwordInvalid
+            ? <AuthFieldError id="password-help" announce>{fieldError.message}</AuthFieldError>
+            : <p id="password-help" className="text-xs text-muted-foreground">Use at least 8 characters.</p>}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="confirm-password">Confirm password</Label>
+          <AuthPasswordInput
+            id="confirm-password"
+            autoComplete="new-password"
+            placeholder="Re-enter your new password"
+            value={confirmPassword}
+            onChange={(event) => {
+              setConfirmPassword(event.target.value);
+              setFieldError(null);
+            }}
+            required
+            disabled={isSaving}
+            aria-invalid={confirmInvalid || undefined}
+            aria-describedby={confirmInvalid ? "confirm-password-error" : undefined}
+            visible={showConfirm}
+            onToggle={() => setShowConfirm((visible) => !visible)}
+            subject="confirm password"
+          />
+          {confirmInvalid && <AuthFieldError id="confirm-password-error" announce>{fieldError.message}</AuthFieldError>}
+        </div>
+
+        <Button type="submit" variant="commitment" size="lg" className="w-full" loading={isSaving}>
+          {isSaving ? "Saving…" : <>Set password &amp; continue <ArrowRight aria-hidden="true" /></>}
+        </Button>
+      </form>
+    </AuthTaskShell>
   );
 }
 

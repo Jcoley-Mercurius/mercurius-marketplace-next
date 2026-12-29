@@ -2,10 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, LockKeyhole } from "lucide-react";
+import {
+  AuthEyebrow,
+  AuthHeading,
+  AuthLead,
+  AuthStatusIcon,
+  AuthTaskShell,
+  authLinkClass,
+} from "@/components/auth/AuthenticationShell";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+
+const inlineLink = "font-medium text-commitment underline underline-offset-4";
+const primaryLink = cn(buttonVariants({ variant: "commitment", size: "lg" }), "mt-6 w-full");
 
 export default function InvitationPage() {
   const { user, loading } = useAuth();
@@ -17,6 +29,11 @@ export default function InvitationPage() {
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
   const inFlight = useRef(false);
+  const stateHeading = useRef<HTMLHeadingElement>(null);
+  // The accepted and refused results replace the Accept step; move focus to them.
+  useEffect(() => {
+    if (accepted || error) stateHeading.current?.focus();
+  }, [accepted, error]);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("attempt");
@@ -58,98 +75,117 @@ export default function InvitationPage() {
       setPending(false);
     }
   }
+  if (loading || !checked) {
+    return (
+      <AuthTaskShell>
+        <section role="status" aria-labelledby="invitation-title">
+          <AuthStatusIcon><LoaderCircle className="animate-spin motion-reduce:animate-none" /></AuthStatusIcon>
+          <AuthEyebrow>Provider account</AuthEyebrow>
+          <AuthHeading id="invitation-title">Checking your invitation.</AuthHeading>
+          <AuthLead>Please wait while we check your link.</AuthLead>
+        </section>
+      </AuthTaskShell>
+    );
+  }
+
+  if (!attempt) {
+    return (
+      <AuthTaskShell>
+        <section aria-labelledby="invitation-title">
+          <AuthStatusIcon tone="danger"><CircleAlert /></AuthStatusIcon>
+          <AuthEyebrow>Provider account</AuthEyebrow>
+          <AuthHeading id="invitation-title">This invitation link is unavailable.</AuthHeading>
+          <AuthLead role="alert">The link may be incomplete, expired or already used. Contact Mercurius for help with the invitation.</AuthLead>
+          <Link href="/contact" className={primaryLink}>Contact Mercurius <ArrowRight aria-hidden="true" /></Link>
+        </section>
+      </AuthTaskShell>
+    );
+  }
+
+  if (accepted) {
+    return (
+      <AuthTaskShell>
+        <section role="status" aria-labelledby="invitation-title">
+          <AuthStatusIcon><CircleCheck /></AuthStatusIcon>
+          <AuthEyebrow>Provider account</AuthEyebrow>
+          <AuthHeading id="invitation-title" ref={stateHeading} tabIndex={-1}>Invitation accepted.</AuthHeading>
+          <AuthLead>
+            {existing
+              ? "Your acceptance has been recorded. Mercurius will confirm the connection to your business profile, then you can sign in to set it up. Profile setup is separate from compliance approval and does not list your business or make it eligible for work."
+              : "Your acceptance has been recorded. Provider access and activation still require a separate onboarding review."}
+          </AuthLead>
+          <Link href="/" className={primaryLink}>Return to Mercurius <ArrowRight aria-hidden="true" /></Link>
+        </section>
+      </AuthTaskShell>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthTaskShell>
+        <section aria-labelledby="invitation-title">
+          <AuthStatusIcon><LockKeyhole /></AuthStatusIcon>
+          <AuthEyebrow>Provider account</AuthEyebrow>
+          <AuthHeading id="invitation-title">Sign in to continue.</AuthHeading>
+          <AuthLead>Sign in with the email address that received this invitation.</AuthLead>
+          <Link
+            href={`/login/vendor?redirect=${encodeURIComponent(`/invitation?attempt=${attempt}${existing ? "&kind=existing_provider" : ""}`)}`}
+            className={primaryLink}
+          >
+            Continue to sign in <ArrowRight aria-hidden="true" />
+          </Link>
+        </section>
+      </AuthTaskShell>
+    );
+  }
+
+  // The refusal says the same thing whatever the reason, as before: the server's answer
+  // is not shown. The person can try again or contact Mercurius.
+  if (error) {
+    return (
+      <AuthTaskShell>
+        <section aria-labelledby="invitation-title">
+          <AuthStatusIcon tone="danger"><CircleAlert /></AuthStatusIcon>
+          <AuthEyebrow>Provider account</AuthEyebrow>
+          <AuthHeading id="invitation-title" ref={stateHeading} tabIndex={-1}>We couldn’t confirm this invitation.</AuthHeading>
+          <AuthLead role="alert">{error}</AuthLead>
+          <Link href="/contact" className={primaryLink}>Contact Mercurius <ArrowRight aria-hidden="true" /></Link>
+          <p className="mt-2 text-sm">
+            <button type="button" className={authLinkClass} onClick={() => setError("")}>Try again</button>
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            You can also email{" "}
+            <a className={inlineLink} href="mailto:hello@mercuriusmarketplace.com">hello@mercuriusmarketplace.com</a>.
+          </p>
+        </section>
+      </AuthTaskShell>
+    );
+  }
+
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="flex min-h-screen items-center justify-center bg-muted p-4 sm:p-8"
-    >
-      <section
-        aria-labelledby="invitation-title"
-        className="w-full max-w-md space-y-6 rounded-xl border bg-card p-6 text-card-foreground"
-      >
-        <Link href="/" className="inline-flex items-center gap-2 font-semibold">
-          <ShieldCheck aria-hidden="true" className="h-5 w-5" />
-          Mercurius
-        </Link>
-        <h1 id="invitation-title" className="text-2xl font-semibold">
-          {accepted
-            ? "Invitation accepted"
-            : existing
-              ? "Confirm access to your business profile"
-              : "Accept your provider invitation"}
-        </h1>
-        {loading || !checked ? (
-          <p role="status" className="flex items-center gap-2">
-            <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
-            Checking your invitation…
-          </p>
-        ) : !attempt ? (
-          <p role="alert">
-            This invitation link is incomplete. Open the link in your invitation
-            email or contact Mercurius.
-          </p>
-        ) : accepted ? (
-          <div role="status" className="space-y-4">
-            {existing ? (
-              <p>
-                Your acceptance has been recorded. Mercurius will confirm the
-                connection to your business profile, then you can sign in to set
-                it up. Profile setup is separate from compliance approval and does
-                not list your business or make it eligible for work.
-              </p>
-            ) : (
-              <p>
-                Your acceptance has been recorded. Provider access and activation
-                still require a separate onboarding review.
-              </p>
-            )}
-            <Link href="/" className={buttonVariants({ variant: "outline" })}>
-              Return to Mercurius
-            </Link>
-          </div>
-        ) : !user ? (
-          <div className="space-y-4">
-            <p>Sign in with the email address that received this invitation.</p>
-            <Link
-              href={`/login/vendor?redirect=${encodeURIComponent(`/invitation?attempt=${attempt}${existing ? "&kind=existing_provider" : ""}`)}`}
-              className={buttonVariants({ variant: "commitment" })}
-            >
-              Sign in to continue
-            </Link>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {existing ? (
-              <p>
-                Accept to confirm that you manage this business and want access
-                to its existing Mercurius profile. This records your acceptance;
-                it does not approve your business, list it publicly or make it
-                eligible for work.
-              </p>
-            ) : (
-              <p>
-                Accept this invitation to continue onboarding with Mercurius. This
-                records your acceptance; it does not approve your application or
-                activate your provider account.
-              </p>
-            )}
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
-            <Button
-              variant="commitment"
-              loading={pending}
-              disabled={pending}
-              onClick={() => void accept()}
-            >
-              {pending ? "Recording acceptance…" : "Accept invitation"}
-            </Button>
-          </div>
-        )}
+    <AuthTaskShell>
+      <section aria-labelledby="invitation-title">
+        <AuthStatusIcon><LockKeyhole /></AuthStatusIcon>
+        <AuthEyebrow>Provider account</AuthEyebrow>
+        <AuthHeading id="invitation-title">
+          {existing ? "Confirm your business access." : "Accept your provider invitation."}
+        </AuthHeading>
+        <AuthLead>
+          {existing
+            ? "Accept to confirm that you manage this business and want access to its existing Mercurius profile. This records your acceptance; it does not approve your business, list it publicly or make it eligible for work."
+            : "Accept this invitation to continue onboarding with Mercurius. This records your acceptance; it does not approve your application or activate your provider account."}
+        </AuthLead>
+        <Button
+          variant="commitment"
+          size="lg"
+          className="mt-6 w-full"
+          loading={pending}
+          disabled={pending}
+          onClick={() => void accept()}
+        >
+          {pending ? "Recording acceptance…" : <>Accept invitation <ArrowRight aria-hidden="true" /></>}
+        </Button>
       </section>
-    </main>
+    </AuthTaskShell>
   );
 }
