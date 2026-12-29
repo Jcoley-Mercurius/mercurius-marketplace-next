@@ -473,3 +473,53 @@ test.describe("signed-in visitors", () => {
     });
   }
 });
+
+// TRACE-221: on large screens the page grows with the window, and the header lines up with it.
+const edges = (page: Page) => page.evaluate(() => {
+  const left = (node: Element | null) => Math.round(node!.getBoundingClientRect().left);
+  const right = (node: Element | null) => Math.round(node!.getBoundingClientRect().right);
+  const actions = [...document.querySelectorAll("[data-public-header] a, [data-public-header] button")].filter((node) => (node as HTMLElement).offsetParent);
+  return {
+    logo: left(document.querySelector("[data-public-header] a")), heading: left(document.querySelector("h1")),
+    headerRight: Math.max(...actions.map(right)), contentRight: right(document.querySelector("main section > *")),
+    footerLeft: left(document.querySelector("footer .container-wide > *")),
+    sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, width: document.documentElement.clientWidth,
+  };
+});
+
+for (const [width, content] of [[1280, 1216], [1439, 1216], [1440, 1324], [1920, 1606], [2560, 1600]] as const) {
+  test(`at ${width}px the content is ${content}px wide and the header and footer share its edges`, async ({ page }) => {
+    await open(page, { width, height: 1000 });
+    await expect(spotlight(page)).toHaveAttribute("data-spotlight", "ready");
+    const found = await edges(page);
+    expect(found.sideways).toBe(0);
+    expect(Math.abs(found.contentRight - found.heading - content)).toBeLessThanOrEqual(2);
+    expect(found.logo).toBe(found.heading);
+    expect(found.footerLeft).toBe(found.heading);
+    expect(Math.abs(found.headerRight - found.contentRight)).toBeLessThanOrEqual(1);
+    // Centred: the same margin on both sides.
+    expect(Math.abs(found.heading - (found.width - found.contentRight))).toBeLessThanOrEqual(1);
+  });
+}
+
+test("at 1920px every photo is served a file at least as wide as it is shown", async ({ page }) => {
+  await open(page, { width: 1920, height: 1080 });
+  await expect(spotlight(page)).toHaveAttribute("data-spotlight", "ready");
+  await loadEverything(page);
+  const short = await page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>("main img")]
+    .filter((image) => image.offsetParent && image.getBoundingClientRect().width > 100)
+    .filter((image) => image.naturalWidth < Math.floor(image.getBoundingClientRect().width))
+    .map((image) => `${image.currentSrc.split("/").pop()} shown at ${Math.round(image.getBoundingClientRect().width)}`));
+  expect(short).toEqual([]);
+});
+
+test("a page that has not opted in keeps the 1280px column, with the header on the same edges", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto("/how-it-works");
+  const found = await page.evaluate(() => {
+    const box = (node: Element | null) => node!.getBoundingClientRect();
+    return { logo: Math.round(box(document.querySelector("[data-public-header] a")).left), column: Math.round(box(document.querySelector("main .container-wide")).width), columnLeft: Math.round(box(document.querySelector("main .container-wide")).left) };
+  });
+  expect(found.column).toBe(1280);
+  expect(found.logo).toBe(found.columnLeft + 32);
+});

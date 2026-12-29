@@ -1,3 +1,11 @@
+# Home page fits large screens (TRACE-221, provisional) — 2026-12-29
+
+- **Base:** `main` `e55f5a0` (PR #411); branch `claude/festive-ritchie-wodjsn`. No migration, no dependency change.
+- **Done:** `/` opts in to a wide layout (`MarketingShell wide`, `.page-wide` in `globals.css`): from 1440 px its header, sections and footer grow with the window. The shared public header uses `container-wide`, so it lines up with page content on every public page. Photo `sizes` updated.
+- **Owner:** reported that the desktop home page "doesn't fit the width", saw a preview at 1920 px, and answered "Yes please" to building it as its own pull request, then instructed the merge ("Yes please merge it").
+- **Release (2026-12-29):** PR #413 merged to `main` as `61e6ad0` with CI green; deployed. Live page measured after deploy: content 1,325 px at 1440, 1,606 px at 1920, no sideways scroll.
+- **Open:** Codex review and trace number. The two 766 px service photos are softer on 2x large screens. Safari and Firefox not checked.
+
 # Authentication Experience 2.0, Concept C+ (TRACE-220) — 2026-12-28
 
 - **Codex review (2026-12-29, after release of #411):** request changes, one P2 (keyboard focus lost after "Try again" on a refused invitation) and P3s; TRACE-220 confirmed. Follow-up on `claude/trace-220-codex-review`. [Record §9](../../governance/AUTHENTICATION-EXPERIENCE-C-PLUS.md).
@@ -160,7 +168,7 @@
 - **Base:** branch `claude/bold-newton-hwerqk` from `main` after #343. Presentation and copy only; no migration.
 - **Done:** `/how-it-works` homeowner walkthrough, short `/homeowners` introduction, `/vendors#how-it-works` provider walkthrough. Record, claim sources and decisions: [record](../../governance/HOW-IT-WORKS-REDESIGN.md).
 - **For Codex:** the claims table (§2); replay stops on a URL with a fragment (§4).
-- **Open:** design review in a draft PR; D-1 to D-6 are the owner's; Safari, Firefox and screen reader not checked.
+- **Open:** Codex review. Merged as `7393a23` (#344) and live; owner approved both `/how-it-works` photos 2026-12-29 (D-1 closed). D-2 to D-6 are the owner's; Safari, Firefox and screen reader not checked.
 
 # Services page photos and closing section (TRACE-199) — 2026-12-23
 
