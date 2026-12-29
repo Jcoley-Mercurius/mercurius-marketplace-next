@@ -217,6 +217,9 @@ test.describe("accepting the invitation", () => {
 
       await page.getByRole("button", { name: "Try again" }).click();
       await expect(page.getByRole("button", { name: "Accept invitation" })).toBeEnabled();
+      // The pressed button is gone, so focus moves to the step it brought back.
+      await expect(h1(page)).toBeFocused();
+      await expect(h1(page)).not.toHaveText("We couldn’t confirm this invitation.");
       await expect(main(page).getByRole("alert")).toHaveCount(0);
       await page.getByRole("button", { name: "Accept invitation" }).click();
       await expect(h1(page)).toHaveText("We couldn’t confirm this invitation.");

@@ -148,7 +148,11 @@ export default function RegisterPage() {
             required
             disabled={isLoading}
             value={password}
-            onChange={(event) => { setPassword(event.target.value); setPasswordError(false); }}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              // The message above points at this field, so it goes when the field is corrected.
+              if (passwordError) { setPasswordError(false); setFeedback(""); }
+            }}
             aria-invalid={passwordError || undefined}
             aria-describedby="password-help"
             visible={showPassword}

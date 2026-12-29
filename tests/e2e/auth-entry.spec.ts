@@ -302,6 +302,8 @@ test.describe("entry links and form behaviour", () => {
     expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([]);
     await password.fill("long-enough-password");
     await expect(password).not.toHaveAttribute("aria-invalid", "true");
+    // Nothing is highlighted any more, so the message that points at it goes too.
+    await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
   });
 
   test("password fields take a paste, declare their autofill purpose and can be shown", async ({ page }) => {
