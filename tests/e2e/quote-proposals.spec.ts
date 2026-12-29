@@ -239,10 +239,11 @@ test("admin: a quote waits until the deposit review state can be read", async ({
   let down = true;
   await page.route("**/rest/v1/rpc/admin_quote_queue", (route) => down ? route.fulfill({ status: 500, json: { message: "Synthetic outage" } }) : route.fallback());
   const dialog = await openAdminRequest(page);
-  await expect(dialog.getByRole("alert").filter({ hasText: "Quote records unavailable: Synthetic outage" })).toBeVisible();
+  const unavailable = dialog.getByRole("alert").filter({ hasText: "Quote records unavailable: Synthetic outage" });
+  await expect(unavailable).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Send itemized quote" })).toBeDisabled();
   down = false;
-  await dialog.getByRole("button", { name: "Try again" }).click();
+  await unavailable.getByRole("button", { name: "Try again" }).click();
   await expect(dialog.getByRole("button", { name: "Send itemized quote" })).toBeEnabled();
 });
 
