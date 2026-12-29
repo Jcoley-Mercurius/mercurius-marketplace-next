@@ -2,6 +2,8 @@
 // may act, what is actionable and which approver counts; this module only words its answers.
 // Amounts are integer cents.
 
+import { formatCents } from "@/lib/financeReconciliation";
+
 export type ReviewOperation =
   | "event_exclusion"
   | "reconciliation_resolution"
@@ -19,7 +21,8 @@ export type ReviewOperation =
   | "refund_late_failure"
   | "refund_late_resend"
   | "refund_late_release"
-  | "repayment_reversal";
+  | "repayment_reversal"
+  | "snapshot";
 export type ReviewState = "awaiting_approval" | "approved" | "executed" | "stale" | "expired";
 export type ReviewBlocker =
   | "not_found"
@@ -58,7 +61,16 @@ export type ReviewBlocker =
   | "nothing_returnable"
   | "returnable_changed"
   | "exceeds_returnable"
+  | PriceBlocker
   | AchBlocker;
+/** Why a booking price can no longer be approved or published (#376). */
+export type PriceBlocker =
+  | "price_publication_off"
+  | "checkout_started"
+  | "source_changed"
+  | "price_changed"
+  | "commission_changed"
+  | "terms_expired";
 /** Why a payout cannot be batched, sent, retried or withdrawn, or a bank outcome recorded (TRACE-078/079). */
 export type AchBlocker =
   | "awaiting_confirmation"
@@ -606,6 +618,7 @@ export const operationLabel: Record<ReviewOperation, string> = {
   refund_late_resend: "Resend refund that failed after it settled",
   refund_late_release: "Release refund that failed after it settled",
   repayment_reversal: "Return a provider repayment",
+  snapshot: "Publish booking price",
 };
 
 export const recoveryKindLabel: Record<RecoveryKind, string> = {
@@ -675,6 +688,12 @@ export const blockerLabel: Record<ReviewBlocker, string> = {
   nothing_returnable: "Mercurius owes this provider none of their repayment back.",
   returnable_changed: "What Mercurius owes back changed after this was requested. Refresh the page and request it again if it still applies.",
   exceeds_returnable: "That is more of the repayment than Mercurius owes back.",
+  price_publication_off: "Price publication is switched off. Nothing was prepared or published.",
+  checkout_started: "The homeowner has already started paying this booking, so its price cannot change here.",
+  source_changed: "The booking, provider, quote or price changed after this was requested. Prepare the price again.",
+  price_changed: "Another price was published for this booking after this was requested. Prepare the price again if it is still wrong.",
+  commission_changed: "The platform fee changed after this was requested. Prepare the price again.",
+  terms_expired: "The payable-until time has passed or is too close. Prepare the price again with a later time.",
   awaiting_confirmation: "The homeowner has not confirmed completion, or the confirmation does not match the job.",
   replacement_reconciliation: "The replacement provider's payout needs its reviewed reconciliation first.",
   dispute_hold: "A dispute or appeal on this job is open.",
@@ -973,6 +992,16 @@ const refusals: [RegExp, string][] = [
   [/A released refund cannot be sent again/, "This refund was released, so it cannot be sent again. Request a new refund if one is still owed."],
   [/Service, tax and tip amounts in cents required/, "Enter service, tax and tip amounts, greater than zero in total."],
   [/Stripe payment required/, "Choose the Stripe payment to refund."],
+  [/Commercial source changed/, "The booking, provider, quote or price changed since you opened it. Select it again to see the current price."],
+  [/Choose a later payable-until time/, "Choose a payable-until time more than 31 minutes from now."],
+  [/Tax evidence of up to 1000 characters required/, "Enter the tax rule this price relies on, up to 1000 characters."],
+  [/The accepted quote already states its tax/, "The homeowner accepted this quote's tax, so it cannot be changed here."],
+  [/Only a one-time booking can be priced here/, "This is a recurring booking. Its visits are priced from the plan."],
+  [/booking with a promotion cannot be priced/, "This booking uses an offer, so it cannot be priced here yet."],
+  [/Current homeowner-accepted quote required/, "The homeowner has not accepted the current quote."],
+  [/no complete itemized price|Quote scope unverified/, "The accepted quote does not match this booking. It needs a new quote."],
+  [/Offering changed since the request/, "The provider's price changed since the homeowner booked. It needs a new request or a quote."],
+  [/Booking not found/, "It no longer exists. Refresh the page."],
   [/Weekly period start required/, "Choose the date the week starts."],
   [/Between 1 and 500 payouts required/, "Choose between 1 and 500 payouts."],
   [/Bank batch reference of up to 200 characters required/, "Enter the bank's reference for this batch, up to 200 characters."],
@@ -1046,4 +1075,73 @@ const refundErrors: Record<string, string> = {
 
 export function refundErrorMessage(code: string | undefined): string {
   return (code && refundErrors[code]) || refundErrors.REFUND_RECONCILIATION_REQUIRED;
+}
+
+/** One booking's price as the database works it out (#376). Tax and total are null until an operator states a fixed price's tax. */
+export type PricePreview = PriceAmounts & {
+  kind: "quote" | "offering";
+  source_version: string;
+  tax_evidence: string | null;
+  discount_terms: string | null;
+};
+type PriceAmounts = {
+  service: number; addons: number; discount: number; subtotal: number; tax: number | null; tip: number; total: number | null;
+  commission_rate_bps: number; commission: number; provider_amount: number;
+};
+export type PriceQueue = {
+  active: boolean;
+  items: {
+    request_id: string;
+    service_type: string;
+    scheduled_start_at: string | null;
+    payee_name: string | null;
+    homeowner_name: string | null;
+    kind: "quote" | "offering";
+    problem: string | null;
+    price_state: "none" | "expired" | "changed";
+    open_request_id: string | null;
+  }[];
+};
+/** What the approver of a booking price is shown: every amount in the exact command. */
+export type PriceDetails = PriceAmounts & {
+  service_request_id: string;
+  service_type: string | null;
+  payee_name: string | null;
+  homeowner_name: string | null;
+  kind: "quote" | "offering";
+  tax: number;
+  total: number;
+  tax_evidence: string;
+  payable_until: string;
+};
+
+export function priceDetails(request: ReviewRequest): PriceDetails | null {
+  return request.operation === "snapshot" ? (request.details as unknown as PriceDetails | null) : null;
+}
+
+export const priceStateLabel: Record<PriceQueue["items"][number]["price_state"], string> = {
+  none: "no price published",
+  expired: "the published price has expired",
+  changed: "the booking changed after its price was published",
+};
+
+export function sourceProblemLabel(problem: string): string {
+  if (problem === "quote_not_accepted") return "the homeowner has not accepted the current quote";
+  if (problem === "quote_terms") return "this work needs a quote first";
+  return "its agreed price cannot be confirmed; it needs a new request or a quote";
+}
+
+/** Every amount of a price, in the order a person checks it. */
+export function priceLines(price: PriceAmounts): [string, string][] {
+  const cents = (value: number | null) => (value === null ? "Enter the tax" : formatCents(value));
+  return [
+    ["Service", cents(price.service)],
+    ["Add-ons", cents(price.addons)],
+    ["Discount", price.discount ? `−${formatCents(price.discount)}` : formatCents(0)],
+    ["Tax", cents(price.tax)],
+    ["Tip", cents(price.tip)],
+    ["Homeowner pays", cents(price.total)],
+    [`Platform fee (${price.commission_rate_bps / 100}%)`, cents(price.commission)],
+    ["Provider amount", cents(price.provider_amount)],
+  ];
 }
