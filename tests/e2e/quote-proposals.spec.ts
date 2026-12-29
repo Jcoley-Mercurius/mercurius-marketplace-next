@@ -213,6 +213,7 @@ test("admin: deposit review first; an out-of-date proposal is not used; returnin
   const dialog = await openAdminRequest(page);
   await expect(dialog.getByText("Current quote: revision 1 · $300.00 before tax · declined by homeowner")).toBeVisible();
   await expect(dialog.getByText("Deposit review needed before sending")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Send itemized quote" })).toBeDisabled();
   await dialog.getByRole("button", { name: "Record deposit review" }).click();
   const review = page.getByRole("alertdialog", { name: "Record the deposit review?" });
   await expect(review.getByRole("button", { name: "Record review" })).toBeDisabled();
@@ -231,6 +232,18 @@ test("admin: deposit review first; an out-of-date proposal is not used; returnin
   await confirm.getByLabel(/Reason for the provider/).fill("Include the permit fee");
   await confirm.getByRole("button", { name: "Return proposal" }).click();
   await expect.poll(() => state.calls.at(-1)).toEqual({ name: "admin_return_quote_proposal", body: { _proposal_id: "00000000-0000-4000-8000-000000000090", _reason: "Include the permit fee" } });
+});
+
+test("admin: a quote waits until the deposit review state can be read", async ({ page }) => {
+  await adminRequest(page, { job: quoteJob(), proposals: [], calls: [] });
+  let down = true;
+  await page.route("**/rest/v1/rpc/admin_quote_queue", (route) => down ? route.fulfill({ status: 500, json: { message: "Synthetic outage" } }) : route.fallback());
+  const dialog = await openAdminRequest(page);
+  await expect(dialog.getByRole("alert").filter({ hasText: "Quote records unavailable: Synthetic outage" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Send itemized quote" })).toBeDisabled();
+  down = false;
+  await dialog.getByRole("button", { name: "Try again" }).click();
+  await expect(dialog.getByRole("button", { name: "Send itemized quote" })).toBeEnabled();
 });
 
 test("admin: accepted terms are final; a change opens an exception", async ({ page }) => {

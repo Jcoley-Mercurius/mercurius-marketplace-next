@@ -43,7 +43,8 @@ export function AdminQuotePanel({ request, providerName, onChanged }: { request:
   const [terms, setTerms] = useState<QuoteTerms | null>(null);
   const [exceptions, setExceptions] = useState<Exception[]>([]);
   // The server's own answer, from the quote queue: an offer rewrites the fields a copy of the rule would read.
-  const [depositReviewDue, setDepositReviewDue] = useState(false);
+  // null means it could not be read, and then nothing is sent.
+  const [depositReviewDue, setDepositReviewDue] = useState<boolean | null>(null);
   const [loadError, setLoadError] = useState("");
   const [drafts, setDrafts] = useState<QuoteItemDraft[]>(() => {
     const prefill = draftsFromPricingInputs(request.pricing_inputs);
@@ -68,7 +69,7 @@ export function AdminQuotePanel({ request, providerName, onChanged }: { request:
       supabase.rpc("admin_quote_queue"),
     ]);
     const error = proposalResult.error ?? exceptionResult.error ?? termsResult.error ?? queueResult.error;
-    if (error) { setLoadError(error.message); return; }
+    if (error) { setDepositReviewDue(null); setLoadError(error.message); return; }
     setProposals((proposalResult.data ?? []) as unknown as QuoteProposal[]);
     setExceptions((exceptionResult.data ?? []) as Exception[]);
     setTerms((termsResult.data ?? null) as unknown as QuoteTerms | null);
@@ -198,7 +199,7 @@ export function AdminQuotePanel({ request, providerName, onChanged }: { request:
               {(control) => <Textarea {...control} rows={2} maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} />}
             </FormField>
             <p className="text-xs text-muted-foreground">The homeowner sees every line with tax pending confirmation and a $0 deposit. A quote can’t be approved until tax is confirmed.</p>
-            <Button type="submit" className="bg-commitment text-commitment-foreground hover:bg-commitment-hover" disabled={busy} aria-busy={busy}>
+            <Button type="submit" className="bg-commitment text-commitment-foreground hover:bg-commitment-hover" disabled={busy || depositReviewDue !== false} aria-busy={busy}>
               {busy ? <Loader2 className="animate-spin" /> : <Send />}Send itemized quote
             </Button>
           </form>
