@@ -32,14 +32,23 @@ two-person authorization; this switch grants no one any money authority.
 2. The Codex money review of #376 and #379 recorded, and both releases read back.
 3. At least two people hold finance authority, so one can prepare and another approve.
 4. Tax rules approved (DEC-2026-015 item 4) and price publication opened (#376, #377).
-5. No test payment is left in production, checked in this order so none can start in between:
-   1. Clear `MERCURIUS_MONEY_MODE`. Every payment function now refuses, so no new test checkout can start.
-      It stays empty until "Opening". Wait five minutes for calls already running to end.
-   2. `select count(*) from public.money_checkout_attempts` and
-      `select count(*) from public.money_plan_checkouts` are both **0**. If either is not, **stop**: live mode
-      refuses the events and refunds of a test payment. Set the mode back to `test`, expire open sessions in
-      Stripe test mode, let their events arrive, finish any test refund and reconcile, then have finance and
-      Codex agree how the remaining rows are handled before starting again.
+5. No test payment is left in production. New checkouts stay refused from the first step here until step 5
+   of "Opening", so a call that was already running is the only thing left to rule out:
+   1. **Stop new checkouts.** Clear `MERCURIUS_MONEY_MODE`. Readback: a new checkout is refused with
+      `MONEY_NOT_ACTIVATED`. Write down the time of that refusal.
+   2. **Cut off earlier calls.** In Stripe **test** mode, roll the secret key and expire the old one at once. A
+      call that passed the switch earlier can then no longer open a session.
+   3. **Show that they ended.** A function worker can live for up to 400 seconds and may keep the old setting
+      until then. Wait at least 10 minutes from the refusal. Then check the logs of `checkout-request`: every call
+      since the refusal was refused, and no earlier call is unfinished. If the logs cannot show this, stop.
+   4. **Count.** `select count(*) from public.money_checkout_attempts` and
+      `select count(*) from public.money_plan_checkouts` are both **0**, and Stripe test mode has no open
+      Checkout session.
+
+   If a count or session remains, **stop**: live mode refuses the events and refunds of a test payment. Set the
+   mode back to `test` with the new test key, expire the open sessions, let their events arrive, finish any test
+   refund and reconcile. Finance and Codex then agree how the remaining rows are handled, and this requirement
+   starts again from its first step.
 6. In Stripe **live** mode: a webhook endpoint for the `stripe-webhook` function, with the same event types
    as the test endpoint, and its own signing secret.
 
@@ -47,14 +56,17 @@ two-person authorization; this switch grants no one any money authority.
 
 The owner sets the values; no one pastes a key into chat, a ticket or a log.
 
-1. Repeat both counts of requirement 5; both must still be 0. Set `STRIPE_WEBHOOK_SECRET` and `STRIPE_SECRET_KEY` to the live values, then `MERCURIUS_MONEY_MODE=live`.
-   Leave `MERCURIUS_LIVE_CHECKOUT` empty.
+1. Confirm `MERCURIUS_LIVE_CHECKOUT` is empty. Set `STRIPE_WEBHOOK_SECRET` and `STRIPE_SECRET_KEY` to the live
+   values, then `MERCURIUS_MONEY_MODE=live`. New checkouts are still refused.
 2. Readback A: start a checkout from a prepared booking. It must be refused with `LIVE_CHECKOUT_OFF` and
    no session may appear in Stripe.
 3. Readback B: send a test event from the live endpoint in the Stripe Dashboard. It must be answered without
    a signature or mode error.
-4. Set `MERCURIUS_LIVE_CHECKOUT=enabled`.
-5. Readback C: one real, owner-approved booking is paid. Check the same amount in Stripe, the captured
+4. **Final count.** Repeat both counts of requirement 5, at least 10 minutes after step 1. Both must still be
+   **0**. Nothing could start a payment since the switch was cleared, so a row here is a late test call: clear
+   `MERCURIUS_MONEY_MODE` and go back to requirement 5.
+5. Set `MERCURIUS_LIVE_CHECKOUT=enabled`.
+6. Readback C: one real, owner-approved booking is paid. Check the same amount in Stripe, the captured
    amount in finance reconciliation, and the job's paid state. Then authorize and send one refund through the
    two-person flow and check it in the same three places.
 
