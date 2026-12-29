@@ -2,15 +2,26 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Eye, EyeOff, MailCheck } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowRight, Mail } from "lucide-react";
+import {
+  AuthEntryShell,
+  AuthEyebrow,
+  AuthFeedback,
+  AuthFieldError,
+  AuthHeading,
+  AuthLead,
+  AuthPasswordInput,
+  AuthStatusIcon,
+  AuthTaskShell,
+  authLinkClass,
+} from "@/components/auth/AuthenticationShell";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requestContinuationPath } from "@/lib/auth/continuation";
+import { cn } from "@/lib/utils";
 import { EARLY_ACCESS_EMAIL_KEY, isExistingAccountSignUpError } from "@/lib/earlyAccessExperience";
 
 export default function RegisterPage() {
@@ -23,6 +34,10 @@ export default function RegisterPage() {
   const { signUp } = useAuth();
   const [continuation, setContinuation] = useState<"/request" | null>(null);
   const [sent, setSent] = useState(false);
+  // TRACE-220: feedback stays in the form. The password rule is the one this page already
+  // enforced; it now shows beside the field instead of in a toast.
+  const [feedback, setFeedback] = useState("");
+  const [passwordError, setPasswordError] = useState(false);
   const sentHeading = useRef<HTMLHeadingElement>(null);
   const loginPath = continuation ? `/login?redirect=${encodeURIComponent(continuation)}` : "/login";
 
@@ -44,8 +59,11 @@ export default function RegisterPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setFeedback("");
+    setPasswordError(false);
     if (password.length < 8) {
-      toast.error("Password too short", { description: "Must be at least 8 characters" });
+      setPasswordError(true);
+      setFeedback("Check the highlighted field.");
       return;
     }
 
@@ -56,119 +74,109 @@ export default function RegisterPage() {
       // TRACE-103: new and existing addresses get the same answer, so this public step
       // never reveals whether an account exists. Other errors (such as a weak password) show.
       if (error && !isExistingAccountSignUpError(error as { code?: unknown; message?: unknown })) {
-        toast.error("Sign up failed", { description: error.message });
+        if ((error as { code?: unknown }).code === "weak_password") {
+          setPasswordError(true);
+          setFeedback("Choose a stronger password, then try again.");
+        } else {
+          setFeedback("We couldn’t create your account. Check your details and try again.");
+        }
         return;
       }
       try { window.sessionStorage.removeItem(EARLY_ACCESS_EMAIL_KEY); } catch { /* Nothing to clear. */ }
       setSent(true);
-    } catch (error) {
-      toast.error("Unable to create your account", {
-        description: error instanceof Error ? error.message : "Please try again.",
-      });
+    } catch {
+      setFeedback("We couldn’t create your account. Please try again.");
     } finally {
       setIsLoading(false);
     }
   }
 
+  // The result is a secure-task view: one bounded column, no photograph.
+  if (sent) {
+    return (
+      <AuthTaskShell>
+        <section aria-labelledby="register-sent-heading" role="status">
+          <AuthStatusIcon><Mail /></AuthStatusIcon>
+          <AuthEyebrow>Homeowner account</AuthEyebrow>
+          <AuthHeading id="register-sent-heading" ref={sentHeading} tabIndex={-1}>Check your email.</AuthHeading>
+          <AuthLead>If this email address can be used for a new account, look for a verification link. Open it to verify your email, then sign in to see your early-access status.</AuthLead>
+          <AuthLead>Your account isn’t active until the email is verified.</AuthLead>
+          <Link href={loginPath} className={cn(buttonVariants({ variant: "commitment", size: "lg" }), "mt-6 w-full")}>
+            Go to sign in <ArrowRight aria-hidden="true" />
+          </Link>
+          <p className="mt-4 text-xs text-muted-foreground">Didn’t receive an email? Check your spam folder, or sign in if you already have an account.</p>
+        </section>
+      </AuthTaskShell>
+    );
+  }
+
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-background">
-      <div className="grid min-h-screen md:grid-cols-[minmax(0,1fr)_minmax(28rem,0.9fr)] xl:grid-cols-[1.15fr_0.85fr]">
-        <section className="order-1 flex items-center justify-center bg-muted/60 px-4 py-8 sm:px-8 md:order-2 md:px-10 md:py-12 xl:px-16">
-          <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl sm:p-8 lg:p-10">
-          <Link href="/" className="mb-7 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" /> Back to home
-          </Link>
-          <Link href="/" className="mb-8 flex w-fit items-center gap-2.5">
-            <Image src="/mercurius-logo.png" alt="Mercurius" width={40} height={40} className="h-10 w-10 object-contain dark:invert" priority />
-            <span className="text-xl font-semibold text-foreground">Mercurius</span>
-            <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Homeowner</span>
-          </Link>
+    <AuthEntryShell
+      audience="homeowner"
+      panelHeading="A better way to care for your home."
+      panelLead="Discover local services and prepare your account."
+    >
+      <AuthEyebrow>Homeowner account</AuthEyebrow>
+      <AuthHeading>Create your homeowner account.</AuthHeading>
+      <AuthLead>Keep your account ready and see your early-access status. Booking opens by invitation.</AuthLead>
+      <AuthLead>Creating an account doesn’t book a service or guarantee an invitation.</AuthLead>
+      {feedback && <AuthFeedback id="register-feedback">{feedback}</AuthFeedback>}
 
-          {sent ? (
-            <section aria-labelledby="register-sent-heading" role="status">
-              <MailCheck aria-hidden="true" className="mb-4 h-9 w-9 text-sage-dark" />
-              <h1 id="register-sent-heading" ref={sentHeading} tabIndex={-1} className="mb-3 text-3xl font-semibold tracking-tight text-foreground">Check your email</h1>
-              <p className="text-muted-foreground">If this email address can be used for a new account, we’ve sent a verification link to it. Open the link, then sign in to see your early-access status.</p>
-              <p className="mt-3 text-sm text-muted-foreground">Your account isn’t active until the email is verified. Didn’t get an email? Check spam, or sign in if you already have an account.</p>
-              <Link href={loginPath} className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-accent px-4 font-medium text-accent-foreground hover:bg-accent-hover">Go to sign in</Link>
-            </section>
-          ) : <>
-          <h1 className="mb-2 text-3xl font-semibold tracking-tight text-foreground">Create your homeowner account</h1>
-          <p className="mb-2 text-muted-foreground">Keep your account ready and see your early-access status.</p>
-          <p className="mb-8 text-sm text-muted-foreground">Booking opens by invitation. Creating an account doesn’t book a service or guarantee an invitation.</p>
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="firstName">First Name</Label>
-                <Input id="firstName" autoComplete="given-name" placeholder="John" required disabled={isLoading} className="h-12 bg-background" value={firstName} onChange={(event) => setFirstName(event.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="lastName">Last Name</Label>
-                <Input id="lastName" autoComplete="family-name" placeholder="Doe" required disabled={isLoading} className="h-12 bg-background" value={lastName} onChange={(event) => setLastName(event.target.value)} />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" required disabled={isLoading} className="h-12 bg-background" value={email} onChange={(event) => setEmail(event.target.value)} />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Input id="password" type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={8} placeholder="••••••••" required disabled={isLoading} className="h-12 bg-background pr-12" value={password} onChange={(event) => setPassword(event.target.value)} />
-                <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
-                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
-              </div>
-              <p className="text-xs text-muted-foreground">Must be at least 8 characters</p>
-            </div>
-
-            <Button type="submit" size="lg" className="h-12 w-full bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-active" disabled={isLoading}>
-              {isLoading ? "Creating account..." : "Create Homeowner Account"}
-            </Button>
-
-            <p className="text-center text-xs text-muted-foreground">
-              By creating an account, you agree to our <Link href="/terms" className="text-accent hover:underline">Terms of Service</Link>{" "}
-              and <Link href="/privacy" className="text-accent hover:underline">Privacy Policy</Link>
-            </p>
-          </form>
-
-          <p className="mt-8 text-center text-muted-foreground">
-            Already have an account? <Link href={loginPath} className="font-medium text-accent hover:underline">Sign in</Link>
-          </p>
-          <p className="mt-3 text-center text-sm text-muted-foreground">
-            Not ready for an account? <Link href="/early-access" className="font-medium text-accent hover:underline">Join early access without one</Link>
-          </p>
-          </>}
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4" aria-describedby={feedback ? "register-feedback" : undefined}>
+        <div className="grid gap-4 min-[360px]:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="firstName">First name</Label>
+            <Input id="firstName" autoComplete="given-name" placeholder="First name" required disabled={isLoading} className="h-12 bg-background" value={firstName} onChange={(event) => setFirstName(event.target.value)} />
           </div>
-        </section>
-
-        <section
-          className="relative order-2 hidden min-h-screen overflow-hidden md:order-1 md:flex md:items-end"
-          aria-label="Mercurius homeowner services"
-        >
-          <Image src="/hero-home-duotone.jpg" alt="" fill sizes="(min-width: 1280px) 58vw, 50vw" className="object-cover object-center" priority />
-          <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/55 to-primary/15" />
-
-          <Link href="/" className="absolute left-10 top-10 flex items-center gap-3 xl:left-14 xl:top-12">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-card shadow-md">
-              <Image src="/mercurius-logo.png" alt="" width={40} height={40} className="h-10 w-10 object-contain dark:invert" />
-            </span>
-            <span className="text-xl font-semibold text-primary-foreground">Mercurius</span>
-          </Link>
-
-          <div className="relative max-w-xl p-10 pb-14 xl:p-14 xl:pb-16">
-            <h2 className="max-w-lg text-4xl font-semibold leading-tight tracking-tight text-primary-foreground xl:text-5xl">
-              A clearer way to care for your home.
-            </h2>
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-primary-foreground/80">
-              Explore local services now. Booking opens to invited Lee County homeowners in stages as approved providers become available.
-            </p>
+          <div className="space-y-2">
+            <Label htmlFor="lastName">Last name</Label>
+            <Input id="lastName" autoComplete="family-name" placeholder="Last name" required disabled={isLoading} className="h-12 bg-background" value={lastName} onChange={(event) => setLastName(event.target.value)} />
           </div>
-        </section>
-      </div>
-    </main>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="email">Email address</Label>
+          <Input id="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" required disabled={isLoading} className="h-12 bg-background" value={email} onChange={(event) => setEmail(event.target.value)} />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+          <AuthPasswordInput
+            id="password"
+            autoComplete="new-password"
+            placeholder="Create a password"
+            required
+            disabled={isLoading}
+            value={password}
+            onChange={(event) => { setPassword(event.target.value); setPasswordError(false); }}
+            aria-invalid={passwordError || undefined}
+            aria-describedby="password-help"
+            visible={showPassword}
+            onToggle={() => setShowPassword((visible) => !visible)}
+          />
+          {passwordError
+            ? <AuthFieldError id="password-help">Use at least 8 characters.</AuthFieldError>
+            : <p id="password-help" className="text-xs text-muted-foreground">Use at least 8 characters.</p>}
+        </div>
+
+        <Button type="submit" variant="commitment" size="lg" className="w-full" loading={isLoading}>
+          {isLoading ? "Creating account…" : <>Create homeowner account <ArrowRight aria-hidden="true" /></>}
+        </Button>
+
+        <p className="text-xs text-muted-foreground">
+          By creating an account, you agree to our <Link href="/terms" className="font-medium text-commitment underline underline-offset-4">Terms of Service</Link>{" "}
+          and <Link href="/privacy" className="font-medium text-commitment underline underline-offset-4">Privacy Policy</Link>.
+        </p>
+      </form>
+
+      <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+        Already have an account?
+        <Link href={loginPath} className={authLinkClass}>Sign in</Link>
+      </p>
+      <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+        Not ready for an account?
+        <Link href="/early-access" className={authLinkClass}>Join early access without one</Link>
+      </p>
+    </AuthEntryShell>
   );
 }

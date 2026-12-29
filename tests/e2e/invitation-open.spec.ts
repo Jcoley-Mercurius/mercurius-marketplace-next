@@ -30,7 +30,7 @@ for (const [theme, width] of [["light", 320], ["dark", 1440]] as const) {
     await page.setViewportSize({ width, height: 900 });
     const opens = await countOpens(page, { status: 410, json: {} });
     await page.goto(link);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Set up your Mercurius provider account");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Set up your provider account.");
     await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
     await expect(page.getByText("This link works until your invitation expires.")).toBeVisible();
     expect(opens).toEqual([]);
@@ -45,7 +45,7 @@ test("Continue sends the link's values and follows the minted sign-in to the pas
   const minted = `/set-password?invitation=${attempt}&kind=existing_provider&token_hash=minted&type=magiclink`;
   const opens = await countOpens(page, { status: 200, json: { redirect: minted } });
   await page.goto(`${link}&kind=existing_provider`);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Set up access to your business profile");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Confirm access to your business profile.");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL((url) => url.pathname === "/set-password");
   expect(opens).toEqual([{ invitation: attempt, kind: "existing_provider", key }]);
@@ -56,9 +56,11 @@ test("an invalid or used link explains itself and gives a contact path", async (
   await countOpens(page, { status: 410, json: { error: "ignored" } });
   await page.goto(link);
   await page.getByRole("button", { name: "Continue" }).click();
-  const alert = page.getByRole("main").getByRole("alert");
-  await expect(alert).toContainText("This invitation link is no longer valid.");
-  await expect(alert.getByRole("link", { name: "hello@mercuriusmarketplace.com" })).toHaveAttribute("href", "mailto:hello@mercuriusmarketplace.com");
+  // TRACE-220: one unavailable state for an incomplete, expired or used link.
+  await expect(page.getByRole("heading", { level: 1, name: "This invitation link is unavailable." })).toBeFocused();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("The link may be incomplete, expired or already used.");
+  await expect(page.getByRole("main").getByRole("link", { name: "Contact Mercurius" })).toHaveAttribute("href", "/contact");
+  await expect(page.getByRole("link", { name: "hello@mercuriusmarketplace.com" })).toHaveAttribute("href", "mailto:hello@mercuriusmarketplace.com");
   await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(0);
 });
 
@@ -82,7 +84,7 @@ test("a redirect anywhere but the password step is not followed", async ({ page 
 test("an incomplete link sends nothing", async ({ page }) => {
   const opens = await countOpens(page, { status: 200, json: {} });
   await page.goto(`/invitation/open?invitation=${attempt}`);
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("This invitation link is incomplete.");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("The link may be incomplete, expired or already used.");
   await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(0);
   expect(opens).toEqual([]);
 });
