@@ -129,9 +129,9 @@ test("masked public replay excludes text, attributes and inputs, and never recor
   await page.getByRole("contentinfo").getByRole("link", { name: "FAQ", exact: true }).click();
   await expect.poll(() => captured.events.some(event => event.event === "$pageview" && event.properties.page === "/contact")).toBe(true);
   await page.goto("/login?redirect=%2Frequest&code=PRIVATE_AUTH_CODE");
-  await page.getByLabel("Email", { exact: true }).fill("private-person@example.invalid");
+  await page.getByLabel("Email address", { exact: true }).fill("private-person@example.invalid");
   await page.getByLabel("Password", { exact: true }).fill("PRIVATE_PASSWORD_SENTINEL");
-  await page.getByRole("button", { name: "Sign In", exact: true }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect.poll(() => captured.events.some(event => event.event === "login_failed")).toBe(true);
   expect(captured.replays.join("\n")).not.toMatch(/private-person|PRIVATE_PASSWORD|PRIVATE_AUTH_CODE|PRIVATE_CONTACT_NAME|private-contact/);
   expect(JSON.stringify(captured.events)).not.toMatch(/private-person|PRIVATE_PASSWORD|PRIVATE_AUTH_CODE|PRIVATE_CONTACT_NAME|private-contact/);
@@ -194,9 +194,9 @@ test.describe("7.4B authentication outcomes (A-09 to A-12)", () => {
       : route.fulfill({ status: 400, json: { code: 400, error_code: "invalid_credentials", msg: "SYNTHETIC_AUTH_ERROR_TEXT" } }));
     await page.route(synthetic("/auth/v1/user"), route => route.fulfill({ json: user(homeownerId, "homeowner@example.invalid") }));
     await page.goto("/login");
-    await page.getByLabel("Email", { exact: true }).fill("private-person@example.invalid");
+    await page.getByLabel("Email address", { exact: true }).fill("private-person@example.invalid");
     await page.getByLabel("Password", { exact: true }).fill("PRIVATE_PASSWORD_SENTINEL");
-    await page.getByRole("button", { name: "Sign In", exact: true }).click();
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
   }
 
   test("an accepted sign-in identifies the account once, then captures login_succeeded with no credential", async ({ page }) => {
@@ -245,16 +245,18 @@ test.describe("7.4B authentication outcomes (A-09 to A-12)", () => {
       ? route.fulfill({ json: user("00000000-0000-4000-8000-0000000000c1", "new-person@example.invalid") })
       : route.fulfill({ status: 422, json: { code: 422, error_code: "weak_password", msg: "SYNTHETIC_SIGNUP_ERROR_TEXT" } }));
     await page.goto("/register");
-    await page.getByLabel("First Name", { exact: true }).fill("PRIVATE_FIRST_NAME");
-    await page.getByLabel("Last Name", { exact: true }).fill("PRIVATE_LAST_NAME");
-    await page.getByLabel("Email", { exact: true }).fill("new-person@example.invalid");
+    await page.getByLabel("First name", { exact: true }).fill("PRIVATE_FIRST_NAME");
+    await page.getByLabel("Last name", { exact: true }).fill("PRIVATE_LAST_NAME");
+    await page.getByLabel("Email address", { exact: true }).fill("new-person@example.invalid");
     await page.getByLabel("Password", { exact: true }).fill("PRIVATE_PASSWORD_SENTINEL");
-    await page.getByRole("button", { name: "Create Homeowner Account" }).click();
-    await expect(page.getByText("SYNTHETIC_SIGNUP_ERROR_TEXT")).toBeVisible();
+    await page.getByRole("button", { name: "Create homeowner account" }).click();
+    // TRACE-220: the page shows its own wording for a refusal, not the auth provider's text.
+    await expect(page.getByText("Choose a stronger password, then try again.")).toBeVisible();
+    await expect(page.getByText("SYNTHETIC_SIGNUP_ERROR_TEXT")).toHaveCount(0);
     await page.waitForTimeout(1500);
     expect(named(captured.events, "signup_submitted")).toEqual([]);
     accept = true;
-    await page.getByRole("button", { name: "Create Homeowner Account" }).click();
+    await page.getByRole("button", { name: "Create homeowner account" }).click();
     await expect.poll(() => named(captured.events, "signup_submitted").length).toBe(1);
     expect(custom(named(captured.events, "signup_submitted")[0])).toEqual({ page: "/register" });
     // Signup is not sign-in: email verification is still pending, so no identity is sent.

@@ -175,6 +175,15 @@ Compared by eye with boards 07 and 08 at 1200 and 390. Differences are D-20 to D
 
 139 browser tests were added across the four slices (`auth-entry` 41, `auth-recovery` 41, `auth-invitation` 32, `auth-access` 25) and 6 unit tests.
 
+## After the draft pull request (#411) — recorded 2026-12-29
+
+CI on the first head (`dc9fbb8`): `application`, `backend`, `browser` (3 shards), `lifecycle`, `gallery` and `error-reporting-privacy` passed. `analytics-privacy` failed.
+
+| Check | Result | Detail |
+|---|---|---|
+| `analytics-privacy` in CI (`npm run test:analytics`, `tests/analytics/posthog.pw.ts`) | FAIL: 5 of 29 | The lane is separate from `npm run check` and `tests/e2e` and had not been run in P1 to P5; that was a gap in this work's validation. The five tests found the sign-in and account-creation fields by their old exact labels ("Email", "Sign In", "First Name", "Last Name", "Create Homeowner Account"), and one waited for the auth provider's refusal text, which the pages no longer print |
+| Same lane locally after wording-only updates to those selectors | PASS: 29 of 29 | No page changed. `login_succeeded`, `login_failed`, `signup_submitted` and identification are sent as before, and the lane's checks that no credential, address or provider text reaches analytics pass |
+
 ## Not checked
 
 Screen reader; Safari and Firefox; a physical phone; browser zoom and text resize by hand; password-manager autofill; a real sign-in, sign-up or verification email against a hosted project; dark theme (the site ships light only, DEC-2026-026). Board 09 (photography) was followed from the asset matrix and the prompt's rules; board 10 is conditional and not built. For P2 also not checked: a real reset email and its link against a hosted project, link expiry timing, and the hosted email templates (not changed).
