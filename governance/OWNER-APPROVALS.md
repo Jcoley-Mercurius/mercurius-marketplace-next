@@ -20,7 +20,8 @@ Recorded from the implementation conversation for TRACE-221 (provisional).
 - **Report, verbatim:** "on the homepage on the desktop, I notice maybe the width of the whole page doesn't fit. ... It doesn't fit the width of the desktop screen."
 - **Direction, verbatim:** "I want to keep the \"make it look,\" but I don't want it to look boxy. I want it to fit the screen".
 - **Instruction, verbatim:** "Yes please", in answer to: "Want me to build the widened homepage with the aligned header as its own pull request, and open a pull request for the Geist fix and merge it to main once CI is green?" The owner had been shown a 1920 px preview and told the costs: growth capped near 1,760 px, softer 766 px service photos, a longer page, and a header change that reaches every public page.
-- **Not covered:** merging this change. The merge half of the question concerned the Geist fix, which had already been released by another session (PR #367, TRACE-217).
+- **Merge instruction (2026-12-29), verbatim:** "Yes please merge it", in answer to "Want me to merge PR #413 to main, which deploys the wider homepage to production?", given after CI passed. Merged as `61e6ad0`. Given before Codex review, which remains owed.
+- The merge half of the earlier question concerned the Geist fix, which had already been released by another session (PR #367, TRACE-217).
 
 ## Authentication Experience 2.0, Concept C+ — 2026-12-28
 
