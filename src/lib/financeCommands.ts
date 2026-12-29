@@ -1035,7 +1035,7 @@ export function commandErrorMessage(message: string): string {
 
 const refundErrors: Record<string, string> = {
   MONEY_NOT_ACTIVATED: "Refund execution is not activated in this environment. No refund was sent or read back.",
-  TEST_PROVIDER_REQUIRED: "Refunds run only against Stripe test mode until money movement is activated. Nothing was sent.",
+  PROVIDER_KEY_MISMATCH: "The Stripe key does not match the payment mode of this environment. Nothing was sent.",
   FINANCE_AUTHORITY_REQUIRED: "You need restricted finance authority for this.",
   REFUND_REVIEW_REQUIRED: "Only the refund's author or approver can send it, and it must be separately approved.",
   REFUND_NOT_SENT: "This refund has not been sent to Stripe, so there is nothing to read back.",

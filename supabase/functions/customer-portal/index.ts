@@ -1,7 +1,8 @@
 // Returns a Stripe Billing Portal URL for the authenticated homeowner.
-// Lazily creates a Stripe Customer and persists stripe_customer_id on profiles.
+// Lazily creates a Stripe Customer and records it, per processor mode, in money_card_customers.
 import Stripe from "npm:stripe@17.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
+import { moneyGate } from "../_shared/moneyGate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,11 +16,18 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-    if (!stripeKey) throw new Error("STRIPE_SECRET_KEY not configured");
-
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) throw new Error("Missing Authorization header");
+
+    // #379: saved cards belong to taking payments, so they open and close with new payments.
+    const gate = moneyGate((name) => Deno.env.get(name), "new_payment");
+    if (!gate.open) {
+      return new Response(JSON.stringify({ error: "MONEY_NOT_ACTIVATED", message: "Saved cards are not available until online payment opens." }), {
+        status: 503,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const stripeKey = gate.key;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -37,33 +45,31 @@ Deno.serve(async (req) => {
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2024-12-18.acacia" });
 
-    // Find or create the Stripe customer
-    const { data: profile } = await admin
-      .from("profiles")
-      .select("id, stripe_customer_id, full_name")
-      .eq("user_id", user.id)
-      .maybeSingle();
+    // Use or create this person's customer for the current mode. #379: the record is server-only, and a
+    // customer saved in one mode is never sent to the other.
+    const { data: saved, error: savedErr } = await admin
+      .rpc("money_card_customer", { p_user: user.id, p_mode: gate.mode });
+    if (savedErr) throw new Error("Saved cards are not available right now");
 
-    let customerId = profile?.stripe_customer_id ?? null;
+    let customerId: string | null = saved ?? null;
 
     if (!customerId) {
-      // Try matching by email first to avoid duplicates if a customer was created via Checkout
-      if (user.email) {
-        const existing = await stripe.customers.list({ email: user.email, limit: 1 });
-        if (existing.data.length > 0) customerId = existing.data[0].id;
-      }
-      if (!customerId) {
-        const created = await stripe.customers.create({
-          email: user.email ?? undefined,
-          name: profile?.full_name || undefined,
-          metadata: { supabase_user_id: user.id },
-        });
-        customerId = created.id;
-      }
-      await admin
+      // Never adopt a customer found by email: an email does not prove which processor customer is this person's.
+      const { data: profile } = await admin
         .from("profiles")
-        .update({ stripe_customer_id: customerId })
-        .eq("user_id", user.id);
+        .select("full_name")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      const created = await stripe.customers.create({
+        email: user.email ?? undefined,
+        name: profile?.full_name || undefined,
+        metadata: { supabase_user_id: user.id },
+      });
+      customerId = created.id;
+      const { data: recorded, error: writeErr } = await admin
+        .rpc("money_save_card_customer", { p_user: user.id, p_mode: gate.mode, p_customer: customerId });
+      if (writeErr || !recorded) throw new Error("Saved cards are not available right now");
+      customerId = recorded;
     }
 
     const origin = req.headers.get("origin") ?? "https://brandinghousepreview.com";

@@ -2459,6 +2459,7 @@ export type Database = {
           id: string
           mode: string
           obligation_id: string
+          provider_mode: string | null
           snapshot_id: string
           status: string
           stripe_idempotency_key: string
@@ -2479,6 +2480,7 @@ export type Database = {
           id?: string
           mode: string
           obligation_id: string
+          provider_mode?: string | null
           snapshot_id: string
           status?: string
           stripe_idempotency_key: string
@@ -2499,6 +2501,7 @@ export type Database = {
           id?: string
           mode?: string
           obligation_id?: string
+          provider_mode?: string | null
           snapshot_id?: string
           status?: string
           stripe_idempotency_key?: string
@@ -8075,6 +8078,18 @@ export type Database = {
         }
         Returns: string
       }
+      money_card_customer: {
+        Args: { p_mode: string; p_user: string }
+        Returns: string
+      }
+      money_claim_checkout_mode: {
+        Args: { p_attempt: string; p_mode: string }
+        Returns: undefined
+      }
+      money_claim_plan_checkout_mode: {
+        Args: { p_mode: string; p_plan: string }
+        Returns: undefined
+      }
       money_close_bank_statement: {
         Args: {
           p_actor: string
@@ -8624,6 +8639,10 @@ export type Database = {
       }
       money_retry_ach: {
         Args: { p_actor: string; p_approver: string; p_item: string }
+        Returns: string
+      }
+      money_save_card_customer: {
+        Args: { p_customer: string; p_mode: string; p_user: string }
         Returns: string
       }
       money_withdraw_ach: {

@@ -1,6 +1,7 @@
 import Stripe from "npm:stripe@17.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
 import { requireEdgeEnvironment } from "../_shared/env.ts";
+import { moneyGate } from "../_shared/moneyGate.ts";
 const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const uuid = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 // TRACE-076: the actor is always the user Auth verifies from the bearer token, never a body field.
@@ -12,10 +13,11 @@ Deno.serve(async request => {
   if (request.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
   const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "UNAUTHORIZED" }, 401);
-  if (Deno.env.get("MERCURIUS_MONEY_MODE") !== "test") return json({ error: "MONEY_NOT_ACTIVATED", message: "Refund execution is awaiting verification. No refund was initiated." }, 503);
+  // #379: refunds need the mode and a matching key, not the new-payment switch, so they keep working after new payments are stopped.
+  const gate = moneyGate(name => Deno.env.get(name), "existing_payment");
+  if (!gate.open) return json(gate.code === "PROVIDER_KEY_MISMATCH" ? { error: gate.code } : { error: "MONEY_NOT_ACTIVATED", message: "Refund execution is awaiting verification. No refund was initiated." }, 503);
+  const { key } = gate;
   try {
-    const key = requireEdgeEnvironment("STRIPE_SECRET_KEY");
-    if (!key.startsWith("sk_test_")) return json({ error: "TEST_PROVIDER_REQUIRED" }, 503);
     const admin = createClient(requireEdgeEnvironment("SUPABASE_URL"), requireEdgeEnvironment("SUPABASE_SERVICE_ROLE_KEY"));
     const identity = await admin.auth.getUser(token);
     if (identity.error || !identity.data.user) return json({ error: "UNAUTHORIZED" }, 401);
