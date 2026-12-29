@@ -1,4 +1,4 @@
-// TRACE-219 (P2): password reset and set-password on the shared task shell. Presentation and
+// TRACE-220 (P2): password reset and set-password on the shared task shell. Presentation and
 // wording are new; the reset request, the one-time link exchange and its clean-up, the
 // password rule and the routing after a save are the behaviour that was already there.
 import { test, expect, type Page } from "@playwright/test";

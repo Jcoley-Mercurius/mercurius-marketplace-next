@@ -1,9 +1,9 @@
-# Authentication Experience 2.0, Concept C+ (TRACE-219, provisional) — 2026-12-28
+# Authentication Experience 2.0, Concept C+ (TRACE-220, provisional) — 2026-12-28
 
 **Owner instruction (2026-12-28, Josh):** follow the supplied implementation prompt and handoff package (Stage 5 final design approval, implementation playbook, experience spec, asset matrix, boards 01 to 10) for the existing account-entry, recovery, invitation and access surfaces.
 **Status:** slice P1 (shared shell, `/login`, `/login/vendor`, `/register`, entry photography) implemented and accepted by the owner on 2026-12-28. Slice P2 (`/forgot-password`, `/set-password`) implemented and accepted by the owner on 2026-12-28. Slice P3 (`/invitation/open`, `/invitation`) implemented and accepted by the owner on 2026-12-28. Slice P4 (homeowner dashboard status region, portal access states) implemented on branch `claude/optimistic-franklin-lt4jrn`. P5 is not started; each needs the owner's acceptance of the slice before it. Nothing is merged or released, and there is no pull request yet (the draft pull request is P5).
 **Scope:** presentation and in-page feedback on existing routes. No migration, dependency, route, auth provider call, session or token handling, role rule, redirect rule, validation or password rule, proxy, email, analytics event or secret changes.
-**Trace number:** TRACE-219, used on the owner's instruction of 2026-12-28 ("use the trace number"); provisional until Codex confirms it. No DEC number is taken.
+**Trace number:** TRACE-220, used on the owner's instruction of 2026-12-28 ("use the trace number"); provisional until Codex confirms it. No DEC number is taken.
 **Supersedes:** the composition of the three entry pages (full-height duotone photograph, grey panel, shadowed card, logo twice, feedback in toasts). TRACE-213 left the sign-in pages out of the white public surfaces; this work covers them.
 
 ## 1. Preflight (2026-12-28)
@@ -71,6 +71,10 @@
 - **Portal access states** (`src/components/auth/PortalAccessState.tsx`, used by the homeowner, vendor and admin layouts). While a layout checks the role it shows "Checking your account access." on the task shell; when the check stops the person it shows the task shell with the layout's existing heading, sentence and actions. The homeowner layout's failed-lookup state uses the board's heading and no longer prints the lookup's own error text.
 - No role check, redirect, admission read, route guard (`src/proxy.ts`), database call or session code was changed. S14 (vendor status region) is omitted as in G6.
 
+## 2e. Trace number
+
+This work was recorded as TRACE-219 (provisional) through P4, on the owner's instruction to "use the trace number". While it was in progress, PR #369 (contact submission: uncertain outcomes) merged to `main` under the same provisional number. On merging `main` in for P5 this work was renumbered TRACE-220 (provisional) so the traceability table has one row per number. The four slice commits (`28ed1cf`, `128cef4`, `05f8338`, `d34ebf5`) say TRACE-219 in their messages. Codex assigns the final number.
+
 ## 3. Owner decisions (2026-12-28) and how they were read
 
 The owner's words are in `OWNER-APPROVALS.md`. Four questions were put in the preflight report:
@@ -78,7 +82,7 @@ The owner's words are in `OWNER-APPROVALS.md`. Four questions were put in the pr
 1. **The six photographs that were not already site assets.** Owner: generated with ChatGPT; they can be used. Recorded in the manifest as stated, not independently verified.
 2. **Three governed sentences the boards leave out.** The implementer recommended keeping all three. The owner answered "Governed wording, the board drops, sure." **The implementer reads "sure" as accepting that recommendation.** Two of the three are on P1 pages and are kept: "Creating an account doesn’t book a service or guarantee an invitation." and "Your account isn’t active until the email is verified." The third is on `/set-password` (P2). If the owner meant the opposite, removing them is a two-line change.
 3. **Wording.** Owner: "Fix all the wording." Read as adopting the boards' generic messages in place of provider text.
-4. **Trace number.** TRACE-219, provisional.
+4. **Trace number.** TRACE-220, provisional.
 
 ## 4. Deviations from the boards
 
@@ -130,7 +134,7 @@ Only what a person reads, and where:
 
 ## 6. Evidence
 
-See [`docs/agent/evidence/trace219-authentication-c-plus/EVIDENCE.md`](../docs/agent/evidence/trace219-authentication-c-plus/EVIDENCE.md).
+See [`docs/agent/evidence/trace220-authentication-c-plus/EVIDENCE.md`](../docs/agent/evidence/trace220-authentication-c-plus/EVIDENCE.md).
 
 ## 7. Open
 

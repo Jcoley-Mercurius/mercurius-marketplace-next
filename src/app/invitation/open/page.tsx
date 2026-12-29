@@ -91,7 +91,7 @@ export default function InvitationOpenPage() {
     );
   }
 
-  // TRACE-219: an incomplete link and one the server refuses read the same.
+  // TRACE-220: an incomplete link and one the server refuses read the same.
   if (!open || invalid) {
     return (
       <AuthTaskShell>

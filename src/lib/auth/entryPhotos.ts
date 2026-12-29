@@ -1,4 +1,4 @@
-// TRACE-219: the approved photo pools for the account-entry pages. One photo is chosen per
+// TRACE-220: the approved photo pools for the account-entry pages. One photo is chosen per
 // visit from the pool for the page's own audience (the route decides it, never the email
 // typed, an account, a role or a session). Sources, crops and approvals:
 // docs/imagery/auth-imagery-manifest.json.

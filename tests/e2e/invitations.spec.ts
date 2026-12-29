@@ -70,7 +70,7 @@ test("invitation failure remains retryable without showing activation", async ({
   await page.getByRole("button", { name: "Accept invitation" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "We couldn’t confirm this invitation." })).toBeFocused();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("could not be accepted");
-  // TRACE-219: the refusal is its own state; "Try again" returns to the Accept step.
+  // TRACE-220: the refusal is its own state; "Try again" returns to the Accept step.
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(
     page.getByRole("button", { name: "Accept invitation" }),

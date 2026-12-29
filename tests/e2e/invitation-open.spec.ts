@@ -56,7 +56,7 @@ test("an invalid or used link explains itself and gives a contact path", async (
   await countOpens(page, { status: 410, json: { error: "ignored" } });
   await page.goto(link);
   await page.getByRole("button", { name: "Continue" }).click();
-  // TRACE-219: one unavailable state for an incomplete, expired or used link.
+  // TRACE-220: one unavailable state for an incomplete, expired or used link.
   await expect(page.getByRole("heading", { level: 1, name: "This invitation link is unavailable." })).toBeFocused();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("The link may be incomplete, expired or already used.");
   await expect(page.getByRole("main").getByRole("link", { name: "Contact Mercurius" })).toHaveAttribute("href", "/contact");

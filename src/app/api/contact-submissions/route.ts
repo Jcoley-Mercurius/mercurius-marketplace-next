@@ -86,6 +86,7 @@ function serviceClient() {
 // to it, the submission stays saved and its delivery state stays visible in Owner Emails.
 // Each request has its own server correlation ID; a client-supplied one is never read.
 const ROUTE = "contact_submit" as const;
+const CONTACT_UNCONFIRMED_MESSAGE = "We could not confirm whether your message was saved.";
 
 export async function POST(request: Request) {
   const trace = { route: ROUTE, correlationId: createCorrelationId() } as const;
@@ -133,21 +134,30 @@ export async function POST(request: Request) {
 
     // Email is deliberately post-response: the stored submission remains the
     // source of truth and an email-provider outage cannot erase user success.
-    after(async () => {
-      try {
-        await deliverOwnerEmail(supabase, "contact_submission", submissionId, "initial", undefined, trace);
-      } catch (error) {
-        logOperationalEvent({
-          ...trace,
-          sourceKind: "contact_submission",
-          sourceId: submissionId,
-          mode: "initial",
-          event: "owner_email.background_failed",
-          outcome: "failed",
-          error,
-        });
-      }
-    });
+    const emailFailed = (error: unknown) =>
+      logOperationalEvent({
+        ...trace,
+        sourceKind: "contact_submission",
+        sourceId: submissionId,
+        mode: "initial",
+        event: "owner_email.background_failed",
+        outcome: "failed",
+        error,
+      });
+    // TRACE-219: from here the submission is known to be saved, so nothing below may turn the
+    // answer into a failure. If the email cannot even be scheduled, its ledger row stays
+    // pending and Owner Emails shows it as missed once the claim window passes.
+    try {
+      after(async () => {
+        try {
+          await deliverOwnerEmail(supabase, "contact_submission", submissionId, "initial", undefined, trace);
+        } catch (error) {
+          emailFailed(error);
+        }
+      });
+    } catch (error) {
+      emailFailed(error);
+    }
 
     logOperationalEvent({
       ...trace,
@@ -176,9 +186,9 @@ export async function POST(request: Request) {
       error,
       durationMs: elapsedSince(startedAt),
     });
-    return NextResponse.json(
-      { error: "Your message could not be submitted. Please try again." },
-      { status: 500 },
-    );
+    // TRACE-219: a failure here does not say whether the submission was saved. The insert may
+    // have committed with its answer lost on the way back, so the wording claims neither
+    // outcome and does not invite an immediate second send.
+    return NextResponse.json({ error: CONTACT_UNCONFIRMED_MESSAGE }, { status: 500 });
   }
 }

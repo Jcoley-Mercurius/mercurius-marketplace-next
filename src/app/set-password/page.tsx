@@ -31,7 +31,7 @@ type RecoveryResult = {
 
 type PageState = "checking" | "ready" | "invalid" | "success";
 
-// TRACE-219: what the form says. The rules are the ones this page already enforced
+// TRACE-220: what the form says. The rules are the ones this page already enforced
 // (8 characters, both entries equal); the auth provider's own wording is not shown.
 type FieldError = { field: "password" | "confirm"; message: string };
 

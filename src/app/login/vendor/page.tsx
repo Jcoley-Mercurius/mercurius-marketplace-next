@@ -30,7 +30,7 @@ export default function VendorLoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  // TRACE-219: one persistent message in the form, never the auth provider's own wording.
+  // TRACE-220: one persistent message in the form, never the auth provider's own wording.
   const [feedback, setFeedback] = useState("");
   const { signIn, signOut } = useAuth();
   const router = useRouter();

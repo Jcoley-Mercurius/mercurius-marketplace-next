@@ -1,5 +1,5 @@
 {
-  "purpose": "Provenance and display record for the photographs on the account-entry pages /login, /login/vendor and /register (TRACE-219, Authentication Experience 2.0 C+, slice P1). Ten photographs in two pools of five, from the handoff package's asset matrix; four were already site assets and six are new files under public/images/auth. None is presented as a real customer, provider, home or job.",
+  "purpose": "Provenance and display record for the photographs on the account-entry pages /login, /login/vendor and /register (TRACE-220, Authentication Experience 2.0 C+, slice P1). Ten photographs in two pools of five, from the handoff package's asset matrix; four were already site assets and six are new files under public/images/auth. None is presented as a real customer, provider, home or job.",
   "displayRules": {
     "where": "Entry pages only, in the left panel, from 1024 px wide. Secure-task and result views carry no photograph.",
     "selection": "One photograph per page load, drawn on the client from the page's audience pool only. It does not read the address, account, role or session, is not stored, and does not change while the page stays open.",
@@ -32,7 +32,7 @@
       "objectPosition": "50% 50%",
       "altText": "",
       "sourceLibrary": "ChatGPT (OpenAI, AI-generated)",
-      "addedBy": "TRACE-219 (copied from the handoff package; 640 px variant resized here)",
+      "addedBy": "TRACE-220 (copied from the handoff package; 640 px variant resized here)",
       "approvalStatus": "approved_by_owner",
       "ownerStatement": "2026-12-28, verbatim: \"On number 1, the 6 library photos, we generated those with ChatGPT. We can use them.\" Recorded as stated; not independently verified by the implementer."
     },
@@ -58,7 +58,7 @@
       "objectPosition": "50% 35%",
       "altText": "",
       "sourceLibrary": "ChatGPT (OpenAI, AI-generated)",
-      "addedBy": "TRACE-219 (copied from the handoff package; 640 px variant resized here)",
+      "addedBy": "TRACE-220 (copied from the handoff package; 640 px variant resized here)",
       "approvalStatus": "approved_by_owner",
       "ownerStatement": "2026-12-28, verbatim: \"On number 1, the 6 library photos, we generated those with ChatGPT. We can use them.\" Recorded as stated; not independently verified by the implementer."
     },
@@ -97,7 +97,7 @@
       "objectPosition": "50% 35%",
       "altText": "",
       "sourceLibrary": "ChatGPT (OpenAI, AI-generated)",
-      "addedBy": "TRACE-219 (copied from the handoff package; 640 px variant resized here)",
+      "addedBy": "TRACE-220 (copied from the handoff package; 640 px variant resized here)",
       "approvalStatus": "approved_by_owner",
       "ownerStatement": "2026-12-28, verbatim: \"On number 1, the 6 library photos, we generated those with ChatGPT. We can use them.\" Recorded as stated; not independently verified by the implementer."
     },
@@ -110,7 +110,7 @@
       "objectPosition": "50% 50%",
       "altText": "",
       "sourceLibrary": "ChatGPT (OpenAI, AI-generated)",
-      "addedBy": "TRACE-219 (copied from the handoff package; 640 px variant resized here)",
+      "addedBy": "TRACE-220 (copied from the handoff package; 640 px variant resized here)",
       "approvalStatus": "approved_by_owner",
       "ownerStatement": "2026-12-28, verbatim: \"On number 1, the 6 library photos, we generated those with ChatGPT. We can use them.\" Recorded as stated; not independently verified by the implementer."
     },
@@ -123,7 +123,7 @@
       "objectPosition": "50% 35%",
       "altText": "",
       "sourceLibrary": "ChatGPT (OpenAI, AI-generated)",
-      "addedBy": "TRACE-219 (copied from the handoff package; 640 px variant resized here)",
+      "addedBy": "TRACE-220 (copied from the handoff package; 640 px variant resized here)",
       "approvalStatus": "approved_by_owner",
       "ownerStatement": "2026-12-28, verbatim: \"On number 1, the 6 library photos, we generated those with ChatGPT. We can use them.\" Recorded as stated; not independently verified by the implementer."
     },
@@ -136,7 +136,7 @@
       "objectPosition": "50% 35%",
       "altText": "",
       "sourceLibrary": "ChatGPT (OpenAI, AI-generated)",
-      "addedBy": "TRACE-219 (copied from the handoff package; 640 px variant resized here)",
+      "addedBy": "TRACE-220 (copied from the handoff package; 640 px variant resized here)",
       "approvalStatus": "approved_by_owner",
       "ownerStatement": "2026-12-28, verbatim: \"On number 1, the 6 library photos, we generated those with ChatGPT. We can use them.\" Recorded as stated; not independently verified by the implementer."
     }

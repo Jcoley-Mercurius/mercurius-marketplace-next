@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { AuthEyebrow, AuthHeading, AuthLead, AuthStatusIcon, AuthTaskShell } from "@/components/auth/AuthenticationShell";
 
-// TRACE-219 (P4): what a portal layout shows before its chrome, while it checks the
+// TRACE-220 (P4): what a portal layout shows before its chrome, while it checks the
 // signed-in account's role and when that check does not let the person in. Presentation
 // only; each layout keeps its own check, redirects and actions.
 

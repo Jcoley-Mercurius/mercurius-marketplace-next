@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import type { EntryAudience } from "@/lib/auth/entryPhotos";
 import { cn } from "@/lib/utils";
 
-// TRACE-219: the MDS AuthenticationShell (blueprint §5). Two variants share one header:
+// TRACE-220: the MDS AuthenticationShell (blueprint §5). Two variants share one header:
 // the entry variant (sign-in and registration: form beside an editorial panel from 1024 px)
 // and the task variant (one bounded, image-free column for secure tasks and results).
 // Presentation only: every form, handler, link target and redirect stays in its page.

@@ -1,4 +1,4 @@
-// TRACE-219: the entry-photo pools and the one draw a page makes.
+// TRACE-220: the entry-photo pools and the one draw a page makes.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

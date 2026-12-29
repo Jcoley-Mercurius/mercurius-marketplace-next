@@ -12,7 +12,7 @@ function subscribeToDesktop(onChange: () => void) {
 }
 
 /**
- * TRACE-219: one decorative photo for the entry page's own audience.
+ * TRACE-220: one decorative photo for the entry page's own audience.
  *
  * - Chosen once when the page mounts and kept for the life of the page, through typing,
  *   validation, pending and retry. Nothing is stored, so a new visit may show another.

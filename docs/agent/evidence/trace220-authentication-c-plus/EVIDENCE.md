@@ -1,4 +1,4 @@
-# TRACE-219 (provisional) — Authentication Experience 2.0, C+ — evidence
+# TRACE-220 (provisional) — Authentication Experience 2.0, C+ — evidence
 
 Slices P1 (`/login`, `/login/vendor`, `/register`) and P2 (`/forgot-password`, `/set-password`) P3 (`/invitation/open`, `/invitation`) and P4 (dashboard status region, portal access states), further down. P1 recorded 2026-12-28 on branch `claude/optimistic-franklin-lt4jrn`, base `main` `aa3ef8c`. Container Node 22.24.0, npm 10.9.9 (the repository asks for Node 24.11 or later).
 

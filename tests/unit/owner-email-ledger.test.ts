@@ -608,7 +608,7 @@ describe("contact route and operator resend route", { timeout: 60_000 }, () => {
     if (failure === "claim") expect(fake.ledger.state).toBe("pending");
   });
 
-  it("keeps the existing 400, 429 and 500 responses and logs codes only", async () => {
+  it("keeps the existing 400, 429 and 500 statuses and logs codes only", async () => {
     const logs = captureLogs();
     const { POST } = await import("../../src/app/api/contact-submissions/route");
     const invalid = await POST(contact({ email: "not-an-email" }));
@@ -617,7 +617,8 @@ describe("contact route and operator resend route", { timeout: 60_000 }, () => {
     insertError = { code: "23505", message: `duplicate ${SENTINEL.email}` };
     const failed = await POST(contact());
     expect(failed.status).toBe(500);
-    expect(await failed.json()).toEqual({ error: "Your message could not be submitted. Please try again." });
+    // TRACE-219: the wording no longer says the message was not saved; the route cannot know.
+    expect(await failed.json()).toEqual({ error: "We could not confirm whether your message was saved." });
     expect((await POST(new Request("http://localhost/api/contact-submissions", { method: "POST", body: `{"email":"${SENTINEL.email}"` }))).status).toBe(500);
     expect(afterCallbacks).toHaveLength(0);
     expect(logs.lines().map((line) => [line.event, line.outcome, line.error_code])).toEqual([

@@ -39,7 +39,7 @@ export default function HomeownerPortalLayout({ children }: { children: ReactNod
         router.replace(defaultPathForRoles(roles));
       }
     } catch {
-      // TRACE-219: the lookup's own error text is not shown.
+      // TRACE-220: the lookup's own error text is not shown.
       setAccessState("error");
     }
   }, [router, user]);

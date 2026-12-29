@@ -236,7 +236,7 @@ test.describe("report-only policy across Auth returns", () => {
     const watcher = await watch(page);
     await render(page, `/set-password?invitation=${ATTEMPT}#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired`);
     await expect(page.getByRole("heading", { level: 1, name: "This link is no longer valid." })).toBeVisible();
-    // TRACE-219: the auth provider's own description is not repeated on the page.
+    // TRACE-220: the auth provider's own description is not repeated on the page.
     await expect(page.getByText("invalid or has expired", { exact: false })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Request a new reset link" })).toHaveAttribute("href", "/forgot-password?for=vendor");
     await settled(page);

@@ -34,7 +34,7 @@ export default function RegisterPage() {
   const { signUp } = useAuth();
   const [continuation, setContinuation] = useState<"/request" | null>(null);
   const [sent, setSent] = useState(false);
-  // TRACE-219: feedback stays in the form. The password rule is the one this page already
+  // TRACE-220: feedback stays in the form. The password rule is the one this page already
   // enforced; it now shows beside the field instead of in a toast.
   const [feedback, setFeedback] = useState("");
   const [passwordError, setPasswordError] = useState(false);

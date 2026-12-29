@@ -207,6 +207,8 @@ jobs:
           trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
           node scripts/test-lifecycle-integration.mjs
           sh scripts/test-inactive-scheduler.sh
+      - name: Contact route against the real database with a stand-in email provider, and its Owner Emails readback (TRACE-219; fixtures stay until the stack stops)
+        run: node scripts/contact-route-integration.mjs
       - name: Stop only the isolated CI stack
         if: always()
         run: npx supabase stop --project-id vugqqyemuptlvcieihww
