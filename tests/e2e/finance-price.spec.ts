@@ -27,6 +27,21 @@ const operations = (requests: unknown[] = []) => ({
   repayment_returns: { returnable_total: 0, payouts: [] }, statements: { today: "2027-01-08", statements: [], unevidenced: [] },
 });
 
+const reconciliation = {
+  evaluated_at: now, fee_percent: 10, standard_commission_bps: 1000, promotional_commission_bps: 500, obligation_count: 0, listed_limit: 200, global_event_holds: 0, accounts: [],
+  totals: { captured: 0, refunded: 0, platform_fee: 0, tax: 0, provider_payable: 0, paid_out: 0, processor_costs: 0, chargeback_suspense: 0, provider_owed: 0, with_issues: 0 },
+  exceptions: [], obligations: [],
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", route => {
+    const origin = new URL(route.request().url()).origin;
+    return ["http://127.0.0.1:3103", "http://127.0.0.1:55831"].includes(origin) ? route.continue() : route.abort();
+  });
+  // The page shows the finance commands only after the reconciliation has been read.
+  await page.route("**/rpc/money_finance_reconciliation", route => route.fulfill({ json: reconciliation }));
+});
+
 async function open(page: Page, options: { requests?: () => unknown[]; list?: () => unknown; width?: number; theme?: string } = {}) {
   await page.route("**/rpc/money_finance_operations", route => route.fulfill({ json: operations(options.requests?.()) }));
   await page.route("**/rpc/money_price_queue", route => route.fulfill({ json: options.list?.() ?? queue() }));
