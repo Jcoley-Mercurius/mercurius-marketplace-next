@@ -138,7 +138,8 @@ See [`docs/agent/evidence/trace220-authentication-c-plus/EVIDENCE.md`](../docs/a
 
 ## 7. Open
 
-- Independent Codex review of the draft pull request, the final trace number, and founder acceptance. (P1 to P4 accepted by the owner on 2026-12-28.) Merging is a separate release decision: it deploys to production.
+- Independent Codex review of the diff and the final trace number. (P1 to P4 accepted by the owner on 2026-12-28.)
+- Release: on 2026-12-29 the owner instructed the implementer to fix any issues on pull request #411 and merge it (`OWNER-APPROVALS.md`). The handoff asked for Codex review before release; the owner's instruction was given without one, so the merge is the owner's release decision and Codex's review follows it.
 - Observed in P4, not changed: the vendor and admin layouts show "access required" when the role check itself fails, the same as when it answers no; only the homeowner layout tells the two apart. `/account` and `/notifications` have their own in-page "We couldn’t verify your homeowner account" states, which are outside this slice.
 - For P3, not checked: a real invitation email, a real minted sign-in, a real acceptance by the invited and by a different account against a hosted project, and a mail scanner fetching the link. The open endpoint and the acceptance function are mocked in the browser tests; their own unit and database tests were not changed and pass in `npm run check`.
 - Codex review and confirmation of the trace number (at P5).

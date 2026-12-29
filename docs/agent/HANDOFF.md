@@ -8,7 +8,8 @@
 - **Evidence:** `npm run check` exit 0 (2,546 unit tests after merging `main`). 139 new browser tests across P1 to P4. Whole browser suite run in P5 (next line). The browser suite needs the container's Chromium path (evidence register).
 - **Owner:** accepted the plan and P1, stated the six new photographs were generated with ChatGPT and may be used, and asked for the wording fix and the trace number, then accepted P1, P2 and P3 and asked for P4, on 2026-12-28.
 - **P5 (2026-12-29):** `main` `3495ccb` merged in; renumbered from TRACE-219 to TRACE-220 because #369 took 219. `npm run check` exit 0. Whole browser suite: 1,737 passed, 2 skipped, 7 failed (six `@visual` tests with no Linux baselines; one intermittent admin contrast scan that passed 4 of 4 on repeat). Draft pull request #411 opened.
-- **Next:** independent Codex review, final trace number, founder acceptance; merging is a separate release decision. Superseded plan: owner acceptance of P4, then P5 (combined validation, draft pull request, Codex review request). Stop at each checkpoint.
+- **Release (2026-12-29):** the owner instructed: fix any issues on #411 and merge. Marked ready for review; merged once CI is green and review findings are handled. No migration. Merge deploys to production.
+- **Next:** Codex review of the merged change and the final trace number; hosted checks listed under Not checked. Superseded plan: owner acceptance of P4, then P5 (combined validation, draft pull request, Codex review request). Stop at each checkpoint.
 - **Open:** S05 verification return deferred and S14 vendor status region omitted (no such surfaces); route-protection difference filed as finding 15, not changed. Not checked: screen reader, Safari, Firefox, physical phone, password manager, hosted sign-in.
 
 # Contact submission: uncertain outcomes (TRACE-219, provisional) — 2026-12-28
