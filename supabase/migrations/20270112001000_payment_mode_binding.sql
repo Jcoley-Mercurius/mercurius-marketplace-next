@@ -33,7 +33,9 @@ revoke all on function public.money_claim_checkout_mode(uuid,text), public.money
 grant execute on function public.money_claim_checkout_mode(uuid,text), public.money_claim_plan_checkout_mode(uuid,text) to service_role;
 
 -- The processor's customer for saved cards, one per person and mode. Reached by the server only.
--- profiles.stripe_customer_id is no longer read; it stays in place, unused.
+-- profiles.stripe_customer_id is no longer read; it stays in place, unused. Its values are deliberately not
+-- copied: the account holder can write that column, so a copy would make an unchecked value trusted. A person
+-- with an earlier customer is matched again by their signed-in email the first time they open the card page.
 create table private.money_card_customers (
   user_id uuid not null references auth.users(id) on delete cascade,
   provider_mode text not null check (provider_mode in ('test','live')),
