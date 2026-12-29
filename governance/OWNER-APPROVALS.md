@@ -13,6 +13,16 @@ The owner has stated that no additional product-authority approval chain is requ
 
 The approved authority chain is now **MPS → MDS → MTS → implementation evidence**. No additional system-level approval is outstanding.
 
+## Home page width on large screens — 2026-12-29
+
+Recorded from the implementation conversation for TRACE-221 (provisional).
+
+- **Report, verbatim:** "on the homepage on the desktop, I notice maybe the width of the whole page doesn't fit. ... It doesn't fit the width of the desktop screen."
+- **Direction, verbatim:** "I want to keep the \"make it look,\" but I don't want it to look boxy. I want it to fit the screen".
+- **Instruction, verbatim:** "Yes please", in answer to: "Want me to build the widened homepage with the aligned header as its own pull request, and open a pull request for the Geist fix and merge it to main once CI is green?" The owner had been shown a 1920 px preview and told the costs: growth capped near 1,760 px, softer 766 px service photos, a longer page, and a header change that reaches every public page.
+- **Merge instruction (2026-12-29), verbatim:** "Yes please merge it", in answer to "Want me to merge PR #413 to main, which deploys the wider homepage to production?", given after CI passed. Merged as `61e6ad0`. Given before Codex review, which remains owed.
+- The merge half of the earlier question concerned the Geist fix, which had already been released by another session (PR #367, TRACE-217).
+
 ## Authentication Experience 2.0, Concept C+ — 2026-12-28
 
 Recorded from the handoff package the owner supplied with the implementation instruction for TRACE-220 (provisional; recorded as TRACE-219 until PR #369 took that number on `main`, see the record §2e), and from the owner's words in the implementation conversation. The implementer did not witness the design approval; the package's Stage 5 final design approval record is the source for it, and it states that it is not release authorization.
@@ -484,6 +494,7 @@ Josh replied "approved" to the P2B comparison images and the P2C contact sheet, 
 | TRACE-177 illustrative service photos (PR #311), 2026-12-17: “Approve all twelve” | The twelve photos on the review sheet, recorded in [the manifest](../docs/imagery/service-imagery-manifest.json): house cleaning, deep cleaning, gutter cleaning, interior painting, plumbing repair, trash can cleaning, irrigation maintenance, pool service, lawn care, shrub and hedge trimming, tree trimming, pest control. Nine replace photos approved under P2C. Approved as presented: the Unsplash License (not CC0), and a worker's face in profile in the house cleaning and pest control photos. Placements: the labelled provider-profile panel, and beside a service requested without a chosen provider | Merge or release of PR #311, Codex review, and any photo for pressure washing, window cleaning or a ground-level AC condenser. The AC maintenance photo approved under P2C is unchanged and is not shown in the request |
 | TRACE-199 `/services` photos (PR #341, merged as `1dfb36b`), 2026-12-23: “Approve all seven photos” | The six category photos and the closing-section photo added in PR #341, recorded in [the manifest](../docs/imagery/services-page-imagery-manifest.json), in their `/services` placements. Approved as presented, including that the Specialty photo was taken by the lock's maker and that the closing photo is cropped to leave out a small business plaque | The hero and four featured photos (TRACE-161; approved separately below), any other placement, and Codex review |
 | TRACE-161 `/services` photos, 2026-12-23: “Approve the top photos” | The hero photo and the four featured-service photos (Lawn Care, House Cleaning, Pool Service, Handyman), described to the owner as “the main photo at the top and the four featured services”, recorded in the same manifest, in their `/services` placements | Any other placement, and Codex review |
+| TRACE-200 `/how-it-works` photos (PR #344, merged as `7393a23`), 2026-12-29: “Approve both photos” | The hero street photo, and the drywall repair photo in its second placement introducing the worked example, as recorded in [the manifest](../docs/imagery/how-it-works-imagery-manifest.json) and live on `/how-it-works` | Any other placement, Codex review, and decisions D-2 to D-6 in [the record](HOW-IT-WORKS-REDESIGN.md) |
 
 The photos remain illustrative. This approval does not allow them to be presented as a provider's team, completed work, customer results or before-and-after evidence.
 

@@ -7,9 +7,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { EARLY_ACCESS_CTA, EARLY_ACCESS_PATH } from "@/lib/earlyAccessExperience";
 
-export function MarketingShell({ children }: { children: ReactNode }) {
+/** `wide` lets the header, sections and footer grow past 1280 px on large screens (TRACE-221). */
+export function MarketingShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className={cn("flex min-h-screen flex-col", wide && "page-wide")}>
       <Header />
       <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
       <Footer />
