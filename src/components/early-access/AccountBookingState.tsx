@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
 
 // TRACE-103 (R0.3): signed-in account states from HOMEOWNER-EARLY-ACCESS-EXPERIENCE §3.
 // Nothing here opens booking; it presents the R0.1 admission readback.
-// TRACE-220 (P4): the status regions share one white card with an icon, a status line and
-// the existing action. Wording, conditions and destinations are unchanged.
+// TRACE-220 (P4): the status regions share one white card with a status line and the
+// existing action; the waiting home adds an icon. Wording, conditions and destinations are unchanged.
 
 const regionClass = "rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-6";
 const icons = { waiting: <Clock />, ready: <CircleCheck />, stopped: <CircleAlert /> };

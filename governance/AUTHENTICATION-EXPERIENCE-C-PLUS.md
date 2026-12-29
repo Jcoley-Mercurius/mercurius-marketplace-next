@@ -67,13 +67,13 @@
 
 ## 2d. Slice P4 — what was built
 
-- **Homeowner dashboard status region** (`src/components/early-access/AccountBookingState.tsx`). The four existing regions (waiting home, invited, closed with history, booking-access check failed) share one card on the portal's own card surface with the board's icon chip, coral-marked "Homeowner account" label and a status line. The portal chrome, the cards beside the region, every sentence, the conditions that choose a region and every action are the existing ones (TRACE-103). It is not a page and adds no navigation.
-- **Portal access states** (`src/components/auth/PortalAccessState.tsx`, used by the homeowner, vendor and admin layouts). While a layout checks the role it shows "Checking your account access." on the task shell; when the check stops the person it shows the task shell with the layout's existing heading, sentence and actions. The homeowner layout's failed-lookup state uses the board's heading and no longer prints the lookup's own error text.
+- **Homeowner dashboard status region** (`src/components/early-access/AccountBookingState.tsx`). The four existing regions (waiting home, invited, closed with history, booking-access check failed) share one card on the portal's own card surface with a status line. The waiting home also has the board's icon chip and coral-marked "Homeowner account" label. The portal chrome, the cards beside the region, every sentence, the conditions that choose a region and every action are the existing ones (TRACE-103). It is not a page and adds no navigation.
+- **Portal access states** (`src/components/auth/PortalAccessState.tsx`, used by the homeowner, vendor and admin layouts). While a layout checks the role it shows "Checking your account access." on the task shell; when the check stops the person it shows the task shell with the layout's existing heading, sentence and actions, except the homeowner layout's failed-lookup state: it uses the board's heading and sentence, no longer prints the lookup's own error text, and adds a "Contact Mercurius" link beside "Try again".
 - No role check, redirect, admission read, route guard (`src/proxy.ts`), database call or session code was changed. S14 (vendor status region) is omitted as in G6.
 
 ## 2e. Trace number
 
-This work was recorded as TRACE-219 (provisional) through P4, on the owner's instruction to "use the trace number". While it was in progress, PR #369 (contact submission: uncertain outcomes) merged to `main` under the same provisional number. On merging `main` in for P5 this work was renumbered TRACE-220 (provisional) so the traceability table has one row per number. The four slice commits (`28ed1cf`, `128cef4`, `05f8338`, `d34ebf5`) say TRACE-219 in their messages. Codex assigns the final number.
+This work was recorded as TRACE-219 (provisional) through P4, on the owner's instruction to "use the trace number". While it was in progress, PR #369 (contact submission: uncertain outcomes) merged to `main` under the same provisional number. On merging `main` in for P5 this work was renumbered TRACE-220 so the traceability table has one row per number. The four slice commits (`28ed1cf`, `128cef4`, `05f8338`, `d34ebf5`) say TRACE-219 in their messages. Codex confirmed TRACE-220 on 2026-12-29 (§9).
 
 ## 3. Owner decisions (2026-12-28) and how they were read
 
@@ -82,7 +82,7 @@ The owner's words are in `OWNER-APPROVALS.md`. Four questions were put in the pr
 1. **The six photographs that were not already site assets.** Owner: generated with ChatGPT; they can be used. Recorded in the manifest as stated, not independently verified.
 2. **Three governed sentences the boards leave out.** The implementer recommended keeping all three. The owner answered "Governed wording, the board drops, sure." **The implementer reads "sure" as accepting that recommendation.** Two of the three are on P1 pages and are kept: "Creating an account doesn’t book a service or guarantee an invitation." and "Your account isn’t active until the email is verified." The third is on `/set-password` (P2). If the owner meant the opposite, removing them is a two-line change.
 3. **Wording.** Owner: "Fix all the wording." Read as adopting the boards' generic messages in place of provider text.
-4. **Trace number.** TRACE-220, provisional.
+4. **Trace number.** TRACE-220, since confirmed by Codex (§9).
 
 ## 4. Deviations from the boards
 
@@ -167,4 +167,6 @@ Revert the slice's commit; the three slice commits revert independently in rever
 - P3, registration: the message clears when the password is edited; asserted in `auth-entry.spec.ts`.
 - P3, record: corrected here and in the traceability row. The homeowner "We couldn’t verify your access." screen **adds** a "Contact Mercurius" link that did not exist before. Of the four booking status regions, only the waiting home shows the icon chip.
 
-**Still to do:** Codex confirmation of the follow-up change. The checks listed as not done in §7 are still not done.
+**Follow-up review (2026-12-29, `2f29127`):** Codex confirmed both behaviour fixes and their tests, and asked for the earlier descriptions in §2d, §2e and §3 to match this section; they now do.
+
+**Still to do:** Codex confirmation of that wording. The checks listed as not done in §7 are still not done.
