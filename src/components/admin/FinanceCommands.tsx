@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { PageState } from "@/components/ui/page-state";
 import { ResponsiveDataList } from "@/components/ui/responsive-data-list";
 import { FinanceAchCommands } from "@/components/admin/FinanceAchCommands";
+import { FinancePriceCommands } from "@/components/admin/FinancePriceCommands";
 import { FinanceLateRefundCommands } from "@/components/admin/FinanceLateRefundCommands";
 import { FinanceRecoveryCommands } from "@/components/admin/FinanceRecoveryCommands";
 import { FinanceStatementCommands } from "@/components/admin/FinanceStatementCommands";
@@ -32,6 +33,8 @@ import {
   moneyDetails,
   operationLabel,
   parseCents,
+  priceDetails,
+  priceLines,
   refundAttemptLabel,
   refundErrorMessage,
   recoveryDetails,
@@ -91,6 +94,7 @@ const executeConsequence: Record<ReviewOperation, string> = {
   refund_late_release: "Reverses this refund with you as author and the approver as reviewer: the customer is no longer shown as refunded, and the platform fee and the provider's share are restored. It can never be sent again. It cannot be undone here.",
   repayment_reversal: "Records that Mercurius sent this part of the provider's repayment back, with you as author and the approver as reviewer. Record it only once the bank shows the debit. It cannot be undone here.",
   refund_release: "Takes this failed refund off the books with you as author and the approver as reviewer. It stops holding the payout and frees its amount; it can never be sent again. If the customer is still owed, request a new refund. It cannot be undone here.",
+  snapshot: "Publishes this exact price with you as author and the approver as reviewer. The homeowner can then pay it. It can be corrected by a new review only until they start checkout.",
 };
 
 export function FinanceCommands({
@@ -243,6 +247,8 @@ export function FinanceCommands({
     const release = releaseDetails(request);
     const lateRefund = lateRefundDetails(request);
     const reversal = reversalDetails(request);
+    const price = priceDetails(request);
+    if (price) return `${price.service_type ?? "Booking"} · ${price.homeowner_name ?? "Homeowner"} · ${price.payee_name ?? "Provider"}`;
     if (lateRefund) return `${invoiceLabel(request.obligation_id, request.invoice_number)} · ${lateRefund.payment_id}`;
     if (reversal) return `${invoiceLabel(request.obligation_id, request.invoice_number)} · ${reversal.payee_name ?? "Provider"}`;
     if (close) return `Statement ${formatDay(close.period_start)} to ${formatDay(close.period_end)}`;
@@ -272,6 +278,10 @@ export function FinanceCommands({
     const release = releaseDetails(request);
     const lateRefund = lateRefundDetails(request);
     const reversal = reversalDetails(request);
+    const price = priceDetails(request);
+    if (price) {
+      return `${priceLines(price).map(([name, value]) => `${name} ${value}`).join(" · ")} · payable until ${formatDate(price.payable_until)}`;
+    }
     if (lateRefund) {
       return `${formatCents(lateRefund.amount)} (${components(lateRefund)}) · Stripe refund ${lateRefund.provider_reference ?? "unknown"}${lateRefund.provider_status ? `, last read back ${lateRefund.provider_status}` : ""}${lateRefund.restores_provider !== null ? ` · restores ${formatCents(lateRefund.restores_provider)} to the provider` : ""}`;
     }
@@ -402,7 +412,7 @@ export function FinanceCommands({
                       return (
                         <ConfirmAction
                           disabled={busy}
-                          confirmationTone={item.operation === "hold_resolution" ? "commitment" : "destructive"}
+                          confirmationTone={item.operation === "hold_resolution" || item.operation === "snapshot" ? "commitment" : "destructive"}
                           triggerLabel="Run approved command"
                           title={`Run: ${operationLabel[item.operation].toLowerCase()}?`}
                           entity={reviewAmounts(item) ? `${reviewEntity(item)} · ${reviewAmounts(item)}` : reviewEntity(item)}
@@ -424,6 +434,8 @@ export function FinanceCommands({
           </div>
         )}
       </div>
+
+      <FinancePriceCommands version={ops.evaluated_at} busy={busy} submitRequest={submitRequest} commandKey={key} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-3 rounded-xl border bg-card p-4">

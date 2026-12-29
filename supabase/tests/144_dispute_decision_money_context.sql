@@ -570,14 +570,15 @@ select is((select string_agg(p.oid::regprocedure::text || '=' || md5(pg_get_func
 -- The writers whose lock order plan §4.2 and record §4 trace. If one changes, the lock analysis and the
 -- concurrency script must be revisited. Revisited for TRACE-172 b (20261220001000: money_process_event
 -- routes plan events, money_authorize_refund sums refunds per obligation; locks unchanged) in
--- docs/agent/PLAN-CHECKOUT-LOCK-ORDER.md.
+-- docs/agent/PLAN-CHECKOUT-LOCK-ORDER.md. Revisited again for #376 (20270111001000: money_operator_execute_review
+-- gains the price branch) in docs/agent/PRICE-PUBLICATION-LOCK-ORDER.md.
 select is((select count(*)::text || '|' || md5(string_agg(pg_get_functiondef(p.oid), E'\n' order by n.nspname, p.proname, pg_get_function_identity_arguments(p.oid)))
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace where (n.nspname, p.proname) in (
     ('public','money_place_hold'), ('public','money_resolve_hold'), ('public','money_authorize_refund'), ('public','money_release_refund'),
     ('public','money_release_late_refund'), ('public','money_operator_execute_review'), ('public','money_publish_snapshot'), ('public','money_prepare_ach'),
     ('public','money_authorize_cancellation_refund'), ('public','money_operator_place_hold'), ('public','money_operator_release_hold'),
     ('public','money_process_event'), ('private','money_lock_lifecycle'), ('private','money_lock_dispute_write'))),
-  '14|a46139ff612d13f0785307780f890084', 'T-B8 drift guard: the traced money writers and lock helpers (14 functions) are unchanged');
+  '14|b5131489b34dd38ef3189d4faf694d71', 'T-B8 drift guard: the traced money writers and lock helpers (14 functions) are unchanged');
 select is((select count(*)::text || '|' || md5(string_agg(pg_get_functiondef(p.oid), E'\n' order by p.proname, pg_get_function_identity_arguments(p.oid)))
   from pg_proc p where p.pronamespace = 'private'::regnamespace and p.proname in ('offer_next_for_request_internal', 'create_job_offer_internal',
     'find_eligible_packages_core', 'find_eligible_packages_with_answers', 'find_eligible_packages_without_onboarding', 'vendor_matching_eligible',

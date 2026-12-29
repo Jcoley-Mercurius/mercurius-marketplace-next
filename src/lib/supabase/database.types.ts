@@ -8248,6 +8248,18 @@ export type Database = {
         }
         Returns: Json
       }
+      money_operator_request_price: {
+        Args: {
+          p_key: string
+          p_payable_until: string
+          p_reason: string
+          p_request: string
+          p_source_version: string
+          p_tax: number
+          p_tax_evidence: string
+        }
+        Returns: Json
+      }
       money_operator_request_refund: {
         Args: {
           p_key: string
@@ -8381,6 +8393,8 @@ export type Database = {
         Args: { p_request: string }
         Returns: Json
       }
+      money_price_preview: { Args: { p_request: string }; Returns: Json }
+      money_price_queue: { Args: never; Returns: Json }
       money_process_event: { Args: { p_event: string }; Returns: string }
       money_process_payment_event: {
         Args: { p_event: string }
