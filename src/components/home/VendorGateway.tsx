@@ -29,7 +29,7 @@ export function VendorGateway() {
           <Photo
             photo={HOME_VENDOR_IMAGE}
             alt={HOME_VENDOR_IMAGE.alt}
-            sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, calc(100vw - 2rem)"
+            sizes="(min-width: 1920px) 700px, (min-width: 1440px) 40vw, (min-width: 1280px) 560px, (min-width: 1024px) 45vw, calc(100vw - 2rem)"
             frame="aspect-[9/5] lg:aspect-[5/3]"
             position="object-[57%_22%] lg:object-[55%_32%]"
           />
