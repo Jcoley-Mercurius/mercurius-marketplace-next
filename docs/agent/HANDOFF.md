@@ -3,7 +3,7 @@
 - **Base:** `main` `61e6ad0` (PR #413); branch `claude/dazzling-franklin-sfomdx`. No migration, no dependency change.
 - **Done:** `/providers` uses `MarketingShell wide` (TRACE-221): content grows from 1440 px, cards go four across from 1440 px, photo `sizes` updated. The spotlight photo no longer shows an initials plate (`ProviderCover plate={false}`); the logo appears once, beside the name.
 - **Owner:** reported both on 2026-12-29 with screenshots; PR #416 merged as `7db562f` on "Please merge when you can."
-- **Follow-up (not merged):** owner asked to "Fix the spotlight shape and the loading placeholders": spotlight card at least 26rem tall from 1440 px with up to five lines of introduction; placeholders fill two whole rows.
+- **Follow-up (PR #417, merged as `1689798` on "Yes please merge"; no independent review):** owner asked to "Fix the spotlight shape and the loading placeholders": spotlight card at least 26rem tall from 1440 px with up to five lines of introduction; placeholders fill two whole rows.
 - **Open:** Codex review and trace number. Safari and Firefox not checked. Cards show a photo only when the business has added one linked to a listed service; no code change makes the others populate.
 
 # Home page fits large screens (TRACE-221, provisional) — 2026-12-29
