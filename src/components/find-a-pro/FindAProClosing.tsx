@@ -14,7 +14,7 @@ export function FindAProClosing() {
       <div className="container-wide">
         <figure>
           <picture>
-            <source media="(min-width: 640px)" type="image/webp" srcSet={photo.wide.srcSet} sizes="(min-width: 1440px) 92vw, (min-width: 1280px) 77rem, calc(100vw - 3rem)" width={photo.wide.width} height={photo.wide.height} />
+            <source media="(min-width: 640px)" type="image/webp" srcSet={photo.wide.srcSet} sizes="(min-width: 1760px) 1620px, (min-width: 1440px) 92vw, (min-width: 1280px) 77rem, calc(100vw - 3rem)" width={photo.wide.width} height={photo.wide.height} />
             <img src={photo.banner.src} srcSet={photo.banner.srcSet} sizes="calc(100vw - 2rem)" width={photo.banner.width} height={photo.banner.height} alt="" loading="lazy" decoding="async"
               className="aspect-[3/2] w-full rounded-2xl bg-secondary object-cover sm:aspect-[21/9] lg:aspect-[4/1]" />
           </picture>

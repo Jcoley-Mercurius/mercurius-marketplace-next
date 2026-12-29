@@ -19,7 +19,7 @@ export function GetToKnowYourPro() {
       <div className="container-wide">
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
           <figure>
-            <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1440px) 42vw, (min-width: 1024px) 38rem, (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)" width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"
+            <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1760px) 760px, (min-width: 1440px) 44vw, (min-width: 1024px) 38rem, (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)" width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"
               className="aspect-[3/2] w-full rounded-2xl bg-secondary object-cover object-[40%_40%] sm:aspect-[2/1] lg:aspect-[3/2]" />
             <figcaption className="mt-2 text-sm text-muted-foreground">Representative image</figcaption>
           </figure>

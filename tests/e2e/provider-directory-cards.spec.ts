@@ -826,6 +826,9 @@ test("at 1920px every page photo is served a file at least as wide as it is show
     for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((done) => setTimeout(done, 80)); }
     await Promise.all([...document.querySelectorAll("img")].map((image) => image.decode().catch(() => undefined)));
   });
+  const large = () => [...document.querySelectorAll<HTMLImageElement>("main img")].filter((image) => image.offsetParent && image.getBoundingClientRect().width > 100 && image.naturalWidth > 0);
+  // The hero, the "Get to know your pro" photo and the closing photo at least: an image that never loaded cannot pass unseen.
+  expect(await page.evaluate(`(${large})().length`)).toBeGreaterThanOrEqual(3);
   const short = await page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>("main img")]
     .filter((image) => image.offsetParent && image.getBoundingClientRect().width > 100 && image.naturalWidth > 0)
     .filter((image) => image.naturalWidth < Math.floor(image.getBoundingClientRect().width))
