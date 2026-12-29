@@ -34,8 +34,9 @@ grant execute on function public.money_claim_checkout_mode(uuid,text), public.mo
 
 -- The processor's customer for saved cards, one per person and mode. Reached by the server only.
 -- profiles.stripe_customer_id is no longer read; it stays in place, unused. Its values are deliberately not
--- copied: the account holder can write that column, so a copy would make an unchecked value trusted. A person
--- with an earlier customer is matched again by their signed-in email the first time they open the card page.
+-- copied: the account holder can write that column, so a copy would make an unchecked value trusted. Nor is
+-- a customer matched by email. Everyone starts with a new customer; cards saved under an earlier one are not shown
+-- and are added again. Restoring an earlier customer needs a separate reviewed step.
 create table private.money_card_customers (
   user_id uuid not null references auth.users(id) on delete cascade,
   provider_mode text not null check (provider_mode in ('test','live')),

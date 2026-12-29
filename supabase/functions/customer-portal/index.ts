@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2024-12-18.acacia" });
 
-    // Find or create this person's customer for the current mode. #379: the record is server-only, and a
+    // Use or create this person's customer for the current mode. #379: the record is server-only, and a
     // customer saved in one mode is never sent to the other.
     const { data: saved, error: savedErr } = await admin
       .rpc("money_card_customer", { p_user: user.id, p_mode: gate.mode });
@@ -54,24 +54,18 @@ Deno.serve(async (req) => {
     let customerId: string | null = saved ?? null;
 
     if (!customerId) {
-      // Try matching by email first to avoid duplicates if a customer was created via Checkout
-      if (user.email) {
-        const existing = await stripe.customers.list({ email: user.email, limit: 1 });
-        if (existing.data.length > 0) customerId = existing.data[0].id;
-      }
-      if (!customerId) {
-        const { data: profile } = await admin
-          .from("profiles")
-          .select("full_name")
-          .eq("user_id", user.id)
-          .maybeSingle();
-        const created = await stripe.customers.create({
-          email: user.email ?? undefined,
-          name: profile?.full_name || undefined,
-          metadata: { supabase_user_id: user.id },
-        });
-        customerId = created.id;
-      }
+      // Never adopt a customer found by email: an email does not prove which processor customer is this person's.
+      const { data: profile } = await admin
+        .from("profiles")
+        .select("full_name")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      const created = await stripe.customers.create({
+        email: user.email ?? undefined,
+        name: profile?.full_name || undefined,
+        metadata: { supabase_user_id: user.id },
+      });
+      customerId = created.id;
       const { data: recorded, error: writeErr } = await admin
         .rpc("money_save_card_customer", { p_user: user.id, p_mode: gate.mode, p_customer: customerId });
       if (writeErr || !recorded) throw new Error("Saved cards are not available right now");

@@ -376,7 +376,8 @@ if (["customer-portal", "list-payment-methods"].includes(name)) {
         if (url.pathname === "/rest/v1/rpc/money_card_customer") { equal(JSON.parse(String(init?.body)), { p_user: user, p_mode: mode }); return json(known); }
         if (url.pathname === "/rest/v1/rpc/money_save_card_customer") { written.push(JSON.parse(String(init?.body))); return json("cus_new"); }
         if (url.pathname === "/rest/v1/profiles") { equal(url.searchParams.get("select"), "full_name"); return json([{ full_name: "Synthetic" }]); }
-        if (url.pathname === "/v1/customers") return json(init?.method === "POST" ? { id: "cus_new", object: "customer" } : { object: "list", data: [], has_more: false });
+        // A lookup by email would find someone else's customer; it must not be used.
+        if (url.pathname === "/v1/customers") return json(init?.method === "POST" ? { id: "cus_new", object: "customer" } : { object: "list", data: [{ id: "cus_same_email", object: "customer" }], has_more: false });
         if (url.pathname === "/v1/billing_portal/sessions") { used.push(new URLSearchParams(String(init?.body)).get("customer")); return json({ url: "https://billing.stripe.com/synthetic" }); }
         if (url.pathname === "/v1/payment_methods") { used.push(url.searchParams.get("customer")); return json({ object: "list", data: [], has_more: false }); }
         if (url.pathname === "/v1/customers/cus_saved") return json({ id: "cus_saved", object: "customer", invoice_settings: { default_payment_method: null } });
