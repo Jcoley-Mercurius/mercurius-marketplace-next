@@ -754,6 +754,9 @@ test("the spotlight shows one qualifying listed business a day, in alphabetical 
   const id = (await spotlight.getAttribute("data-provider-spotlight"))!;
   await expect(spotlight.getByRole("link", { name: /^View profile/ })).toHaveAttribute("href", `/providers/${id}`);
   await expect(spotlight.locator('[data-cover="photo"]')).toHaveCount(1);
+  // TRACE-222: the logo sits beside the name once; the photo carries no second logo or initials.
+  await expect(spotlight.locator('[data-cover="photo"] [data-logo]')).toHaveCount(0);
+  await expect(spotlight.locator("[data-logo]")).toHaveCount(1);
   await expect(spotlight).not.toContainText(/rated|review|featured|sponsored|verified|book now/i);
   // The business keeps its ordinary card, and a search or filter does not change the spotlight.
   await expect(card(page, id)).toHaveCount(1);
@@ -794,4 +797,38 @@ test("the page's early access links carry the service named in the address", asy
   // When the listing cannot be read, the requested service still travels with the visitor.
   await open(page, { fail: "listing", path: "/providers?service=svc-lawn" });
   await expect(page.locator('[data-directory-state="unavailable"]').getByRole("link", { name: "Join early access" })).toHaveAttribute("href", "/early-access?service=svc-lawn");
+});
+
+// TRACE-222: from 1440 px the page grows with the window, as the home page does (TRACE-221).
+for (const [width, content, columns] of [[1280, 1216, 3], [1439, 1216, 3], [1440, 1324, 4], [1920, 1606, 4], [2560, 1600, 4]] as const) {
+  test(`at ${width}px the content is ${content}px wide in ${columns} card columns, on the header's edges`, async ({ page }) => {
+    await open(page, { width });
+    const found = await page.evaluate(() => {
+      const box = (node: Element | null) => node!.getBoundingClientRect();
+      const list = box(document.querySelector("[data-provider-card]")!.closest("ul"));
+      return {
+        logo: Math.round(box(document.querySelector("[data-public-header] a")).left), heading: Math.round(box(document.querySelector("h1")).left),
+        left: Math.round(list.left), width: Math.round(list.width), columns: getComputedStyle(document.querySelector("[data-provider-card]")!.closest("ul")!).gridTemplateColumns.split(" ").length,
+        sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    expect(found.sideways).toBe(0);
+    expect(Math.abs(found.width - content)).toBeLessThanOrEqual(2);
+    expect(found.left).toBe(found.heading);
+    expect(found.logo).toBe(found.heading);
+    expect(found.columns).toBe(columns);
+  });
+}
+
+test("at 1920px every page photo is served a file at least as wide as it is shown", async ({ page }) => {
+  await open(page, { width: 1920 });
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((done) => setTimeout(done, 80)); }
+    await Promise.all([...document.querySelectorAll("img")].map((image) => image.decode().catch(() => undefined)));
+  });
+  const short = await page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>("main img")]
+    .filter((image) => image.offsetParent && image.getBoundingClientRect().width > 100 && image.naturalWidth > 0)
+    .filter((image) => image.naturalWidth < Math.floor(image.getBoundingClientRect().width))
+    .map((image) => `${image.currentSrc.split("/").pop()} ${image.naturalWidth} shown at ${Math.round(image.getBoundingClientRect().width)}`));
+  expect(short).toEqual([]);
 });

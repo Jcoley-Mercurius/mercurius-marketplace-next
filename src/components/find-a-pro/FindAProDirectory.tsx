@@ -425,7 +425,7 @@ export function FindAProDirectory() {
                     )}
                   >
                     <span className={cn("block size-12 shrink-0 overflow-hidden rounded-lg bg-secondary sm:aspect-[3/2] sm:size-auto sm:w-full sm:rounded-xl", current && "sm:outline sm:outline-2 sm:outline-offset-2 sm:outline-commitment")}>
-                      <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1280px) 15rem, (min-width: 640px) 19vw, 3rem" width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async"
+                      <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1440px) 18vw, (min-width: 1280px) 15rem, (min-width: 640px) 19vw, 3rem" width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async"
                         className={cn("h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100", photo.focus)} />
                     </span>
                     <span className="min-w-0 text-base font-semibold leading-snug text-foreground [overflow-wrap:anywhere] group-hover:underline group-hover:underline-offset-4 sm:mt-2.5 sm:block">
@@ -511,7 +511,7 @@ export function FindAProDirectory() {
                 />
               ) : (
                 <>
-                  <ul className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  <ul className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 min-[90rem]:grid-cols-4">
                     {shown.map((contractor) => {
                       const card = cardOfferFor(servicesByProvider.get(contractor.id) ?? [], context);
                       return (
@@ -601,7 +601,7 @@ function NoMatches({ serviceId, label, onClear }: { serviceId: string | null; la
 
 function DirectorySkeleton() {
   return (
-    <div aria-hidden="true" className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div aria-hidden="true" className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 min-[90rem]:grid-cols-4">
       {Array.from({ length: 6 }).map((_, index) => (
         <div key={index} className="animate-pulse overflow-hidden rounded-xl ring-1 ring-border motion-reduce:animate-none">
           <div className="aspect-[2/1] bg-muted" />
