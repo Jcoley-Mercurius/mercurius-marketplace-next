@@ -142,7 +142,8 @@ export function Header() {
 
   return (
     <header data-public-header className="sticky top-0 z-50 w-full border-b border-border-strong bg-background/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="container mx-auto flex h-16 items-center px-4 relative">
+      {/* The same container as the page content, so the logo and the actions line up with it (TRACE-221). */}
+      <div className="container-wide relative flex h-16 items-center">
         {/* Logo */}
         <Link href="/" className="flex items-center space-x-2 flex-shrink-0">
           <Image

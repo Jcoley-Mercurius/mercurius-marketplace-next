@@ -28,7 +28,9 @@
       "focalPoint": { "x": 0.64, "y": 0.68 },
       "zoom": 1.35,
       "placement": "/how-it-works hero",
-      "approvalStatus": "pending_owner_review",
+      "approvalStatus": "approved_by_owner",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-29",
       "reviewNotes": "No person, vehicle, sign or readable house number. The place is not named and the homes are not described as local or as served by Mercurius."
     }
   ],
@@ -39,8 +41,10 @@
       "key": "category-repairs-trades",
       "altText": "Hands taping a seam in a drywall repair.",
       "placement": "/how-it-works, introduction to the worked example",
-      "approvalStatus": "pending_owner_review",
-      "reviewNotes": "The photo is owner-approved for the /services category panel; this second placement needs its own approval. Captioned as a representative photo so it cannot read as the example's finished work."
+      "approvalStatus": "approved_by_owner",
+      "approvedBy": "Josh Coley",
+      "approvedOn": "2026-12-29",
+      "reviewNotes": "The photo is owner-approved for the /services category panel; this second placement was approved separately. Captioned as a representative photo so it cannot read as the example's finished work."
     }
   ]
 }

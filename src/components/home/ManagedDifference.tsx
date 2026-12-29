@@ -25,7 +25,7 @@ export function ManagedDifference() {
           <Photo
             photo={HOME_MANAGED_IMAGE}
             alt={HOME_MANAGED_IMAGE.alt}
-            sizes="(min-width: 1280px) 540px, (min-width: 1024px) 44vw, calc(100vw - 2rem)"
+            sizes="(min-width: 1920px) 646px, (min-width: 1440px) 37vw, (min-width: 1280px) 540px, (min-width: 1024px) 44vw, calc(100vw - 2rem)"
             frame="aspect-[9/5] lg:aspect-[10/7]"
             position="object-center lg:object-[55%_50%]"
           />

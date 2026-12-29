@@ -22,7 +22,7 @@ export function LocalByDesign() {
           <Photo
             photo={HOME_REGION_IMAGE}
             alt={HOME_REGION_IMAGE.alt}
-            sizes="(min-width: 1280px) 760px, (min-width: 1024px) 62vw, calc(100vw - 2rem)"
+            sizes="(min-width: 1920px) 881px, (min-width: 1440px) 50vw, (min-width: 1280px) 760px, (min-width: 1024px) 62vw, calc(100vw - 2rem)"
             frame="aspect-[5/2] lg:aspect-[35/12]"
             position="object-[43%_50%] lg:object-center"
           />

@@ -48,7 +48,7 @@ export function HeroSection() {
           <Photo
             photo={HOME_HERO_IMAGE}
             alt={HOME_HERO_IMAGE.alt}
-            sizes="(min-width: 1280px) 620px, (min-width: 1024px) 50vw, calc(100vw - 2rem)"
+            sizes="(min-width: 1920px) 765px, (min-width: 1440px) 44vw, (min-width: 1280px) 620px, (min-width: 1024px) 50vw, calc(100vw - 2rem)"
             frame="aspect-[5/3] lg:aspect-[7/5]"
             position="object-[57%_25%] lg:object-[64%_50%]"
             priority

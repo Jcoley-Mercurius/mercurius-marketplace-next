@@ -24,7 +24,7 @@ export function LocalProfessionals() {
             <Photo
               photo={HOME_PROFESSIONALS_IMAGE}
               alt={HOME_PROFESSIONALS_IMAGE.alt}
-              sizes="(min-width: 1280px) 440px, (min-width: 1024px) 34vw, calc(100vw - 2rem)"
+              sizes="(min-width: 1920px) 554px, (min-width: 1440px) 32vw, (min-width: 1280px) 440px, (min-width: 1024px) 34vw, calc(100vw - 2rem)"
               frame="aspect-[23/10] lg:aspect-[3/2]"
               position="object-[55%_13%] lg:object-[55%_50%]"
             />

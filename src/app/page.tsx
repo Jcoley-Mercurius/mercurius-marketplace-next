@@ -26,7 +26,7 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const catalog = await readPublicCatalog();
   return (
-    <MarketingShell>
+    <MarketingShell wide>
       <HeroSection />
       <ServiceMosaic tiles={homeServiceTiles(catalog)} />
       <ManagedDifference />
