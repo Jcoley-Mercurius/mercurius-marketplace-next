@@ -52,7 +52,9 @@ async function open(page: Page, options: { requests?: () => unknown[]; list?: ()
   await page.goto("/admin/finance");
   await expect(page.getByRole("heading", { name: /Publish a booking price/ })).toBeVisible();
 }
-const amount = (page: Page, name: string) => page.getByRole("term").filter({ hasText: name }).locator("xpath=following-sibling::dd");
+// The refund forms on this page have tax fields too, so every field is read from the price panel.
+const panel = (page: Page) => page.getByRole("heading", { name: /Publish a booking price/ }).locator("xpath=..");
+const amount = (page: Page, name: string) => panel(page).getByRole("term").filter({ hasText: name }).locator("xpath=following-sibling::dd");
 const accessible = async (page: Page) => {
   expect((await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
@@ -63,7 +65,7 @@ for (const [theme, width] of [["light", 320], ["dark", 1280]] as const) {
     let requested = false;
     await page.route("**/rpc/money_operator_request_price", route => { requested = true; return route.fulfill({ json: { request_id: review.request_id, replay: false } }); });
     await open(page, { theme, width, requests: () => requested ? [{ ...review, requested_by_me: true }] : [] });
-    await page.getByLabel("Booking").selectOption(fixedId);
+    await panel(page).getByLabel("Booking").selectOption(fixedId);
     await expect(amount(page, "Service")).toHaveText("$120.00");
     await expect(amount(page, "Add-ons")).toHaveText("$15.00");
     await expect(amount(page, "Platform fee (10%)")).toHaveText("$13.50");
@@ -71,12 +73,12 @@ for (const [theme, width] of [["light", 320], ["dark", 1280]] as const) {
     await expect(amount(page, "Homeowner pays")).toHaveText("Enter the tax");
     const ask = page.getByRole("button", { name: "Request price approval" });
     await expect(ask).toBeDisabled();
-    await page.getByLabel("Tax (USD)").fill("0.00");
+    await panel(page).getByLabel("Tax (USD)").fill("0.00");
     await expect(amount(page, "Homeowner pays")).toHaveText("$135.00");
     await expect(ask).toBeDisabled();
-    await page.getByLabel("Tax evidence").fill("Synthetic rule reference");
+    await panel(page).getByLabel("Tax evidence").fill("Synthetic rule reference");
     await expect(ask).toBeDisabled();
-    await page.getByLabel("Payable until").fill("2027-01-08T10:00");
+    await panel(page).getByLabel("Payable until").fill("2027-01-08T10:00");
     await accessible(page);
     await ask.click();
     const confirm = page.getByRole("alertdialog", { name: "Request approval of this price?" });
@@ -96,19 +98,20 @@ for (const [theme, width] of [["light", 320], ["dark", 1280]] as const) {
 test("an accepted quote supplies its own tax and total", async ({ page }) => {
   await page.route("**/rpc/money_operator_request_price", route => route.fulfill({ status: 400, json: { code: "40001", message: "Commercial source changed; review current terms" } }));
   await open(page);
-  await page.getByLabel("Booking").selectOption(quoteId);
+  await panel(page).getByLabel("Booking").selectOption(quoteId);
   await expect(amount(page, "Discount")).toHaveText("−$25.00");
   await expect(amount(page, "Homeowner pays")).toHaveText("$475.00");
   await expect(page.getByText("Tax evidence from the accepted quote: Synthetic confirmed treatment")).toBeVisible();
-  await expect(page.getByLabel("Tax (USD)")).toHaveCount(0);
-  await page.getByLabel("Payable until").fill("2027-01-08T10:00");
+  await expect(panel(page).getByLabel("Tax (USD)")).toHaveCount(0);
+  await panel(page).getByLabel("Payable until").fill("2027-01-08T10:00");
   await page.getByRole("button", { name: "Request price approval" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Request approval of this price?" });
   await confirm.getByRole("textbox").fill("Checked the quote");
   const sent = page.waitForRequest("**/rpc/money_operator_request_price");
   await confirm.getByRole("button", { name: "Request approval" }).click();
   expect((await sent).postDataJSON()).toMatchObject({ p_request: quoteId, p_tax: null, p_tax_evidence: null });
-  await expect(confirm.getByRole("alert")).toContainText("changed since you opened it");
+  await expect(page.getByText("The booking, provider, quote or price changed since you opened it.", { exact: false })).toBeVisible();
+  await expect(confirm.getByRole("alert")).toBeFocused();
 });
 
 test("the approver sees the exact price before approving, and the preparer publishes it", async ({ page }) => {
@@ -134,9 +137,9 @@ test("a void approval cannot be published", async ({ page }) => {
 test("nothing can be prepared while publication is off, or while a review is open", async ({ page }) => {
   await open(page, { list: () => ({ active: false, items: [row(quoteId, { kind: "quote", open_request_id: review.request_id })] }) });
   await expect(page.getByText("Price publication is switched off", { exact: false })).toBeVisible();
-  await page.getByLabel("Booking").selectOption(quoteId);
+  await panel(page).getByLabel("Booking").selectOption(quoteId);
   await expect(page.getByText("A review of this price is already open above.", { exact: false })).toBeVisible();
-  await page.getByLabel("Payable until").fill("2027-01-08T10:00");
+  await panel(page).getByLabel("Payable until").fill("2027-01-08T10:00");
   await expect(page.getByRole("button", { name: "Request price approval" })).toBeDisabled();
 });
 
