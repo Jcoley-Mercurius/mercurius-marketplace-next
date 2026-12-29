@@ -1,4 +1,4 @@
--- #379 (L-06), TRACE-220: a payment attempt and a saved card customer belong to one processor mode.
+-- #379 (L-06), TRACE-223: a payment attempt and a saved card customer belong to one processor mode.
 -- Additive. It opens nothing: the Edge switch still decides whether any payment can run.
 
 -- Every row that exists before this migration was made while only test keys were accepted. New rows start
@@ -27,6 +27,12 @@ begin
   update public.money_plan_checkouts set provider_mode=p_mode where id=p_plan and provider_mode is null;
   select provider_mode into v_mode from public.money_plan_checkouts where id=p_plan;
   if v_mode is distinct from p_mode then raise exception 'Checkout belongs to another processor mode'; end if;
+  -- The plan and its attempts belong to one mode. An attempt another mode already claimed refuses the whole
+  -- claim; the error undoes the plan's claim above.
+  perform 1 from public.money_checkout_attempts where plan_checkout_id=p_plan order by id for update;
+  if exists(select 1 from public.money_checkout_attempts where plan_checkout_id=p_plan and provider_mode<>p_mode) then
+    raise exception 'Checkout belongs to another processor mode';
+  end if;
   update public.money_checkout_attempts set provider_mode=p_mode where plan_checkout_id=p_plan and provider_mode is null;
 end $$;
 revoke all on function public.money_claim_checkout_mode(uuid,text), public.money_claim_plan_checkout_mode(uuid,text) from public, anon, authenticated;

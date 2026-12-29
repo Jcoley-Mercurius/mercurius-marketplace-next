@@ -32,8 +32,14 @@ two-person authorization; this switch grants no one any money authority.
 2. The Codex money review of #376 and #379 recorded, and both releases read back.
 3. At least two people hold finance authority, so one can prepare and another approve.
 4. Tax rules approved (DEC-2026-015 item 4) and price publication opened (#376, #377).
-5. `select count(*) from public.money_checkout_attempts` is **0** in production. If not, stop: attempts
-   from another mode must be explained first.
+5. No test payment is left in production, checked in this order so none can start in between:
+   1. Clear `MERCURIUS_MONEY_MODE`. Every payment function now refuses, so no new test checkout can start.
+      It stays empty until "Opening". Wait five minutes for calls already running to end.
+   2. `select count(*) from public.money_checkout_attempts` and
+      `select count(*) from public.money_plan_checkouts` are both **0**. If either is not, **stop**: live mode
+      refuses the events and refunds of a test payment. Set the mode back to `test`, expire open sessions in
+      Stripe test mode, let their events arrive, finish any test refund and reconcile, then have finance and
+      Codex agree how the remaining rows are handled before starting again.
 6. In Stripe **live** mode: a webhook endpoint for the `stripe-webhook` function, with the same event types
    as the test endpoint, and its own signing secret.
 
@@ -41,7 +47,7 @@ two-person authorization; this switch grants no one any money authority.
 
 The owner sets the values; no one pastes a key into chat, a ticket or a log.
 
-1. Set `STRIPE_WEBHOOK_SECRET` and `STRIPE_SECRET_KEY` to the live values, then `MERCURIUS_MONEY_MODE=live`.
+1. Repeat both counts of requirement 5; both must still be 0. Set `STRIPE_WEBHOOK_SECRET` and `STRIPE_SECRET_KEY` to the live values, then `MERCURIUS_MONEY_MODE=live`.
    Leave `MERCURIUS_LIVE_CHECKOUT` empty.
 2. Readback A: start a checkout from a prepared booking. It must be refused with `LIVE_CHECKOUT_OFF` and
    no session may appear in Stripe.

@@ -125,6 +125,17 @@ select is((select provider_mode from public.money_checkout_attempts where id=pg_
 select throws_ok($$ select public.money_claim_checkout_mode(gen_random_uuid(),'test') $$,'P0001','Checkout belongs to another processor mode','An unknown attempt is refused');
 select throws_ok($$ select public.money_claim_checkout_mode(pg_temp.id('claim'),null) $$,'P0001','Unknown processor mode','A missing mode is refused');
 select throws_ok($$ select public.money_claim_plan_checkout_mode(gen_random_uuid(),'live') $$,'P0001','Checkout belongs to another processor mode','An unknown plan checkout is refused');
+-- Codex release review: a plan never goes to one mode while an attempt inside it belongs to the other.
+insert into public.service_request_submissions(id,customer_id,submission_key,payload_hash,result)
+  values('a7740000-0000-4000-8000-000000000001','a7710000-0000-4000-8000-000000000001','synthetic-mode-plan-key','\x00','{}');
+insert into public.money_plan_checkouts(id,submission_id,customer_id,attempt_number,amount,currency,business_key,stripe_idempotency_key,expires_at)
+  values('a7750000-0000-4000-8000-000000000001','a7740000-0000-4000-8000-000000000001','a7710000-0000-4000-8000-000000000001',1,11700,'usd','synthetic-mode-plan','synthetic-mode-plan-key',now()+interval '1 day');
+update public.money_checkout_attempts set plan_checkout_id='a7750000-0000-4000-8000-000000000001' where id=pg_temp.id('claim');
+select throws_ok($$ select public.money_claim_plan_checkout_mode('a7750000-0000-4000-8000-000000000001','live') $$,'P0001','Checkout belongs to another processor mode','A plan holding a test attempt is refused in live mode');
+select is((select provider_mode from public.money_plan_checkouts where id='a7750000-0000-4000-8000-000000000001'),null,'The refusal leaves the plan unclaimed');
+select is((select provider_mode from public.money_checkout_attempts where id=pg_temp.id('claim')),'test','and its attempt unchanged');
+select lives_ok($$ select public.money_claim_plan_checkout_mode('a7750000-0000-4000-8000-000000000001','test') $$,'The mode its attempt belongs to can claim the plan');
+select is((select provider_mode from public.money_plan_checkouts where id='a7750000-0000-4000-8000-000000000001'),'test','and the plan then belongs to that mode');
 select ok(not has_function_privilege(r,f,'EXECUTE'),r||' cannot call '||f) from unnest(array['anon','authenticated']) r,
   unnest(array['public.money_claim_checkout_mode(uuid,text)','public.money_claim_plan_checkout_mode(uuid,text)','public.money_card_customer(uuid,text)','public.money_save_card_customer(uuid,text,text)']) f;
 select ok(not has_table_privilege(r,'private.money_card_customers',p),r||' has no direct '||p||' on saved-card customers')
