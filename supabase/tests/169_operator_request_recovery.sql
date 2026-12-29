@@ -79,7 +79,7 @@ create function pg_temp.quotes(k text) returns text language sql as $$
   select coalesce(string_agg(i->>'kind', ',' order by i->>'kind'), 'none')
   from jsonb_array_elements(pg_temp.call(5, 'select public.admin_quote_queue()::text')::jsonb->'items') i where (i->>'request_id')::uuid = pg_temp.id(k) $$;
 create function pg_temp.state(k text) returns text language sql as $$ select status || '/' || matching_status from public.service_requests where id = pg_temp.id(k) $$;
-create function pg_temp.match(k text) returns text language sql as $$ select pg_temp.call(1, format('select public.offer_next_for_request(%L)::text', pg_temp.id(k))) $$;
+create function pg_temp.match(k text) returns text language sql as $$ select pg_temp.call(1, format('select public.start_request_matching(%L)::text', pg_temp.id(k))) $$;
 create function pg_temp.answer(who integer, k text, how text) returns text language sql as $$
   select pg_temp.call(who, case how when 'decline' then format('select public.vendor_decline_job(%L, ''Synthetic decline'')::text', pg_temp.id(k))
     else format('select public.vendor_accept_job(%L)::text', pg_temp.id(k)) end) $$;
@@ -93,6 +93,9 @@ create temp table first_provider as select k, (select contractor_id from public.
 update public.job_match_attempts set expires_at = now() - interval '1 minute' where service_request_id = pg_temp.id('late');
 select throws_ok(format('select pg_temp.call(6, %L)', format('select public.offer_next_for_request(%L)::text', pg_temp.id('late'))), '42501', 'Not authorized to advance this request', 'R1 another homeowner cannot advance it');
 select throws_ok(format('select pg_temp.call(7, %L)', format('select public.offer_next_for_request(%L)::text', pg_temp.id('late'))), '42501', 'Not authorized to advance this request', 'R1 an unrelated provider account cannot advance it');
+select throws_ok(format('select pg_temp.call(1, %L)', format('select public.offer_next_for_request(%L)::text', pg_temp.id('late'))), '42501', 'Not authorized to advance this request', 'R1 the request''s own homeowner cannot run the recovery');
+select throws_ok(format('select pg_temp.call(%s, %L)', case (select c from first_provider where k = 'late') when pg_temp.c(1) then 3 else 4 end, format('select public.offer_next_for_request(%L)::text', pg_temp.id('late'))), '42501', 'Not authorized to advance this request', 'R1 the provider who was offered it cannot run the recovery');
+select is((select string_agg(outcome, ' ' order by attempt_number) from public.job_match_attempts where service_request_id = pg_temp.id('late')), 'pending', 'R1 a refusal moves nothing');
 select pg_temp.call(5, format('select public.offer_next_for_request(%L)::text', pg_temp.id('late')));
 select is((select string_agg(outcome, ' ' order by attempt_number) from public.job_match_attempts where service_request_id = pg_temp.id('late')), 'expired pending', 'R2 Offer next closes the unanswered offer and makes the next one');
 select isnt((select contractor_id from public.service_requests where id = pg_temp.id('late')), (select c from first_provider where k = 'late'), 'R2 the request moves to the other provider');

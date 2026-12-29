@@ -206,7 +206,9 @@ for (const width of [320, 1440]) {
 }
 
 test("admin: deposit review first; an out-of-date proposal is not used; returning one needs a reason", async ({ page }) => {
-  const state: AdminState = { job: quoteJob({ pricing_mode: "deposit_quote", quote_revision: 1, quote_status: "declined", quote_amount: 300 }), proposals: [proposal({ based_on_revision: 0 })], calls: [] };
+  // #384: the offer has already rewritten the pricing mode, so only the server's queue still says a review is due.
+  const state: AdminState = { job: quoteJob({ pricing_mode: "custom_quote", quote_revision: 1, quote_status: "declined", quote_amount: 300 }), proposals: [proposal({ based_on_revision: 0 })], calls: [],
+    queue: [{ kind: "deposit_review", request_id: jobId, service_type: "Synthetic Quote Service", since: hours(-1), due_at: null, aged: false, exception_id: null, detail: {} }] };
   await adminRequest(page, state);
   const dialog = await openAdminRequest(page);
   await expect(dialog.getByText("Current quote: revision 1 · $300.00 before tax · declined by homeowner")).toBeVisible();
@@ -215,8 +217,10 @@ test("admin: deposit review first; an out-of-date proposal is not used; returnin
   const review = page.getByRole("alertdialog", { name: "Record the deposit review?" });
   await expect(review.getByRole("button", { name: "Record review" })).toBeDisabled();
   await review.getByLabel(/Review note/).fill("Beta default: no deposit");
+  state.queue = [];
   await review.getByRole("button", { name: "Record review" }).click();
   await expect.poll(() => state.calls.at(-1)).toEqual({ name: "admin_record_quote_review", body: { _job_id: jobId, _kind: "deposit_review", _note: "Beta default: no deposit" } });
+  await expect(dialog.getByText("Deposit review needed before sending")).toHaveCount(0);
 
   await expect(dialog.getByText(/This proposal is out of date/)).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Use proposed lines" })).toHaveCount(0);

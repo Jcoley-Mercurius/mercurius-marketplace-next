@@ -12,7 +12,7 @@ import { formatEastern } from "@/lib/offerStatus";
 import {
   cents, draftsFromItems, draftsFromPricingInputs, emptyItem, maxQuoteScopeLength, parseQuoteItems, proposalColumns,
   proposalSendable, proposalStatusLabel, taxPendingLabel, termsColumns,
-  type QuoteItemDraft, type QuoteProposal, type QuoteTerms,
+  type QueueItem, type QuoteItemDraft, type QuoteProposal, type QuoteTerms,
 } from "@/lib/quoteProposals";
 import { createClient } from "@/lib/supabase/client";
 
@@ -35,10 +35,6 @@ const quoteStateLabel: Record<string, string> = {
   expired: "expired unanswered", legacy_review: "legacy quote; send an itemized quote",
 };
 
-/** Mirrors private.quote_deposit_required for display; the server decides. */
-const asksForDeposit = (request: AdminQuoteRequest) => request.pricing_mode === "deposit_quote"
-  || Number((request.pricing_inputs as { deposit_cents?: unknown } | null)?.deposit_cents ?? 0) > 0;
-
 // TRACE-119 / DEC-2026-045: operator review and itemized send. Accepted terms are final (G3);
 // a job asking for a deposit needs a recorded review first (G2); the server rechecks provider
 // eligibility (G5) and recomputes every total.
@@ -46,6 +42,8 @@ export function AdminQuotePanel({ request, providerName, onChanged }: { request:
   const [proposals, setProposals] = useState<QuoteProposal[]>([]);
   const [terms, setTerms] = useState<QuoteTerms | null>(null);
   const [exceptions, setExceptions] = useState<Exception[]>([]);
+  // The server's own answer, from the quote queue: an offer rewrites the fields a copy of the rule would read.
+  const [depositReviewDue, setDepositReviewDue] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [drafts, setDrafts] = useState<QuoteItemDraft[]>(() => {
     const prefill = draftsFromPricingInputs(request.pricing_inputs);
@@ -61,18 +59,21 @@ export function AdminQuotePanel({ request, providerName, onChanged }: { request:
   const load = useCallback(async () => {
     setLoadError("");
     const supabase = createClient();
-    const [proposalResult, exceptionResult, termsResult] = await Promise.all([
+    const [proposalResult, exceptionResult, termsResult, queueResult] = await Promise.all([
       supabase.from("request_quote_proposals").select(proposalColumns).eq("request_id", request.id).order("created_at", { ascending: false }).limit(10),
       supabase.from("request_quote_exceptions").select("id, kind, subject, reason, opened_at, closed_at, resolution").eq("request_id", request.id).order("opened_at", { ascending: false }),
       request.current_quote_id
         ? supabase.from("request_quote_terms").select(termsColumns).eq("quote_id", request.current_quote_id).maybeSingle()
         : Promise.resolve({ data: null, error: null }),
+      supabase.rpc("admin_quote_queue"),
     ]);
-    const error = proposalResult.error ?? exceptionResult.error ?? termsResult.error;
+    const error = proposalResult.error ?? exceptionResult.error ?? termsResult.error ?? queueResult.error;
     if (error) { setLoadError(error.message); return; }
     setProposals((proposalResult.data ?? []) as unknown as QuoteProposal[]);
     setExceptions((exceptionResult.data ?? []) as Exception[]);
     setTerms((termsResult.data ?? null) as unknown as QuoteTerms | null);
+    const queue = (queueResult.data as { items?: QueueItem[] } | null)?.items ?? [];
+    setDepositReviewDue(queue.some((item) => item.kind === "deposit_review" && item.request_id === request.id));
   }, [request.id, request.current_quote_id]);
 
   useEffect(() => {
@@ -83,7 +84,6 @@ export function AdminQuotePanel({ request, providerName, onChanged }: { request:
   const pending = proposals.find((row) => row.status === "pending") ?? null;
   const sendable = proposalSendable(pending, request);
   const accepted = request.quote_status === "accepted";
-  const depositReviewed = exceptions.some((row) => row.kind === "deposit_review" && row.closed_at);
   const openChange = exceptions.find((row) => row.kind === "accepted_change" && !row.closed_at) ?? null;
   const deadline = formatEastern(request.quote_expires_at);
 
@@ -151,7 +151,7 @@ export function AdminQuotePanel({ request, providerName, onChanged }: { request:
         </div>
       ) : (
         <>
-          {asksForDeposit(request) && !depositReviewed && (
+          {depositReviewDue && (
             <div className="space-y-2 rounded-lg border border-status-warning bg-status-warning-bg p-3 text-sm text-status-warning">
               <p className="font-semibold">Deposit review needed before sending</p>
               <p>This job’s offering asks for a deposit. Beta quotes carry a $0 deposit and use the existing invoice and checkout; record that you reviewed it.</p>

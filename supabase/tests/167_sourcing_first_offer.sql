@@ -88,7 +88,7 @@ create function pg_temp.quotes(k text) returns text language sql as $$
   select coalesce(string_agg(i->>'kind', ',' order by i->>'kind'), 'none')
   from jsonb_array_elements(pg_temp.call(5, 'select public.admin_quote_queue()::text')::jsonb->'items') i where (i->>'request_id')::uuid = pg_temp.id(k) $$;
 create function pg_temp.state(k text) returns text language sql as $$ select status || '/' || matching_status from public.service_requests where id = pg_temp.id(k) $$;
-create function pg_temp.match(k text) returns text language sql as $$ select pg_temp.call(1, format('select public.offer_next_for_request(%L)::text', pg_temp.id(k))) $$;
+create function pg_temp.match(k text) returns text language sql as $$ select pg_temp.call(1, format('select public.start_request_matching(%L)::text', pg_temp.id(k))) $$;
 create function pg_temp.answer(who integer, k text, how text) returns text language sql as $$
   select pg_temp.call(who, case how when 'decline' then format('select public.vendor_decline_job(%L, ''Synthetic decline'')::text', pg_temp.id(k))
     else format('select public.vendor_accept_job(%L)::text', pg_temp.id(k)) end) $$;
