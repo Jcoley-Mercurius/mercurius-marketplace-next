@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
  * Service area: the ZIP question first, then the provider's listed ZIPs on the existing map.
  * A listed ZIP is where the provider works; it never states that a service can be booked.
  */
-export function ProfileServiceArea({ providerName, serviceName, serviceArea, marketplaceZips, directoryHref, onRetry }: {
+export function ProfileServiceArea({ providerName, serviceName, serviceArea, marketplaceZips, directoryHref, onRetry, className }: {
   providerName: string;
   /** The service the check concerns, or null in the All services view. */
   serviceName: string | null;
@@ -22,6 +22,7 @@ export function ProfileServiceArea({ providerName, serviceName, serviceArea, mar
   marketplaceZips: readonly string[] | null;
   directoryHref: string;
   onRetry?: () => void;
+  className?: string;
 }) {
   // The ZIP a visitor typed, and the one they last checked, belong to the visit rather than to
   // one service view: both survive a change of service. The result is worked out from the
@@ -40,11 +41,11 @@ export function ProfileServiceArea({ providerName, serviceName, serviceArea, mar
   const count = areas.reduce((total, area) => total + area.zips.length, 0);
   const subject = serviceName ? serviceName.toLowerCase() : `${providerName}'s services`;
 
-  return <section id="profile-area" aria-labelledby="profile-area-heading" className="scroll-mt-24 border-t border-border pt-8">
-    <h2 id="profile-area-heading" className="text-2xl font-semibold text-foreground">Service area</h2>
+  return <section id="profile-area" aria-labelledby="profile-area-heading" className={cn("min-w-0 scroll-mt-24", className)}>
+    <h2 id="profile-area-heading" className="flex items-center gap-2 text-2xl font-semibold text-foreground"><MapPin aria-hidden="true" className="size-6 shrink-0 text-coral-dark" />Check your service area</h2>
     <p className="mt-1 text-base text-muted-foreground [overflow-wrap:anywhere]">Check the listed area for {subject}.</p>
 
-    <div className="mt-5 grid gap-8 lg:grid-cols-2">
+    <div className="mt-5 grid gap-8 md:grid-cols-2">
       <div className="min-w-0">
         <form noValidate onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-start">
           <div className="min-w-0 sm:w-44">
