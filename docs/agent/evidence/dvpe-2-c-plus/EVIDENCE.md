@@ -1,6 +1,6 @@
 # DVPE 2.0 Concept C+ — implementation evidence (TRACE-156)
 
-**Status:** implemented on a work branch for Codex review and owner visual acceptance. Not merged, not
+**Status:** implemented on a work branch; owner approved the rendered screenshots on 2026-12-30; awaiting Codex review. Not merged, not
 deployed, no hosted system read or written, no schema, policy, pricing, admission or booking change.
 
 - Branch `claude/exciting-cerf-2ci0ls`, base `aa6bda5` (`origin/main` at the time of work). The handoff
@@ -53,7 +53,7 @@ passes, open-consent collision at each width by hand, and any check against host
 | A10 | Pass (automated) | Exact, general-labelled, illustration, none, and read failure. |
 | A11 | Pass (automated) | `provider-service-area` spec passing. |
 | A12 | Pass (automated) | No rating line or About heading when there is nothing to show. |
-| A13 | Owner review needed | See deviations below and `after/`. |
+| A13 | Owner approved the screenshots (2026-12-30) | Approval covers the rendered screenshots and the deviations below; Codex review and the unrun manual checks remain. |
 | A14 | Partly verified | Widths automated; 200% zoom and consent collision not checked by hand. |
 | A15 | Partly verified | axe clean, viewer focus and Escape tested; no screen-reader pass. |
 | A16 | Pass (automated) | Metadata spec passing; no SEO, analytics or consent code changed. |
