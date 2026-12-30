@@ -70,6 +70,12 @@ select throws_ok($$select pg_temp.submit('e6800000-0000-4000-8000-000000000001',
  'homeowner account alone cannot create a request');
 select is((select count(*) from public.service_requests where customer_id='e6800000-0000-4000-8000-000000000001'),
  0::bigint,'closed gate creates no request');
+select throws_ok($$select pg_temp.submit('e6800000-0000-4000-8000-000000000001',
+ 'r0-admission-key-0011',pg_temp.plan(' 00068 '))$$,
+ '42501','Trial invitation required for this service and area',
+ 'ZIP formatting does not change the decision');
+select is((select count(*) from public.service_requests where customer_id='e6800000-0000-4000-8000-000000000001'),
+ 0::bigint,'and creates no request');
 select throws_ok($$select pg_temp.set_access('e6800000-0000-4000-8000-000000000003',
  'e6800000-0000-4000-8000-000000000001','00068','lawn-mowing',true)$$,
  '42501','Trial admission operator required','admin role alone cannot grant');
@@ -95,6 +101,11 @@ select throws_ok($$select pg_temp.submit('e6800000-0000-4000-8000-000000000001',
 select is(pg_temp.submit('e6800000-0000-4000-8000-000000000001',
  'r0-admission-key-0004',pg_temp.plan())->>'status','submitted',
  'admitted homeowner can submit in the allowed cell');
+
+select ok(private.r0_trial_admitted_for_payload('e6800000-0000-4000-8000-000000000001',pg_temp.plan(z)),
+ 'the grant covers its ZIP written as "'||z||'"') from unnest(array['00068',' 00068 ','00068-1234']) z;
+select ok(not private.r0_trial_admitted_for_payload('e6800000-0000-4000-8000-000000000001',pg_temp.plan(z)),
+ 'the grant does not cover another ZIP written as "'||z||'"') from unnest(array['00069',' 00069 ','00069-1234']) z;
 
 -- A minimally valid legacy snapshot proves that the outer checkout gate runs
 -- before commercial-source validation. It is never charged or published.
@@ -127,6 +138,10 @@ select throws_ok($$select pg_temp.submit('e6800000-0000-4000-8000-000000000001',
  'r0-admission-key-0005',pg_temp.plan())$$,
  '42501','Trial invitation required for this service and area',
  'revocation blocks a new request');
+select throws_ok($$select pg_temp.submit('e6800000-0000-4000-8000-000000000001',
+ 'r0-admission-key-0012',pg_temp.plan(' 00068 '))$$,
+ '42501','Trial invitation required for this service and area',
+ 'revocation blocks a new request in any ZIP format');
 select throws_ok($$select pg_temp.submit('e6800000-0000-4000-8000-000000000001',
  'r0-admission-key-0006',pg_temp.plan('00069'))$$,
  '42501','Trial invitation required for this service and area',
