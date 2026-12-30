@@ -323,11 +323,11 @@ test.describe("7.4B provider profile (A-05, A-06)", () => {
   // TRACE-157 consent layout: the prompt keeps clear of the profile's own request action.
   const prompt = (page: Page) => page.getByRole("region", { name: "Usage analytics preferences" });
   const box = async (page: Page, selector: string) => (await page.locator(selector).filter({ visible: true }).first().boundingBox())!;
-  async function openProfileWithPrompt(page: Page, width: number, height: number) {
+  async function openProfileWithPrompt(page: Page, width: number, height: number, query = "") {
     await page.setViewportSize({ width, height });
     const captured = await isolate(page);
     await serveProfile(page, "listed");
-    await page.goto(`/providers/${providerId}`);
+    await page.goto(`/providers/${providerId}${query}`);
     await expect(page.getByRole("heading", { level: 1, name: palmetto.provider.name })).toBeVisible({ timeout: 20_000 });
     await expect(prompt(page)).toBeVisible();
     return captured;
@@ -359,7 +359,8 @@ test.describe("7.4B provider profile (A-05, A-06)", () => {
   });
 
   test("desktop: the open prompt does not cover the offer panel or its action", async ({ page }) => {
-    await openProfileWithPrompt(page, 1440, 900);
+    // The offer panel sits beside a selected service; the All services view has no panel to cover (DVPE 2.0).
+    await openProfileWithPrompt(page, 1440, 900, "?service=gutter-cleaning");
     const aside = await box(page, "aside > div");
     await expect.poll(async () => { const panel = (await prompt(page).boundingBox())!; return panel.x + panel.width; }).toBeLessThanOrEqual(aside.x);
     await page.locator("aside :is(a, button)").filter({ visible: true }).first().click({ trial: true });
