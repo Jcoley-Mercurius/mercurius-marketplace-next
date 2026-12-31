@@ -1,5 +1,7 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- Gallery URLs are user-managed assets. */
 
+import { useState } from "react";
 import { ArrowRight, Check, Minus, Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,6 +14,7 @@ import {
   cadenceLabel,
   cadencePriceLabel,
   cadenceQualifierNote,
+  mediaForService,
   normalizeAddonQuantity,
   offerPriceLine,
   pricePreview,
@@ -21,6 +24,7 @@ import {
   stepAddonQuantity,
   type OfferSelection,
   type ProfileAddon,
+  type ProfileMedia,
   type ProfileOffer,
   type ProfileService,
   type ProfileSizeGuide,
@@ -116,17 +120,27 @@ function AddonRow({ addon }: { addon: ProfileAddon }) {
  * so the steps never push the action out of the sticky panel's first screen.
  */
 export function QuoteSteps({ offer, headingId }: { offer: ProfileOffer; headingId: string }) {
-  return <div data-quote-steps className="mt-4 rounded-xl border border-border p-3">
-    <h3 id={headingId} className="text-sm font-semibold text-foreground">How a quote works</h3>
-    <ol aria-labelledby={headingId} className="mt-2 space-y-2">
+  return <div data-quote-steps className="rounded-xl border border-border-strong bg-card p-4 sm:p-5">
+    <h3 id={headingId} className="text-lg font-semibold text-foreground">How a quote works</h3>
+    <ol aria-labelledby={headingId} className="mt-3 grid gap-3 lg:grid-cols-3 lg:gap-6">
       {quoteSteps(offer).map((step, index) => <li key={step.title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
         <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-full bg-sage-light text-xs font-semibold tabular-nums text-sage-dark">{index + 1}</span>
         <p className={cn("text-sm leading-5 text-muted-foreground", anywhere)}>
-          <span className="font-semibold text-foreground">{step.title}.</span> {step.detail}
+          <span className="block font-semibold text-foreground">{step.title}.</span> {step.detail}
         </p>
       </li>)}
     </ol>
   </div>;
+}
+
+/** How many services publish a price and how many are quoted. No single price stands in for the business. */
+export function servicesSummaryLine(services: readonly ProfileService[]): string {
+  const fixed = services.filter((service) => service.mode !== "quote").length;
+  const quoted = services.filter((service) => service.mode !== "fixed").length;
+  return [
+    fixed > 0 ? `${fixed} with published prices` : null,
+    quoted > 0 ? `${quoted} quoted after a walkthrough` : null,
+  ].filter(Boolean).join(" · ") + ". Choose a service to see its offer, scope and price.";
 }
 
 /** The All services summary: no single price stands in for the business. */
@@ -140,8 +154,6 @@ export function BusinessSummary({ providerName, services, headingId, offersUnava
   listedServices?: readonly string[];
   onRetry?: () => void;
 }) {
-  const fixed = services.filter((service) => service.mode !== "quote").length;
-  const quoted = services.filter((service) => service.mode !== "fixed").length;
   const listed = listedServices.length > 0 ? `Listed for ${listedServices.join(" · ")}.` : null;
 
   if (offersUnavailable) {
@@ -162,10 +174,7 @@ export function BusinessSummary({ providerName, services, headingId, offersUnava
     <p className={cn("mt-2 text-sm text-muted-foreground", anywhere)}>
       {services.length === 0
         ? `${providerName} has no live prices or quotes yet.`
-        : [
-          fixed > 0 ? `${fixed} with published prices` : null,
-          quoted > 0 ? `${quoted} quoted after a walkthrough` : null,
-        ].filter(Boolean).join(" · ") + ". Choose a service to see its offer, scope and price."}
+        : servicesSummaryLine(services)}
     </p>
     {services.length === 0 && listed && <p className={cn("mt-1 text-sm text-muted-foreground", anywhere)}>{listed}</p>}
   </div>;
@@ -218,7 +227,7 @@ export function PackageSelector({ service, selection, onChange, idPrefix, intera
       {service.offers.map((candidate) => <label
         key={candidate.id}
         data-offer-option={candidate.id}
-        className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 rounded-xl border border-border-strong bg-card p-4 has-checked:border-commitment has-checked:bg-accent-subtle sm:grid-cols-[auto_minmax(0,1fr)_auto]"
+        className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 rounded-xl border border-border-strong bg-card p-4 has-checked:border-coral-dark has-checked:bg-coral-soft has-focus-visible:ring-3 has-focus-visible:ring-ring sm:grid-cols-[auto_minmax(0,1fr)_auto]"
       >
         <input
           type="radio"
@@ -226,7 +235,7 @@ export function PackageSelector({ service, selection, onChange, idPrefix, intera
           value={candidate.id}
           checked={candidate.id === offer.id}
           onChange={() => chooseOffer(candidate)}
-          className="mt-0.5 size-5 shrink-0 accent-commitment"
+          className="mt-0.5 size-5 shrink-0 accent-coral-dark"
         />
         <OfferText offer={candidate} />
         <OfferPrice offer={candidate} className="col-start-2 sm:col-start-3 sm:text-right" />
@@ -241,7 +250,7 @@ export function PackageSelector({ service, selection, onChange, idPrefix, intera
       <div className="mt-2 flex flex-wrap gap-2">
         {offer.cadences.map((candidate) => <label
           key={candidate.frequency}
-          className="relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border-strong bg-card px-4 py-2 text-sm font-medium text-foreground has-checked:border-commitment has-checked:bg-accent-soft has-checked:font-semibold has-focus-visible:ring-3 has-focus-visible:ring-ring"
+          className="relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border-strong bg-card px-4 py-2 text-sm font-medium text-foreground has-checked:border-coral-dark has-checked:bg-coral-soft has-checked:font-semibold has-focus-visible:ring-3 has-focus-visible:ring-ring"
         >
           <input
             type="radio"
@@ -251,7 +260,7 @@ export function PackageSelector({ service, selection, onChange, idPrefix, intera
             onChange={() => chooseFrequency(candidate.frequency)}
             className="sr-only"
           />
-          {candidate.frequency === cadence?.frequency && <Check aria-hidden="true" className="size-4 text-sage-dark" />}
+          {candidate.frequency === cadence?.frequency && <Check aria-hidden="true" className="size-4 text-coral-dark" />}
           <span>{cadenceLabel(candidate.frequency)} · {cadencePriceLabel(candidate)}{candidate.frequency === "one-time" ? "" : " per visit"}</span>
         </label>)}
       </div>
@@ -320,10 +329,10 @@ export function ServiceList({ heading, headingId, services, onSelect, allService
   /** Adds a row that returns to the whole business. */
   allServices?: boolean;
 }) {
-  const row = "flex w-full min-h-14 items-center justify-between gap-3 rounded-xl border border-border-strong bg-card p-4 text-left hover:bg-surface-hover";
+  const row = "flex h-full w-full min-h-14 items-center justify-between gap-3 rounded-xl border border-border-strong bg-card p-4 text-left hover:bg-surface-hover";
   return <section aria-labelledby={headingId}>
     <h2 id={headingId} className="text-2xl font-semibold text-foreground">{heading}</h2>
-    <ul className="mt-3 space-y-3">
+    <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {services.map((service) => {
         const line = offerPriceLine(service.offers[0]);
         return <li key={service.id}>
@@ -334,16 +343,79 @@ export function ServiceList({ heading, headingId, services, onSelect, allService
                 {line.amount}{line.detail ? ` · ${line.detail}` : ""}{service.offers.length > 1 ? ` · ${service.offers.length} packages` : ""}
               </span>
             </span>
-            <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-sage-dark">View options<ArrowRight aria-hidden="true" className="size-4" /></span>
+            <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-foreground">View<ArrowRight aria-hidden="true" className="size-4 text-coral-dark" /></span>
           </button>
         </li>;
       })}
       {allServices && <li>
         <button type="button" data-service-row="all" onClick={() => onSelect(null)} className={row}>
           <span className="text-base font-semibold text-foreground">All services</span>
-          <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-sage-dark">Browse the business<ArrowRight aria-hidden="true" className="size-4" /></span>
+          <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-foreground">Browse<ArrowRight aria-hidden="true" className="size-4 text-coral-dark" /></span>
         </button>
       </li>}
     </ul>
   </section>;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Service cards (All services view, DVPE 2.0)
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * One card per published service: its name, the published price line and the way into it. A card
+ * leads with a photo only when the provider saved one for that exact service, and only when every
+ * listed service has one; nothing is borrowed from another service and no stock photo stands in.
+ */
+export function ServiceCards({ heading, headingId, intro, services, media, onSelect }: {
+  heading: string;
+  headingId: string;
+  intro: string;
+  services: readonly ProfileService[];
+  media: readonly ProfileMedia[];
+  onSelect: (serviceId: string | null) => void;
+}) {
+  const photos = services.map((service) => {
+    const linked = mediaForService(media, service.id);
+    return linked.general ? null : linked.items[0] ?? null;
+  });
+  // Photos lead the cards only when every service has its own; a partly pictured row reads as missing content.
+  const pictured = photos.length > 0 && photos.every((photo) => photo !== null);
+  return <section aria-labelledby={headingId} data-offer-summary="all">
+    <h2 id={headingId} className={cn("text-2xl font-semibold text-foreground sm:text-[1.75rem]", anywhere)}>{heading}</h2>
+    <p className={cn("mt-1 text-sm text-muted-foreground", anywhere)}>{intro}</p>
+    <ul className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+      {services.map((service, index) => <li key={service.id}><ServiceCard service={service} photo={pictured ? photos[index] : null} onSelect={onSelect} /></li>)}
+    </ul>
+  </section>;
+}
+
+function ServiceCard({ service, photo, onSelect }: { service: ProfileService; photo: ProfileMedia | null; onSelect: (serviceId: string | null) => void }) {
+  const [failed, setFailed] = useState(false);
+  const line = offerPriceLine(service.offers[0]);
+  return <button
+    type="button"
+    data-service-row={service.id}
+    onClick={() => onSelect(service.id)}
+    className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-border-strong bg-card text-left hover:border-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+  >
+    {/* Decorative here: the same photo carries its caption in the photos section. */}
+    {photo && !failed && <span data-service-photo className="relative hidden aspect-[16/9] w-full shrink-0 bg-secondary sm:block">
+      <img
+        src={photo.image_url}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        ref={(image) => { if (image?.complete && image.naturalWidth === 0) setFailed(true); }}
+        onError={() => setFailed(true)}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    </span>}
+    <span className="flex min-w-0 flex-1 flex-col p-4">
+      <span className={cn("block text-lg font-semibold leading-6 text-foreground", anywhere)}>{service.name}</span>
+      <span className={cn("mt-1 block text-sm text-muted-foreground", anywhere)}>
+        {line.amount}{line.detail ? ` · ${line.detail}` : ""}{service.offers.length > 1 ? ` · ${service.offers.length} packages` : ""}
+      </span>
+      <span className="mt-auto flex items-center gap-1.5 pt-3 text-sm font-semibold text-foreground">Explore service<ArrowRight aria-hidden="true" className="size-4 text-coral-dark" /></span>
+    </span>
+  </button>;
 }

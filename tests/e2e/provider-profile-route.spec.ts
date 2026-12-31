@@ -470,7 +470,8 @@ test("reviews, photos and coverage that cannot be read say so, separately", asyn
   world.fail.add("reviews").add("contractor_gallery").add("contractor_service_zips");
   await open(page, `/providers/${PALMETTO}`, 390);
   await expect(page.locator('[data-reviews="unavailable"]')).toContainText("Reviews could not be loaded");
-  await expect(page.locator("[data-review-summary]")).toHaveText("Reviews unavailable");
+  // No rating line is shown in the identity when reviews could not be read (DVPE-D05).
+  await expect(page.locator("[data-review-summary]")).toHaveCount(0);
   await expect(page.locator("[data-media-unavailable]")).toBeVisible();
   await expect(page.getByText("Service area unavailable")).toBeVisible();
   // Offers were read, so prices still show.
@@ -575,7 +576,7 @@ test("directory search, category and provider position come back from the profil
   await link.click();
   await settle(page);
   expect(serviceParam(page)).toBe("window-cleaning");
-  const back = page.getByRole("link", { name: "Providers", exact: true });
+  const back = page.locator("[data-profile]").getByRole("link", { name: "Find a Pro", exact: true });
   await expect(back).toHaveAttribute("href", `/providers?q=Fort+Myers&category=exterior&provider=${PALMETTO}`);
 
   // The profile's own return link.
@@ -599,7 +600,7 @@ test("directory search, category and provider position come back from the profil
   // A crafted return address cannot leave the directory.
   await page.goto(`/providers/${PALMETTO}?q=x&category=%2F%2Fevil.invalid&return=https://evil.invalid`);
   await settle(page);
-  await expect(page.getByRole("link", { name: "Providers", exact: true })).toHaveAttribute("href", `/providers?q=x&provider=${PALMETTO}`);
+  await expect(page.locator("[data-profile]").getByRole("link", { name: "Find a Pro", exact: true })).toHaveAttribute("href", `/providers?q=x&provider=${PALMETTO}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -748,46 +749,60 @@ for (const width of [320, 768, 1440]) {
     await open(page, `/providers/${PALMETTO}?service=gutter-cleaning`, width);
     const gallery = page.locator('[data-profile-media="photo"]');
     await expect(gallery).toHaveCount(1);
-    await expect(gallery.getByText("Business photos", { exact: true })).toBeVisible();
-    await expect(gallery.getByText("1 of 3", { exact: true })).toBeVisible();
-    for (const caption of ["Portrait work photo", "Panoramic work photo", "Square work photo"]) {
-      await expect(gallery.getByText(caption, { exact: true })).toBeVisible();
-      await expect.poll(() => gallery.locator("img").evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
-      expect(await gallery.locator("img").evaluate((image) => getComputedStyle(image).objectFit)).toBe("cover");
-      const box = (await gallery.locator("img").boundingBox())!;
-      expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.03);
-      await expectNoOverflow(page);
-      await gallery.screenshot({ path: `${shots}/cleanup-${width}-${caption.split(" ")[0].toLowerCase()}.png` });
-      const trigger = gallery.getByRole("button", { name: "View full photo" });
-      expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      await trigger.click();
-      const viewer = page.getByRole("dialog", { name: "Full photo", exact: true });
-      await expect(viewer).toBeVisible();
-      expect((await viewer.boundingBox())!.width).toBeLessThanOrEqual(width - 32);
+    await expect(gallery.getByRole("heading", { name: "Business photos", exact: true })).toBeVisible();
+    await expect(gallery.locator("[data-media-general]")).toHaveText("General business photo · not specific to gutter cleaning");
+    // The overview: a bounded set of filled previews, and the duplicate upload is not one of them.
+    const previews = gallery.locator("[data-media-preview] img");
+    await expect(previews).toHaveCount(3);
+    for (let index = 0; index < 3; index += 1) {
+      await previews.nth(index).scrollIntoViewIfNeeded();
+      await expect.poll(() => previews.nth(index).evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+      expect(await previews.nth(index).evaluate((image) => getComputedStyle(image).objectFit)).toBe("cover");
+    }
+    await expect(gallery.getByRole("img", { name: "Duplicate upload" })).toHaveCount(0);
+    expect(await axe(page)).toEqual([]);
+    await expectNoOverflow(page);
+    await gallery.screenshot({ path: `${shots}/cleanup-${width}-overview.png` });
+    const trigger = gallery.getByRole("button", { name: "View all 3 photos" });
+    expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await trigger.click();
+    const viewer = page.getByRole("dialog", { name: "Full photo", exact: true });
+    await expect(viewer).toBeVisible();
+    expect((await viewer.boundingBox())!.width).toBeLessThanOrEqual(width - 32);
+    await expect(viewer.getByRole("button", { name: "Close full photo" })).toBeFocused();
+    expect((await viewer.getByRole("button", { name: "Close full photo" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await viewer.getByRole("button", { name: "Next photo" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    // Keyboard focus never reaches the page behind the viewer.
+    for (let presses = 0; presses < 8; presses += 1) {
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => document.querySelector("[data-profile]")!.contains(document.activeElement))).toBe(false);
+    }
+    const sources = [portrait, panorama, square];
+    for (const [index, caption] of ["Portrait work photo", "Panoramic work photo", "Square work photo"].entries()) {
+      await expect(viewer.getByText(`${index + 1} of 3`, { exact: true })).toBeVisible();
       const fullImage = viewer.getByRole("img", { name: caption, exact: true });
-      await expect(fullImage).toHaveAttribute("src", await gallery.locator("img").getAttribute("src") as string);
+      await expect(fullImage).toHaveAttribute("src", sources[index]);
       await expect.poll(() => fullImage.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
       expect(await fullImage.evaluate((image) => getComputedStyle(image).objectFit)).toBe("contain");
-      const fullBox = (await fullImage.boundingBox())!;
-      expect(fullBox.width).toBeLessThanOrEqual(width - 32);
+      expect((await fullImage.boundingBox())!.width).toBeLessThanOrEqual(width - 32);
+      await expect(viewer.locator("[data-photo-caption]")).toHaveText(caption);
       await expect(viewer.getByText("General business photo · not specific to gutter cleaning", { exact: true })).toBeVisible();
-      await expect(viewer.getByRole("button", { name: "Close full photo" })).toBeFocused();
-      await page.keyboard.press("Tab");
-      await expect(viewer.getByRole("button", { name: "Close full photo" })).toBeFocused();
-      await page.keyboard.press("Shift+Tab");
-      await expect(viewer.getByRole("button", { name: "Close full photo" })).toBeFocused();
-      expect((await viewer.getByRole("button", { name: "Close full photo" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect(await axe(page)).toEqual([]);
       await expectNoOverflow(page);
       await viewer.screenshot({ path: `${shots}/full-${width}-${caption.split(" ")[0].toLowerCase()}.png` });
-      if (caption.startsWith("Portrait")) await page.keyboard.press("Escape");
-      else await viewer.getByRole("button", { name: "Close full photo" }).click();
-      await expect(viewer).toBeHidden();
-      await expect(trigger).toBeFocused();
-      await gallery.getByRole("button", { name: "Next photo" }).click();
+      // Arrow keys and the buttons both step through the photos.
+      if (index === 0) await page.keyboard.press("ArrowRight");
+      else await viewer.getByRole("button", { name: "Next photo" }).click();
     }
-    await expect(gallery.getByText("1 of 3", { exact: true })).toBeVisible();
-    await expect(gallery.getByText("Duplicate upload", { exact: true })).toHaveCount(0);
+    await expect(viewer.getByText("1 of 3", { exact: true })).toBeVisible();
+    await expect(viewer.getByText("Duplicate upload", { exact: true })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(viewer).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await viewer.getByRole("button", { name: "Close full photo" }).click();
+    await expect(viewer).toBeHidden();
+    await expect(trigger).toBeFocused();
   });
 }
 
@@ -815,16 +830,26 @@ function linkedProvider() {
 }
 
 const carousel = (page: Page) => page.locator('[data-profile-media="photo"]');
-/** Every caption in the carousel, in order, walking it once from the first slide. */
+const viewer = (page: Page) => page.getByRole("dialog", { name: "Full photo", exact: true });
+/** How many photos the section holds, read from its own button. */
+async function photoCount(page: Page) {
+  const label = await carousel(page).locator("[data-view-gallery]").innerText();
+  return label.startsWith("View all") ? Number(label.match(/\d+/)![0]) : 1;
+}
+/** Every caption in the photo viewer, in order, walking it once from the first photo. */
 async function slides(page: Page) {
-  const gallery = carousel(page);
-  const next = gallery.getByRole("button", { name: "Next photo" });
-  const count = await next.count() ? Number((await gallery.getByText(/^\d+ of \d+$/).innerText()).split(" of ")[1]) : 1;
+  const count = await photoCount(page);
+  await carousel(page).locator("[data-view-gallery]").click();
+  await expect(viewer(page)).toBeVisible();
   const captions: string[] = [];
   for (let index = 0; index < count; index += 1) {
-    captions.push(await gallery.locator("img").getAttribute("alt") ?? "");
-    if (count > 1) await next.click();
+    if (count > 1) await expect(viewer(page).getByText(`${index + 1} of ${count}`, { exact: true })).toBeVisible();
+    // The strip of small previews is decorative; the full photo is the one with a description.
+    captions.push(await viewer(page).locator('img:not([alt=""])').getAttribute("alt") ?? "");
+    if (count > 1) await viewer(page).getByRole("button", { name: "Next photo" }).click();
   }
+  await page.keyboard.press("Escape");
+  await expect(viewer(page)).toBeHidden();
   return captions;
 }
 
@@ -832,14 +857,14 @@ test("a selected service shows only its own saved photos, and they replace the s
   await serve(page, [linkedProvider()]);
   await open(page, `/providers/${PALMETTO}?service=gutter-cleaning`);
   await expect(carousel(page)).toHaveCount(1);
-  await expect(carousel(page).getByText("Gutter cleaning photos", { exact: true })).toBeVisible();
+  await expect(carousel(page).getByRole("heading", { name: "Gutter cleaning photos", exact: true })).toBeVisible();
   expect(await slides(page)).toEqual(["Cleared gutter run", "Gutters and windows on one home"]);
   await expect(page.locator("[data-media-general]")).toHaveCount(0);
   await expect(illustration(page)).toHaveCount(0);
 
   // The photo linked to two services appears under the other one as well.
   await pick(page, "Window cleaning");
-  await expect(carousel(page).getByText("Window cleaning photos", { exact: true })).toBeVisible();
+  await expect(carousel(page).getByRole("heading", { name: "Window cleaning photos", exact: true })).toBeVisible();
   expect(await slides(page)).toEqual(["Gutters and windows on one home", "Front windows after cleaning"]);
   await expect(illustration(page)).toHaveCount(0);
 });
@@ -848,7 +873,7 @@ test("a service with no saved photo falls back to labelled general photos and th
   await serve(page, [linkedProvider()]);
   await open(page, `/providers/${PALMETTO}?service=pool-service`);
   expect(await slides(page)).toEqual(["Our crew and truck"]);
-  await expect(carousel(page).getByText("Business photos", { exact: true })).toBeVisible();
+  await expect(carousel(page).getByRole("heading", { name: "Business photos", exact: true })).toBeVisible();
   await expect(page.locator("[data-media-general]")).toHaveText("General business photo · not specific to pool service");
   await showIllustration(page);
   await expect(illustration(page)).toHaveAttribute("data-service-illustration", "pool-service");
@@ -861,7 +886,8 @@ test("no photo linked only to another service is borrowed, even with no general 
   await serve(page, [item]);
   await open(page, `/providers/${PALMETTO}?service=pool-service`);
   await expect(carousel(page)).toHaveCount(0);
-  await expect(page.locator('[data-profile-media="logo"]')).toHaveCount(1);
+  // With nothing to show the photo section is left out; no logo cover stands in for it (DVPE-D06).
+  await expect(page.locator("[data-profile-media]")).toHaveCount(0);
   await expect(page.locator("[data-media-unavailable]")).toHaveCount(0);
   await showIllustration(page);
 });
@@ -877,9 +903,8 @@ test("All services shows every photo once in saved order, and switching keeps on
   for (const [service, expected] of [["Gutter cleaning", 2], ["Pool service", 1], ["Window cleaning", 2], ["All services", 4]] as const) {
     await pick(page, service);
     await expect(carousel(page)).toHaveCount(1);
-    // The view has changed once the counter matches, so the walk below reads the new photos.
-    if (expected > 1) await expect(carousel(page).getByText(`1 of ${expected}`, { exact: true })).toBeVisible();
-    else await expect(carousel(page).getByRole("button", { name: "Next photo" })).toHaveCount(0);
+    // The view has changed once the count matches, so the walk below reads the new photos.
+    await expect(carousel(page).locator("[data-view-gallery]")).toHaveText(expected > 1 ? `View all ${expected} photos` : "View full photo");
     expect(await slides(page)).toHaveLength(expected);
   }
   expect(await slides(page)).toEqual(all);
@@ -903,9 +928,11 @@ test("moving between providers never carries one provider's photos to the next",
   other.data = { ...other.data, media: [{ id: "other-photo", image_url: labelledPhoto("Harborline", "#28536b"), caption: "Harborline kitchen", sort_order: 0, service_ids: [] }] };
   await serve(page, [linkedProvider(), other]);
   await open(page, `/providers/${PALMETTO}`);
-  await carousel(page).getByRole("button", { name: "Next photo" }).click();
-  await expect(carousel(page).getByText("2 of 4", { exact: true })).toBeVisible();
+  await carousel(page).locator("[data-view-gallery]").click();
+  await viewer(page).getByRole("button", { name: "Next photo" }).click();
+  await expect(viewer(page).getByText("2 of 4", { exact: true })).toBeVisible();
   await open(page, `/providers/${other.id}`);
+  await expect(viewer(page)).toHaveCount(0);
   expect(await slides(page)).toEqual(["Harborline kitchen"]);
   await expect(page.getByText("Cleared gutter run")).toHaveCount(0);
 });
@@ -916,8 +943,8 @@ test("a broken saved photo is dropped, and a service with only broken photos say
   item.data = { ...item.data, media: item.data.media.map((photo) => photo.id === "photo-gutter" ? { ...photo, image_url: broken } : photo) };
   await serve(page, [item]);
   await open(page, `/providers/${PALMETTO}?service=gutter-cleaning`);
-  await expect(carousel(page).locator("img")).toHaveAttribute("alt", "Gutters and windows on one home");
-  await expect(carousel(page).getByRole("button", { name: "Next photo" })).toHaveCount(0);
+  await expect(carousel(page).locator("[data-media-preview] img")).toHaveAttribute("alt", "Gutters and windows on one home");
+  await expect(carousel(page).locator("[data-view-gallery]")).toHaveText("View full photo");
 
   item.data = { ...item.data, media: item.data.media.map((photo) => photo.service_ids?.includes("gutter-cleaning") ? { ...photo, image_url: broken } : photo) };
   await page.reload();
@@ -938,9 +965,14 @@ for (const width of [320, 768, 1440]) {
   test(`saved service photos at ${width}px: filled images, accessible controls and reflow`, async ({ page }) => {
     await serve(page, [linkedProvider()]);
     await open(page, `/providers/${PALMETTO}?service=gutter-cleaning`, width);
-    await expect.poll(() => carousel(page).locator("img").evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
-    expect(await carousel(page).locator("img").evaluate((image) => getComputedStyle(image).objectFit)).toBe("cover");
-    expect((await carousel(page).getByRole("button", { name: "Next photo" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const previews = carousel(page).locator("[data-media-preview] img");
+    await expect(previews).toHaveCount(2);
+    await previews.first().scrollIntoViewIfNeeded();
+    for (let index = 0; index < 2; index += 1) {
+      await expect.poll(() => previews.nth(index).evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+      expect(await previews.nth(index).evaluate((image) => getComputedStyle(image).objectFit)).toBe("cover");
+    }
+    expect((await carousel(page).locator("[data-view-gallery]").boundingBox())!.height).toBeGreaterThanOrEqual(44);
     expect(await axe(page)).toEqual([]);
     await expectNoOverflow(page);
     await carousel(page).screenshot({ path: `${shots}/saved-links-${width}-gutter.png` });
@@ -1036,9 +1068,10 @@ test("switching services changes the photo and leaves price and history behaviou
 test("a sparse profile keeps its business identity first and labels the photo", async ({ page }) => {
   await serve(page, [provider("northside-handyman")]);
   await open(page, `/providers/${NORTHSIDE}?service=handyman`, 390);
-  const cover = page.locator('[data-profile-media="logo"]');
-  await expect(cover).toBeVisible();
-  await expect(cover.locator('img[src*="/images/services/"]')).toHaveCount(0);
+  // No photos: the photo section is left out, and the business identity leads the page (DVPE-D06).
+  await expect(page.locator("[data-profile-media]")).toHaveCount(0);
+  const cover = page.getByRole("heading", { level: 1 });
+  await expect(cover).toHaveText("Northside Handyman");
   await showIllustration(page);
   await expect(illustration(page)).toContainText("It doesn't show Northside Handyman's team, work or results.");
   expect(await cover.evaluate((element) => Boolean(element.compareDocumentPosition(document.querySelector("[data-service-illustration]")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
@@ -1061,9 +1094,10 @@ test("failed provider photos stay reported and are never replaced by the stock p
   const world = await serve(page, [palmettoLive()]);
   world.fail.add("contractor_gallery");
   await open(page, `/providers/${PALMETTO}?service=gutter-cleaning`);
-  const cover = page.locator('[data-profile-media="logo"]');
-  await expect(cover.locator("[data-media-unavailable]")).toHaveText("Photos for this provider could not be loaded.");
-  await expect(cover.locator('img[src*="/images/services/"]')).toHaveCount(0);
+  const cover = page.locator('[data-profile-media="unavailable"]');
+  await expect(cover).toHaveText("Photos for this provider could not be loaded.");
+  await expect(cover).toHaveAttribute("data-media-unavailable");
+  await expect(cover.locator("img")).toHaveCount(0);
   await showIllustration(page);
   await expect(illustration(page)).toContainText("Illustrative service photo");
 });
@@ -1183,15 +1217,17 @@ test("explicit before and after projects follow service filters without borrowin
   Object.assign(second, { pair_id: "project-1", pair_role: "after", companion_id: first.id, project_title: "Gutter cleanup" });
   await serve(page, [item]);
   await page.goto(`/providers/${item.id}?service=gutter-cleaning`);
-  await expect(page.locator("[data-project-role]")).toHaveText("Before · Gutter cleanup");
-  await page.getByRole("button", { name: "View paired after photo" }).click();
-  await expect(page.locator("[data-project-role]")).toHaveText("After · Gutter cleanup");
-  await carousel(page).getByRole("button", { name: "View full photo" }).click();
-  const viewer = page.getByRole("dialog", { name: "Full photo", exact: true });
-  await expect(viewer.getByText("After · Gutter cleanup", { exact: true })).toBeVisible();
-  await expect(viewer.getByText("Palmetto Exterior Care · Gutter cleaning photos", { exact: true })).toBeVisible();
-  await expect(viewer.getByRole("img")).toHaveAttribute("src", second.image_url);
-  await viewer.getByRole("button", { name: "Close full photo" }).click();
+  await carousel(page).locator("[data-view-gallery]").click();
+  const full = viewer(page);
+  await expect(full.locator("[data-project-role]")).toHaveText("Before · Gutter cleanup");
+  await full.getByRole("button", { name: "View paired after photo" }).click();
+  await expect(full.locator("[data-project-role]")).toHaveText("After · Gutter cleanup");
+  await expect(full.getByText("Palmetto Exterior Care · Gutter cleaning photos", { exact: true })).toBeVisible();
+  await expect(full.locator('img:not([alt=""])')).toHaveAttribute("src", second.image_url);
+  await full.getByRole("button", { name: "View paired before photo" }).click();
+  await expect(full.locator("[data-project-role]")).toHaveText("Before · Gutter cleanup");
+  await full.getByRole("button", { name: "Close full photo" }).click();
   await page.reload();
-  await expect(page.getByRole("button", { name: "View paired after photo" })).toBeVisible();
+  await carousel(page).locator("[data-view-gallery]").click();
+  await expect(viewer(page).getByRole("button", { name: "View paired after photo" })).toBeVisible();
 });

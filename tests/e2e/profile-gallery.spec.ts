@@ -160,7 +160,7 @@ test("all services is useful without answering the prompt", async ({ page }) => 
   for (const name of ["Bathroom remodeling", "Kitchen remodeling", "Drywall repair", "Interior painting"]) {
     await expect(page.getByRole("button", { name: new RegExp(`^${name}`) })).toBeVisible();
   }
-  for (const heading of ["Explore services", "About Harborline Remodeling & Repair", "Customer reviews", "Service area"]) {
+  for (const heading of ["Explore Harborline Remodeling & Repair\u2019s services", "About Harborline Remodeling & Repair", "Reviews", "Check your service area"]) {
     await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
   }
 });
@@ -358,7 +358,7 @@ for (const [name, path, message] of [
     await expect(chooser(page, "All services")).toBeChecked();
     await expect(summary(page).locator("[data-offer-price]")).toHaveCount(0);
     await expect(page.locator("[data-optional-extras]")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Explore services" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Explore .+ services$/ })).toBeVisible();
     // Withdrawn and under-review offers are not offered as alternatives either.
     await expect(page.getByText("Roof soft wash")).toHaveCount(0);
     await expect(page.getByText("Flat-rate patio wash")).toHaveCount(0);
@@ -386,7 +386,7 @@ for (const id of ["__proto__", "constructor", "toString", "hasOwnProperty", "val
       else expect(await dropdownChoice(page)).toBe("All services");
       await expect(summary(page)).toContainText("1 published service");
       await expect(page.locator("[data-profile-announcement]")).toHaveText("");
-      await expect(page.getByRole("heading", { name: "Explore services" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: /^Explore .+ services$/ })).toBeVisible();
       // The page still works: a published service can be chosen and the notice goes.
       await page.locator("[data-service-row=trash-can-cleaning]").click();
       await expect(price(page)).toHaveText("$45");
@@ -457,7 +457,7 @@ test("a service change keeps unrelated query parameters, the hash and the scroll
   // The address still opens the same view, and section links still work after the changes.
   await page.reload();
   await expect(chooser(page, "Pressure washing")).toBeChecked();
-  await page.getByRole("navigation", { name: "Profile sections" }).getByRole("link", { name: "Service area" }).click();
+  await page.locator("[data-area-link]").filter({ visible: true }).first().click();
   expect(await address()).toBe(`${palmetto}?utm_source=mailer%20a&ref=card+2&service=pressure-washing#profile-area`);
   await expect(chooser(page, "Pressure washing")).toBeChecked();
 });
@@ -635,8 +635,10 @@ test("reviews are described as the business's in every view of a multi-service p
 test("sparse profile stays compact and truthful", async ({ page }) => {
   await open(page, northside, 390);
   await expect(page.locator("[data-logo=initials]").first()).toHaveText("NH");
-  await expect(page.getByText("This provider has not added a business description yet.")).toBeVisible();
-  await expect(page.locator("[data-review-summary]")).toHaveText("No public reviews yet");
+  // Nothing stands in for content the provider has not supplied: no About section and no rating line (DVPE-D05, D06).
+  await expect(page.getByRole("heading", { name: /^About / })).toHaveCount(0);
+  await expect(page.locator("[data-review-summary]")).toHaveCount(0);
+  await expect(page.locator("#profile-reviews")).toContainText("No public reviews yet");
   await expect(page.locator("[data-reviews=empty]")).toBeVisible();
   await expect(page.getByText("Service area not listed yet")).toBeVisible();
   await expect(page.getByRole("img", { name: /Map of Lee County/ })).toHaveCount(0);
@@ -649,18 +651,18 @@ test("sparse profile stays compact and truthful", async ({ page }) => {
 
   await dropdown(page).selectOption({ label: "Handyman" });
   await expect(price(page)).toHaveText("Quote after walkthrough");
-  await expect(page.locator("[data-profile-media]")).toHaveAttribute("data-profile-media", "logo");
+  await expect(page.locator("[data-profile-media]")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /^Questions about/ })).toHaveCount(0);
 });
 
 test("failed reads and broken media are reported, never filled in", async ({ page }) => {
   await open(page, `${caloosa}?service=seasonal-home-watch`);
-  // Broken logo becomes initials; the broken photo falls back to the cover.
+  // Broken logo becomes initials; the broken photo is reported, with nothing in its place.
   await expect(page.locator("header [data-logo=initials], [data-profile] > header [data-logo=initials]").first()).toBeVisible();
-  await expect(page.locator("[data-profile-media]")).toHaveAttribute("data-profile-media", "logo");
+  await expect(page.locator("[data-profile-media]")).toHaveAttribute("data-profile-media", "unavailable");
   await expect(page.getByText("Photos for this provider could not be loaded.")).toBeVisible();
 
-  await expect(page.locator("[data-review-summary]")).toHaveText("Reviews unavailable");
+  await expect(page.locator("[data-review-summary]")).toHaveCount(0);
   await expect(page.locator("[data-reviews=unavailable]")).toContainText("No rating or review count is shown until they can be read.");
   await expect(page.getByText("Service area unavailable")).toBeVisible();
 
@@ -724,8 +726,8 @@ test("directory cards follow the service context and link with it", async ({ pag
   await card("synthetic-palmetto").getByRole("link").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Palmetto Exterior Care");
   await expect(chooser(page, "Pressure washing")).toBeChecked();
-  // The profile's Providers link returns to the gallery directory.
-  await page.getByRole("link", { name: "Providers", exact: true }).click();
+  // The profile's back link returns to the gallery directory.
+  await page.locator("[data-profile]").getByRole("link", { name: "Find a Pro", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Provider cards and dynamic profiles");
 });
 
